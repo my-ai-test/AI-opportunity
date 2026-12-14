@@ -1,0 +1,91 @@
+name: AI Opportunity Radar (Dual-Agent Schedule & Pages)
+
+on:
+  schedule:
+    # 每天北京时间 08:30 (UTC 00:30) 自动运行双 Agent 生成研报并推送
+    - cron: "30 0 * * *"
+  workflow_dispatch:
+    inputs:
+      period:
+        description: "研报周期类型 (daily / weekly / manual)"
+        required: false
+        default: "daily"
+        type: choice
+        options:
+          - daily
+          - weekly
+          - manual
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "ai-opportunity-radar"
+  cancel-in-progress: false
+
+jobs:
+  run-agents-and-publish:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL || 'https://api.deepseek.com/v1' }}
+      LLM_MODEL: ${{ secrets.LLM_MODEL || 'deepseek-chat' }}
+      ENABLE_HIGH_ROI_ALERT: "true"
+      HIGH_ROI_THRESHOLD: ${{ secrets.HIGH_ROI_THRESHOLD || '82' }}
+      EMAIL_ENABLED: ${{ secrets.EMAIL_ENABLED || 'false' }}
+      SMTP_HOST: ${{ secrets.SMTP_HOST || 'smtp.qq.com' }}
+      SMTP_PORT: ${{ secrets.SMTP_PORT || '465' }}
+      SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+      DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+      SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+      PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+      PUBLIC_APP_URL: ${{ secrets.PUBLIC_APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Dual-Agent Pipeline (Collect -> Agent 1 -> Agent 2 -> Notify -> Static Export)
+        run: |
+          PERIOD="${{ github.event.inputs.period || 'daily' }}"
+          python -m backend.cli run --period "$PERIOD" --export-static
+
+      - name: Commit latest static intelligence snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/data/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(report): update Dual-Agent AI opportunity report ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload PWA Frontend Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./frontend"
+
+      - name: Deploy Mobile PWA to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

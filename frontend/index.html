@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AI 机会雷达 — 新技术分层洞察与自动变现 ROI 研报系统</title>
+  <meta name="description" content="双 Agent 驱动的 AI 新技术五层架构洞察（L1-L5）与自动变现机会 ROI、难度、48小时 MVP 评估移动端看板。" />
+  <meta name="theme-color" content="#161615" />
+
+  <!-- iOS & Android PWA Support -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI机会雷达" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./css/index.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar Navigation -->
+    <aside class="desktop-sidebar" aria-label="桌面主导航">
+      <div>
+        <div class="brand-group">
+          <img src="./icons/icon-192.png" alt="AI 机会雷达图标" class="brand-icon" />
+          <div class="brand-titles">
+            <div style="font-size:16px;font-weight:700;letter-spacing:-0.02em;">AI 机会雷达</div>
+            <div class="brand-subtitle">Dual-Agent Radar</div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" id="desktop-nav">
+          <button type="button" class="sidebar-link active" data-tab="overview" id="side-tab-overview">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            <span>总览简报</span>
+          </button>
+          <button type="button" class="sidebar-link" data-tab="insights" id="side-tab-insights">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>技术分层 (Agent 1)</span>
+          </button>
+          <button type="button" class="sidebar-link" data-tab="opportunities" id="side-tab-opportunities">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>变现机会 (Agent 2)</span>
+          </button>
+          <button type="button" class="sidebar-link" data-tab="settings" id="side-tab-settings">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>推送与运行设置</span>
+          </button>
+        </nav>
+      </div>
+
+      <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;padding:8px;">
+        <div id="sidebar-mode-badge" class="mode-tag" style="margin-bottom:6px;">检测运行模式...</div>
+        <div>定期自动洞察底层模型突破与上层自动变现闭环</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <main class="main-workspace">
+      <header class="top-header">
+        <div class="brand-group">
+          <img src="./icons/icon-192.png" alt="AI 机会雷达" class="brand-icon" />
+          <div class="brand-titles">
+            <h1>AI 机会雷达</h1>
+            <p class="brand-subtitle" id="header-subtitle">Agent 1 技术分层洞察 × Agent 2 自动变现评估</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-email-preview" title="预览 HTML 邮件排版">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <span>邮件预览</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-trigger-run">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span id="btn-trigger-label">立即运行洞察</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Live Pipeline Progress Banner -->
+      <div class="run-banner" id="run-progress-banner" hidden>
+        <div class="run-banner-top">
+          <span id="run-progress-text">正在并发采集多源信号...</span>
+          <span class="mono" id="run-progress-pct">15%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="run-progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Report Period Switcher -->
+      <div class="report-switcher-bar">
+        <div class="report-meta-info">
+          <span id="report-time-label">加载最新研报中...</span>
+          <span class="mode-tag" id="engine-mode-label">双 Agent 引擎</span>
+        </div>
+        <div style="min-width:210px;">
+          <select id="select-report-history" class="select-control" aria-label="切换历史报告期数" style="padding:6px 10px;font-size:12.5px;">
+            <option value="latest">当前最新一期研报</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: OVERVIEW ==================== -->
+      <section id="panel-overview" class="tab-panel">
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">实时扫描一手信号</div>
+            <div class="kpi-value metric-num" id="kpi-signals">--</div>
+            <div class="kpi-note" id="kpi-signals-note">论文 / GitHub / HN / 悬赏单</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">五层架构技术洞察</div>
+            <div class="kpi-value metric-num" id="kpi-insights">--</div>
+            <div class="kpi-note" id="kpi-insights-note">覆盖 L1 算力至 L5 场景</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">高 ROI 重点变现机会</div>
+            <div class="kpi-value metric-num amber" id="kpi-high-roi">--</div>
+            <div class="kpi-note">达到即时加急提醒阈值</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">平均全链路自动化率</div>
+            <div class="kpi-value metric-num emerald" id="kpi-automation">--</div>
+            <div class="kpi-note">AI 主导执行 + 人工轻卡点</div>
+          </div>
+        </div>
+
+        <article class="editorial-card">
+          <div class="eyebrow">EXECUTIVE SYNTHESIS · 本期双 AGENT 联合研判</div>
+          <h2 class="editorial-title" id="overview-report-title">加载中...</h2>
+          <p class="editorial-summary" id="overview-exec-summary"></p>
+          <ol class="takeaway-list" id="overview-takeaways"></ol>
+        </article>
+
+        <div class="section-heading-row">
+          <h2>高 ROI 自动变现机会榜 (Agent 2)</h2>
+          <button type="button" class="link-btn" id="jump-all-opps">查看全部赛道 →</button>
+        </div>
+        <div class="cards-stack" id="overview-top-opps"></div>
+
+        <div class="section-heading-row">
+          <h2>S 级关键技术商业拐点 (Agent 1)</h2>
+          <button type="button" class="link-btn" id="jump-all-insights">查看五层全景 →</button>
+        </div>
+        <div class="cards-stack" id="overview-top-insights"></div>
+
+        <div class="section-heading-row">
+          <h2>本期捕获一手源信号抽样</h2>
+          <span style="font-size:12px;color:var(--ink-muted);" id="raw-signal-count-label"></span>
+        </div>
+        <div class="editorial-card" style="padding:12px 16px;">
+          <div id="overview-raw-signals"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: AGENT 1 TECH INSIGHTS ==================== -->
+      <section id="panel-insights" class="tab-panel" hidden>
+        <div class="editorial-card" style="padding:14px 16px;margin-bottom:14px;">
+          <div class="eyebrow">AGENT 1 · 五层架构 × 三级机会度雷达</div>
+          <div style="font-size:13.5px;color:var(--ink-secondary);">
+            从 L1 底层算力成本拐点到 L5 顶层商业形态逐层拆解，并提炼出直接喂给 Agent 2 的<strong>新解锁自动化能力</strong>。点击下方层级可快速过滤：
+          </div>
+        </div>
+
+        <div class="stack-overview-bar" id="layer-stepper">
+          <button type="button" class="stack-step-btn" data-layer="L1_INFRA" id="btn-layer-l1">
+            <span class="stack-code">L1</span>
+            <span class="stack-short">底层算力</span>
+          </button>
+          <button type="button" class="stack-step-btn" data-layer="L2_MODEL" id="btn-layer-l2">
+            <span class="stack-code">L2</span>
+            <span class="stack-short">基座模型</span>
+          </button>
+          <button type="button" class="stack-step-btn" data-layer="L3_TOOLCHAIN" id="btn-layer-l3">
+            <span class="stack-code">L3</span>
+            <span class="stack-short">工程工具链</span>
+          </button>
+          <button type="button" class="stack-step-btn" data-layer="L4_CAPABILITY" id="btn-layer-l4">
+            <span class="stack-code">L4</span>
+            <span class="stack-short">能力原语</span>
+          </button>
+          <button type="button" class="stack-step-btn" data-layer="L5_SCENARIO" id="btn-layer-l5">
+            <span class="stack-code">L5</span>
+            <span class="stack-short">场景应用</span>
+          </button>
+        </div>
+
+        <div class="filter-bar" id="grade-filter-bar">
+          <button type="button" class="chip active" data-grade="ALL" id="chip-grade-all">全部层级与等级</button>
+          <button type="button" class="chip" data-grade="S" id="chip-grade-s">S级 · 范式拐点</button>
+          <button type="button" class="chip" data-grade="A" id="chip-grade-a">A级 · 红利窗口</button>
+          <button type="button" class="chip" data-grade="B" id="chip-grade-b">B级 · 趋势储备</button>
+        </div>
+
+        <div class="cards-stack" id="insights-list-container"></div>
+      </section>
+
+      <!-- ==================== TAB 3: AGENT 2 MONETIZATION ==================== -->
+      <section id="panel-opportunities" class="tab-panel" hidden>
+        <div class="filter-bar" id="track-filter-bar">
+          <button type="button" class="chip active" data-track="ALL" id="chip-track-all">全部赛道</button>
+          <button type="button" class="chip" data-track="social_content_matrix" id="chip-track-social">小红书/图文矩阵</button>
+          <button type="button" class="chip" data-track="auto_dev_delivery" id="chip-track-dev">自动接单开发</button>
+          <button type="button" class="chip" data-track="video_generation" id="chip-track-video">AI 视频变现</button>
+          <button type="button" class="chip" data-track="problem_diagnosis" id="chip-track-diag">问题诊断与验收</button>
+          <button type="button" class="chip" data-track="qa_revenue_share" id="chip-track-qa">问答答题分红</button>
+          <button type="button" class="chip" data-track="micro_saas_arbitrage" id="chip-track-saas">微SaaS/信息差</button>
+          <button type="button" class="chip" data-track="BOOKMARKED" id="chip-track-saved">★ 我的收藏</button>
+        </div>
+
+        <div class="toolbar-row">
+          <input
+            type="search"
+            id="input-opp-search"
+            class="input-control"
+            placeholder="搜索平台（如小红书、GitHub、知乎、TikTok）或玩法..."
+            style="flex:1;min-width:190px;padding:7px 11px;font-size:13px;"
+          />
+          <select id="select-opp-sort" class="select-control" aria-label="机会排序方式" style="width:auto;padding:7px 11px;font-size:13px;">
+            <option value="roi_desc">按综合 ROI 从高到低</option>
+            <option value="diff_asc">按启动门槛从低到高</option>
+            <option value="auto_desc">按自动化率从高到低</option>
+          </select>
+        </div>
+
+        <div class="cards-stack" id="opportunities-list-container"></div>
+      </section>
+
+      <!-- ==================== TAB 4: SETTINGS & PUSH ==================== -->
+      <section id="panel-settings" class="tab-panel" hidden>
+        <div class="settings-grid">
+          <!-- PWA Install Card -->
+          <div class="settings-panel">
+            <h3>安装到手机主屏幕（像原生 App 一样使用）</h3>
+            <p class="settings-desc">本应用支持标准 PWA 离线缓存与独立全屏运行，无需应用商店审核即可一键固定至手机桌面。</p>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
+              <button type="button" class="btn btn-primary" id="btn-install-pwa" hidden>一键安装到桌面</button>
+              <span class="tag tag-emerald" id="pwa-installed-badge" hidden>当前已处于独立 App 模式</span>
+            </div>
+            <div style="font-size:13px;color:var(--ink-secondary);background:var(--bg-elevated);padding:11px 13px;border-radius:var(--radius-md);line-height:1.6;">
+              <div><strong>iPhone / iPad (Safari)：</strong>点击浏览器底部「分享」图标 → 选择「添加到主屏幕」。</div>
+              <div><strong>Android (Chrome / Edge)：</strong>点击右上角菜单「⋮」→ 选择「安装应用 / 添加到主屏幕」。</div>
+            </div>
+          </div>
+
+          <!-- Schedule & High ROI Alert Threshold -->
+          <div class="settings-panel" id="server-settings-form-wrap">
+            <h3>一、定时调度与高 ROI 机会加急提醒</h3>
+            <p class="settings-desc" id="settings-mode-notice">支持常驻服务 APScheduler 定时跑批，也支持通过 GitHub Actions 零成本定时推送。</p>
+
+            <div class="toggle-row">
+              <div>
+                <div style="font-weight:600;font-size:14px;">启用常驻定时自动研报</div>
+                <div style="font-size:12px;color:var(--ink-muted);">按照下方 Cron 表达式定期运行双 Agent 并自动发报告</div>
+              </div>
+              <input type="checkbox" id="cfg-enable-scheduler" checked style="width:18px;height:18px;" />
+            </div>
+
+            <div class="toggle-row" style="margin-bottom:12px;">
+              <div>
+                <div style="font-weight:600;font-size:14px;">高 ROI 新机会单独即时提醒</div>
+                <div style="font-size:12px;color:var(--ink-muted);">发现高于阈值的新变现机会时，额外发送加急提醒卡片（自动去重）</div>
+              </div>
+              <input type="checkbox" id="cfg-enable-high-roi" checked style="width:18px;height:18px;" />
+            </div>
+
+            <div class="form-grid two-col">
+              <div>
+                <label class="field-label" for="cfg-schedule-cron">定时 Cron 表达式（默认每日 08:30）</label>
+                <input type="text" id="cfg-schedule-cron" class="input-control mono" value="30 8 * * *" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-high-roi-threshold">
+                  高 ROI 告警阈值：<span class="mono" id="lbl-roi-threshold">82</span> 分
+                </label>
+                <input type="range" id="cfg-high-roi-threshold" min="65" max="95" step="1" value="82" style="width:100%;margin-top:8px;" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="field-label" for="cfg-public-url">外部看板访问地址（附在邮件与微信推送底部按钮中）</label>
+                <input type="url" id="cfg-public-url" class="input-control" placeholder="https://your-domain.com 或 GitHub Pages 链接" />
+              </div>
+            </div>
+          </div>
+
+          <!-- LLM Provider Configuration -->
+          <div class="settings-panel">
+            <h3>二、双 Agent 大模型驱动配置（可选）</h3>
+            <p class="settings-desc">默认内置实时多源信号研判引擎，开箱即用；填入 API Key 后自动切换为大模型深度推理研判（支持一切 OpenAI 兼容接口）。</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+              <button type="button" class="btn btn-secondary btn-sm llm-preset-btn" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">预设: DeepSeek</button>
+              <button type="button" class="btn btn-secondary btn-sm llm-preset-btn" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">预设: 通义千问</button>
+              <button type="button" class="btn btn-secondary btn-sm llm-preset-btn" data-url="https://api.openai.com/v1" data-model="gpt-4o">预设: OpenAI</button>
+              <button type="button" class="btn btn-secondary btn-sm llm-preset-btn" data-url="https://openrouter.ai/api/v1" data-model="anthropic/claude-3.7-sonnet">预设: OpenRouter</button>
+            </div>
+            <div class="form-grid two-col">
+              <div>
+                <label class="field-label" for="cfg-llm-base-url">API Base URL</label>
+                <input type="url" id="cfg-llm-base-url" class="input-control mono" placeholder="https://api.deepseek.com/v1" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-llm-model">模型名称 (Model)</label>
+                <input type="text" id="cfg-llm-model" class="input-control mono" placeholder="deepseek-chat" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="field-label" for="cfg-llm-api-key">API Key <span id="lbl-llm-key-status" style="color:var(--emerald-700);"></span></label>
+                <input type="password" id="cfg-llm-api-key" class="input-control mono" placeholder="留空保持不变，输入新 Key 覆盖保存" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Email & Chinese IM Webhooks -->
+          <div class="settings-panel">
+            <h3>三、邮件与微信生态多通道推送</h3>
+            <p class="settings-desc">可同时开启结构化 HTML 邮件（SMTP 或 Resend）及企业微信、飞书、钉钉、Server酱、PushPlus 个人微信推送。</p>
+
+            <div class="toggle-row" style="margin-bottom:12px;">
+              <div>
+                <div style="font-weight:600;font-size:14px;">开启 HTML 深度报告邮件推送</div>
+                <div style="font-size:12px;color:var(--ink-muted);">支持 QQ邮箱 / 163 / 企业邮箱 SMTP 或 Resend API</div>
+              </div>
+              <input type="checkbox" id="cfg-email-enabled" style="width:18px;height:18px;" />
+            </div>
+
+            <div class="form-grid two-col" style="margin-bottom:16px;">
+              <div>
+                <label class="field-label" for="cfg-email-to">收件人邮箱（多个用英文逗号分隔）</label>
+                <input type="text" id="cfg-email-to" class="input-control" placeholder="you@example.com" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-email-from">发件人显示邮箱</label>
+                <input type="text" id="cfg-email-from" class="input-control" placeholder="radar@example.com" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-smtp-host">SMTP 服务器</label>
+                <input type="text" id="cfg-smtp-host" class="input-control mono" placeholder="smtp.qq.com" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-smtp-port">SMTP 端口 (SSL 常用 465)</label>
+                <input type="number" id="cfg-smtp-port" class="input-control mono" value="465" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-smtp-user">SMTP 登录账号</label>
+                <input type="text" id="cfg-smtp-user" class="input-control" placeholder="you@qq.com" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-smtp-pass">SMTP 授权码 / 密码 <span id="lbl-smtp-status" style="color:var(--emerald-700);"></span></label>
+                <input type="password" id="cfg-smtp-pass" class="input-control" placeholder="输入邮箱授权码" autocomplete="off" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="field-label" for="cfg-resend-key">或使用 Resend API Key（免配 SMTP，适合海外/GitHub Actions）<span id="lbl-resend-status" style="color:var(--emerald-700);"></span></label>
+                <input type="password" id="cfg-resend-key" class="input-control mono" placeholder="re_xxxxxxxxx" autocomplete="off" />
+              </div>
+            </div>
+
+            <div class="form-grid two-col">
+              <div>
+                <label class="field-label" for="cfg-serverchan-key">Server酱 SendKey（直推个人微信）<span id="lbl-serverchan-status" style="color:var(--emerald-700);"></span></label>
+                <input type="password" id="cfg-serverchan-key" class="input-control mono" placeholder="SCTxxxxxxxx" autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-pushplus-token">PushPlus Token（直推个人微信）<span id="lbl-pushplus-status" style="color:var(--emerald-700);"></span></label>
+                <input type="password" id="cfg-pushplus-token" class="input-control mono" placeholder="PushPlus 令牌" autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-feishu-url">飞书群机器人 Webhook <span id="lbl-feishu-status" style="color:var(--emerald-700);"></span></label>
+                <input type="password" id="cfg-feishu-url" class="input-control mono" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..." autocomplete="off" />
+              </div>
+              <div>
+                <label class="field-label" for="cfg-wecom-url">企业微信群机器人 Webhook <span id="lbl-wecom-status" style="color:var(--emerald-700);"></span></label>
+                <input type="password" id="cfg-wecom-url" class="input-control mono" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." autocomplete="off" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <label class="field-label" for="cfg-dingtalk-url">钉钉群机器人 Webhook <span id="lbl-dingtalk-status" style="color:var(--emerald-700);"></span></label>
+                <input type="password" id="cfg-dingtalk-url" class="input-control mono" placeholder="https://oapi.dingtalk.com/robot/send?access_token=..." autocomplete="off" />
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
+              <button type="button" class="btn btn-primary" id="btn-save-settings">保存全部配置</button>
+              <button type="button" class="btn btn-emerald" id="btn-test-notify">立即发送测试推送</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Mobile Navigation Bar -->
+    <nav class="mobile-bottom-nav" id="mobile-nav" aria-label="底部主导航">
+      <button type="button" class="nav-tab-btn active" data-tab="overview" id="mob-tab-overview">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span>总览</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="insights" id="mob-tab-insights">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>技术分层</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="opportunities" id="mob-tab-opportunities">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>变现机会</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="settings" id="mob-tab-settings">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>推送/设置</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Slide-Up / Right Drawer for Opportunity SOP Details & HTML Email Preview -->
+  <div class="drawer-backdrop" id="drawer-backdrop"></div>
+  <aside class="detail-drawer" id="detail-drawer" aria-label="详情抽屉">
+    <div class="drawer-header">
+      <div style="font-size:15px;font-weight:700;" id="drawer-header-title">变现方案 SOP 详情</div>
+      <button type="button" class="btn btn-secondary btn-sm" id="drawer-close-btn">关闭</button>
+    </div>
+    <div class="drawer-body" id="drawer-body-content"></div>
+  </aside>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="app-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

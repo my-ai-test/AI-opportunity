@@ -1,0 +1,116 @@
+from __future__ import annotations
+
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+import logging
+from typing import Callable, Literal
+import uuid
+
+from backend.agents.monetization_agent import MonetizationResearchAgent
+from backend.agents.tech_insight_agent import TechInsightAgent
+from backend.collectors.multi_source import MultiSourceCollector
+from backend.database import Database
+from backend.llm import LLMClient
+from backend.models import IntelligenceReport
+from backend.notifiers.dispatcher import NotificationDispatcher
+
+logger = logging.getLogger(__name__)
+
+BEIJING_TZ = timezone(timedelta(hours=8))
+
+
+class DualAgentOrchestrator:
+    """Coordinates signal collection, Agent 1 (Tech Insight), Agent 2 (Monetization ROI), persistence, and push."""
+
+    def __init__(self, db: Database) -> None:
+        self.db = db
+
+    async def execute_pipeline(
+        self,
+        *,
+        period_type: Literal["daily", "weekly", "manual"] = "daily",
+        send_notifications: bool = True,
+        export_static: bool = True,
+        run_id: str | None = None,
+        progress_cb: Callable[[str, int, str], None] | None = None,
+    ) -> IntelligenceReport:
+        def _notify_progress(stage: str, pct: int, msg: str) -> None:
+            if run_id:
+                self.db.update_run_job(run_id, stage=stage, progress=pct, message=msg)
+            if progress_cb:
+                progress_cb(stage, pct, msg)
+
+        settings = self.db.get_raw_settings()
+        llm = LLMClient(
+            api_key=settings.get("llm_api_key", ""),
+            base_url=settings.get("llm_base_url", "https://api.deepseek.com/v1"),
+            model=settings.get("llm_model", "deepseek-chat"),
+        )
+        threshold = int(settings.get("high_roi_threshold") or 82)
+
+        _notify_progress("collecting", 15, "正在并发采集 HuggingFace、ArXiv、GitHub、HN 与实时开源悬赏信号...")
+        collector = MultiSourceCollector()
+        signals = await collector.collect_all()
+
+        _notify_progress("agent1_analyzing", 45, f"已捕获 {len(signals)} 条信号，Agent 1 正在进行 L1-L5 五层技术洞察...")
+        agent1 = TechInsightAgent(llm)
+        tech_insights, exec_summary, takeaways, engine_mode = await agent1.analyze(signals)
+
+        _notify_progress("agent2_evaluating", 72, "Agent 2 正在结合新解锁技术评估六大自动变现赛道 ROI 与 48h 闭环...")
+        agent2 = MonetizationResearchAgent(llm)
+        opportunities = await agent2.research(tech_insights, signals, high_roi_threshold=threshold)
+
+        now_bj = datetime.now(BEIJING_TZ)
+        date_label = now_bj.strftime("%Y-%m-%d")
+        time_label = now_bj.strftime("%Y-%m-%d %H:%M (UTC+8)")
+        period_cn = {"daily": "每日洞察简报", "weekly": "每周深度研报", "manual": "即时触发研报"}[period_type]
+        report_id = f"rep_{now_bj.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:4]}"
+
+        source_counts = dict(Counter(s.source_type for s in signals))
+        layer_counts = dict(Counter(i.layer_code for i in tech_insights))
+        high_roi_count = sum(1 for o in opportunities if o.roi_score >= threshold)
+        avg_auto = round(sum(o.automation_rate for o in opportunities) / len(opportunities)) if opportunities else 0
+
+        report = IntelligenceReport(
+            id=report_id,
+            title=f"AI 新技术与自动变现机会雷达 · {period_cn} ({date_label})",
+            period_type=period_type,
+            generated_at=time_label,
+            engine_mode=engine_mode,
+            executive_summary=exec_summary,
+            key_takeaways=takeaways,
+            source_stats=source_counts,
+            layer_counts=layer_counts,
+            high_roi_count=high_roi_count,
+            avg_automation_rate=avg_auto,
+            tech_insights=tech_insights,
+            opportunities=opportunities,
+            raw_signals=signals[:24],
+        )
+
+        if send_notifications:
+            _notify_progress("notifying", 88, "正在检查高 ROI 告警阈值并投递邮件与即时通讯推送...")
+            dispatcher = NotificationDispatcher(settings)
+            already_alerted = self.db.get_alerted_fingerprints()
+            notif_results, newly_alerted = await dispatcher.dispatch_report(report, already_alerted)
+            report.notification_results = notif_results
+            if newly_alerted:
+                self.db.record_alerts(newly_alerted)
+
+        _notify_progress("saving", 95, "正在持久化研报并同步移动端离线数据包...")
+        self.db.save_report(report)
+        if export_static:
+            self.db.export_static_snapshots()
+
+        if run_id:
+            self.db.update_run_job(
+                run_id,
+                status="completed",
+                stage="completed",
+                progress=100,
+                message="双 Agent 研报生成完毕！",
+                report_id=report.id,
+                finished=True,
+            )
+
+        return self.db.get_report(report.id) or report

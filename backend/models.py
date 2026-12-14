@@ -1,0 +1,242 @@
+from __future__ import annotations
+
+from enum import Enum
+from typing import Any, Literal
+from pydantic import BaseModel, Field
+
+
+class TechLayer(str, Enum):
+    L1_INFRA = "L1_INFRA"
+    L2_MODEL = "L2_MODEL"
+    L3_TOOLCHAIN = "L3_TOOLCHAIN"
+    L4_CAPABILITY = "L4_CAPABILITY"
+    L5_SCENARIO = "L5_SCENARIO"
+
+
+TECH_LAYER_META: dict[str, dict[str, str]] = {
+    TechLayer.L1_INFRA.value: {
+        "code": "L1",
+        "name": "算力与底层基建层",
+        "short": "底层算力",
+        "desc": "推理芯片、量化压缩、端侧NPU、低成本算力调度与API成本拐点",
+    },
+    TechLayer.L2_MODEL.value: {
+        "code": "L2",
+        "name": "基座模型与架构层",
+        "short": "基座模型",
+        "desc": "前沿推理模型、原生多模态架构、长记忆机制与高性价比开源小模型",
+    },
+    TechLayer.L3_TOOLCHAIN.value: {
+        "code": "L3",
+        "name": "框架、协议与工具链层",
+        "short": "工程工具链",
+        "desc": "MCP/A2A协议、Browser/Computer-Use沙箱、自动化编排与评测验证框架",
+    },
+    TechLayer.L4_CAPABILITY.value: {
+        "code": "L4",
+        "name": "核心能力原语层",
+        "short": "能力原语",
+        "desc": "高一致性视频合成、端到端编码修复、复杂根因诊断、拟人排版与实时语音",
+    },
+    TechLayer.L5_SCENARIO.value: {
+        "code": "L5",
+        "name": "应用场景与产品形态层",
+        "short": "场景应用",
+        "desc": "AI Native C端新形态、垂直行业无人化交付、跨境营销与超级个体产品",
+    },
+}
+
+
+class OpportunityGrade(str, Enum):
+    S = "S"  # 范式突破：跨过商业可用拐点，立即可抓窗口期
+    A = "A"  # 红利窗口：1-3个月内具备明确效率差与套利空间
+    B = "B"  # 趋势演进：值得技术储备与持续跟踪
+
+
+class MonetizationTrack(str, Enum):
+    VIDEO_GEN = "video_generation"
+    AUTO_DEV = "auto_dev_delivery"
+    PROBLEM_DIAGNOSIS = "problem_diagnosis"
+    QA_REVENUE = "qa_revenue_share"
+    SOCIAL_MATRIX = "social_content_matrix"
+    MICRO_SAAS = "micro_saas_arbitrage"
+
+
+MONETIZATION_TRACK_META: dict[str, dict[str, str]] = {
+    MonetizationTrack.VIDEO_GEN.value: {
+        "name": "AI 视频与内容生成变现",
+        "short": "视频变现",
+        "desc": "AI短剧/漫剧、无脸知识号、跨境带货短视频批量混剪与多语种分发",
+    },
+    MonetizationTrack.AUTO_DEV.value: {
+        "name": "自动承接开发任务并交付",
+        "short": "自动接单开发",
+        "desc": "GitHub开源悬赏单(Bounties)、外包平台标准化脚本/插件/落地页自动开发测试与交付",
+    },
+    MonetizationTrack.PROBLEM_DIAGNOSIS.value: {
+        "name": "问题诊断分析处理与验收",
+        "short": "诊断与验收",
+        "desc": "网站SEO/安全/性能自动巡检修复、日志故障根因排查、电商竞品数据分析工单交付",
+    },
+    MonetizationTrack.QA_REVENUE.value: {
+        "name": "问答平台答题与分红激励",
+        "short": "问答分红",
+        "desc": "知乎好物/盐选赞赏、百度知道合伙人/百家号问答、海外Quora/专业社区高价值回答分润",
+    },
+    MonetizationTrack.SOCIAL_MATRIX.value: {
+        "name": "小红书等社媒图文发帖变现",
+        "short": "小红书/图文矩阵",
+        "desc": "垂直赛道高审美图文卡片自动生成排版，联动虚拟资料自动发货、商单与买手带货佣金",
+    },
+    MonetizationTrack.MICRO_SAAS.value: {
+        "name": "微工具与信息差自动化服务",
+        "short": "微SaaS/信息差",
+        "desc": "轻量化浏览器插件、飞书/Notion自动化模板售卖、垂直行业监控付费订阅",
+    },
+}
+
+
+class SourceSignal(BaseModel):
+    id: str
+    source_type: Literal["huggingface", "arxiv", "github_repo", "hackernews", "github_bounty", "curated"]
+    source_label: str
+    title: str
+    url: str
+    summary: str = ""
+    metrics: str = ""
+    published_at: str = ""
+    tags: list[str] = Field(default_factory=list)
+
+
+class TechInsightItem(BaseModel):
+    id: str
+    layer: TechLayer
+    layer_code: str
+    layer_name: str
+    grade: OpportunityGrade
+    grade_label: str
+    title: str
+    summary: str
+    breakthrough_point: str
+    maturity_score: int = Field(ge=0, le=100, description="商业可用成熟度 0-100")
+    cost_trend: str = Field(description="调用成本或算力门槛变化趋势")
+    window_period: str = Field(description="红利窗口期预估")
+    unlocked_capabilities: list[str] = Field(default_factory=list, description="向 Agent 2 传递的新解锁自动化能力")
+    opportunity_hint: str
+    sources: list[dict[str, str]] = Field(default_factory=list)
+
+
+class WorkflowStep(BaseModel):
+    step: int
+    stage: str
+    action: str
+    automation_mode: Literal["全自动", "AI主导+人工抽检", "人工卡点确认"]
+
+
+class MonetizationOpportunity(BaseModel):
+    id: str
+    fingerprint: str
+    track: MonetizationTrack
+    track_name: str
+    title: str
+    tagline: str
+    target_platforms: list[str]
+    linked_insight_ids: list[str] = Field(default_factory=list)
+    linked_tech_summary: str = ""
+
+    # 核心 ROI 与财务指标
+    roi_score: int = Field(ge=0, le=100, description="综合 ROI 评分 0-100")
+    expected_monthly_revenue: str
+    startup_cost: str
+    payback_period: str
+    gross_margin: str
+
+    # 难度与自动化指标
+    difficulty_score: int = Field(ge=1, le=10, description="落地综合难度 1-10，越低越容易上手")
+    difficulty_level: Literal["低门槛快启动", "中等工程化", "高壁垒深水区"]
+    automation_rate: int = Field(ge=0, le=100, description="全流程自动化占比 %")
+    human_checkpoint: str = Field(description="唯一需要人工介入或审核的环节")
+
+    # 实操 SOP 与 MVP 验证
+    tech_stack_required: list[str] = Field(default_factory=list)
+    workflow_steps: list[WorkflowStep] = Field(default_factory=list)
+    mvp_48h_plan: list[str] = Field(default_factory=list, description="48小时最小闭环跑通行动清单")
+    acceptance_and_settlement: str = Field(description="交付验收标准与回款结算机制")
+    risk_warnings: list[str] = Field(default_factory=list)
+    reference_links: list[dict[str, str]] = Field(default_factory=list)
+
+    # 用户交互状态（收藏与执行跟进）
+    bookmarked: bool = False
+    user_status: Literal["new", "evaluating", "running", "validated", "archived"] = "new"
+    user_note: str = ""
+    is_high_roi_alert: bool = False
+
+
+class IntelligenceReport(BaseModel):
+    id: str
+    title: str
+    period_type: Literal["daily", "weekly", "manual"] = "daily"
+    generated_at: str
+    engine_mode: str
+    executive_summary: str
+    key_takeaways: list[str] = Field(default_factory=list)
+    source_stats: dict[str, int] = Field(default_factory=dict)
+    layer_counts: dict[str, int] = Field(default_factory=dict)
+    high_roi_count: int = 0
+    avg_automation_rate: int = 0
+    tech_insights: list[TechInsightItem] = Field(default_factory=list)
+    opportunities: list[MonetizationOpportunity] = Field(default_factory=list)
+    raw_signals: list[SourceSignal] = Field(default_factory=list)
+    notification_results: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class AppSettings(BaseModel):
+    llm_api_key_masked: str = ""
+    llm_base_url: str = "https://api.deepseek.com/v1"
+    llm_model: str = "deepseek-chat"
+    enable_scheduler: bool = True
+    schedule_cron: str = "30 8 * * *"
+    schedule_timezone: str = "Asia/Shanghai"
+    enable_high_roi_alert: bool = True
+    high_roi_threshold: int = 82
+    email_enabled: bool = False
+    smtp_host: str = "smtp.qq.com"
+    smtp_port: int = 465
+    smtp_username: str = ""
+    smtp_use_ssl: bool = True
+    email_from: str = ""
+    email_to: str = ""
+    has_smtp_password: bool = False
+    has_resend_api_key: bool = False
+    wecom_enabled: bool = False
+    feishu_enabled: bool = False
+    dingtalk_enabled: bool = False
+    serverchan_enabled: bool = False
+    pushplus_enabled: bool = False
+    public_app_url: str = "http://localhost:8000"
+
+
+class SettingsUpdateRequest(BaseModel):
+    llm_api_key: str | None = None
+    llm_base_url: str | None = None
+    llm_model: str | None = None
+    enable_scheduler: bool | None = None
+    schedule_cron: str | None = None
+    schedule_timezone: str | None = None
+    enable_high_roi_alert: bool | None = None
+    high_roi_threshold: int | None = None
+    email_enabled: bool | None = None
+    smtp_host: str | None = None
+    smtp_port: int | None = None
+    smtp_username: str | None = None
+    smtp_password: str | None = None
+    smtp_use_ssl: bool | None = None
+    email_from: str | None = None
+    email_to: str | None = None
+    resend_api_key: str | None = None
+    wecom_webhook_url: str | None = None
+    feishu_webhook_url: str | None = None
+    dingtalk_webhook_url: str | None = None
+    serverchan_sendkey: str | None = None
+    pushplus_token: str | None = None
+    public_app_url: str | None = None

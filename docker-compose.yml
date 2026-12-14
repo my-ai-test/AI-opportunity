@@ -1,0 +1,13 @@
+services:
+  ai-opportunity-radar:
+    build: .
+    container_name: ai-opportunity-radar
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data
+      - ./frontend/data:/app/frontend/data
