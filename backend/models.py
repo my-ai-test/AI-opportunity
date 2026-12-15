@@ -545,4 +545,10 @@ class TailoredLeadPitch(BaseModel):
     generated_mode: Literal["llm", "precision_template"] = "precision_template"
 
 
+class LedgerImportRequest(BaseModel):
+    monthly_target_yuan: float | None = Field(default=None, ge=100.0, le=10000000.0)
+    entries: list[dict[str, Any]] = Field(default_factory=list)
+
+
+
 

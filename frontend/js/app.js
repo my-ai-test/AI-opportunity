@@ -38,6 +38,14 @@ const HEALTH_BADGES = {
   untested_live: { label: "○ 待实盘首单", cls: "tag-neutral" },
 };
 
+const CRM_STATUS_OPTIONS = [
+  { value: "new", label: "待触达" },
+  { value: "contacted", label: "已投递破冰" },
+  { value: "negotiating", label: "沟通议价中" },
+  { value: "won", label: "🎉 已成交入账" },
+  { value: "archived", label: "已忽略/归档" },
+];
+
 function esc(str) {
   const div = document.createElement("div");
   div.textContent = str == null ? "" : String(str);
@@ -846,6 +854,30 @@ function renderStudioLedgerStatusBox(item) {
   `;
 }
 
+async function safeCopyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below for sandboxed / non-HTTPS contexts
+  }
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+  } catch {
+    // ignore
+  }
+  ta.remove();
+  return true;
+}
+
 function renderStudioPackageDetails(pkg) {
   const leadsBox = document.getElementById("studio-leads-container");
   const leadsBadge = document.getElementById("studio-leads-badge");
@@ -857,21 +889,73 @@ function renderStudioPackageDetails(pkg) {
       leadsBox.innerHTML = `<div style="font-size:13px;color:var(--ink-muted);">当前本地缓存暂无直连悬赏单，运行最新洞察跑批后将自动抓取 GitHub Bounties / Ask HN 买方急迫痛点。</div>`;
     } else {
       leadsBox.innerHTML = leads
-        .map(
-          (l) => `
+        .map((l, idx) => {
+          const curStatus = l.crm_status || "new";
+          const optsHtml = CRM_STATUS_OPTIONS.map(
+            (o) => `<option value="${o.value}" ${o.value === curStatus ? "selected" : ""}>${esc(o.label)}</option>`
+          ).join("");
+          const wonTag =
+            curStatus === "won" && Number(l.deal_amount_yuan) > 0
+              ? `<span class="tag tag-cobalt mono">已入账 ${fmtMoney(l.deal_amount_yuan)}</span>`
+              : "";
+          return `
           <div class="lead-item-row">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
               <span class="tag tag-emerald">${esc(l.source_label)}</span>
               ${l.estimated_payout ? `<span class="tag tag-amber mono">预算/悬赏 ${esc(l.estimated_payout)}</span>` : ""}
+              ${wonTag}
               <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">${esc(l.metrics)}</span>
             </div>
             <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="source-link" style="font-size:13.5px;font-weight:700;white-space:normal;">
               ↗ ${esc(l.title)}
             </a>
             ${l.summary ? `<div style="font-size:12.5px;color:var(--ink-secondary);">${esc(l.summary.slice(0, 140))}</div>` : ""}
-          </div>`
-        )
+            <div class="lead-crm-toolbar">
+              <select class="select-control lead-crm-select" data-lead-crm-idx="${idx}" aria-label="线索跟单状态">
+                ${optsHtml}
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" data-lead-pitch-idx="${idx}">
+                ✨ 定制破冰提案
+              </button>
+            </div>
+          </div>`;
+        })
         .join("");
+
+      leadsBox.querySelectorAll("[data-lead-pitch-idx]").forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.leadPitchIdx || 0);
+          if (leads[idx]) openTailoredPitchDrawer(pkg, leads[idx]);
+        };
+      });
+
+      leadsBox.querySelectorAll("[data-lead-crm-idx]").forEach((sel) => {
+        sel.onchange = async () => {
+          const idx = Number(sel.dataset.leadCrmIdx || 0);
+          const lead = leads[idx];
+          if (!lead) return;
+          const prevStatus = lead.crm_status || "new";
+          const nextStatus = sel.value;
+          if (nextStatus === "won") {
+            openLeadWonSettlementDrawer(pkg, lead, sel, prevStatus);
+            return;
+          }
+          try {
+            const res = await api.updateLeadCrmState(lead.id, {
+              crm_status: nextStatus,
+              linked_fingerprint: pkg.fingerprint,
+            });
+            lead.crm_status = nextStatus;
+            if (res.summary) state.ledgerSummary = res.summary;
+            renderStudioSubpanel();
+            const label = CRM_STATUS_OPTIONS.find((o) => o.value === nextStatus)?.label || nextStatus;
+            showToast(`线索状态已更新为「${label}」`);
+          } catch (err) {
+            sel.value = prevStatus;
+            showToast(err.message || "更新线索状态失败");
+          }
+        };
+      });
     }
   }
 
@@ -892,6 +976,134 @@ function renderStudioPackageDetails(pkg) {
   }
 
   renderStudioFileViewer();
+}
+
+async function openTailoredPitchDrawer(pkg, lead) {
+  openDrawer(
+    "✨ 买方线索 1 对 1 定制破冰提案",
+    `<div style="font-size:13px;color:var(--ink-secondary);padding:12px 0;">正在结合《${esc(pkg.opportunity_title)}》前置验证样稿与该买方需求生成高回复率破冰提案...</div>`
+  );
+  try {
+    const pitch = await api.generateLeadPitch({
+      fingerprint: pkg.fingerprint,
+      lead_id: lead.id || "",
+      lead_title: lead.title || "",
+      lead_summary: lead.summary || "",
+      lead_url: lead.url || "",
+      estimated_payout: lead.estimated_payout || "",
+    });
+    const html = `
+      <div style="background:var(--bg-elevated);padding:12px 14px;border-radius:var(--radius-md);margin-bottom:12px;">
+        <div style="font-size:11.5px;font-weight:700;color:var(--emerald-700);margin-bottom:4px;">目标实单线索 · ${esc(lead.source_label || "买方需求")}</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px;">${esc(lead.title)}</div>
+        <div style="font-size:12px;color:var(--ink-secondary);">
+          推荐匹配档位：<strong>${esc(pitch.recommended_tier)}（${esc(pitch.recommended_price)}）</strong>
+          ${lead.estimated_payout ? ` · 买方预算 ${esc(lead.estimated_payout)}` : ""}
+        </div>
+      </div>
+
+      <div class="form-grid" style="gap:10px;">
+        <div>
+          <label class="field-label" for="drawer-pitch-subject">破冰标题 / Issue PR 标题</label>
+          <input type="text" id="drawer-pitch-subject" class="input-control" value="${esc(pitch.subject_line)}" />
+        </div>
+        <div>
+          <label class="field-label" for="drawer-pitch-body">定制破冰正文（含前置样稿零风险核验钩子）</label>
+          <textarea id="drawer-pitch-body" class="textarea-control" rows="8">${esc(pitch.pitch_body)}</textarea>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button type="button" class="btn btn-emerald" id="btn-copy-pitch-and-mark" style="flex:1;min-width:210px;">
+            复制提案并标记为「已投递破冰」
+          </button>
+          <a href="${esc(lead.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="text-decoration:none;">
+            ↗ 打开原帖投递
+          </a>
+        </div>
+      </div>
+    `;
+    openDrawer("✨ 买方线索 1 对 1 定制破冰提案", html);
+    document.getElementById("btn-copy-pitch-and-mark").onclick = async () => {
+      const subj = document.getElementById("drawer-pitch-subject").value.trim();
+      const body = document.getElementById("drawer-pitch-body").value.trim();
+      await safeCopyText(`${subj}\n\n${body}`);
+      if (lead.id && lead.crm_status !== "won" && lead.crm_status !== "negotiating") {
+        await api.updateLeadCrmState(lead.id, {
+          crm_status: "contacted",
+          linked_fingerprint: pkg.fingerprint,
+        });
+      }
+      closeDrawer();
+      await renderStudioSubpanel();
+      showToast("破冰提案已复制，线索已自动推进至「已投递破冰」！");
+    };
+  } catch (err) {
+    openDrawer(
+      "✨ 买方线索 1 对 1 定制破冰提案",
+      `<div class="risk-box">${esc(err.message || "生成定制破冰提案失败")}</div>`
+    );
+  }
+}
+
+function openLeadWonSettlementDrawer(pkg, lead, selectEl, prevStatus) {
+  const defaultAmt = Number(lead.deal_amount_yuan) > 0 ? Number(lead.deal_amount_yuan) : 399;
+  const html = `
+    <div style="font-size:13.5px;color:var(--ink-secondary);line-height:1.6;margin-bottom:12px;">
+      恭喜签单！确认成交金额后，系统将把线索 <strong>${esc(lead.title)}</strong> 标记为「🎉 已成交入账」，并<strong>幂等自动记入实盘营收账本</strong>（防重单号 <code>lead_won_${esc(lead.id)}</code>），实时刷新本月生存目标进度与专案健康度。
+    </div>
+    <div class="form-grid" style="gap:12px;">
+      <div>
+        <label class="field-label" for="drawer-won-deal-amount">实收成交金额 (¥ 人民币)</label>
+        <input type="number" id="drawer-won-deal-amount" class="input-control mono" min="1" step="0.01" value="${defaultAmt}" />
+      </div>
+      <div>
+        <label class="field-label" for="drawer-won-deal-note">成交交付备注 (选填)</label>
+        <input type="text" id="drawer-won-deal-note" class="input-control" value="${esc(lead.follow_up_note || `买单线索「${lead.title.slice(0, 32)}」签单回款`)}" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-emerald" id="drawer-btn-confirm-won" style="flex:1;">
+          确认签单并自动计入实盘账本
+        </button>
+        <button type="button" class="btn btn-secondary" id="drawer-btn-cancel-won">
+          取消
+        </button>
+      </div>
+    </div>
+  `;
+  openDrawer("🎉 买单线索签单结算联动入账", html);
+
+  document.getElementById("drawer-btn-cancel-won").onclick = () => {
+    if (selectEl) selectEl.value = prevStatus;
+    closeDrawer();
+  };
+
+  document.getElementById("drawer-btn-confirm-won").onclick = async () => {
+    const amt = Number(document.getElementById("drawer-won-deal-amount").value || 0);
+    const note = document.getElementById("drawer-won-deal-note").value.trim();
+    if (amt <= 0) {
+      showToast("请输入大于 0 的成交金额");
+      return;
+    }
+    try {
+      const res = await api.updateLeadCrmState(lead.id, {
+        crm_status: "won",
+        linked_fingerprint: pkg.fingerprint,
+        deal_amount_yuan: amt,
+        follow_up_note: note,
+      });
+      if (res.summary) state.ledgerSummary = res.summary;
+      state.marketplace = await api.getMarketplace();
+      closeDrawer();
+      renderAll();
+      showToast(
+        res.deduplicated
+          ? "线索已更新为已成交（该订单此前已入账，幂等跳过重复计费）"
+          : `🎉 签单入账 +${fmtMoney(amt)}！月度生存进度与专案评分已同步刷新`
+      );
+    } catch (err) {
+      if (selectEl) selectEl.value = prevStatus;
+      showToast(err.message || "签单联动入账失败");
+    }
+  };
 }
 
 function renderStudioFileViewer() {
@@ -1015,6 +1227,90 @@ async function handleSubmitLedgerEntry(e) {
     showToast(err.message || "记账失败");
   } finally {
     btn.disabled = false;
+  }
+}
+
+async function handleExportLedgerJson() {
+  try {
+    const payload = await api.exportLedgerJsonPayload();
+    const dateTag = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `ai-radar-ledger-${dateTag}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    showToast(`已导出实盘账本快照 ai-radar-ledger-${dateTag}.json`);
+  } catch (err) {
+    showToast(err.message || "导出账本 JSON 失败");
+  }
+}
+
+async function handleImportLedgerFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  try {
+    const rawText = await file.text();
+    const parsed = JSON.parse(rawText);
+    const res = await api.importLedgerJson(parsed);
+    if (res.summary) state.ledgerSummary = res.summary;
+    state.marketplace = await api.getMarketplace();
+    renderAll();
+    showToast(`已幂等合并 ${res.imported_count || 0} 条新增流水（跳过 ${res.skipped_count || 0} 条重复记录）`);
+  } catch (err) {
+    showToast(err.message || "导入账本 JSON 失败，请检查文件格式");
+  } finally {
+    e.target.value = "";
+  }
+}
+
+async function openCloudLedgerSyncDrawer() {
+  const payload = await api.exportLedgerJsonPayload();
+  const compactJson = JSON.stringify(payload);
+  const selectedFp = state.studioSelectedFp || "<opportunity_fingerprint>";
+  const workflowUrl = "https://github.com/my-ai-test/AI-opportunity/actions/workflows/record_ledger.yml";
+  const html = `
+    <div style="font-size:13.5px;color:var(--ink-secondary);line-height:1.65;margin-bottom:14px;">
+      在 GitHub Pages 零成本静态托管场景下，本机浏览器记录的实盘盈亏可通过以下受权通道<strong>一键回写云端仓库 <code>frontend/data/ledger.json</code></strong>，确保跨手机/电脑同步，且次日凌晨云端 <code>Agent 2</code> 真实读取你的盈利赢家与止损预警专案：
+    </div>
+
+    <div class="detail-section" style="margin-top:0;">
+      <h4>方式一：GitHub Actions 云端一键同步（推荐手机端操作）</h4>
+      <ol style="margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--ink-secondary);line-height:1.65;">
+        <li>点击下方「复制当前完整账本 JSON」；</li>
+        <li>打开仓库 <strong>Record Live Revenue Ledger &amp; Sync Flywheel</strong> 工作流，点击 <strong>Run workflow</strong>；</li>
+        <li>粘贴至 <code>import_ledger_json</code>（或直接填单笔收支字段）运行，30 秒自动回写仓库并重部署看板。</li>
+      </ol>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-emerald btn-sm" id="drawer-btn-copy-ledger-json">
+          复制当前完整账本 JSON
+        </button>
+        <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="text-decoration:none;">
+          ↗ 打开 GitHub 云端记账 Workflow
+        </a>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4>方式二：本地终端 CLI 记账或批量合并提交</h4>
+      <pre class="code-block-pre" style="padding:10px 12px;border-radius:8px;font-size:12px;">python3 -m backend.cli ledger record \\
+  --fingerprint ${esc(selectedFp)} \\
+  --type revenue --amount 399 --channel "小红书/闲鱼商单" \\
+  --ext-id order_001
+
+python3 -m backend.cli ledger import-json --file ai-radar-ledger.json</pre>
+    </div>
+  `;
+  openDrawer("☁ 静态-云端实盘账本同步与飞轮反哺", html);
+  const copyBtn = document.getElementById("drawer-btn-copy-ledger-json");
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      await safeCopyText(compactJson);
+      showToast("完整账本 JSON 已复制，可直接粘贴到 GitHub Actions import_ledger_json！");
+    };
   }
 }
 
@@ -1307,6 +1603,74 @@ function openMarketplaceDrawer(item) {
 }
 
 function buildClientEmailPreviewHtml(rep) {
+  const sum = state.ledgerSummary || {
+    monthly_target_yuan: 15000,
+    month_net_profit_yuan: 0,
+    target_progress_pct: 0,
+    proven_winner_count: 0,
+    stop_loss_warning_count: 0,
+  };
+  const target = Number(sum.monthly_target_yuan || 15000);
+  const net = Number(sum.month_net_profit_yuan || 0);
+  const gap = Math.max(0, +(target - net).toFixed(2));
+  const pct = Number(sum.target_progress_pct || 0);
+
+  const survivalBlock = `
+    <div style="margin:0 0 16px;padding:13px 14px;background:#FFF;border:1px solid #D9E6DF;border-left:4px solid #176B4A;border-radius:10px;">
+      <div style="font-size:12px;font-weight:700;color:#176B4A;margin-bottom:8px;">
+        超级个体月度生存现金流记分牌（目标 ${fmtMoney(target)}）
+      </div>
+      <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;table-layout:fixed;font-size:12.5px;">
+        <tr>
+          <td style="width:50%;padding:5px 6px 5px 0;vertical-align:top;">
+            <div style="color:#6E6B64;">本月实盘净利</div>
+            <div style="font-size:15px;font-weight:800;color:#176B4A;">${fmtMoney(net)} (${pct}%)</div>
+          </td>
+          <td style="width:50%;padding:5px 0 5px 6px;vertical-align:top;">
+            <div style="color:#6E6B64;">距月度生存线差额</div>
+            <div style="font-size:15px;font-weight:800;color:#141413;">${gap > 0 ? fmtMoney(gap) : "已达成 🎉"}</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="width:50%;padding:5px 6px 0 0;vertical-align:top;">
+            <div style="color:#6E6B64;">实盘盈利赢家</div>
+            <div style="font-weight:700;color:#176B4A;">${sum.proven_winner_count || 0} 个扩品专案</div>
+          </td>
+          <td style="width:50%;padding:5px 0 0 6px;vertical-align:top;">
+            <div style="color:#6E6B64;">止损熔断预警</div>
+            <div style="font-weight:700;color:${(sum.stop_loss_warning_count || 0) > 0 ? "#B83227" : "#4A4843"};">${sum.stop_loss_warning_count || 0} 个预警专案</div>
+          </td>
+        </tr>
+      </table>
+    </div>`;
+
+  const payableLeads = (rep.raw_signals || [])
+    .filter(
+      (s) =>
+        s.signal_intent === "payable_lead" ||
+        s.source_type === "github_bounty" ||
+        s.source_type === "hn_demand" ||
+        Boolean(s.estimated_payout)
+    )
+    .slice(0, 5);
+
+  const leadsBlock = payableLeads.length
+    ? `<div style="font-size:15px;font-weight:700;margin:0 0 8px;">⚡ 高确定性买单实单线索速递（开信即抢单）</div>
+       ${payableLeads
+         .map(
+           (l) => `
+         <div style="padding:12px 13px;border:1px solid #F0DFC2;border-radius:10px;margin-bottom:9px;background:#FFFDF8;">
+           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;">
+             <span style="font-size:11.5px;font-weight:700;background:#176B4A;color:#FFF;padding:1px 7px;border-radius:4px;">${esc(l.source_label)}</span>
+             ${l.estimated_payout ? `<span style="font-size:11.5px;font-weight:700;background:#FEF3C7;color:#92400E;padding:1px 7px;border-radius:4px;">预算/悬赏 ${esc(l.estimated_payout)}</span>` : ""}
+           </div>
+           <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" style="font-size:14px;font-weight:700;color:#141413;text-decoration:none;display:block;margin-bottom:3px;">↗ ${esc(l.title)}</a>
+           ${l.summary ? `<div style="font-size:12.5px;color:#4A4843;line-height:1.5;">${esc(l.summary.slice(0, 120))}</div>` : ""}
+         </div>`
+         )
+         .join("")}`
+    : "";
+
   const takeaways = (rep.key_takeaways || [])
     .map((t) => `<li style="margin-bottom:6px;line-height:1.6;">${esc(t)}</li>`)
     .join("");
@@ -1339,12 +1703,14 @@ function buildClientEmailPreviewHtml(rep) {
   return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
   <body style="margin:0;padding:12px;background:#F4F2ED;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#141413;">
     <div style="background:#141413;color:#FFF;padding:18px;border-radius:12px 12px 0 0;">
-      <div style="font-size:11px;letter-spacing:1px;color:#B8B4AA;margin-bottom:4px;">AI OPPORTUNITY RADAR · 邮件推送预览</div>
+      <div style="font-size:11px;letter-spacing:1px;color:#B8B4AA;margin-bottom:4px;">AI OPPORTUNITY RADAR · 实盘经营督办早报预览</div>
       <div style="font-size:18px;font-weight:700;line-height:1.35;">${esc(rep.title)}</div>
       <div style="font-size:12px;color:#D0CCC2;margin-top:6px;">${esc(rep.generated_at)} · ${esc(rep.engine_mode)}</div>
     </div>
     <div style="background:#FAF9F5;padding:16px;border:1px solid #E6E3DC;border-top:none;border-radius:0 0 12px 12px;">
-      <p style="margin:0 0 10px;font-size:13.5px;line-height:1.65;color:#3D3B37;">${esc(rep.executive_summary)}</p>
+      ${survivalBlock}
+      ${leadsBlock}
+      <p style="margin:12px 0 10px;font-size:13.5px;line-height:1.65;color:#3D3B37;">${esc(rep.executive_summary)}</p>
       <ul style="margin:0 0 16px;padding-left:18px;font-size:13px;">${takeaways}</ul>
       <div style="font-size:15px;font-weight:700;margin-bottom:8px;">一、Agent 1 新技术分层重点</div>
       ${insights}
@@ -1709,7 +2075,7 @@ function wireEvents() {
     const files = pkg?.files || [];
     const cur = files[Math.min(state.selectedStudioFileIdx, Math.max(0, files.length - 1))];
     if (!cur) return;
-    await navigator.clipboard.writeText(cur.content || "");
+    await safeCopyText(cur.content || "");
     showToast(`已复制 ${cur.path || cur.relative_path} 内容到剪贴板！`);
   };
   document.getElementById("ledger-entry-type").onchange = (e) => {
@@ -1727,6 +2093,12 @@ function wireEvents() {
     }
   };
   document.getElementById("form-live-ledger").onsubmit = handleSubmitLedgerEntry;
+  document.getElementById("btn-export-ledger-json").onclick = handleExportLedgerJson;
+  document.getElementById("btn-import-ledger-json").onclick = () => {
+    document.getElementById("input-import-ledger-file").click();
+  };
+  document.getElementById("input-import-ledger-file").onchange = handleImportLedgerFile;
+  document.getElementById("btn-cloud-sync-ledger").onclick = openCloudLedgerSyncDrawer;
 
   // Drawer close
   document.getElementById("drawer-close-btn").onclick = closeDrawer;

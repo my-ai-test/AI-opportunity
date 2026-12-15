@@ -203,3 +203,77 @@ class RevenueLedgerService:
             stop_loss_warning_count=stoploss,
             recent_entries=recent,
         )
+
+    def import_ledger_payload(
+        self,
+        entries: list[dict[str, object]],
+        monthly_target_yuan: float | None = None,
+    ) -> tuple[int, int, SurvivalLedgerSummary]:
+        """
+        Idempotently merges external/browser-exported ledger entries into SQLite.
+        Deduplicates by both `entry_id` and non-empty `(fingerprint, external_order_id)`.
+        """
+        if monthly_target_yuan is not None and float(monthly_target_yuan) >= 100.0:
+            self.db.update_settings({"monthly_survival_target_yuan": round(float(monthly_target_yuan), 2)})
+
+        existing_ids = {e.entry_id for e in self.db.list_ledger_entries(fingerprint=None, limit=10000)}
+        imported_count = 0
+        skipped_count = 0
+        affected_fps: set[str] = set()
+
+        for raw in entries:
+            if not isinstance(raw, dict):
+                skipped_count += 1
+                continue
+            fp = str(raw.get("fingerprint") or "").strip()
+            if not fp:
+                skipped_count += 1
+                continue
+            item = self.db.get_marketplace_item(fp)
+            if item is None:
+                skipped_count += 1
+                continue
+
+            raw_entry_id = str(raw.get("entry_id") or "").strip()
+            if raw_entry_id and raw_entry_id in existing_ids:
+                skipped_count += 1
+                continue
+
+            ext_id = str(raw.get("external_order_id") or "").strip()
+            if ext_id and self.db.find_ledger_entry_by_external_id(fp, ext_id) is not None:
+                skipped_count += 1
+                continue
+
+            e_type = str(raw.get("entry_type") or "revenue").strip()
+            if e_type not in {"revenue", "cost", "attempt"}:
+                skipped_count += 1
+                continue
+
+            entry_id = raw_entry_id or f"led_{datetime.now(BEIJING_TZ).strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:6]}"
+            amt = 0.0 if e_type == "attempt" else round(max(0.0, float(raw.get("amount_yuan") or 0.0)), 2)
+            units = max(1, int(raw.get("units") or 1))
+            recorded_at = str(raw.get("recorded_at") or "").strip() or _now_bj_str()
+
+            entry = LedgerEntry(
+                entry_id=entry_id,
+                fingerprint=item.fingerprint,
+                opportunity_title=str(raw.get("opportunity_title") or item.title),
+                track=item.track,
+                entry_type=e_type,  # type: ignore[arg-type]
+                amount_yuan=amt,
+                units=units,
+                channel=str(raw.get("channel") or "static_sync").strip(),
+                external_order_id=ext_id,
+                note=str(raw.get("note") or "").strip(),
+                recorded_at=recorded_at,
+            )
+            self.db.save_ledger_entry(entry)
+            existing_ids.add(entry.entry_id)
+            affected_fps.add(item.fingerprint)
+            imported_count += 1
+
+        for fp in affected_fps:
+            self.recompute_opportunity_realized_metrics(fp)
+
+        return imported_count, skipped_count, self.get_summary()
+

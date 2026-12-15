@@ -25,6 +25,7 @@ from backend.models import (
     LeadCrmUpdateRequest,
     LeadPitchRequest,
     LedgerEntryCreateRequest,
+    LedgerImportRequest,
     MARKET_STAGE_META,
     MONETIZATION_TRACK_META,
     SandboxRunRequest,
@@ -148,7 +149,14 @@ async def preview_report_email(report_id: str) -> HTMLResponse:
     if not report:
         raise HTTPException(status_code=404, detail="未找到指定研报")
     raw_settings = db.get_raw_settings()
-    html_content = render_report_email_html(report, app_url=raw_settings.get("public_app_url", "http://localhost:8000"))
+    ledger_summary = RevenueLedgerService(db).get_summary()
+    payable_leads = ExecutionStudioService(db).list_payable_leads("ALL")[:5]
+    html_content = render_report_email_html(
+        report,
+        app_url=raw_settings.get("public_app_url", "http://localhost:8000"),
+        ledger_summary=ledger_summary,
+        payable_leads=payable_leads,
+    )
     return HTMLResponse(content=html_content)
 
 
@@ -400,6 +408,21 @@ async def update_survival_target(req: SurvivalTargetUpdateRequest) -> dict[str, 
     return summary.model_dump()
 
 
+@app.post("/api/ledger/import")
+async def import_ledger_entries(req: LedgerImportRequest) -> dict[str, Any]:
+    ledger = RevenueLedgerService(db)
+    imported_count, skipped_count, summary = ledger.import_ledger_payload(
+        entries=req.entries,
+        monthly_target_yuan=req.monthly_target_yuan,
+    )
+    db.export_static_snapshots()
+    return {
+        "imported_count": imported_count,
+        "skipped_count": skipped_count,
+        "summary": summary.model_dump(),
+    }
+
+
 # ==============================================================================
 # Pipeline Run Trigger & Settings Endpoints
 # ==============================================================================
@@ -486,7 +509,15 @@ async def send_test_notification() -> dict[str, Any]:
             "message": "尚未配置任何有效推送通道（请先填写邮件 SMTP/Resend 或飞书/企微/钉钉/Server酱/PushPlus 配置并保存）",
         }
 
-    results, _ = await dispatcher.dispatch_report(report, already_alerted_fps=set(), force_test=True)
+    ledger_summary = RevenueLedgerService(db).get_summary()
+    payable_leads = ExecutionStudioService(db).list_payable_leads("ALL")[:5]
+    results, _ = await dispatcher.dispatch_report(
+        report,
+        already_alerted_fps=set(),
+        force_test=True,
+        ledger_summary=ledger_summary,
+        payable_leads=payable_leads,
+    )
     any_sent = any(r["status"] == "sent" for r in results)
     return {
         "ok": any_sent,

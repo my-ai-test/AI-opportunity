@@ -154,3 +154,10 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 - **错误码**：`404 Not Found`（目标 `fingerprint` 不存在）
 - **响应 `200 OK`**：`TailoredLeadPitch` JSON 对象
 
+## 6. 静态-云端账本批量幂等同步与实盘经营早报契约（FD-008）
+
+### 6.1 `POST /api/ledger/import`
+- **功能**：批量幂等导入合并前端导出的 `ledger.json` 流水数组与可选 `monthly_target_yuan`，按 `entry_id` 与 `(fingerprint, external_order_id)` 双重防重，自动重算关联机会健康度并刷新静态快照。
+- **响应 `200 OK`**：`{ "imported_count": int, "skipped_count": int, "summary": SurvivalLedgerSummary }`
+
+

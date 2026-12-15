@@ -57,6 +57,8 @@ class NotificationDispatcher:
         report: IntelligenceReport,
         already_alerted_fps: set[str],
         force_test: bool = False,
+        ledger_summary: Any | None = None,
+        payable_leads: list[Any] | None = None,
     ) -> tuple[list[dict[str, Any]], list[MonetizationOpportunity]]:
         """
         Sends periodic digest AND (if enabled) urgent High-ROI alert for newly discovered top plays.
@@ -84,8 +86,18 @@ class NotificationDispatcher:
             return results, []
 
         subject = f"【AI机会雷达】{report.title}（高ROI机会 {report.high_roi_count} 个）"
-        html_body = render_report_email_html(report, self.app_url)
-        md_body = render_markdown_digest(report, self.app_url)
+        html_body = render_report_email_html(
+            report,
+            self.app_url,
+            ledger_summary=ledger_summary,
+            payable_leads=payable_leads,
+        )
+        md_body = render_markdown_digest(
+            report,
+            self.app_url,
+            ledger_summary=ledger_summary,
+            payable_leads=payable_leads,
+        )
 
         digest_results = await self._broadcast(subject=subject, html_body=html_body, md_body=md_body, kind="digest")
         results.extend(digest_results)

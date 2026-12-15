@@ -1,0 +1,131 @@
+name: Record Live Revenue & Sync Ledger to Cloud Flywheel
+
+on:
+  workflow_dispatch:
+    inputs:
+      fingerprint:
+        description: "专案指纹 (如 opp_0f180db43a15，仅导入完整 JSON 或修改月度目标时可留空)"
+        required: false
+        default: ""
+        type: string
+      entry_type:
+        description: "记账类型 (revenue 实收回款 / cost 算力渠道成本 / attempt 出单尝试)"
+        required: false
+        default: "revenue"
+        type: choice
+        options:
+          - revenue
+          - cost
+          - attempt
+      amount_yuan:
+        description: "金额 (人民币 ¥，如 299)"
+        required: false
+        default: "0"
+        type: string
+      units:
+        description: "成交单数或尝试次数"
+        required: false
+        default: "1"
+        type: string
+      channel:
+        description: "回款或消耗渠道 (如 闲鱼 / 小红书 / Algora / DeepSeek API)"
+        required: false
+        default: "闲鱼/小红书商单"
+        type: string
+      external_order_id:
+        description: "外部订单号 (可选，幂等防重)"
+        required: false
+        default: ""
+        type: string
+      note:
+        description: "实盘备注 (可选)"
+        required: false
+        default: ""
+        type: string
+      monthly_target_yuan:
+        description: "更新月度生存净利目标 (可选，如 15000，留空保持不变)"
+        required: false
+        default: ""
+        type: string
+      import_ledger_json:
+        description: "批量合并前端导出的 ledger.json 内容 (可选，粘贴 JSON 即可跨端同步全部本地账单)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "ai-opportunity-radar"
+  cancel-in-progress: false
+
+jobs:
+  sync-live-ledger:
+    runs-on: ubuntu-latest
+    env:
+      MONTHLY_SURVIVAL_TARGET_YUAN: ${{ vars.MONTHLY_SURVIVAL_TARGET_YUAN || '15000' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Apply Live Ledger Changes & Rebuild Static Flywheel Snapshots
+        env:
+          IN_FP: ${{ github.event.inputs.fingerprint }}
+          IN_TYPE: ${{ github.event.inputs.entry_type }}
+          IN_AMOUNT: ${{ github.event.inputs.amount_yuan }}
+          IN_UNITS: ${{ github.event.inputs.units }}
+          IN_CHANNEL: ${{ github.event.inputs.channel }}
+          IN_EXT_ID: ${{ github.event.inputs.external_order_id }}
+          IN_NOTE: ${{ github.event.inputs.note }}
+          IN_TARGET: ${{ github.event.inputs.monthly_target_yuan }}
+          IN_JSON: ${{ github.event.inputs.import_ledger_json }}
+        run: |
+          if [ -n "$IN_TARGET" ]; then
+            python3 -m backend.cli ledger target --amount "$IN_TARGET"
+          fi
+          if [ -n "$IN_JSON" ]; then
+            python3 -m backend.cli ledger import-json --json-str "$IN_JSON"
+          fi
+          if [ -n "$IN_FP" ]; then
+            python3 -m backend.cli ledger record \
+              --fingerprint "$IN_FP" \
+              --type "$IN_TYPE" \
+              --amount "${IN_AMOUNT:-0}" \
+              --units "${IN_UNITS:-1}" \
+              --channel "${IN_CHANNEL:-manual}" \
+              --ext-id "$IN_EXT_ID" \
+              --note "$IN_NOTE"
+          fi
+
+      - name: Commit updated ledger & marketplace snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/data/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(ledger): sync live revenue ledger & flywheel metrics ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload PWA Frontend Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "./frontend"
+
+      - name: Deploy Updated Ledger to GitHub Pages
+        uses: actions/deploy-pages@v4

@@ -456,6 +456,19 @@
                 </button>
               </form>
 
+              <div class="ledger-sync-grid" id="ledger-sync-toolbar">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-ledger-json">
+                  ⬇ 导出账本 JSON
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-import-ledger-json">
+                  ⬆ 导入合并账本
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm ledger-sync-wide" id="btn-cloud-sync-ledger">
+                  ☁ 同步至 GitHub 云端飞轮 (反哺次日 Agent 2)
+                </button>
+                <input type="file" id="input-import-ledger-file" accept=".json,application/json" hidden />
+              </div>
+
               <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-hairline);">
                 <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">近期实盘流水明细</div>
                 <div id="studio-recent-ledger-list" style="font-size:12.5px;color:var(--ink-secondary);"></div>

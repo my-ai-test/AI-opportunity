@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-008",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-008-cloud-ledger-sync-and-ops-digest/spec.md",
+      "acs": [
+        "AC-FD008-001",
+        "AC-FD008-002",
+        "AC-FD008-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/ledger/service.py",
+    "backend/cli.py",
+    "backend/notifiers/email_renderer.py",
+    "backend/notifiers/dispatcher.py",
+    "backend/agents/orchestrator.py",
+    "backend/main.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-008-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_cloud_ledger_sync_and_ops_digest.py",
+      "acs": [
+        "AC-FD008-001",
+        "AC-FD008-002",
+        "AC-FD008-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-008-cloud-ledger-sync-and-ops-digest/spec.md": "d105eba240a280c4dff19f37fafd8963f29a6aeb1040a42acdeceed6bfba2685",
+      "SDD/02-plans/FD-008-test-design.md": "dde954de0ca64ca88ad94cb1ea319e061bf5115024545664828bd589510f778c"
+    },
+    "digest": "a8444ba3d67f8dcfa0b8ac2de1adedb306274ff36dda47c6d1435958187cc32d",
+    "generation": "10346482-9a5e-4d6d-86ad-017de4e0fe9d",
+    "at": "2026-12-15T15:05:56.088Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "b75993d92e03e62a716b850807247e4508b3ce313b4e15ac2b6d8792b6de1a27",
+    "at": "2026-12-15T15:24:44.013Z"
+  }
+}

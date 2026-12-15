@@ -1,19 +1,99 @@
 from __future__ import annotations
 
 import html
-from backend.models import IntelligenceReport, MonetizationOpportunity
+from backend.models import (
+    IntelligenceReport,
+    MonetizationOpportunity,
+    SourceSignal,
+    SurvivalLedgerSummary,
+)
 
 
 def _esc(text: str) -> str:
     return html.escape(str(text or ""))
 
 
-def render_report_email_html(report: IntelligenceReport, app_url: str = "http://localhost:8000") -> str:
-    """Renders a mobile-friendly editorial HTML email for periodic dual-agent reports."""
+def _resolve_leads(
+    report: IntelligenceReport, payable_leads: list[SourceSignal] | None
+) -> list[SourceSignal]:
+    if payable_leads is not None:
+        return list(payable_leads)[:5]
+    return [s for s in (report.raw_signals or []) if s.signal_intent == "payable_lead"][:5]
+
+
+def render_report_email_html(
+    report: IntelligenceReport,
+    app_url: str = "http://localhost:8000",
+    ledger_summary: SurvivalLedgerSummary | None = None,
+    payable_leads: list[SourceSignal] | None = None,
+) -> str:
+    """Renders a mobile-friendly editorial HTML email with survival cashflow scoreboard & payable buyer leads."""
     takeaways_html = "".join(
         f'<li style="margin-bottom:8px;color:#2c2b28;line-height:1.6;">{_esc(item)}</li>'
         for item in report.key_takeaways
     )
+
+    survival_html = ""
+    if ledger_summary is not None:
+        gap_yuan = round(max(0.0, ledger_summary.monthly_target_yuan - ledger_summary.month_net_profit_yuan), 2)
+        survival_html = f"""
+      <div style="background:#161615;color:#F7F6F2;padding:16px;border-radius:10px;margin-bottom:18px;">
+        <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#B8B4AA;margin-bottom:6px;">
+          SUPER-INDIVIDUAL SURVIVAL SCOREBOARD · 月度实盘生存现金流记分牌
+        </div>
+        <div style="font-size:16px;font-weight:700;margin-bottom:10px;line-height:1.4;">
+          本月实盘净利 <span style="color:#4ADE80;">¥{ledger_summary.month_net_profit_yuan:,.2f}</span>
+          / 目标 ¥{ledger_summary.monthly_target_yuan:,.0f}（达成率 {ledger_summary.target_progress_pct:.1f}%）
+        </div>
+        <table style="width:100%;border-collapse:collapse;font-size:12.5px;background:#222220;border-radius:8px;table-layout:fixed;">
+          <tr>
+            <td style="width:50%;padding:8px 10px;border-bottom:1px solid #33322E;border-right:1px solid #33322E;word-break:break-word;">
+              <div style="color:#B8B4AA;font-size:11px;">距离月度生存线差额</div>
+              <div style="font-weight:700;color:#FFFFFF;">¥{gap_yuan:,.2f}</div>
+            </td>
+            <td style="width:50%;padding:8px 10px;border-bottom:1px solid #33322E;word-break:break-word;">
+              <div style="color:#B8B4AA;font-size:11px;">本月实收 / 算力成本</div>
+              <div style="font-weight:700;color:#FFFFFF;">¥{ledger_summary.month_revenue_yuan:,.2f} / ¥{ledger_summary.month_cost_yuan:,.2f}</div>
+            </td>
+          </tr>
+          <tr>
+            <td style="width:50%;padding:8px 10px;border-right:1px solid #33322E;word-break:break-word;">
+              <div style="color:#B8B4AA;font-size:11px;">实盘盈利赢家（优先扩品）</div>
+              <div style="font-weight:700;color:#4ADE80;">{ledger_summary.proven_winner_count} 个专案</div>
+            </td>
+            <td style="width:50%;padding:8px 10px;word-break:break-word;">
+              <div style="color:#B8B4AA;font-size:11px;">止损熔断预警（果断避坑）</div>
+              <div style="font-weight:700;color:#FBBF24;">{ledger_summary.stop_loss_warning_count} 个专案</div>
+            </td>
+          </tr>
+        </table>
+      </div>"""
+
+    leads = _resolve_leads(report, payable_leads)
+    leads_section_html = ""
+    if leads:
+        lead_items_html = ""
+        for ld in leads:
+            payout_tag = ld.estimated_payout or "实单需求"
+            lead_items_html += f"""
+            <div style="padding:11px 12px;border-bottom:1px solid #ECE9E1;">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;">
+                <span style="font-size:11.5px;font-weight:700;background:#EAF5F0;color:#156646;padding:2px 7px;border-radius:4px;">
+                  {_esc(ld.source_label)}
+                </span>
+                <span style="font-size:11.5px;font-weight:700;background:#FDF1E7;color:#B45516;padding:2px 7px;border-radius:4px;">
+                  {_esc(payout_tag)}
+                </span>
+              </div>
+              <a href="{_esc(ld.url)}" style="font-size:14px;font-weight:700;color:#1D4D8B;text-decoration:none;line-height:1.45;display:block;">
+                ↗ {_esc(ld.title)}
+              </a>
+            </div>"""
+        leads_section_html = f"""
+      <h2 style="font-size:18px;color:#141413;margin:0 0 10px 0;">今日高确定性买单实单线索速递（开信即抢单）</h2>
+      <div style="background:#FFFFFF;border:1px solid #E6E3DC;border-radius:10px;margin-bottom:22px;overflow:hidden;">
+        {lead_items_html}
+      </div>"""
 
     insights_html = ""
     for ins in report.tech_insights:
@@ -93,7 +173,7 @@ def render_report_email_html(report: IntelligenceReport, app_url: str = "http://
   <div style="max-width:680px;margin:0 auto;padding:24px 14px;">
     <div style="background:#141413;color:#F7F6F2;padding:24px;border-radius:14px 14px 0 0;">
       <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#B8B4AA;margin-bottom:6px;">
-        AI OPPORTUNITY RADAR · 双 AGENT 定期研报
+        AI OPPORTUNITY RADAR · 超级个体实盘变现与洞察早报
       </div>
       <h1 style="margin:0 0 10px 0;font-size:22px;line-height:1.35;color:#FFFFFF;">{_esc(report.title)}</h1>
       <div style="font-size:13px;color:#D0CCC2;">
@@ -102,11 +182,14 @@ def render_report_email_html(report: IntelligenceReport, app_url: str = "http://
     </div>
 
     <div style="background:#FAF9F5;padding:22px;border:1px solid #E6E3DC;border-top:none;border-radius:0 0 14px 14px;">
+      {survival_html}
       <div style="background:#FFFFFF;padding:16px;border-radius:10px;border:1px solid #E6E3DC;margin-bottom:22px;">
         <div style="font-size:14px;font-weight:700;color:#141413;margin-bottom:8px;">本期全景摘要</div>
         <p style="margin:0 0 12px 0;font-size:14px;color:#3D3B37;line-height:1.65;">{_esc(report.executive_summary)}</p>
         <ul style="margin:0;padding-left:18px;font-size:14px;">{takeaways_html}</ul>
       </div>
+
+      {leads_section_html}
 
       <h2 style="font-size:18px;color:#141413;margin:0 0 12px 0;">一、Agent 1：AI 新技术五层架构洞察（L1 - L5）</h2>
       {insights_html}
@@ -116,7 +199,7 @@ def render_report_email_html(report: IntelligenceReport, app_url: str = "http://
 
       <div style="text-align:center;margin-top:26px;padding-top:18px;border-top:1px solid #E6E3DC;">
         <a href="{_esc(app_url)}" style="display:inline-block;background:#141413;color:#FFFFFF;text-decoration:none;padding:12px 26px;border-radius:8px;font-size:14px;font-weight:600;">
-          在手机端打开交互看板查看完整 SOP
+          打开交互看板下载 .zip 投产包 & 实盘记账
         </a>
       </div>
     </div>
@@ -166,16 +249,42 @@ def render_high_roi_alert_html(
 </html>"""
 
 
-def render_markdown_digest(report: IntelligenceReport, app_url: str = "http://localhost:8000") -> str:
+def render_markdown_digest(
+    report: IntelligenceReport,
+    app_url: str = "http://localhost:8000",
+    ledger_summary: SurvivalLedgerSummary | None = None,
+    payable_leads: list[SourceSignal] | None = None,
+) -> str:
     """Renders compact Markdown for WeCom, Feishu, DingTalk, ServerChan, and PushPlus."""
     lines = [
         f"## {report.title}",
         f"> 生成时间：{report.generated_at} ｜ 高ROI机会：**{report.high_roi_count}** 个",
         "",
-        f"**核心研判**：{report.executive_summary}",
-        "",
-        "### 一、Agent 1 新技术分层重点（S/A级）",
     ]
+
+    if ledger_summary is not None:
+        gap_yuan = round(max(0.0, ledger_summary.monthly_target_yuan - ledger_summary.month_net_profit_yuan), 2)
+        lines.extend(
+            [
+                "### 💰 月度实盘生存现金流记分牌",
+                f"- **本月实盘净利**：`¥{ledger_summary.month_net_profit_yuan:,.2f}` / 目标 `¥{ledger_summary.monthly_target_yuan:,.0f}`（达成率 `{ledger_summary.target_progress_pct:.1f}%` · 差额 `¥{gap_yuan:,.2f}`）",
+                f"- **飞轮状态**：实盘盈利赢家 `{ledger_summary.proven_winner_count}` 个 ｜ 止损熔断预警 `{ledger_summary.stop_loss_warning_count}` 个",
+                "",
+            ]
+        )
+
+    lines.append(f"**核心研判**：{report.executive_summary}")
+    lines.append("")
+
+    leads = _resolve_leads(report, payable_leads)
+    if leads:
+        lines.append("### 🎯 今日高确定性买单实单线索速递")
+        for ld in leads:
+            payout_tag = ld.estimated_payout or "实单需求"
+            lines.append(f"- **[{payout_tag}]** [{ld.title}]({ld.url})（{ld.source_label}）")
+        lines.append("")
+
+    lines.append("### 一、Agent 1 新技术分层重点（S/A级）")
     for ins in report.tech_insights[:5]:
         lines.append(f"- **[{ins.layer_code}·{ins.grade.value}级] {ins.title}**：{ins.breakthrough_point}")
 
@@ -188,7 +297,7 @@ def render_markdown_digest(report: IntelligenceReport, app_url: str = "http://lo
         )
 
     lines.append("")
-    lines.append(f"[点击在手机端打开完整交互看板]({app_url})")
+    lines.append(f"[点击在手机端打开交互看板下载投产包 & 记账]({app_url})")
     return "\n".join(lines)
 
 

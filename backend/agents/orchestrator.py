@@ -147,10 +147,19 @@ class DualAgentOrchestrator:
         )
 
         if send_notifications:
-            _notify_progress("notifying", 90, "正在检查高 ROI 告警阈值并投递邮件与即时通讯推送...")
+            from backend.ledger.service import RevenueLedgerService
+
+            _notify_progress("notifying", 90, "正在合成实盘生存记分牌与买单线索速递并投递推送...")
             dispatcher = NotificationDispatcher(settings)
             already_alerted = self.db.get_alerted_fingerprints()
-            notif_results, newly_alerted = await dispatcher.dispatch_report(report, already_alerted)
+            ledger_summary = RevenueLedgerService(self.db).get_summary()
+            payable_leads = [s for s in signals if s.signal_intent == "payable_lead"][:5]
+            notif_results, newly_alerted = await dispatcher.dispatch_report(
+                report,
+                already_alerted,
+                ledger_summary=ledger_summary,
+                payable_leads=payable_leads,
+            )
             report.notification_results = notif_results
             if newly_alerted:
                 self.db.record_alerts(newly_alerted)
