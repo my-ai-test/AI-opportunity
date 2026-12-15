@@ -32,6 +32,7 @@ def load_repo_defaults() -> dict[str, Any]:
         "smtp_port": 465,
         "smtp_use_ssl": True,
         "public_app_url": "http://localhost:8000",
+        "monthly_survival_target_yuan": 15000.0,
     }
     if DEFAULT_CONFIG_PATH.exists():
         try:
@@ -63,6 +64,16 @@ def _env_int(key: str, default: int) -> int:
         return default
     try:
         return int(val.strip())
+    except ValueError:
+        return default
+
+
+def _env_float(key: str, default: float) -> float:
+    val = os.getenv(key)
+    if val is None or not val.strip():
+        return default
+    try:
+        return float(val.strip())
     except ValueError:
         return default
 
@@ -118,7 +129,7 @@ def mask_email_address(email: str) -> str:
 def format_masked_recipients(recipients: list[str]) -> str:
     if not recipients:
         return "0 个收件邮箱"
-    masked = ", ".join(mask_email_address(addr) for addr in recipients)
+    masked = ", ".join(mask_email_address(addr) for r_idx, addr in enumerate(recipients))
     return f"{masked}（共 {len(recipients)} 个收件邮箱）"
 
 
@@ -152,6 +163,11 @@ def get_default_raw_settings() -> dict[str, Any]:
         "serverchan_sendkey": _env_str("SERVERCHAN_SENDKEY", ""),
         "pushplus_token": _env_str("PUSHPLUS_TOKEN", ""),
         "public_app_url": _env_str("PUBLIC_APP_URL", str(repo_defaults["public_app_url"])),
+        "monthly_survival_target_yuan": _env_float(
+            "MONTHLY_SURVIVAL_TARGET_YUAN",
+            float(repo_defaults.get("monthly_survival_target_yuan", 15000.0)),
+        ),
+        "ledger_webhook_secret": _env_str("LEDGER_WEBHOOK_SECRET", ""),
     }
 
 

@@ -392,6 +392,12 @@ class MarketplaceOpportunity(BaseModel):
     canonical_key: str = ""
     merged_titles: list[str] = Field(default_factory=list)
     sandbox_params_hint: dict[str, Any] = Field(default_factory=dict)
+    realized_revenue_yuan: float = 0.0
+    realized_cost_yuan: float = 0.0
+    realized_net_profit_yuan: float = 0.0
+    realized_order_count: int = 0
+    realized_attempt_count: int = 0
+    realized_health_status: Literal["untested_live", "in_trial", "proven_winner", "stop_loss_warning"] = "untested_live"
 
 
 class SandboxRunRequest(BaseModel):
@@ -436,5 +442,59 @@ class StudioPackage(BaseModel):
     cold_outreach_script: str
     matched_leads: list[SourceSignal] = Field(default_factory=list)
     files: list[StudioArtifactFile] = Field(default_factory=list)
+
+
+# ==============================================================================
+# FD-006: Live Revenue & Cost Ledger, Idempotent Webhook & Survival Flywheel
+# ==============================================================================
+
+LedgerEntryType = Literal["revenue", "cost", "attempt"]
+RealizedHealthStatus = Literal["untested_live", "in_trial", "proven_winner", "stop_loss_warning"]
+
+
+class LedgerEntry(BaseModel):
+    entry_id: str
+    fingerprint: str
+    opportunity_title: str = ""
+    track: MonetizationTrack
+    entry_type: LedgerEntryType
+    amount_yuan: float = Field(default=0.0, ge=0.0)
+    units: int = Field(default=1, ge=1)
+    channel: str = "manual"
+    external_order_id: str = ""
+    note: str = ""
+    recorded_at: str
+
+
+class LedgerEntryCreateRequest(BaseModel):
+    fingerprint: str
+    entry_type: LedgerEntryType
+    amount_yuan: float = Field(default=0.0, ge=0.0)
+    units: int = Field(default=1, ge=1)
+    channel: str = "manual"
+    external_order_id: str = ""
+    note: str = ""
+
+
+class SurvivalTargetUpdateRequest(BaseModel):
+    monthly_target_yuan: float = Field(ge=100.0, le=10000000.0)
+
+
+class SurvivalLedgerSummary(BaseModel):
+    monthly_target_yuan: float = 15000.0
+    current_month: str
+    month_revenue_yuan: float = 0.0
+    month_cost_yuan: float = 0.0
+    month_net_profit_yuan: float = 0.0
+    target_progress_pct: float = 0.0
+    total_revenue_yuan: float = 0.0
+    total_cost_yuan: float = 0.0
+    total_net_profit_yuan: float = 0.0
+    total_orders: int = 0
+    total_attempts: int = 0
+    proven_winner_count: int = 0
+    stop_loss_warning_count: int = 0
+    recent_entries: list[LedgerEntry] = Field(default_factory=list)
+
 
 

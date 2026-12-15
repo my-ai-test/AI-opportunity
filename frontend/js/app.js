@@ -4,9 +4,11 @@ const api = new RadarApiClient();
 
 const state = {
   activeTab: "overview",
+  workbenchMode: "sandbox",
   report: null,
   reportsList: [],
   marketplace: { funnel_counts: {}, tier_counts: {}, items: [] },
+  ledgerSummary: null,
   sandboxPresets: {},
   selectedLayer: "ALL",
   selectedGrade: "ALL",
@@ -15,6 +17,9 @@ const state = {
   selectedTrack: "ALL",
   oppSearch: "",
   sandboxSelectedFp: "",
+  studioSelectedFp: "",
+  currentStudioPkg: null,
+  selectedStudioFileIdx: 0,
   deferredInstallPrompt: null,
 };
 
@@ -26,10 +31,22 @@ const STAGE_BADGES = {
   FALSIFIED: { label: "已证伪淘汰", cls: "tag-crimson" },
 };
 
+const HEALTH_BADGES = {
+  proven_winner: { label: "🚀 实盘盈利赢家", cls: "tag-emerald" },
+  stop_loss_warning: { label: "⚠ 止损熔断预警", cls: "tag-crimson" },
+  in_trial: { label: "🧪 实盘试跑中", cls: "tag-cobalt" },
+  untested_live: { label: "○ 待实盘首单", cls: "tag-neutral" },
+};
+
 function esc(str) {
   const div = document.createElement("div");
   div.textContent = str == null ? "" : String(str);
   return div.innerHTML;
+}
+
+function fmtMoney(n) {
+  const num = Number(n || 0);
+  return `¥${num.toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 let toastTimer = null;
@@ -56,21 +73,113 @@ function switchTab(tabName) {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
   if (tabName === "sandbox") {
-    renderSandboxTab();
+    switchWorkbenchMode(state.workbenchMode);
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function switchWorkbenchMode(mode) {
+  state.workbenchMode = mode === "studio" ? "studio" : "sandbox";
+  const sbBtn = document.getElementById("btn-mode-sandbox");
+  const stBtn = document.getElementById("btn-mode-studio");
+  const sbPanel = document.getElementById("subpanel-sandbox-probe");
+  const stPanel = document.getElementById("subpanel-execution-studio");
+  if (sbBtn) sbBtn.classList.toggle("active", state.workbenchMode === "sandbox");
+  if (stBtn) stBtn.classList.toggle("active", state.workbenchMode === "studio");
+  if (sbPanel) sbPanel.hidden = state.workbenchMode !== "sandbox";
+  if (stPanel) stPanel.hidden = state.workbenchMode !== "studio";
+
+  if (state.workbenchMode === "studio") {
+    renderStudioSubpanel();
+  } else {
+    renderSandboxTab();
+  }
+}
+
 function jumpToSandboxWithOpp(fingerprint) {
   state.sandboxSelectedFp = fingerprint;
+  state.workbenchMode = "sandbox";
+  switchTab("sandbox");
+}
+
+function jumpToStudioWithOpp(fingerprint = "") {
+  if (fingerprint) state.studioSelectedFp = fingerprint;
+  state.workbenchMode = "studio";
   switchTab("sandbox");
 }
 
 /* ==========================================================================
-   Rendering: Overview, Agent 1 Insights, Opportunity Marketplace
+   Rendering: Survival Strip, Overview, Agent 1 Insights, Marketplace
    ========================================================================== */
 
+function renderSurvivalStrip() {
+  const sum = state.ledgerSummary || {
+    monthly_target_yuan: 15000,
+    month_revenue_yuan: 0,
+    month_cost_yuan: 0,
+    month_net_profit_yuan: 0,
+    target_progress_pct: 0,
+    total_net_profit_yuan: 0,
+    total_orders: 0,
+    proven_winner_count: 0,
+    stop_loss_warning_count: 0,
+  };
+  const pct = Math.max(0, Number(sum.target_progress_pct || 0));
+  const clampedBar = Math.min(100, pct);
+
+  const monthNetEl = document.getElementById("surv-month-net");
+  if (!monthNetEl) return;
+  monthNetEl.textContent = fmtMoney(sum.month_net_profit_yuan);
+  monthNetEl.style.color = sum.month_net_profit_yuan < 0 ? "#FCA5A5" : "#4ADE80";
+  document.getElementById("surv-target-val").textContent = `¥${Number(sum.monthly_target_yuan || 15000).toLocaleString("zh-CN")}`;
+  document.getElementById("surv-progress-pct").textContent = `${pct.toFixed(1)}%`;
+  document.getElementById("surv-progress-bar").style.width = `${clampedBar}%`;
+  document.getElementById("surv-month-rev-cost").textContent = `${fmtMoney(sum.month_revenue_yuan)} / ${fmtMoney(sum.month_cost_yuan)}`;
+  document.getElementById("surv-total-net-orders").textContent = `${fmtMoney(sum.total_net_profit_yuan)} (${sum.total_orders || 0} 单)`;
+  document.getElementById("surv-winners-count").textContent = `${sum.proven_winner_count || 0} 个专案`;
+  document.getElementById("surv-stoploss-count").textContent = `${sum.stop_loss_warning_count || 0} 个专案`;
+}
+
+function openSurvivalTargetDrawer() {
+  const currentTarget = state.ledgerSummary?.monthly_target_yuan || 15000;
+  openDrawer(
+    "设定超级个体月度生存净利目标",
+    `<div class="form-grid" style="gap:14px;">
+      <div style="font-size:13.5px;color:var(--ink-secondary);line-height:1.65;">
+        独立超级 AI 专家以<strong>扣除算力与渠道成本后的真实到手月度净利润</strong>作为生存与扩张基准线（例如 ¥15,000 保底生存、¥35,000 舒适独立、¥80,000 规模化复利）。
+      </div>
+      <div>
+        <label class="field-label" for="drawer-input-survival-target">月度实盘净利目标 (¥ 人民币)</label>
+        <input type="number" id="drawer-input-survival-target" class="input-control mono" min="100" step="500" value="${esc(currentTarget)}" />
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm surv-preset-btn" data-val="15000">¥15,000 独立生存线</button>
+        <button type="button" class="btn btn-secondary btn-sm surv-preset-btn" data-val="30000">¥30,000 稳健增长线</button>
+        <button type="button" class="btn btn-secondary btn-sm surv-preset-btn" data-val="60000">¥60,000 超级复利线</button>
+      </div>
+      <button type="button" class="btn btn-primary" id="drawer-btn-save-survival-target">保存月度生存目标</button>
+    </div>`
+  );
+  document.querySelectorAll(".surv-preset-btn").forEach((b) => {
+    b.onclick = () => {
+      document.getElementById("drawer-input-survival-target").value = b.dataset.val;
+    };
+  });
+  document.getElementById("drawer-btn-save-survival-target").onclick = async () => {
+    const val = Number(document.getElementById("drawer-input-survival-target").value || 15000);
+    try {
+      state.ledgerSummary = await api.updateSurvivalTarget(val);
+      renderSurvivalStrip();
+      closeDrawer();
+      showToast(`月度生存净利目标已更新为 ¥${val.toLocaleString("zh-CN")}`);
+    } catch (err) {
+      showToast(err.message || "更新目标失败");
+    }
+  };
+}
+
 function renderAll() {
+  renderSurvivalStrip();
   const rep = state.report;
   const marketItems = state.marketplace.items || [];
   const counts = state.marketplace.funnel_counts || {};
@@ -101,7 +210,8 @@ function renderAll() {
         (sig) => `
         <div style="padding:9px 0;border-bottom:1px solid var(--border-hairline);display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
           <div style="min-width:0;">
-            <span class="tag tag-neutral" style="margin-right:6px;">${esc(sig.source_label)}</span>
+            <span class="tag ${sig.signal_intent === "payable_lead" ? "tag-emerald" : "tag-neutral"}" style="margin-right:6px;">${esc(sig.source_label)}</span>
+            ${sig.estimated_payout ? `<span class="tag tag-amber mono" style="margin-right:6px;">${esc(sig.estimated_payout)}</span>` : ""}
             <a href="${esc(sig.url)}" target="_blank" rel="noopener noreferrer" class="source-link" style="font-size:13.5px;font-weight:600;white-space:normal;">
               ${esc(sig.title)}
             </a>
@@ -125,7 +235,11 @@ function renderAll() {
   renderInsightsTab();
   renderMarketplaceTab();
   if (state.activeTab === "sandbox") {
-    renderSandboxTab();
+    if (state.workbenchMode === "studio") {
+      renderStudioSubpanel();
+    } else {
+      renderSandboxTab();
+    }
   }
   bindDynamicCardEvents();
 }
@@ -175,6 +289,8 @@ function renderMarketplaceCardHtml(item) {
   const stageMeta = STAGE_BADGES[item.stage] || STAGE_BADGES.L0_CANDIDATE;
   const tierClass = item.value_tier === "S" ? "tag-amber" : item.value_tier === "A" ? "tag-emerald" : "tag-neutral";
   const exp = item.latest_experiment;
+  const healthStatus = item.realized_health_status || "untested_live";
+  const healthMeta = HEALTH_BADGES[healthStatus] || HEALTH_BADGES.untested_live;
 
   let proofBarHtml = "";
   if (item.stage === "FALSIFIED") {
@@ -186,7 +302,7 @@ function renderMarketplaceCardHtml(item) {
     proofBarHtml = `
       <div class="sandbox-proof-bar verified">
         <span><strong>✓ 沙箱实测通过：</strong>可行性 ${exp.feasibility_score}/100 · 单笔净利 ¥${exp.ledger.net_profit_yuan} (净毛利率 ${exp.ledger.net_margin_pct}%)</span>
-        <span class="mono">${item.stage === "L3_HIGH_VALUE" ? "已生成 openSDD 立项书" : "满足 L3 晋升条件"}</span>
+        <span class="mono">${item.stage === "L3_HIGH_VALUE" ? "已解锁 .zip 投产包" : "可一键导出投产包"}</span>
       </div>`;
   } else if (exp && !exp.passed) {
     proofBarHtml = `
@@ -198,6 +314,15 @@ function renderMarketplaceCardHtml(item) {
       <div class="sandbox-proof-bar pending">
         <span>○ 尚未沙箱实测（门禁锁定：需在实验沙箱跑通后方可导入 L2 可实现阶段）</span>
       </div>`;
+  }
+
+  let liveHealthBadgeHtml = "";
+  if (healthStatus === "proven_winner") {
+    liveHealthBadgeHtml = `<span class="tag tag-emerald mono">🚀 实盘净利 ${fmtMoney(item.realized_net_profit_yuan)} (${item.realized_order_count}单)</span>`;
+  } else if (healthStatus === "stop_loss_warning") {
+    liveHealthBadgeHtml = `<span class="tag tag-crimson mono">${esc(healthMeta.label)} · 已试${item.realized_attempt_count}次</span>`;
+  } else if (healthStatus === "in_trial") {
+    liveHealthBadgeHtml = `<span class="tag tag-cobalt mono">${esc(healthMeta.label)} · ${item.realized_attempt_count}次</span>`;
   }
 
   const platformsHtml = (item.target_platforms || [])
@@ -212,6 +337,7 @@ function renderMarketplaceCardHtml(item) {
           <span class="tag ${stageMeta.cls}">${esc(stageMeta.label)}</span>
           <span class="tag ${tierClass} mono">Tier ${esc(item.value_tier)} · 价值分 ${item.composite_value_score}</span>
           <span class="tag tag-neutral">${esc(item.track_name)}</span>
+          ${liveHealthBadgeHtml}
           ${
             (item.report_occurrences || 1) > 1
               ? `<span class="tag tag-cobalt mono" title="多期研报技术信号印证或同源方案自动归并">跨期印证 ${item.report_occurrences} 次</span>`
@@ -250,11 +376,13 @@ function renderMarketplaceCardHtml(item) {
 
       <div class="opp-card-footer">
         <div class="platform-pills">${platformsHtml}</div>
-        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
           <button type="button" class="btn btn-secondary btn-sm" data-debug-fp="${esc(item.fingerprint)}">
             沙箱调试
           </button>
-          <span style="font-weight:600;color:var(--cobalt-700);">阶段流转 / SOP →</span>
+          <button type="button" class="btn btn-emerald btn-sm" data-studio-fp="${esc(item.fingerprint)}">
+            投产包 / 记账
+          </button>
         </div>
       </div>
     </article>
@@ -613,6 +741,284 @@ function renderSandboxExperimentResult(item, exp) {
 }
 
 /* ==========================================================================
+   FD-005 & FD-006: L3 Turnkey Execution Studio & Live Revenue Ledger Subpanel
+   ========================================================================== */
+
+let studioRenderToken = 0;
+
+async function renderStudioSubpanel() {
+  const allItems = (state.marketplace.items || []).filter((i) => i.stage !== "FALSIFIED");
+  const sel = document.getElementById("select-studio-opp");
+  if (!sel) return;
+
+  if (!allItems.length) {
+    sel.innerHTML = `<option value="">暂无可投产机会</option>`;
+    return;
+  }
+
+  // Prioritize L3_HIGH_VALUE and L2_FEASIBLE opportunities
+  const rank = { L3_HIGH_VALUE: 0, L2_FEASIBLE: 1, L1_SANDBOX: 2, L0_CANDIDATE: 3 };
+  const sorted = [...allItems].sort(
+    (a, b) => (rank[a.stage] ?? 9) - (rank[b.stage] ?? 9) || b.composite_value_score - a.composite_value_score
+  );
+
+  if (!state.studioSelectedFp || !sorted.some((i) => i.fingerprint === state.studioSelectedFp)) {
+    state.studioSelectedFp = sorted[0].fingerprint;
+  }
+
+  sel.innerHTML = sorted
+    .map((it) => {
+      const stLabel = (STAGE_BADGES[it.stage] || STAGE_BADGES.L0_CANDIDATE).label;
+      return `<option value="${esc(it.fingerprint)}" ${it.fingerprint === state.studioSelectedFp ? "selected" : ""}>[${esc(stLabel)}] ${esc(it.title)}</option>`;
+    })
+    .join("");
+
+  const currentItem = sorted.find((i) => i.fingerprint === state.studioSelectedFp);
+  if (!currentItem) return;
+
+  renderStudioLedgerStatusBox(currentItem);
+
+  const token = ++studioRenderToken;
+  try {
+    const [pkg, fpLedger] = await Promise.all([
+      api.getStudioPackage(currentItem.fingerprint),
+      api.getLedgerSummary(currentItem.fingerprint),
+    ]);
+    if (token !== studioRenderToken) return;
+    state.currentStudioPkg = pkg;
+    if (state.selectedStudioFileIdx >= (pkg.files || []).length) {
+      state.selectedStudioFileIdx = 0;
+    }
+    renderStudioPackageDetails(pkg);
+    renderStudioRecentLedgerEntries(fpLedger.recent_entries || []);
+  } catch (err) {
+    document.getElementById("studio-file-viewer").textContent = err.message || "加载投产包失败";
+  }
+}
+
+function renderStudioLedgerStatusBox(item) {
+  const box = document.getElementById("studio-ledger-status-box");
+  if (!box) return;
+  const health = item.realized_health_status || "untested_live";
+  const hMeta = HEALTH_BADGES[health] || HEALTH_BADGES.untested_live;
+  const predNet = item.latest_experiment?.ledger?.net_profit_yuan;
+  const realOrders = Number(item.realized_order_count || 0);
+  const realAvgNet =
+    realOrders > 0 ? (Number(item.realized_net_profit_yuan || 0) / realOrders).toFixed(2) : null;
+
+  let alertCallout = "";
+  if (health === "proven_winner") {
+    alertCallout = `<div style="margin-top:8px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--emerald-100);color:var(--emerald-700);font-size:12.5px;">
+      <strong>正向飞轮已激活 (+4 价值分)：</strong>该专案已产生真实正净利，Agent 2 下一期将围绕该赚钱底座横向裂变扩品。
+    </div>`;
+  } else if (health === "stop_loss_warning") {
+    alertCallout = `<div style="margin-top:8px;padding:8px 10px;border-radius:var(--radius-sm);background:var(--crimson-100);color:var(--crimson-700);font-size:12.5px;">
+      <strong>⚠ 止损熔断预警 (-8 价值分)：</strong>累计试错 ${item.realized_attempt_count} 次 / 实耗 ${fmtMoney(item.realized_cost_yuan)} 仍未跑正净利，建议暂停增投或切换获客钩子！
+    </div>`;
+  }
+
+  box.innerHTML = `
+    <div style="background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:var(--radius-md);padding:12px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+        <span style="font-size:12.5px;font-weight:700;">当前专案实盘健康度</span>
+        <span class="tag ${hMeta.cls} mono">${esc(hMeta.label)}</span>
+      </div>
+      <div class="ledger-metrics-grid" style="margin-bottom:0;padding:8px;background:var(--bg-surface);">
+        <div class="opp-metric-cell">
+          <span class="opp-metric-label">实盘累计净利</span>
+          <span class="opp-metric-val mono ${item.realized_net_profit_yuan > 0 ? "highlight" : ""}">${fmtMoney(item.realized_net_profit_yuan)}</span>
+        </div>
+        <div class="opp-metric-cell">
+          <span class="opp-metric-label">实收 / 实耗成本</span>
+          <span class="opp-metric-val mono">${fmtMoney(item.realized_revenue_yuan)} / ${fmtMoney(item.realized_cost_yuan)}</span>
+        </div>
+        <div class="opp-metric-cell">
+          <span class="opp-metric-label">成交单数 / 尝试</span>
+          <span class="opp-metric-val mono">${realOrders} 单 / ${item.realized_attempt_count || 0} 次</span>
+        </div>
+        <div class="opp-metric-cell">
+          <span class="opp-metric-label">沙箱预测 vs 实盘单均</span>
+          <span class="opp-metric-val mono">${predNet != null ? `¥${predNet}` : "--"} vs ${realAvgNet != null ? `¥${realAvgNet}` : "--"}</span>
+        </div>
+      </div>
+      ${alertCallout}
+    </div>
+  `;
+}
+
+function renderStudioPackageDetails(pkg) {
+  const leadsBox = document.getElementById("studio-leads-container");
+  const leadsBadge = document.getElementById("studio-leads-badge");
+  const leads = pkg.matched_leads || [];
+  if (leadsBadge) leadsBadge.textContent = `${leads.length} 条买单线索`;
+
+  if (leadsBox) {
+    if (!leads.length) {
+      leadsBox.innerHTML = `<div style="font-size:13px;color:var(--ink-muted);">当前本地缓存暂无直连悬赏单，运行最新洞察跑批后将自动抓取 GitHub Bounties / Ask HN 买方急迫痛点。</div>`;
+    } else {
+      leadsBox.innerHTML = leads
+        .map(
+          (l) => `
+          <div class="lead-item-row">
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <span class="tag tag-emerald">${esc(l.source_label)}</span>
+              ${l.estimated_payout ? `<span class="tag tag-amber mono">预算/悬赏 ${esc(l.estimated_payout)}</span>` : ""}
+              <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">${esc(l.metrics)}</span>
+            </div>
+            <a href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" class="source-link" style="font-size:13.5px;font-weight:700;white-space:normal;">
+              ↗ ${esc(l.title)}
+            </a>
+            ${l.summary ? `<div style="font-size:12.5px;color:var(--ink-secondary);">${esc(l.summary.slice(0, 140))}</div>` : ""}
+          </div>`
+        )
+        .join("");
+    }
+  }
+
+  const pricingBox = document.getElementById("studio-pricing-container");
+  if (pricingBox) {
+    const tiers = pkg.recommended_pricing_tiers || pkg.pricing_tiers || [];
+    pricingBox.innerHTML = tiers
+      .map(
+        (t) => `
+        <div class="pricing-tier-card">
+          <div style="font-size:12px;font-weight:700;color:var(--ink-muted);">${esc(t.tier_name)}</div>
+          <div class="mono" style="font-size:15px;font-weight:800;color:var(--emerald-700);margin:4px 0;">${esc(t.price_label)}</div>
+          <div style="font-size:12.5px;color:var(--ink-primary);line-height:1.5;margin-bottom:5px;">${esc(t.deliverable_scope)}</div>
+          <div style="font-size:11.5px;color:var(--ink-muted);">买方画像：${esc(t.target_buyer)}</div>
+        </div>`
+      )
+      .join("");
+  }
+
+  renderStudioFileViewer();
+}
+
+function renderStudioFileViewer() {
+  const pkg = state.currentStudioPkg;
+  const tabsEl = document.getElementById("studio-files-tabs");
+  const viewerEl = document.getElementById("studio-file-viewer");
+  if (!pkg || !tabsEl || !viewerEl) return;
+
+  const files = pkg.files || [];
+  if (!files.length) return;
+  const activeIdx = Math.min(state.selectedStudioFileIdx, files.length - 1);
+
+  tabsEl.innerHTML = files
+    .map(
+      (f, idx) => `
+      <button type="button" class="studio-file-tab ${idx === activeIdx ? "active" : ""}" data-studio-file-idx="${idx}" title="${esc(f.description)}">
+        ${esc(f.path || f.relative_path)}
+      </button>`
+    )
+    .join("");
+
+  viewerEl.textContent = files[activeIdx].content || "";
+
+  tabsEl.querySelectorAll("[data-studio-file-idx]").forEach((btn) => {
+    btn.onclick = () => {
+      state.selectedStudioFileIdx = Number(btn.dataset.studioFileIdx || 0);
+      renderStudioFileViewer();
+    };
+  });
+}
+
+function renderStudioRecentLedgerEntries(entries) {
+  const listEl = document.getElementById("studio-recent-ledger-list");
+  if (!listEl) return;
+  if (!entries.length) {
+    listEl.innerHTML = `<div style="color:var(--ink-muted);">暂无实盘记账流水。首单成交或发生 API 算力消耗后在上方录入即可启动闭环对账。</div>`;
+    return;
+  }
+  const typeLabel = {
+    revenue: { text: "回款", cls: "tag-emerald", sign: "+" },
+    cost: { text: "成本", cls: "tag-amber", sign: "-" },
+    attempt: { text: "出单尝试", cls: "tag-neutral", sign: "" },
+  };
+  listEl.innerHTML = entries
+    .slice(0, 10)
+    .map((e) => {
+      const m = typeLabel[e.entry_type] || typeLabel.attempt;
+      const amtStr = e.entry_type === "attempt" ? `${e.units} 次尝试` : `${m.sign}${fmtMoney(e.amount_yuan)} (${e.units}单)`;
+      return `
+        <div style="padding:7px 0;border-bottom:1px solid var(--border-hairline);display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+          <div style="min-width:0;">
+            <span class="tag ${m.cls}" style="margin-right:5px;">${m.text}</span>
+            <strong>${esc(e.channel || "manual")}</strong>
+            ${e.note ? `<span style="color:var(--ink-muted);"> · ${esc(e.note)}</span>` : ""}
+          </div>
+          <span class="mono" style="flex-shrink:0;font-weight:700;">${esc(amtStr)}</span>
+        </div>`;
+    })
+    .join("");
+}
+
+async function handleDownloadStudioZip() {
+  if (!state.studioSelectedFp) return;
+  const btn = document.getElementById("btn-download-studio-zip");
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = "正在打包 .zip 商业投产工程...";
+  try {
+    const filename = await api.downloadStudioZip(state.studioSelectedFp);
+    showToast(`已导出完整投产包 ${filename}（解压后执行 python3 pipeline_runner.py --dry-run 即可演练）`);
+  } catch (err) {
+    showToast(err.message || "导出 .zip 失败");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+async function handleSubmitLedgerEntry(e) {
+  e.preventDefault();
+  if (!state.studioSelectedFp) return;
+  const entryType = document.getElementById("ledger-entry-type").value;
+  const amount = Number(document.getElementById("ledger-amount").value || 0);
+  const units = Math.max(1, parseInt(document.getElementById("ledger-units").value || "1", 10));
+  const channel = document.getElementById("ledger-channel").value.trim() || "manual";
+  const extId = document.getElementById("ledger-ext-id").value.trim();
+  const note = document.getElementById("ledger-note").value.trim();
+
+  if (entryType !== "attempt" && amount <= 0) {
+    showToast("请输入大于 0 的实收或成本金额");
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit-ledger");
+  btn.disabled = true;
+  try {
+    const res = await api.addLedgerEntry({
+      fingerprint: state.studioSelectedFp,
+      entry_type: entryType,
+      amount_yuan: entryType === "attempt" ? 0 : amount,
+      units,
+      channel,
+      external_order_id: extId,
+      note,
+    });
+    state.ledgerSummary = res.summary;
+    state.marketplace = await api.getMarketplace();
+    document.getElementById("ledger-ext-id").value = "";
+    document.getElementById("ledger-note").value = "";
+    renderAll();
+    if (res.deduplicated) {
+      showToast("订单号已存在，幂等防重跳过重复记账");
+    } else if (res.opportunity?.realized_health_status === "proven_winner") {
+      showToast(`入账成功！该专案已晋升「实盘盈利赢家」，价值分动态上调并反哺 Agent 2 扩品！`);
+    } else if (res.opportunity?.realized_health_status === "stop_loss_warning") {
+      showToast(`已入账并触发「止损熔断预警」：试错/成本超阈值仍未盈利，已反哺 Agent 2 避坑`);
+    } else {
+      showToast("实盘账本已记录，月度生存现金流进度已同步更新！");
+    }
+  } catch (err) {
+    showToast(err.message || "记账失败");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+/* ==========================================================================
    Dynamic Card Events & Opportunity Lifecycle / SDD Drawer
    ========================================================================== */
 
@@ -639,6 +1045,13 @@ function bindDynamicCardEvents() {
     btn.onclick = (e) => {
       e.stopPropagation();
       jumpToSandboxWithOpp(btn.dataset.debugFp);
+    };
+  });
+
+  document.querySelectorAll("[data-studio-fp]").forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      jumpToStudioWithOpp(btn.dataset.studioFp);
     };
   });
 
@@ -745,10 +1158,13 @@ function openMarketplaceDrawer(item) {
 
     <!-- Stage Funnel Action Controls -->
     <div style="background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:16px;">
-      <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">机会市场阶段门禁流转操作</div>
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">机会市场阶段门禁流转与商业投产操作</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
-        <button type="button" class="btn btn-emerald btn-sm" id="drawer-btn-open-sandbox">
-          进入沙箱实验调试台
+        <button type="button" class="btn btn-secondary btn-sm" id="drawer-btn-open-sandbox">
+          进入沙箱调试台
+        </button>
+        <button type="button" class="btn btn-emerald btn-sm" id="drawer-btn-open-studio">
+          打开投产工坊 (.zip / 实盘记账)
         </button>
         <button
           type="button"
@@ -834,6 +1250,11 @@ function openMarketplaceDrawer(item) {
   document.getElementById("drawer-btn-open-sandbox").onclick = () => {
     closeDrawer();
     jumpToSandboxWithOpp(item.fingerprint);
+  };
+
+  document.getElementById("drawer-btn-open-studio").onclick = () => {
+    closeDrawer();
+    jumpToStudioWithOpp(item.fingerprint);
   };
 
   document.getElementById("drawer-btn-promote-l3").onclick = async () => {
@@ -1122,17 +1543,19 @@ async function handleTestNotification() {
    ========================================================================== */
 
 async function refreshReportsAndLoad(targetId = "latest") {
-  const [reportsList, report, marketplace, presets] = await Promise.all([
+  const [reportsList, report, marketplace, presets, ledgerSummary] = await Promise.all([
     api.getReportsList(),
     api.getReport(targetId),
     api.getMarketplace(),
     api.getSandboxPresets(),
+    api.getLedgerSummary().catch(() => null),
   ]);
 
   state.reportsList = reportsList;
   state.report = report;
   state.marketplace = marketplace;
   state.sandboxPresets = presets;
+  if (ledgerSummary) state.ledgerSummary = ledgerSummary;
 
   const sel = document.getElementById("select-report-history");
   if (state.reportsList.length) {
@@ -1181,6 +1604,10 @@ function wireEvents() {
 
   document.getElementById("jump-all-opps").onclick = () => switchTab("opportunities");
   document.getElementById("jump-all-insights").onclick = () => switchTab("insights");
+
+  // Survival Flywheel Strip controls
+  document.getElementById("btn-edit-survival-target").onclick = openSurvivalTargetDrawer;
+  document.getElementById("btn-jump-studio-ledger").onclick = () => jumpToStudioWithOpp();
 
   document.getElementById("btn-trigger-run").onclick = handleTriggerRun;
   document.getElementById("btn-email-preview").onclick = openEmailPreviewDrawer;
@@ -1258,6 +1685,10 @@ function wireEvents() {
     bindDynamicCardEvents();
   };
 
+  // Dual-Mode Workbench Switcher (Sandbox vs Execution Studio & Ledger)
+  document.getElementById("btn-mode-sandbox").onclick = () => switchWorkbenchMode("sandbox");
+  document.getElementById("btn-mode-studio").onclick = () => switchWorkbenchMode("studio");
+
   // Sandbox Workbench controls
   document.getElementById("select-sandbox-opp").onchange = (e) => {
     state.sandboxSelectedFp = e.target.value;
@@ -1266,6 +1697,36 @@ function wireEvents() {
   document.getElementById("btn-run-sandbox").onclick = handleRunSandbox;
   document.getElementById("btn-stress-fail-params").onclick = fillStressFailureParams;
   document.getElementById("btn-reset-default-params").onclick = resetDefaultSandboxParams;
+
+  // Execution Studio & Live Ledger controls
+  document.getElementById("select-studio-opp").onchange = (e) => {
+    state.studioSelectedFp = e.target.value;
+    renderStudioSubpanel();
+  };
+  document.getElementById("btn-download-studio-zip").onclick = handleDownloadStudioZip;
+  document.getElementById("btn-copy-studio-file").onclick = async () => {
+    const pkg = state.currentStudioPkg;
+    const files = pkg?.files || [];
+    const cur = files[Math.min(state.selectedStudioFileIdx, Math.max(0, files.length - 1))];
+    if (!cur) return;
+    await navigator.clipboard.writeText(cur.content || "");
+    showToast(`已复制 ${cur.path || cur.relative_path} 内容到剪贴板！`);
+  };
+  document.getElementById("ledger-entry-type").onchange = (e) => {
+    const t = e.target.value;
+    const amtInput = document.getElementById("ledger-amount");
+    const wrap = document.getElementById("ledger-amount-wrap");
+    if (t === "attempt") {
+      amtInput.value = "0";
+      amtInput.disabled = true;
+      wrap.style.opacity = "0.55";
+    } else {
+      amtInput.disabled = false;
+      wrap.style.opacity = "1";
+      if (Number(amtInput.value) === 0) amtInput.value = t === "revenue" ? "199" : "3.5";
+    }
+  };
+  document.getElementById("form-live-ledger").onsubmit = handleSubmitLedgerEntry;
 
   // Drawer close
   document.getElementById("drawer-close-btn").onclick = closeDrawer;

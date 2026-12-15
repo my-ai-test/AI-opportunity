@@ -6,6 +6,7 @@
 
 const LOCAL_STATES_KEY = "ai_opportunity_radar_states_v1";
 const LOCAL_MARKET_OVERLAY_KEY = "ai_opportunity_radar_market_v2";
+const LOCAL_LEDGER_KEY = "ai_opportunity_radar_ledger_v1";
 
 const STAGE_NAMES = {
   L0_CANDIDATE: "L0 洞察候选池",
@@ -49,12 +50,20 @@ function mergeLocalStatesIntoReport(report) {
   return report;
 }
 
-function computeCompositeAndTier(theoreticalRoi, empiricalScore, automationRate) {
+function evaluateRealizedHealth(revenueYuan, costYuan, orderCount, attemptCount) {
+  const net = +(Number(revenueYuan || 0) - Number(costYuan || 0)).toFixed(2);
+  if (net > 0 && orderCount >= 1) return { status: "proven_winner", bonus: 4 };
+  if ((attemptCount >= 5 || costYuan >= 100) && net <= 0) return { status: "stop_loss_warning", bonus: -8 };
+  if (revenueYuan > 0 || costYuan > 0 || attemptCount > 0 || orderCount > 0) return { status: "in_trial", bonus: 0 };
+  return { status: "untested_live", bonus: 0 };
+}
+
+function computeCompositeAndTier(theoreticalRoi, empiricalScore, automationRate, realizedBonus = 0) {
   let composite;
   if (empiricalScore == null) {
-    composite = Math.min(77, Math.round(0.75 * theoreticalRoi + 0.15 * automationRate));
+    composite = Math.min(77, Math.round(0.75 * theoreticalRoi + 0.15 * automationRate + realizedBonus));
   } else {
-    composite = Math.round(0.4 * theoreticalRoi + 0.4 * empiricalScore + 0.2 * automationRate);
+    composite = Math.min(99, Math.round(0.4 * theoreticalRoi + 0.4 * empiricalScore + 0.2 * automationRate + realizedBonus));
   }
   composite = Math.max(0, Math.min(100, composite));
   let tier = "C";
@@ -534,4 +543,556 @@ export class RadarApiClient {
     if (!resp.ok) throw new Error("测试推送请求失败");
     return await resp.json();
   }
+
+  // ------------------------- FD-005: Payable Leads & Execution Studio -------------------------
+  async getPayableLeads(track = "ALL") {
+    if (this.isServerMode) {
+      const resp = await fetch(`./api/leads?track=${encodeURIComponent(track)}`, { cache: "no-store" });
+      if (resp.ok) {
+        const data = await resp.json();
+        return data.leads || [];
+      }
+    }
+    const rep = await this.getReport("latest").catch(() => null);
+    const raw = (rep && rep.raw_signals) || [];
+    const leads = raw.filter(
+      (s) =>
+        s.signal_intent === "payable_lead" ||
+        s.source_type === "github_bounty" ||
+        s.source_type === "hn_demand" ||
+        Boolean(s.estimated_payout)
+    );
+    if (track && track !== "ALL") {
+      return leads.filter(
+        (l) =>
+          !Array.isArray(l.monetization_tracks) ||
+          l.monetization_tracks.length === 0 ||
+          l.monetization_tracks.includes(track)
+      );
+    }
+    return leads;
+  }
+
+  async getStudioPackage(fingerprint) {
+    if (this.isServerMode) {
+      const resp = await fetch(`./api/studio/${encodeURIComponent(fingerprint)}/package`, { cache: "no-store" });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "无法构建商业投产交付包");
+      }
+      return await resp.json();
+    }
+    const market = await this._loadStaticMarketplace();
+    const item = market.items.find((i) => i.fingerprint === fingerprint);
+    if (!item) throw new Error("未找到对应市场机会");
+    const leads = await this.getPayableLeads(item.track);
+    return buildClientStudioPackage(item, leads);
+  }
+
+  async downloadStudioZip(fingerprint) {
+    let blob;
+    let filename = `ai-venture-${fingerprint.replace("opp_", "").slice(0, 8)}.zip`;
+    if (this.isServerMode) {
+      const resp = await fetch(`./api/studio/${encodeURIComponent(fingerprint)}/download.zip`);
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "下载投产工程包失败");
+      }
+      const cd = resp.headers.get("Content-Disposition") || "";
+      const m = cd.match(/filename="([^"]+)"/);
+      if (m && m[1]) filename = m[1];
+      blob = await resp.blob();
+    } else {
+      const pkg = await this.getStudioPackage(fingerprint);
+      filename = `ai-venture-${pkg.project_slug}.zip`;
+      blob = buildClientZipBlob(`ai-venture-${pkg.project_slug}`, pkg.files);
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return filename;
+  }
+
+  // ------------------------- FD-006: Live Revenue Ledger & Survival Flywheel -------------------------
+  async _loadBaseStaticLedger() {
+    if (!this.cachedStaticLedger) {
+      try {
+        const resp = await fetch("./data/ledger.json", { cache: "no-store" });
+        if (resp.ok) {
+          this.cachedStaticLedger = await resp.json();
+        } else {
+          this.cachedStaticLedger = { monthly_target_yuan: 15000, entries: [] };
+        }
+      } catch {
+        this.cachedStaticLedger = { monthly_target_yuan: 15000, entries: [] };
+      }
+    }
+    return this.cachedStaticLedger;
+  }
+
+  async getLedgerSummary(fingerprint = "") {
+    if (this.isServerMode) {
+      const qs = fingerprint ? `?fingerprint=${encodeURIComponent(fingerprint)}` : "";
+      const resp = await fetch(`./api/ledger/summary${qs}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error("无法加载实盘收支账本");
+      return await resp.json();
+    }
+    return await this._computeStaticLedgerSummary(fingerprint);
+  }
+
+  async _computeStaticLedgerSummary(fingerprint = "") {
+    const base = await this._loadBaseStaticLedger();
+    const local = loadJsonStorage(LOCAL_LEDGER_KEY);
+    const target = Math.max(100, Number(local.monthly_target_yuan || base.monthly_target_yuan || 15000));
+    const baseEntries = Array.isArray(base.entries) ? base.entries : base.recent_entries || [];
+    const localEntries = Array.isArray(local.entries) ? local.entries : [];
+    const seenIds = new Set();
+    const allEntries = [];
+    for (const e of [...localEntries, ...baseEntries]) {
+      if (!e || !e.entry_id || seenIds.has(e.entry_id)) continue;
+      seenIds.add(e.entry_id);
+      allEntries.push(e);
+    }
+
+    const curMonth = new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 7);
+    let monthRev = 0;
+    let monthCost = 0;
+    let totalRev = 0;
+    let totalCost = 0;
+    let totalOrders = 0;
+    let totalAttempts = 0;
+
+    for (const e of allEntries) {
+      const isCur = String(e.recorded_at || "").startsWith(curMonth);
+      const amt = Number(e.amount_yuan || 0);
+      const units = Math.max(1, Number(e.units || 1));
+      if (e.entry_type === "revenue") {
+        totalRev += amt;
+        totalOrders += units;
+        totalAttempts += units;
+        if (isCur) monthRev += amt;
+      } else if (e.entry_type === "cost") {
+        totalCost += amt;
+        if (isCur) monthCost += amt;
+      } else if (e.entry_type === "attempt") {
+        totalAttempts += units;
+      }
+    }
+
+    const monthNet = +(monthRev - monthCost).toFixed(2);
+    const totalNet = +(totalRev - totalCost).toFixed(2);
+    const progressPct = target > 0 ? +Math.max(0, (monthNet / target) * 100).toFixed(1) : 0;
+
+    const market = await this._loadStaticMarketplace();
+    const activeItems = (market.items || []).filter((i) => i.stage !== "FALSIFIED");
+    const winners = activeItems.filter((i) => i.realized_health_status === "proven_winner").length;
+    const stoploss = activeItems.filter((i) => i.realized_health_status === "stop_loss_warning").length;
+    const recent = fingerprint
+      ? allEntries.filter((e) => e.fingerprint === fingerprint).slice(0, 30)
+      : allEntries.slice(0, 30);
+
+    return {
+      monthly_target_yuan: target,
+      current_month: curMonth,
+      month_revenue_yuan: +monthRev.toFixed(2),
+      month_cost_yuan: +monthCost.toFixed(2),
+      month_net_profit_yuan: monthNet,
+      target_progress_pct: progressPct,
+      total_revenue_yuan: +totalRev.toFixed(2),
+      total_cost_yuan: +totalCost.toFixed(2),
+      total_net_profit_yuan: totalNet,
+      total_orders: totalOrders,
+      total_attempts: totalAttempts,
+      proven_winner_count: winners,
+      stop_loss_warning_count: stoploss,
+      recent_entries: recent,
+    };
+  }
+
+  async addLedgerEntry(payload) {
+    if (this.isServerMode) {
+      const resp = await fetch("./api/ledger/entries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "实盘记账保存失败");
+      }
+      return await resp.json();
+    }
+
+    const market = await this._loadStaticMarketplace();
+    const item = market.items.find((i) => i.fingerprint === payload.fingerprint);
+    if (!item) throw new Error("未找到对应市场机会");
+
+    const base = await this._loadBaseStaticLedger();
+    const local = loadJsonStorage(LOCAL_LEDGER_KEY);
+    const localEntries = Array.isArray(local.entries) ? local.entries : [];
+    const baseEntries = Array.isArray(base.entries) ? base.entries : base.recent_entries || [];
+    const extId = String(payload.external_order_id || "").trim();
+    if (extId) {
+      const dup = [...localEntries, ...baseEntries].find(
+        (e) => e && e.fingerprint === payload.fingerprint && e.external_order_id === extId
+      );
+      if (dup) {
+        return {
+          entry: dup,
+          deduplicated: true,
+          opportunity: item,
+          summary: await this._computeStaticLedgerSummary(),
+        };
+      }
+    }
+
+    const nowBj = new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 19) + " (UTC+8)";
+    const entry = {
+      entry_id: `led_local_${Date.now().toString(36)}`,
+      fingerprint: item.fingerprint,
+      opportunity_title: item.title,
+      track: item.track,
+      entry_type: payload.entry_type,
+      amount_yuan: payload.entry_type === "attempt" ? 0 : +Number(payload.amount_yuan || 0).toFixed(2),
+      units: Math.max(1, parseInt(payload.units || 1, 10)),
+      channel: String(payload.channel || "manual").trim(),
+      external_order_id: extId,
+      note: String(payload.note || "").trim(),
+      recorded_at: nowBj,
+    };
+    localEntries.unshift(entry);
+    local.entries = localEntries;
+    saveJsonStorage(LOCAL_LEDGER_KEY, local);
+
+    // Recompute opportunity realized metrics & composite score in local market overlay
+    const fpEntries = [...localEntries, ...baseEntries].filter((e) => e && e.fingerprint === item.fingerprint);
+    let rev = 0;
+    let cost = 0;
+    let orders = 0;
+    let attempts = 0;
+    for (const e of fpEntries) {
+      const amt = Number(e.amount_yuan || 0);
+      const units = Math.max(1, Number(e.units || 1));
+      if (e.entry_type === "revenue") {
+        rev += amt;
+        orders += units;
+        attempts += units;
+      } else if (e.entry_type === "cost") {
+        cost += amt;
+      } else if (e.entry_type === "attempt") {
+        attempts += units;
+      }
+    }
+    rev = +rev.toFixed(2);
+    cost = +cost.toFixed(2);
+    const net = +(rev - cost).toFixed(2);
+    const { status, bonus } = evaluateRealizedHealth(rev, cost, orders, attempts);
+    const { composite, tier } = computeCompositeAndTier(
+      item.theoretical_roi_score,
+      item.empirical_feasibility_score,
+      item.automation_rate,
+      bonus
+    );
+
+    const overlays = loadJsonStorage(LOCAL_MARKET_OVERLAY_KEY);
+    const patch = {
+      realized_revenue_yuan: rev,
+      realized_cost_yuan: cost,
+      realized_net_profit_yuan: net,
+      realized_order_count: orders,
+      realized_attempt_count: attempts,
+      realized_health_status: status,
+      composite_value_score: composite,
+      value_tier: tier,
+    };
+    overlays[item.fingerprint] = { ...(overlays[item.fingerprint] || {}), ...patch };
+    saveJsonStorage(LOCAL_MARKET_OVERLAY_KEY, overlays);
+
+    return {
+      entry,
+      deduplicated: false,
+      opportunity: { ...item, ...patch },
+      summary: await this._computeStaticLedgerSummary(),
+    };
+  }
+
+  async updateSurvivalTarget(monthlyTargetYuan) {
+    const cleanTarget = Math.max(100, +Number(monthlyTargetYuan || 15000).toFixed(2));
+    if (this.isServerMode) {
+      const resp = await fetch("./api/ledger/target", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ monthly_target_yuan: cleanTarget }),
+      });
+      if (!resp.ok) throw new Error("更新月度生存目标失败");
+      return await resp.json();
+    }
+    const local = loadJsonStorage(LOCAL_LEDGER_KEY);
+    local.monthly_target_yuan = cleanTarget;
+    saveJsonStorage(LOCAL_LEDGER_KEY, local);
+    return await this._computeStaticLedgerSummary();
+  }
 }
+
+/* ==========================================================================
+   Pure-JS Zero-Dependency PKZIP Builder & Static Studio Packager (FD-005/006)
+   ========================================================================== */
+
+const CRC32_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    table[i] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32Bytes(u8) {
+  let c = 0xffffffff;
+  for (let i = 0; i < u8.length; i++) {
+    c = CRC32_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+export function buildClientZipBlob(rootFolder, files) {
+  const enc = new TextEncoder();
+  const localParts = [];
+  const centralParts = [];
+  let offset = 0;
+
+  for (const f of files) {
+    const filePath = f.path || f.relative_path;
+    const nameBytes = enc.encode(`${rootFolder}/${filePath}`);
+    const dataBytes = enc.encode(String(f.content ?? ""));
+    const crc = crc32Bytes(dataBytes);
+
+    const localHdr = new Uint8Array(30);
+    const lv = new DataView(localHdr.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+    lv.setUint16(8, 0, true); // STORE (uncompressed)
+    lv.setUint16(10, 0, true);
+    lv.setUint16(12, 0x0021, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, dataBytes.length, true);
+    lv.setUint32(22, dataBytes.length, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, 0, true);
+
+    localParts.push(localHdr, nameBytes, dataBytes);
+
+    const centralHdr = new Uint8Array(46);
+    const cv = new DataView(centralHdr.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint16(12, 0, true);
+    cv.setUint16(14, 0x0021, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, dataBytes.length, true);
+    cv.setUint32(24, dataBytes.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true);
+    cv.setUint16(34, 0, true);
+    cv.setUint16(36, 0, true);
+    cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+
+    centralParts.push(centralHdr, nameBytes);
+    offset += 30 + nameBytes.length + dataBytes.length;
+  }
+
+  let centralSize = 0;
+  for (const p of centralParts) centralSize += p.byteLength;
+
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(4, 0, true);
+  ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true);
+  ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  ev.setUint16(20, 0, true);
+
+  return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+}
+
+const CLIENT_PRICING_PLAYBOOKS = {
+  social_content_matrix: [
+    { tier_name: "引流体验款（首单破冰）", price_label: "¥19.9 / 套（自动秒发）", deliverable_scope: "细分痛点 SOP 清单 + 30 条高频指令卡", target_buyer: "小红书/闲鱼搜索长尾个体" },
+    { tier_name: "主力标准款（高毛利现金牛）", price_label: "¥99 / 套（含模板源码）", deliverable_scope: "多维表格自动化系统模板 + 8 图排版源码包", target_buyer: "自由职业者、自媒体运营" },
+    { tier_name: "高复利定制商单款", price_label: "¥800 - ¥2,500 / 单", deliverable_scope: "品牌种草定制图文或垂直行业获客套图代搭建", target_buyer: "AI SaaS 与垂直电商品牌" },
+  ],
+  auto_dev_delivery: [
+    { tier_name: "引流体验款（建信誉）", price_label: "$50 - $120 / 单", deliverable_scope: "单文件 SDK 适配、解析器或明确 Bug 修复（附单测）", target_buyer: "GitHub/Algora 开源维护者" },
+    { tier_name: "主力标准款（核心接单层）", price_label: "$150 - $500 / 单", deliverable_scope: "跨模块连接器、自动化抓取清洗管线并包验收", target_buyer: "海外开源商业化与中小 SaaS 团队" },
+    { tier_name: "高复利月度维护款", price_label: "¥3,500 - ¥8,000 / 月", deliverable_scope: "数据连接器与回归测试按月巡检维护", target_buyer: "跨境软件商、数据服务团队" },
+  ],
+  problem_diagnosis: [
+    { tier_name: "引流钩子款（零阻力破冰）", price_label: "¥0 前置摘要 → ¥99 完整报告", deliverable_scope: "非侵入式首屏性能、缺失 Schema 与安全头体检单", target_buyer: "独立站卖家、外贸站长" },
+    { tier_name: "主力标准款（带补丁验收）", price_label: "¥399 / $69 单站修复包", deliverable_scope: "完整流失点体检 + 可直接粘贴的修复补丁 + 前后跑分对比", target_buyer: "急需提升自然点击与转化的站长" },
+    { tier_name: "高复利 SLO 月度守护款", price_label: "¥1,500 / 月 / 站", deliverable_scope: "每周自动性能/死链/安全头巡检与异常告警", target_buyer: "成熟跨境品牌独立站" },
+  ],
+  micro_saas_arbitrage: [
+    { tier_name: "引流体验款（种子群获客）", price_label: "¥9.9 / 7天试阅样刊", deliverable_scope: "每日精选 5 条行业高匹配异动情报推送", target_buyer: "跨境选品运营、招投标销售" },
+    { tier_name: "主力标准款（个人年费）", price_label: "¥299 - ¥499 / 年", deliverable_scope: "专属飞书多维表格/Notion 实时同步库 + 机器人即时提醒", target_buyer: "超级个体卖家、猎头顾问" },
+    { tier_name: "企业私有化定制款", price_label: "¥3,800 / 年", deliverable_scope: "定制监控源 + 专属关键词过滤 + 团队 Webhook 集成", target_buyer: "行业研究机构、B2B 销售团队" },
+  ],
+  video_generation: [
+    { tier_name: "引流体验款", price_label: "CPS 分成 / ¥39 样片", deliverable_scope: "60 秒高留存前3秒钩子分镜脚本 + 配音成片样稿", target_buyer: "短剧/小说推文投手" },
+    { tier_name: "主力标准款", price_label: "¥499 / 10集量产包", deliverable_scope: "角色一致性锁脸连载漫剧 10 集批量生成", target_buyer: "MCN 矩阵号与知识博主" },
+    { tier_name: "高复利代运营款", price_label: "¥4,500 / 月 + 分成", deliverable_scope: "垂直账号日更短视频全自动生成管线托管", target_buyer: "本地生活商家、品牌电商" },
+  ],
+  qa_revenue_share: [
+    { tier_name: "引流体验款", price_label: "¥29 / 10篇深度评测包", deliverable_scope: "带真实参数对比表与选购决策树的长尾高赞回答稿", target_buyer: "知乎/小红书带货新人" },
+    { tier_name: "主力标准款", price_label: "CPS 长期睡后分佣 + ¥299 工具包", deliverable_scope: "细分品类 Top50 高搜索意图问题监控与自动化评测辅助", target_buyer: "好物推荐官、垂直评测号" },
+    { tier_name: "高复利品牌口碑款", price_label: "¥2,000 - ¥5,000 / 月", deliverable_scope: "品牌细分痛点问答矩阵专业科普与对比评测内容建设", target_buyer: "数码家电、人体工学品牌" },
+  ],
+};
+
+function buildClientStudioPackage(item, leads) {
+  const slug = `${item.track.slice(0, 10)}_${item.fingerprint.replace("opp_", "").slice(0, 6)}`;
+  const exp = item.latest_experiment;
+  const unitCost = exp?.ledger?.api_compute_cost_yuan ?? 1.5;
+  const unitNet = exp?.ledger?.net_profit_yuan ?? 68.0;
+  const budgetCap = Math.max(5.0, +(unitCost * 3).toFixed(2));
+  const tiers = CLIENT_PRICING_PLAYBOOKS[item.track] || CLIENT_PRICING_PLAYBOOKS.micro_saas_arbitrage;
+  const platforms = (item.target_platforms || []).join(" / ") || item.track_name;
+  const sampleExt = item.track === "social_content_matrix" ? "html" : item.track === "video_generation" ? "json" : "md";
+  const sampleContent = exp?.sample_artifact_content || `# ${item.title} 交付样稿\n\n- 商业定位：${item.tagline}\n- 人工终审卡点：${item.human_checkpoint}\n`;
+  const sddSpec = item.sdd_spec_draft || buildClientSddSpec(item);
+
+  const runnerPy = `#!/usr/bin/env python3
+"""
+${item.title} — 独立商业投产执行与算力硬熔断脚本
+Generated by AI Opportunity Radar (FD-005 / FD-006 Turnkey Execution Studio)
+"""
+from __future__ import annotations
+import argparse
+import json
+import os
+from pathlib import Path
+import urllib.request
+
+class CostCircuitBreaker:
+    def __init__(self, max_budget_yuan: float = ${budgetCap}) -> None:
+        self.max_budget_yuan = max_budget_yuan
+        self.spent_yuan = 0.0
+
+    def charge(self, cost_yuan: float, step: str) -> None:
+        if self.spent_yuan + cost_yuan > self.max_budget_yuan:
+            raise RuntimeError(f"[算力熔断拦截] 步骤 {step} 超出单任务成本上限 ¥{self.max_budget_yuan}")
+        self.spent_yuan = round(self.spent_yuan + cost_yuan, 4)
+
+def post_ledger_webhook(webhook_url: str, amount_yuan: float, entry_type: str = "cost", ext_id: str = "") -> None:
+    if not webhook_url:
+        return
+    payload = json.dumps({
+        "fingerprint": "${item.fingerprint}",
+        "entry_type": entry_type,
+        "amount_yuan": amount_yuan,
+        "units": 1,
+        "channel": "pipeline_runner_auto",
+        "external_order_id": ext_id,
+        "note": "自动化脚本执行回传"
+    }).encode("utf-8")
+    req = urllib.request.Request(webhook_url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        print("[LEDGER WEBHOOK] 回传成功:", resp.status)
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="${item.title} 投产执行器")
+    parser.add_argument("--dry-run", action="store_true", help="零成本本地沙箱演练并输出样稿")
+    parser.add_argument("--target", default="default_client", help="目标客户URL/仓库/主题")
+    parser.add_argument("--max-budget", type=float, default=${budgetCap}, help="单次执行算力熔断上限(元)")
+    parser.add_argument("--webhook-url", default=os.getenv("RADAR_LEDGER_WEBHOOK", ""), help="实盘账本 Webhook 地址")
+    args = parser.parse_args()
+
+    breaker = CostCircuitBreaker(max_budget_yuan=args.max_budget)
+    out_dir = Path("output")
+    out_dir.mkdir(exist_ok=True)
+    cost = 0.0 if args.dry_run else ${unitCost}
+    breaker.charge(cost, "generate_deliverable")
+
+    out_file = out_dir / "deliverable.${sampleExt}"
+    out_file.write_text(${JSON.stringify(sampleContent)}, encoding="utf-8")
+    print(f"[DONE] 交付产物已生成: {out_file} | 本次消耗: ¥{breaker.spent_yuan} | 人工卡点: ${item.human_checkpoint}")
+    if args.webhook_url and breaker.spent_yuan > 0:
+        post_ledger_webhook(args.webhook_url, breaker.spent_yuan, entry_type="cost")
+
+if __name__ == "__main__":
+    main()
+`;
+
+  const storefrontMd = `# ${item.title} — 商品上架文案、三层定价与私信破冰话术包
+
+## 一、闲鱼 / 小红书 / Upwork 商品详情页直接复制模板
+- **主标题**：【实测交付】${item.title}｜附完整验收清单与极速响应
+- **核心卖点**：${item.tagline}
+- **适用平台**：${platforms}
+
+## 二、三层阶梯商业定价矩阵
+${tiers.map((t, idx) => `${idx + 1}. **${t.tier_name}**（${t.price_label}）\n   - 交付内容：${t.deliverable_scope}\n   - 目标买方：${t.target_buyer}`).join("\n")}
+
+## 三、高回复率买方私信 / 悬赏提案破冰话术（带前置样稿降维打击）
+> 你好！看到你正在寻找【${item.title}】相关解决方案。我已用自研自动化工具针对你的场景跑出了**前置预览样稿（见附件 deliverables/）**，无需预付定金即可先核对效果；确认符合预期后按标准款交付并包验收。
+
+## 四、首单交付与对账清单
+- [ ] 运行 \`python3 pipeline_runner.py --dry-run\` 核验交付物质量
+- [ ] 完成唯一人工终审卡点：**${item.human_checkpoint}**
+- [ ] 收款到账后在 AI 机会雷达「投产工坊 & 实盘账本」录入回款与算力成本
+`;
+
+  const readmeMd = `# ${item.title} — 商业投产工程包 (${slug})
+
+- **机会指纹**：\`${item.fingerprint}\` ｜ **当前阶段**：\`${STAGE_NAMES[item.stage] || item.stage}\`
+- **实测单笔成本**：\`¥${unitCost}\` ｜ **实测单笔净利**：\`¥${unitNet}\` ｜ **单次算力熔断上限**：\`¥${budgetCap}\`
+
+## 快速启动（3 分钟跑通首单样稿）
+\`\`\`bash
+cp .env.example .env
+python3 pipeline_runner.py --dry-run
+\`\`\`
+随后打开 \`storefront_and_outreach.md\` 复制上架文案与私信话术触达下方实单买方线索。
+`;
+
+  const envExample = `LLM_BASE_URL=https://api.deepseek.com/v1\nLLM_MODEL=deepseek-chat\nLLM_API_KEY=sk-your-key-here\nMAX_TASK_BUDGET_YUAN=${budgetCap}\nRADAR_LEDGER_WEBHOOK=http://localhost:8000/api/ledger/webhook\n`;
+
+  return {
+    fingerprint: item.fingerprint,
+    project_slug: slug,
+    title: item.title,
+    track: item.track,
+    track_name: item.track_name,
+    stage: item.stage,
+    max_unit_cost_yuan: budgetCap,
+    recommended_pricing_tiers: tiers,
+    cold_outreach_script: `你好！看到你正在寻找【${item.title}】相关解决方案，我已跑出前置预览样稿（见 deliverables/），无需定金可先核验效果。`,
+    matched_leads: leads.slice(0, 5),
+    files: [
+      { path: "pipeline_runner.py", language: "python", description: "含算力熔断器与账本 Webhook 回传的独立投产脚本", content: runnerPy },
+      { path: "storefront_and_outreach.md", language: "markdown", description: "商品上架详情文案、三层定价表与买方私信破冰话术", content: storefrontMd },
+      { path: "README.md", language: "markdown", description: "3 分钟快速启动与变现投产 SOP", content: readmeMd },
+      { path: `deliverables/sample_deliverable.${sampleExt}`, language: sampleExt, description: "用于私信破冰展示的前置真实交付样稿", content: sampleContent },
+      { path: ".env.example", language: "dotenv", description: "环境变量与单任务算力熔断阈值模板", content: envExample },
+      { path: "SDD/spec.md", language: "markdown", description: "openSDD 持续迭代权威特性规格书", content: sddSpec },
+    ],
+  };
+}
+

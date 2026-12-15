@@ -86,3 +86,9 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - `cold_outreach_script`: 面向目标买家的破冰私信 / 开发信话术
 - `matched_leads`: 当前关联的实时可切入买单需求线索列表
 - `files`: `list[StudioArtifactFile]`（`path`、`description`、`language`、`content`，含内置成本硬熔断的 `pipeline_runner.py`、`storefront_and_outreach.md`、`README.md`、`.env.example`、样稿及 `SDD/spec.md`）
+
+### 2.8 `LedgerEntry` 与 `SurvivalLedgerSummary`（实盘经营对账账本，FD-006）
+- SQLite `ledger_entries` 表与静态同步快照 `frontend/data/ledger.json`：
+- `LedgerEntry`: `entry_id`、`fingerprint`、`track`、`entry_type`（`"revenue" | "cost" | "attempt"`）、`amount_yuan`、`units`、`channel`、`external_order_id`（幂等去重键）、`note`、`recorded_at`
+- `MarketplaceOpportunity` 实盘聚合字段：`realized_revenue_yuan`、`realized_cost_yuan`、`realized_net_profit_yuan`、`realized_order_count`、`realized_attempt_count`、`realized_health_status`（`"untested_live" | "in_trial" | "proven_winner" | "stop_loss_warning"`）
+- `SurvivalLedgerSummary`: `monthly_target_yuan`（默认 `15000.0`）、当月与累计营收/成本/净利、`target_progress_pct`、`proven_winner_count`、`stop_loss_warning_count`、`recent_entries`

@@ -1,0 +1,17 @@
+{
+  "monthly_target_yuan": 15000.0,
+  "current_month": "2026-12",
+  "month_revenue_yuan": 0.0,
+  "month_cost_yuan": 0.0,
+  "month_net_profit_yuan": 0.0,
+  "target_progress_pct": 0.0,
+  "total_revenue_yuan": 0.0,
+  "total_cost_yuan": 0.0,
+  "total_net_profit_yuan": 0.0,
+  "total_orders": 0,
+  "total_attempts": 0,
+  "proven_winner_count": 0,
+  "stop_loss_warning_count": 0,
+  "recent_entries": [],
+  "entries": []
+}

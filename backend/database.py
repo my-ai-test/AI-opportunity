@@ -11,6 +11,7 @@ from backend.config import DATA_DIR, DB_PATH, STATIC_DATA_DIR, get_default_raw_s
 from backend.models import (
     AppSettings,
     IntelligenceReport,
+    LedgerEntry,
     MarketStage,
     MarketplaceOpportunity,
     MonetizationOpportunity,
@@ -113,6 +114,23 @@ class Database:
 
                 CREATE INDEX IF NOT EXISTS idx_sandbox_exp_fp
                 ON sandbox_experiments (fingerprint, executed_at DESC);
+
+                CREATE TABLE IF NOT EXISTS ledger_entries (
+                    entry_id TEXT PRIMARY KEY,
+                    fingerprint TEXT NOT NULL,
+                    entry_type TEXT NOT NULL,
+                    amount_yuan REAL NOT NULL DEFAULT 0,
+                    units INTEGER NOT NULL DEFAULT 1,
+                    external_order_id TEXT NOT NULL DEFAULT '',
+                    recorded_at TEXT NOT NULL,
+                    payload_json TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_ledger_fp_time
+                ON ledger_entries (fingerprint, recorded_at DESC);
+
+                CREATE INDEX IF NOT EXISTS idx_ledger_ext_order
+                ON ledger_entries (fingerprint, external_order_id);
                 """
             )
 
@@ -516,6 +534,18 @@ class Database:
                         (rep.model_dump_json(), r_row["id"]),
                     )
 
+            led_rows = conn.execute(
+                "SELECT entry_id, payload_json FROM ledger_entries WHERE fingerprint = ?",
+                (old_fingerprint,),
+            ).fetchall()
+            for l_row in led_rows:
+                entry = LedgerEntry.model_validate_json(l_row["payload_json"])
+                entry.fingerprint = new_fingerprint
+                conn.execute(
+                    "UPDATE ledger_entries SET fingerprint = ?, payload_json = ? WHERE entry_id = ?",
+                    (new_fingerprint, entry.model_dump_json(), l_row["entry_id"]),
+                )
+
     def save_sandbox_experiment(self, exp: SandboxExperimentResult) -> None:
         with self.connect() as conn:
             conn.execute(
@@ -550,10 +580,83 @@ class Database:
             ).fetchall()
         return [SandboxExperimentResult.model_validate_json(r["payload_json"]) for r in rows]
 
+    # ------------------------- FD-006: Live Revenue & Cost Ledger Persistence -------------------------
+    def save_ledger_entry(self, entry: LedgerEntry) -> None:
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO ledger_entries (
+                    entry_id, fingerprint, entry_type, amount_yuan, units, external_order_id, recorded_at, payload_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(entry_id) DO UPDATE SET
+                    fingerprint = excluded.fingerprint,
+                    entry_type = excluded.entry_type,
+                    amount_yuan = excluded.amount_yuan,
+                    units = excluded.units,
+                    external_order_id = excluded.external_order_id,
+                    recorded_at = excluded.recorded_at,
+                    payload_json = excluded.payload_json
+                """,
+                (
+                    entry.entry_id,
+                    entry.fingerprint,
+                    entry.entry_type,
+                    entry.amount_yuan,
+                    entry.units,
+                    entry.external_order_id,
+                    entry.recorded_at,
+                    entry.model_dump_json(),
+                ),
+            )
+
+    def find_ledger_entry_by_external_id(
+        self, fingerprint: str, external_order_id: str
+    ) -> LedgerEntry | None:
+        ext_id = (external_order_id or "").strip()
+        if not ext_id:
+            return None
+        with self.connect() as conn:
+            row = conn.execute(
+                """
+                SELECT payload_json FROM ledger_entries
+                WHERE fingerprint = ? AND external_order_id = ?
+                ORDER BY recorded_at ASC
+                LIMIT 1
+                """,
+                (fingerprint, ext_id),
+            ).fetchone()
+        return LedgerEntry.model_validate_json(row["payload_json"]) if row else None
+
+    def list_ledger_entries(
+        self, fingerprint: str | None = None, limit: int = 200
+    ) -> list[LedgerEntry]:
+        with self.connect() as conn:
+            if fingerprint:
+                rows = conn.execute(
+                    """
+                    SELECT payload_json FROM ledger_entries
+                    WHERE fingerprint = ?
+                    ORDER BY recorded_at DESC, entry_id DESC
+                    LIMIT ?
+                    """,
+                    (fingerprint, limit),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT payload_json FROM ledger_entries
+                    ORDER BY recorded_at DESC, entry_id DESC
+                    LIMIT ?
+                    """,
+                    (limit,),
+                ).fetchall()
+        return [LedgerEntry.model_validate_json(r["payload_json"]) for r in rows]
+
     # ------------------------- Static Export & Sync for GitHub Pages -------------------------
     def sync_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
-        """Imports historical report JSON files and marketplace state from frontend/data into SQLite."""
+        """Imports historical report JSON files, marketplace state, and ledger state from frontend/data into SQLite."""
         self.sync_marketplace_from_static_dir(source_dir)
+        self.sync_ledger_from_static_dir(source_dir)
         reports_dir = source_dir / "reports"
         if not reports_dir.exists():
             return 0
@@ -589,6 +692,74 @@ class Database:
                     imported += 1
                 except Exception:
                     continue
+        return imported
+
+    def sync_ledger_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
+        ledger_file = source_dir / "ledger.json"
+        if not ledger_file.exists():
+            return 0
+        imported = 0
+        affected_fps: set[str] = set()
+        try:
+            payload = json.loads(ledger_file.read_text(encoding="utf-8"))
+            if not isinstance(payload, dict):
+                return 0
+            raw_entries = payload.get("entries") or payload.get("recent_entries") or []
+            if isinstance(raw_entries, list):
+                with self.connect() as conn:
+                    existing_ids = {
+                        row["entry_id"]
+                        for row in conn.execute("SELECT entry_id FROM ledger_entries").fetchall()
+                    }
+                    for raw in raw_entries:
+                        entry = LedgerEntry.model_validate(raw)
+                        if entry.entry_id in existing_ids:
+                            continue
+                        conn.execute(
+                            """
+                            INSERT OR IGNORE INTO ledger_entries (
+                                entry_id, fingerprint, entry_type, amount_yuan, units, external_order_id, recorded_at, payload_json
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                entry.entry_id,
+                                entry.fingerprint,
+                                entry.entry_type,
+                                entry.amount_yuan,
+                                entry.units,
+                                entry.external_order_id,
+                                entry.recorded_at,
+                                entry.model_dump_json(),
+                            ),
+                        )
+                        existing_ids.add(entry.entry_id)
+                        affected_fps.add(entry.fingerprint)
+                        imported += 1
+
+            target_val = payload.get("monthly_target_yuan")
+            if isinstance(target_val, (int, float)) and target_val >= 100:
+                with self.connect() as conn:
+                    has_override = conn.execute(
+                        "SELECT 1 FROM settings_overrides WHERE key = 'monthly_survival_target_yuan'"
+                    ).fetchone()
+                    if not has_override:
+                        conn.execute(
+                            """
+                            INSERT INTO settings_overrides (key, value_json, updated_at)
+                            VALUES ('monthly_survival_target_yuan', ?, ?)
+                            """,
+                            (json.dumps(round(float(target_val), 2)), utc_now_iso()),
+                        )
+
+            if affected_fps:
+                from backend.ledger.service import RevenueLedgerService
+
+                ledger_svc = RevenueLedgerService(self)
+                for fp in affected_fps:
+                    if self.get_marketplace_item(fp) is not None:
+                        ledger_svc.recompute_opportunity_realized_metrics(fp)
+        except Exception:
+            return imported
         return imported
 
     def sync_marketplace_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
@@ -649,6 +820,7 @@ class Database:
 
     def export_static_snapshots(self, target_dir: Path | None = None) -> None:
         from collections import Counter
+        from backend.ledger.service import RevenueLedgerService
         from backend.sandbox.runner import SANDBOX_TRACK_PRESETS
 
         target_dir = target_dir or self.static_dir
@@ -709,5 +881,12 @@ class Database:
         }
         (target_dir / "marketplace.json").write_text(
             json.dumps(market_snapshot, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+        ledger_summary = RevenueLedgerService(self).get_summary().model_dump()
+        ledger_summary["entries"] = [e.model_dump() for e in self.list_ledger_entries(limit=500)]
+        (target_dir / "ledger.json").write_text(
+            json.dumps(ledger_summary, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )

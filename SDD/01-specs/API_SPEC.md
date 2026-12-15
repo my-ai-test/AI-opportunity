@@ -121,3 +121,23 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 - **功能**：将指定机会的完整商业投产工程包打包为标准 `.zip` 文件流式下载
 - **错误码**：`404 Not Found`（未找到对应 `fingerprint`）
 - **响应 `200 OK`**：`Content-Type: application/zip`，`Content-Disposition: attachment; filename="ai-venture-<slug>.zip"`
+
+## 4. 实盘营收成本对账账本与生存飞轮端点契约（FD-006）
+
+### 4.1 `GET /api/ledger/summary`
+- **功能**：获取超级个体月度生存净利目标达成率、当月及累计实盘营收/算力成本/净利润、盈利赢家数、止损预警数及最近流水明细（可选 `fingerprint` 参数过滤单专案流水）
+- **响应 `200 OK`**：`SurvivalLedgerSummary` JSON 对象
+
+### 4.2 `POST /api/ledger/entries`
+- **功能**：手动录入一笔专案实盘收入（`revenue`）、实耗成本（`cost`）或实操出单尝试（`attempt`），自动重算该机会实盘健康度与市场综合价值分
+- **错误码**：`404 Not Found`（未找到对应 `fingerprint`）
+- **响应 `200 OK`**：`{ "entry": LedgerEntry, "deduplicated": bool, "opportunity": MarketplaceOpportunity, "summary": SurvivalLedgerSummary }`
+
+### 4.3 `POST /api/ledger/webhook`
+- **功能**：接收自动化生产脚本或外部收款/联盟订单 Webhook 回传，按 `(fingerprint, external_order_id)` 严格幂等去重；若配置了 `LEDGER_WEBHOOK_SECRET`，校验请求头 `X-Webhook-Secret`
+- **错误码**：`401 Unauthorized`（Webhook 密钥不匹配）、`404 Not Found`（未知 `fingerprint`）
+- **响应 `200 OK`**：同 `4.2`
+
+### 4.4 `PUT /api/ledger/target`
+- **功能**：设置个人月度生存净利目标金额（人民币 `monthly_target_yuan`）
+- **响应 `200 OK`**：更新后的 `SurvivalLedgerSummary`

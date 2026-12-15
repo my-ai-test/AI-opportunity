@@ -30,15 +30,16 @@ def compute_composite_and_tier(
     theoretical_roi: int,
     empirical_score: int | None,
     automation_rate: int,
+    realized_bonus: int = 0,
 ) -> tuple[int, ValueTier]:
     if empirical_score is None:
-        # Unverified hypotheses are capped below S-tier until validated by sandbox execution
-        composite = min(77, round(0.75 * theoretical_roi + 0.15 * automation_rate))
+        # Unverified hypotheses are capped below S-tier until validated by sandbox or real revenue
+        base = min(77, round(0.75 * theoretical_roi + 0.15 * automation_rate))
     else:
-        composite = round(0.40 * theoretical_roi + 0.40 * empirical_score + 0.20 * automation_rate)
-    composite = max(0, min(100, composite))
+        base = round(0.40 * theoretical_roi + 0.40 * empirical_score + 0.20 * automation_rate)
+    composite = max(0, min(99, base + int(realized_bonus)))
 
-    if composite >= 85 and empirical_score is not None:
+    if composite >= 85 and (empirical_score is not None or realized_bonus > 0):
         tier = ValueTier.S
     elif composite >= 78:
         tier = ValueTier.A
@@ -217,10 +218,16 @@ class MarketplaceService:
                     item.merged_titles = merge_unique_strings(item.merged_titles, [incoming_title], limit=10)
                 item.last_updated_at = now
                 item.report_occurrences += 1
+                r_bonus = (
+                    4
+                    if item.realized_health_status == "proven_winner"
+                    else (-8 if item.realized_health_status == "stop_loss_warning" else 0)
+                )
                 composite, tier = compute_composite_and_tier(
                     item.theoretical_roi_score,
                     item.empirical_feasibility_score,
                     item.automation_rate,
+                    realized_bonus=r_bonus,
                 )
                 item.composite_value_score = composite
                 item.value_tier = tier
@@ -255,10 +262,16 @@ class MarketplaceService:
         item.empirical_feasibility_score = experiment.feasibility_score
         item.last_updated_at = experiment.executed_at
 
+        r_bonus = (
+            4
+            if item.realized_health_status == "proven_winner"
+            else (-8 if item.realized_health_status == "stop_loss_warning" else 0)
+        )
         composite, tier = compute_composite_and_tier(
             item.theoretical_roi_score,
             item.empirical_feasibility_score,
             item.automation_rate,
+            realized_bonus=r_bonus,
         )
         item.composite_value_score = composite
         item.value_tier = tier
@@ -440,8 +453,39 @@ class MarketplaceService:
             if i.stage != MarketStage.FALSIFIED
         ]
 
+    def get_proven_winners_memory(self) -> list[dict[str, Any]]:
+        """Returns live cash-positive opportunities to drive Agent 2 adjacent monetization expansion."""
+        all_items = self.db.list_marketplace_items()
+        return [
+            {
+                "fingerprint": i.fingerprint,
+                "track": i.track.value,
+                "title": i.title,
+                "realized_net_profit_yuan": i.realized_net_profit_yuan,
+                "realized_order_count": i.realized_order_count,
+            }
+            for i in all_items
+            if i.stage != MarketStage.FALSIFIED and i.realized_health_status == "proven_winner"
+        ]
+
+    def get_stoploss_warnings_memory(self) -> list[dict[str, Any]]:
+        """Returns high-effort / high-burn zero-return opportunities to warn Agent 2 against bad unit economics."""
+        all_items = self.db.list_marketplace_items()
+        return [
+            {
+                "fingerprint": i.fingerprint,
+                "track": i.track.value,
+                "title": i.title,
+                "realized_cost_yuan": i.realized_cost_yuan,
+                "realized_attempt_count": i.realized_attempt_count,
+            }
+            for i in all_items
+            if i.stage != MarketStage.FALSIFIED and i.realized_health_status == "stop_loss_warning"
+        ]
+
     def compact_duplicate_items(self) -> dict[str, Any]:
         """Idempotently merges cross-report duplicate opportunities within each track, keeping highest verified stage."""
+        from backend.ledger.service import RevenueLedgerService, evaluate_realized_health
         from backend.marketplace.dedup import (
             STAGE_PRIORITY,
             build_canonical_key,
@@ -541,10 +585,30 @@ class MarketplaceService:
                 primary.first_seen_at = min(primary.first_seen_at, secondary.first_seen_at)
             primary.last_updated_at = max(primary.last_updated_at or "", secondary.last_updated_at or "") or _now_bj()
 
+            primary.realized_revenue_yuan = round(
+                primary.realized_revenue_yuan + secondary.realized_revenue_yuan, 2
+            )
+            primary.realized_cost_yuan = round(
+                primary.realized_cost_yuan + secondary.realized_cost_yuan, 2
+            )
+            primary.realized_net_profit_yuan = round(
+                primary.realized_revenue_yuan - primary.realized_cost_yuan, 2
+            )
+            primary.realized_order_count = primary.realized_order_count + secondary.realized_order_count
+            primary.realized_attempt_count = primary.realized_attempt_count + secondary.realized_attempt_count
+            health, r_bonus = evaluate_realized_health(
+                primary.realized_revenue_yuan,
+                primary.realized_cost_yuan,
+                primary.realized_order_count,
+                primary.realized_attempt_count,
+            )
+            primary.realized_health_status = health
+
             composite, tier = compute_composite_and_tier(
                 primary.theoretical_roi_score,
                 primary.empirical_feasibility_score,
                 primary.automation_rate,
+                realized_bonus=r_bonus,
             )
             primary.composite_value_score = composite
             primary.value_tier = tier
@@ -563,6 +627,8 @@ class MarketplaceService:
             self.db.remap_opportunity_references(secondary.fingerprint, primary.fingerprint)
             self.db.delete_marketplace_item(secondary.fingerprint)
             self.db.save_marketplace_item(primary)
+            if self.db.list_ledger_entries(fingerprint=primary.fingerprint, limit=1):
+                primary = RevenueLedgerService(self.db).recompute_opportunity_realized_metrics(primary.fingerprint)
             survivors[matched_idx] = primary
             merged_pairs.append(
                 {

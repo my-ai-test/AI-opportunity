@@ -50,7 +50,7 @@
           </button>
           <button type="button" class="sidebar-link" data-tab="sandbox" id="side-tab-sandbox">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/></svg>
-            <span>实验沙箱 (调试台)</span>
+            <span>沙箱与投产工坊</span>
           </button>
           <button type="button" class="sidebar-link" data-tab="settings" id="side-tab-settings">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -61,7 +61,7 @@
 
       <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;padding:8px;">
         <div id="sidebar-mode-badge" class="mode-tag" style="margin-bottom:6px;">检测运行模式...</div>
-        <div>洞察发现 → 沙箱实验取证 → 可实现库 → 高价值 SDD 立项</div>
+        <div>发现线索 → 沙箱取证 → 投产上架 (.zip) → 实盘回款反哺飞轮</div>
       </div>
     </aside>
 
@@ -113,6 +113,44 @@
 
       <!-- ==================== TAB 1: OVERVIEW ==================== -->
       <section id="panel-overview" class="tab-panel">
+        <!-- FD-006: Super-Individual Monthly Survival Cashflow & Flywheel Strip -->
+        <div id="survival-flywheel-strip" class="survival-strip">
+          <div class="survival-strip-header">
+            <div>
+              <div class="eyebrow" style="color:#B8B4AA;margin-bottom:3px;">SUPER-INDIVIDUAL SURVIVAL FLYWHEEL · 超级个体实盘生存现金流闭环</div>
+              <div class="survival-headline">
+                <span>本月实盘到手净利 <strong class="mono" id="surv-month-net">¥0.00</strong></span>
+                <span class="survival-target-sep">/ 月度生存目标 <span class="mono" id="surv-target-val">¥15,000</span> (<span class="mono" id="surv-progress-pct">0.0%</span>)</span>
+              </div>
+            </div>
+            <div class="survival-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-edit-survival-target">设定生存目标</button>
+              <button type="button" class="btn btn-emerald btn-sm" id="btn-jump-studio-ledger">投产工坊 & 记账 →</button>
+            </div>
+          </div>
+          <div class="progress-track" style="margin:10px 0 12px;height:7px;">
+            <div class="progress-fill" id="surv-progress-bar" style="width:0%;"></div>
+          </div>
+          <div class="survival-metrics-grid">
+            <div>
+              <span class="survival-sub-label">本月实收回款 / 算力成本</span>
+              <span class="survival-sub-val mono" id="surv-month-rev-cost">¥0.00 / ¥0.00</span>
+            </div>
+            <div>
+              <span class="survival-sub-label">累计总净利 (成交单数)</span>
+              <span class="survival-sub-val mono" id="surv-total-net-orders">¥0.00 (0 单)</span>
+            </div>
+            <div>
+              <span class="survival-sub-label">实盘盈利赢家 (反哺扩品)</span>
+              <span class="survival-sub-val mono" style="color:#4ADE80;" id="surv-winners-count">0 个专案</span>
+            </div>
+            <div>
+              <span class="survival-sub-label">止损熔断预警 (反哺避坑)</span>
+              <span class="survival-sub-val mono" style="color:#FBBF24;" id="surv-stoploss-count">0 个专案</span>
+            </div>
+          </div>
+        </div>
+
         <div class="kpi-strip">
           <div class="kpi-card">
             <div class="kpi-label">实时扫描一手信号</div>
@@ -211,7 +249,7 @@
         <div class="editorial-card" style="padding:14px 16px;margin-bottom:14px;">
           <div class="eyebrow">OPPORTUNITY MARKETPLACE · 四阶实证门禁流转漏斗</div>
           <div style="font-size:13.5px;color:var(--ink-secondary);">
-            硬门禁机制：<strong>未经沙箱实测通过（样稿达标 + 单笔净毛利为正），一律不得进入「L2 可实现库」与「L3 高价值投入」</strong>；晋升 L3 自动生成 <code>openSDD</code> 立项规格书；实测走不通则归入「证伪淘汰库」反哺上游避坑。
+            硬门禁机制：<strong>未经沙箱实测通过（样稿达标 + 单笔净毛利为正），一律不得进入「L2 可实现库」与「L3 高价值投入」</strong>；晋升 L3 自动解锁一键商业投产工程包（<code>.zip</code>），实盘盈亏实时反哺 Agent 2。
           </div>
         </div>
 
@@ -293,46 +331,162 @@
         <div class="cards-stack" id="opportunities-list-container"></div>
       </section>
 
-      <!-- ==================== TAB 4: INTERACTIVE SANDBOX ==================== -->
+      <!-- ==================== TAB 4: INTERACTIVE SANDBOX & EXECUTION STUDIO ==================== -->
       <section id="panel-sandbox" class="tab-panel" hidden>
-        <div class="editorial-card" style="padding:14px 16px;margin-bottom:16px;">
-          <div class="eyebrow">EXPERIMENT & DEBUG SANDBOX · 机会真机调试与毛利压测台</div>
-          <div style="font-size:13.5px;color:var(--ink-secondary);">
-            拒绝纸上谈兵：选择任意候选机会，修改业务定价、转化率、目标网址、悬赏单链接或文案草稿并运行验证探针。系统将实时生成交付样稿、校验风控红线并核算单笔净毛利，<strong>通过即自动解锁 L2 可实现库晋升资格</strong>。
+        <div class="mode-switch-grid" role="tablist" aria-label="沙箱与投产工坊模式切换">
+          <button type="button" class="mode-switch-btn active" id="btn-mode-sandbox" data-workbench-mode="sandbox">
+            ① 真机实验沙箱 (L1→L2 门禁)
+          </button>
+          <button type="button" class="mode-switch-btn" id="btn-mode-studio" data-workbench-mode="studio">
+            ② L3 投产工坊 & 实盘账本
+          </button>
+        </div>
+
+        <!-- Subpanel A: Experiment & Debug Sandbox -->
+        <div id="subpanel-sandbox-probe">
+          <div class="editorial-card" style="padding:14px 16px;margin-bottom:16px;">
+            <div class="eyebrow">EXPERIMENT & DEBUG SANDBOX · 机会真机调试与毛利压测台</div>
+            <div style="font-size:13.5px;color:var(--ink-secondary);">
+              拒绝纸上谈兵：选择任意候选机会，修改业务定价、转化率、目标网址、悬赏单链接或文案草稿并运行验证探针。系统将实时生成交付样稿、校验风控红线并核算单笔净毛利，<strong>通过即自动解锁 L2 可实现库晋升资格</strong>。
+            </div>
+          </div>
+
+          <div class="sandbox-layout">
+            <!-- Left Column: Parameter Workbench -->
+            <div class="settings-panel">
+              <label class="field-label" for="select-sandbox-opp">选择待实验调试的机会</label>
+              <select id="select-sandbox-opp" class="select-control" style="margin-bottom:12px;"></select>
+
+              <div style="font-size:12.5px;color:var(--cobalt-700);background:var(--cobalt-100);padding:8px 10px;border-radius:var(--radius-sm);font-weight:600;margin-bottom:14px;" id="sandbox-probe-name">
+                加载赛道验证探针中...
+              </div>
+
+              <div class="form-grid" id="sandbox-params-container" style="margin-bottom:16px;"></div>
+
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button type="button" class="btn btn-emerald" id="btn-run-sandbox" style="width:100%;">
+                  ▶ 运行沙箱实验探针（自动执行 Gate 1 判定）
+                </button>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-stress-fail-params" style="flex:1;">
+                    模拟逆境/违规压测
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-default-params" style="flex:1;">
+                    重置推荐基线
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Empirical Evidence & Sample Deliverable -->
+            <div id="sandbox-result-container">
+              <div class="editorial-card" style="text-align:center;color:var(--ink-muted);padding:36px 20px;">
+                请选择左侧机会并点击「运行沙箱实验探针」，查看实测断言、单笔经济账本与真实生成样稿。
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="sandbox-layout">
-          <!-- Left Column: Parameter Workbench -->
-          <div class="settings-panel">
-            <label class="field-label" for="select-sandbox-opp">选择待实验调试的机会</label>
-            <select id="select-sandbox-opp" class="select-control" style="margin-bottom:12px;"></select>
-
-            <div style="font-size:12.5px;color:var(--cobalt-700);background:var(--cobalt-100);padding:8px 10px;border-radius:var(--radius-sm);font-weight:600;margin-bottom:14px;" id="sandbox-probe-name">
-              加载赛道验证探针中...
+        <!-- Subpanel B: FD-005 & FD-006 L3 Turnkey Execution Studio & Live Revenue Ledger -->
+        <div id="subpanel-execution-studio" hidden>
+          <div class="editorial-card" style="padding:14px 16px;margin-bottom:16px;">
+            <div class="eyebrow">TURNKEY EXECUTION STUDIO & LIVE LEDGER · 商业投产交付工坊与实盘收支飞轮</div>
+            <div style="font-size:13.5px;color:var(--ink-secondary);">
+              打通独立变现最后一公里：自动匹配<strong>真实悬赏/买方急迫需求线索</strong>，一键生成含<strong>单次算力成本硬熔断器 (<code>CostCircuitBreaker</code>)</strong> 的独立执行脚本、三层商品上架定价与私信破冰话术包（<code>.zip</code>），并在此记录<strong>真实回款与算力消耗</strong>以驱动 Agent 2 优胜劣汰进化。
             </div>
+          </div>
 
-            <div class="form-grid" id="sandbox-params-container" style="margin-bottom:16px;"></div>
-
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <button type="button" class="btn btn-emerald" id="btn-run-sandbox" style="width:100%;">
-                ▶ 运行沙箱实验探针（自动执行 Gate 1 判定）
-              </button>
-              <div style="display:flex;gap:8px;">
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-stress-fail-params" style="flex:1;">
-                  模拟逆境/违规压测
-                </button>
-                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-default-params" style="flex:1;">
-                  重置推荐基线
+          <div class="settings-panel" style="margin-bottom:16px;">
+            <div class="studio-top-bar">
+              <div style="flex:1;min-width:0;">
+                <label class="field-label" for="select-studio-opp">选择投产执行与实盘对账专案（优先 L3/L2 已验证机会）</label>
+                <select id="select-studio-opp" class="select-control"></select>
+              </div>
+              <div class="studio-top-actions">
+                <button type="button" class="btn btn-emerald" id="btn-download-studio-zip">
+                  ⬇ 一键下载投产代码与上架包 (.zip)
                 </button>
               </div>
             </div>
           </div>
 
-          <!-- Right Column: Empirical Evidence & Sample Deliverable -->
-          <div id="sandbox-result-container">
-            <div class="editorial-card" style="text-align:center;color:var(--ink-muted);padding:36px 20px;">
-              请选择左侧机会并点击「运行沙箱实验探针」，查看实测断言、单笔经济账本与真实生成样稿。
+          <div class="sandbox-layout">
+            <!-- Left Column: Live Revenue/Cost Reconciliation Ledger -->
+            <div class="settings-panel">
+              <h3 style="margin:0 0 6px;font-size:15.5px;">实盘营收与算力成本对账账本</h3>
+              <p class="settings-desc">每笔实收订单或算力消耗都会实时修正该机会价值分；连续试错 ≥5 次或实耗 ≥¥100 仍零净利自动触发止损熔断预警。</p>
+
+              <div id="studio-ledger-status-box" style="margin-bottom:14px;"></div>
+
+              <form id="form-live-ledger" class="form-grid" novalidate>
+                <div>
+                  <label class="field-label" for="ledger-entry-type">记账类型</label>
+                  <select id="ledger-entry-type" class="select-control">
+                    <option value="revenue">💰 实收回款入账 (Revenue · 订单成交)</option>
+                    <option value="cost">⚡ 算力 / 平台推广成本支出 (Cost)</option>
+                    <option value="attempt">🎯 实操提案 / 发帖出单尝试 (Attempt · ¥0)</option>
+                  </select>
+                </div>
+                <div class="form-grid two-col" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                  <div id="ledger-amount-wrap">
+                    <label class="field-label" for="ledger-amount">金额 (¥ 人民币)</label>
+                    <input type="number" id="ledger-amount" class="input-control mono" min="0" step="0.01" value="199" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="ledger-units">单数 / 尝试次数</label>
+                    <input type="number" id="ledger-units" class="input-control mono" min="1" step="1" value="1" />
+                  </div>
+                </div>
+                <div class="form-grid two-col" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                  <div>
+                    <label class="field-label" for="ledger-channel">回款 / 消耗渠道</label>
+                    <input type="text" id="ledger-channel" class="input-control" placeholder="闲鱼 / 小红书 / Algora / API" value="闲鱼/小红书商单" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="ledger-ext-id">外部订单号 (幂等防重，选填)</label>
+                    <input type="text" id="ledger-ext-id" class="input-control mono" placeholder="如 order_20261215_01" />
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label" for="ledger-note">实盘复盘备注 (选填)</label>
+                  <input type="text" id="ledger-note" class="input-control" placeholder="记录客户反馈、成交钩子或算力耗时..." />
+                </div>
+                <button type="submit" class="btn btn-primary" id="btn-submit-ledger" style="width:100%;">
+                  记入实盘账本并重算生存进度
+                </button>
+              </form>
+
+              <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-hairline);">
+                <div style="font-size:12.5px;font-weight:700;margin-bottom:6px;">近期实盘流水明细</div>
+                <div id="studio-recent-ledger-list" style="font-size:12.5px;color:var(--ink-secondary);"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Matched Buyer Leads, 3-Tier Pricing & Turnkey Code Package Viewer -->
+            <div style="min-width:0;">
+              <div class="settings-panel" style="margin-bottom:14px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                  <h3 style="margin:0;font-size:15.5px;">一、实时匹配买方悬赏与急迫痛点线索</h3>
+                  <span class="tag tag-emerald mono" id="studio-leads-badge">实时抓取</span>
+                </div>
+                <div id="studio-leads-container"></div>
+              </div>
+
+              <div class="settings-panel" style="margin-bottom:14px;">
+                <h3 style="margin:0 0 8px;font-size:15.5px;">二、三层阶梯定价与收款转化矩阵</h3>
+                <div id="studio-pricing-container" class="pricing-tier-grid"></div>
+              </div>
+
+              <div class="settings-panel">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                  <h3 style="margin:0;font-size:15.5px;">三、投产工程包源码与上架话术预览</h3>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-studio-file">复制当前文件</button>
+                </div>
+                <div class="studio-file-tabs" id="studio-files-tabs"></div>
+                <div class="artifact-preview-frame" style="max-height:430px;overflow-y:auto;">
+                  <pre class="code-block-pre" id="studio-file-viewer">正在构建商业投产工程包...</pre>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -530,7 +684,7 @@
       </button>
       <button type="button" class="nav-tab-btn" data-tab="sandbox" id="mob-tab-sandbox">
         <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/></svg>
-        <span>实验沙箱</span>
+        <span>沙箱/投产</span>
       </button>
       <button type="button" class="nav-tab-btn" data-tab="settings" id="mob-tab-settings">
         <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>

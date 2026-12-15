@@ -44,12 +44,14 @@ jobs:
       DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
       SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
       PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+      LEDGER_WEBHOOK_SECRET: ${{ secrets.LEDGER_WEBHOOK_SECRET }}
 
       # --- Tier 2: 可查看与原位追加变量（优先读取 Repository variables，向下兼容旧 secrets，留空回退 config/radar_defaults.json） ---
       LLM_BASE_URL: ${{ vars.LLM_BASE_URL || secrets.LLM_BASE_URL }}
       LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
       ENABLE_HIGH_ROI_ALERT: ${{ vars.ENABLE_HIGH_ROI_ALERT || 'true' }}
       HIGH_ROI_THRESHOLD: ${{ vars.HIGH_ROI_THRESHOLD || secrets.HIGH_ROI_THRESHOLD }}
+      MONTHLY_SURVIVAL_TARGET_YUAN: ${{ vars.MONTHLY_SURVIVAL_TARGET_YUAN || '15000' }}
       EMAIL_ENABLED: ${{ vars.EMAIL_ENABLED || secrets.EMAIL_ENABLED }}
       SMTP_HOST: ${{ vars.SMTP_HOST || secrets.SMTP_HOST }}
       SMTP_PORT: ${{ vars.SMTP_PORT || secrets.SMTP_PORT }}

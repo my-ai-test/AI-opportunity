@@ -941,7 +941,10 @@
       "tags": [
         "paper",
         "foundation-model"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hf_04de41762b",
@@ -955,7 +958,10 @@
       "tags": [
         "paper",
         "foundation-model"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hf_6d67acea23",
@@ -969,7 +975,10 @@
       "tags": [
         "paper",
         "foundation-model"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hf_d7aa62aef6",
@@ -983,7 +992,10 @@
       "tags": [
         "paper",
         "foundation-model"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hf_f3517b3c8b",
@@ -997,7 +1009,10 @@
       "tags": [
         "paper",
         "foundation-model"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hf_c921494b5b",
@@ -1011,7 +1026,10 @@
       "tags": [
         "paper",
         "foundation-model"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hf_55d92d8e1a",
@@ -1025,7 +1043,10 @@
       "tags": [
         "paper",
         "foundation-model"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hf_b7edb1be2f",
@@ -1039,7 +1060,10 @@
       "tags": [
         "paper",
         "foundation-model"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "arxiv_9dec55e9d4",
@@ -1053,7 +1077,10 @@
       "tags": [
         "arxiv",
         "research"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "arxiv_74ef2016cf",
@@ -1067,7 +1094,10 @@
       "tags": [
         "arxiv",
         "research"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "arxiv_61070a57a5",
@@ -1081,7 +1111,10 @@
       "tags": [
         "arxiv",
         "research"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "arxiv_6fd87c4f22",
@@ -1095,7 +1128,10 @@
       "tags": [
         "arxiv",
         "research"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "arxiv_3335030f14",
@@ -1109,7 +1145,10 @@
       "tags": [
         "arxiv",
         "research"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "arxiv_89fb6b9c2a",
@@ -1123,7 +1162,10 @@
       "tags": [
         "arxiv",
         "research"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "gh_e327d0bf7b",
@@ -1137,7 +1179,10 @@
       "tags": [
         "open-source",
         "toolchain"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "gh_9a2d977585",
@@ -1151,7 +1196,10 @@
       "tags": [
         "open-source",
         "toolchain"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "gh_4eebbb4ad2",
@@ -1165,7 +1213,10 @@
       "tags": [
         "open-source",
         "toolchain"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "gh_4a5a9b50a2",
@@ -1179,7 +1230,10 @@
       "tags": [
         "open-source",
         "toolchain"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "gh_4e3134df7e",
@@ -1193,7 +1247,10 @@
       "tags": [
         "open-source",
         "toolchain"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "gh_7c1b1efc03",
@@ -1207,7 +1264,10 @@
       "tags": [
         "open-source",
         "toolchain"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "gh_7bbd34ebff",
@@ -1221,7 +1281,10 @@
       "tags": [
         "open-source",
         "toolchain"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "gh_4302af2a92",
@@ -1235,7 +1298,10 @@
       "tags": [
         "open-source",
         "toolchain"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hn_26df1b0958",
@@ -1249,7 +1315,10 @@
       "tags": [
         "product",
         "application"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     },
     {
       "id": "hn_894702a61d",
@@ -1263,7 +1332,10 @@
       "tags": [
         "product",
         "application"
-      ]
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": []
     }
   ],
   "notification_results": [

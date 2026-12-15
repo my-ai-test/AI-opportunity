@@ -446,7 +446,13 @@
         "inference_cost_per_seat_month_yuan": 12,
         "monthly_churn_rate": 0.08,
         "prompt_to_signup_rate": 0.06
-      }
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_e08f40f27a50",
@@ -628,7 +634,13 @@
         "orders_per_month": 9,
         "audit_to_rebuild_conversion": 0.4,
         "avg_revision_rounds": 1
-      }
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_fc44e52c6cb2",
@@ -833,7 +845,13 @@
       "merged_titles": [
         "跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）"
       ],
-      "sandbox_params_hint": {}
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_c9a06ff1d027",
@@ -1048,7 +1066,13 @@
       "merged_titles": [
         "小红书垂直干货套图自动排版 + 虚拟资料自动发货变现"
       ],
-      "sandbox_params_hint": {}
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_3e6b9c3c5c17",
@@ -1253,7 +1277,13 @@
         "device_cloud_cost_per_device_hour_yuan": 6,
         "outreach_to_order_rate": 0.08,
         "avg_billable_hours_per_package": 3.5
-      }
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_b94accb9a8be",
@@ -1465,7 +1495,13 @@
       "merged_titles": [
         "独立站 SEO/性能/安全自动体检 + 服务器日志根因排查工单结算"
       ],
-      "sandbox_params_hint": {}
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_8497efaea0fa",
@@ -1651,7 +1687,13 @@
       "user_note": "",
       "canonical_key": "video_generation:代码|小说|推文|文视|无脸|知识|码化|脸知|视频|说推",
       "merged_titles": [],
-      "sandbox_params_hint": {}
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_08bbf635ef31",
@@ -1843,7 +1885,13 @@
         "paid_conversion_rate_of_signup": 0.25,
         "avg_monthly_commission_per_paying_referral_usd": 45,
         "recurring_months": 6
-      }
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_90e165b66873",
@@ -2024,7 +2072,13 @@
       "user_note": "",
       "canonical_key": "auto_dev_delivery:github|交付|准化|化脚|单接|地页|开源|悬赏|接单|标准|测试|源悬|脚本|落地|试交|赏单",
       "merged_titles": [],
-      "sandbox_params_hint": {}
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_660eee0541f4",
@@ -2210,7 +2264,13 @@
         "render_cost_per_finished_minute_yuan": 8,
         "inquiry_to_order_rate": 0.15,
         "free_revision_rounds": 2
-      }
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_e801fa8488ae",
@@ -2329,7 +2389,13 @@
         "cta_click_rate": 0.03,
         "click_to_purchase_rate": 0.025,
         "platform_fee_rate": 0.12
-      }
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_305c7106b0c6",
@@ -2443,7 +2509,13 @@
         "free_revision_rounds": 2,
         "print_precheck_pass_rate": 0.85,
         "inquiry_to_order_rate": 0.18
-      }
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_f7a8bf865579",
@@ -2549,7 +2621,13 @@
       "user_note": "",
       "canonical_key": "qa_revenue_share:quora|价值|伙人|值问|分润|合伙|度知|百度|知乎|知道|答分|道合|问答|高价",
       "merged_titles": [],
-      "sandbox_params_hint": {}
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_8bd36a60bf13",
@@ -2661,7 +2739,13 @@
       "user_note": "",
       "canonical_key": "qa_revenue_share:内容|分润|区深|垂直|容分|度内|悬赏|技术|术悬|深度|直社|社区|赏问|问答",
       "merged_titles": [],
-      "sandbox_params_hint": {}
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     },
     {
       "fingerprint": "opp_7e4c3f229944",
@@ -2777,7 +2861,13 @@
       "user_note": "",
       "canonical_key": "auto_dev_delivery:上架|分成|小游|戏批|批量|架分|游戏|生产|赛马|量赛|马生",
       "merged_titles": [],
-      "sandbox_params_hint": {}
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
     }
   ]
 }

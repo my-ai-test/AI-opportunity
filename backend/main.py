@@ -6,7 +6,7 @@ import mimetypes
 from typing import Any, Literal
 import uuid
 
-from fastapi import BackgroundTasks, FastAPI, HTTPException
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -15,17 +15,20 @@ from pydantic import BaseModel
 from backend.agents.orchestrator import DualAgentOrchestrator
 from backend.config import FRONTEND_DIR
 from backend.database import Database
+from backend.ledger.service import RevenueLedgerService
 from backend.marketplace.service import (
     MarketplaceGateError,
     MarketplaceService,
     generate_opensdd_feature_spec,
 )
 from backend.models import (
+    LedgerEntryCreateRequest,
     MARKET_STAGE_META,
     MONETIZATION_TRACK_META,
     SandboxRunRequest,
     SettingsUpdateRequest,
     StageTransitionRequest,
+    SurvivalTargetUpdateRequest,
     TECH_LAYER_META,
 )
 from backend.notifiers.dispatcher import NotificationDispatcher
@@ -309,6 +312,63 @@ async def download_studio_package_zip(fingerprint: str) -> Response:
             "Content-Disposition": f'attachment; filename="ai-venture-{pkg.project_slug}.zip"',
         },
     )
+
+
+# ==============================================================================
+# FD-006: Live Revenue & Cost Ledger, Webhook & Survival Target Endpoints
+# ==============================================================================
+
+
+@app.get("/api/ledger/summary")
+async def get_ledger_summary(fingerprint: str | None = None) -> dict[str, Any]:
+    ledger = RevenueLedgerService(db)
+    return ledger.get_summary(fingerprint=fingerprint).model_dump()
+
+
+@app.post("/api/ledger/entries")
+async def create_ledger_entry(req: LedgerEntryCreateRequest) -> dict[str, Any]:
+    ledger = RevenueLedgerService(db)
+    try:
+        entry, deduplicated, updated_item = ledger.record_entry(req)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    db.export_static_snapshots()
+    return {
+        "entry": entry.model_dump(),
+        "deduplicated": deduplicated,
+        "opportunity": updated_item.model_dump(),
+        "summary": ledger.get_summary().model_dump(),
+    }
+
+
+@app.post("/api/ledger/webhook")
+async def receive_ledger_webhook(
+    req: LedgerEntryCreateRequest,
+    x_webhook_secret: str | None = Header(default=None),
+) -> dict[str, Any]:
+    expected_secret = str(db.get_raw_settings().get("ledger_webhook_secret") or "").strip()
+    if expected_secret and (x_webhook_secret or "").strip() != expected_secret:
+        raise HTTPException(status_code=401, detail="Webhook 签名密钥无效或缺失 (X-Webhook-Secret)")
+    ledger = RevenueLedgerService(db)
+    try:
+        entry, deduplicated, updated_item = ledger.record_entry(req)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    db.export_static_snapshots()
+    return {
+        "entry": entry.model_dump(),
+        "deduplicated": deduplicated,
+        "opportunity": updated_item.model_dump(),
+        "summary": ledger.get_summary().model_dump(),
+    }
+
+
+@app.put("/api/ledger/target")
+async def update_survival_target(req: SurvivalTargetUpdateRequest) -> dict[str, Any]:
+    ledger = RevenueLedgerService(db)
+    summary = ledger.update_monthly_target(req.monthly_target_yuan)
+    db.export_static_snapshots()
+    return summary.model_dump()
 
 
 # ==============================================================================

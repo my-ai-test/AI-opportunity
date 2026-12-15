@@ -10,5 +10,6 @@
   "smtp_host": "smtp.qq.com",
   "smtp_port": 465,
   "smtp_use_ssl": true,
-  "public_app_url": "http://localhost:8000"
+  "public_app_url": "http://localhost:8000",
+  "monthly_survival_target_yuan": 15000.0
 }

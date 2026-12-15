@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-006",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-006-live-revenue-ledger-and-flywheel/spec.md",
+      "acs": [
+        "AC-FD006-001",
+        "AC-FD006-002",
+        "AC-FD006-003",
+        "AC-FD006-004"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/config.py",
+    "backend/models.py",
+    "backend/database.py",
+    "backend/ledger/__init__.py",
+    "backend/ledger/service.py",
+    "backend/marketplace/service.py",
+    "backend/agents/monetization_agent.py",
+    "backend/agents/orchestrator.py",
+    "backend/main.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-006-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_live_revenue_ledger_and_flywheel.py",
+      "acs": [
+        "AC-FD006-001",
+        "AC-FD006-002",
+        "AC-FD006-003",
+        "AC-FD006-004"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-006-live-revenue-ledger-and-flywheel/spec.md": "6bcf4eb77921639291f67dc46ee61add99fda9e7a80cf7cb255a16601d45062e",
+      "SDD/02-plans/FD-006-test-design.md": "51d8f841376aef23d18805076cefc0e6de688b4f0f17cf03d8225cd049b32bda"
+    },
+    "digest": "0963043d6790d428b357acd99e16c2c87899573ecf3ce93bbe4822ae8884647e",
+    "generation": "6af32b2e-583c-4764-bfae-3b4e7fc9646c",
+    "at": "2026-12-15T14:09:13.147Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "b283dceabe2e87ffbf3f14cf2c0ed780ce86298cb1bf086008029a602bd5b2e0",
+    "at": "2026-12-15T14:36:27.988Z"
+  }
+}
