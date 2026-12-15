@@ -8,7 +8,7 @@ import uuid
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -32,6 +32,7 @@ from backend.notifiers.dispatcher import NotificationDispatcher
 from backend.notifiers.email_renderer import render_report_email_html
 from backend.sandbox.runner import SANDBOX_TRACK_PRESETS, SandboxExperimentRunner
 from backend.scheduler import ReportScheduler
+from backend.studio.packager import ExecutionStudioService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -266,6 +267,48 @@ async def get_opportunity_sdd_spec(fingerprint: str) -> dict[str, Any]:
         "suggested_path": f"SDD/01-specs/features/FD-HV-{slug}/spec.md",
         "spec_markdown": spec_md,
     }
+
+
+# ==============================================================================
+# FD-005: Payable Buyer Leads & L3 Turnkey Execution Studio Endpoints
+# ==============================================================================
+
+
+@app.get("/api/leads")
+async def get_payable_leads(track: str = "ALL") -> dict[str, Any]:
+    studio = ExecutionStudioService(db)
+    leads = studio.list_payable_leads(track=track)
+    return {
+        "count": len(leads),
+        "leads": [s.model_dump() for s in leads],
+    }
+
+
+@app.get("/api/studio/{fingerprint}/package")
+async def get_studio_package(fingerprint: str) -> dict[str, Any]:
+    studio = ExecutionStudioService(db)
+    try:
+        pkg = studio.build_package(fingerprint)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return pkg.model_dump()
+
+
+@app.get("/api/studio/{fingerprint}/download.zip")
+async def download_studio_package_zip(fingerprint: str) -> Response:
+    studio = ExecutionStudioService(db)
+    try:
+        pkg = studio.build_package(fingerprint)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    zip_bytes = studio.build_zip_bytes(pkg)
+    return Response(
+        content=zip_bytes,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="ai-venture-{pkg.project_slug}.zip"',
+        },
+    )
 
 
 # ==============================================================================

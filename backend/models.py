@@ -98,7 +98,7 @@ MONETIZATION_TRACK_META: dict[str, dict[str, str]] = {
 
 class SourceSignal(BaseModel):
     id: str
-    source_type: Literal["huggingface", "arxiv", "github_repo", "hackernews", "github_bounty", "curated"]
+    source_type: Literal["huggingface", "arxiv", "github_repo", "hackernews", "github_bounty", "hn_demand", "curated"]
     source_label: str
     title: str
     url: str
@@ -106,6 +106,9 @@ class SourceSignal(BaseModel):
     metrics: str = ""
     published_at: str = ""
     tags: list[str] = Field(default_factory=list)
+    signal_intent: Literal["tech_supply", "payable_lead"] = "tech_supply"
+    estimated_payout: str = ""
+    monetization_tracks: list[str] = Field(default_factory=list)
 
 
 class TechInsightItem(BaseModel):
@@ -400,4 +403,38 @@ class SandboxRunRequest(BaseModel):
 class StageTransitionRequest(BaseModel):
     target_stage: MarketStage
     reason: str = ""
+
+
+# ==============================================================================
+# FD-005: L3 Turnkey Execution Studio & Commercial Deliverable Package Models
+# ==============================================================================
+
+
+class StudioPricingTier(BaseModel):
+    tier_name: str
+    price_label: str
+    deliverable_scope: str
+    target_buyer: str
+
+
+class StudioArtifactFile(BaseModel):
+    path: str
+    description: str
+    language: str = "markdown"
+    content: str
+
+
+class StudioPackage(BaseModel):
+    fingerprint: str
+    project_slug: str
+    title: str
+    track: MonetizationTrack
+    track_name: str
+    stage: MarketStage
+    max_unit_cost_yuan: float
+    recommended_pricing_tiers: list[StudioPricingTier] = Field(default_factory=list)
+    cold_outreach_script: str
+    matched_leads: list[SourceSignal] = Field(default_factory=list)
+    files: list[StudioArtifactFile] = Field(default_factory=list)
+
 

@@ -104,3 +104,20 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
     ]
   }
   ```
+
+## 3. 买单需求线索与 L3 投产交付工坊端点契约（FD-005）
+
+### 3.1 `GET /api/leads`
+- **功能**：获取最新研报与采集池中的高确定性买单需求线索（`signal_intent == "payable_lead"`，含带金额开源悬赏单及社区业务痛点求助）
+- **查询参数**：`track`（可选，`ALL` 或六大变现赛道枚举值）
+- **响应 `200 OK`**：`{ "count": 6, "leads": [ /* SourceSignal[] */ ] }`
+
+### 3.2 `GET /api/studio/{fingerprint}/package`
+- **功能**：为指定市场机会实时构建完整《可商用投产与上架交付包》（含带成本硬熔断的 `pipeline_runner.py`、三级定价与冷启动破冰话术、首批交付样稿、`openSDD` 专案规格及关联买单线索）
+- **错误码**：`404 Not Found`（未找到对应 `fingerprint`）
+- **响应 `200 OK`**：`StudioPackage` JSON 对象
+
+### 3.3 `GET /api/studio/{fingerprint}/download.zip`
+- **功能**：将指定机会的完整商业投产工程包打包为标准 `.zip` 文件流式下载
+- **错误码**：`404 Not Found`（未找到对应 `fingerprint`）
+- **响应 `200 OK`**：`Content-Type: application/zip`，`Content-Disposition: attachment; filename="ai-venture-<slug>.zip"`

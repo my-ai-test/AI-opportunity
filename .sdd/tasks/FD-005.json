@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-005",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-005-demand-leads-and-execution-studio/spec.md",
+      "acs": [
+        "AC-FD005-001",
+        "AC-FD005-002",
+        "AC-FD005-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/collectors/multi_source.py",
+    "backend/studio/__init__.py",
+    "backend/studio/packager.py",
+    "backend/main.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-005-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_execution_studio_and_leads.py",
+      "acs": [
+        "AC-FD005-001",
+        "AC-FD005-002",
+        "AC-FD005-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-005-demand-leads-and-execution-studio/spec.md": "77ad669b952d9f8352569d2f6d94de6b762f5981083e5a4f35e67a95783caa19",
+      "SDD/02-plans/FD-005-test-design.md": "6acf42d2171b7c61ad8763b1c2fc973a92a1953da2ab23e406b7b75735f33ef1"
+    },
+    "digest": "0844bcfed4fb3714abae9be98559203cd4036aa97bedbda85b9f9cb1998c9f1e",
+    "generation": "ce4b8cbc-6e92-4bc4-b105-8657a9701757",
+    "at": "2026-12-15T14:02:36.580Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "3952fd7a9d7105943676ca867b2dcff8fd06762794febb664041684c53af8f71",
+    "at": "2026-12-15T14:07:09.872Z"
+  }
+}

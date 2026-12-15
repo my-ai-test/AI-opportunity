@@ -5,10 +5,11 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 import logging
 import os
+import re
 import xml.etree.ElementTree as ET
 import httpx
 
-from backend.models import SourceSignal
+from backend.models import MonetizationTrack, SourceSignal
 
 logger = logging.getLogger(__name__)
 
@@ -18,13 +19,74 @@ def _make_id(prefix: str, url: str) -> str:
     return f"{prefix}_{digest}"
 
 
+def extract_payout_hint(text: str, default_hint: str = "开放悬赏/按单报价") -> str:
+    """Extracts explicit monetary bounty or budget markers ($250, 150 USD, ¥500) from issue/post text."""
+    raw = text or ""
+    usd_symbol = re.search(r"\$\s*(\d[\d,]*(?:\.\d+)?)", raw)
+    if usd_symbol:
+        return f"${usd_symbol.group(1)}"
+    usd_word = re.search(r"\b(\d[\d,]*(?:\.\d+)?)\s*USD\b", raw, flags=re.IGNORECASE)
+    if usd_word:
+        return f"${usd_word.group(1)}"
+    cny_symbol = re.search(r"[¥￥]\s*(\d[\d,]*)", raw)
+    if cny_symbol:
+        return f"¥{cny_symbol.group(1)}"
+    if re.search(r"algora|polar\.sh|gitcoin|opire", raw, flags=re.IGNORECASE):
+        return "托管悬赏任务"
+    return default_hint
+
+
+def infer_signal_tracks(title: str, summary: str, source_type: str) -> list[str]:
+    """Maps a live demand or supply signal to matching MonetizationTrack values."""
+    blob = f"{title} {summary}".lower()
+    tracks: list[str] = []
+
+    if source_type == "github_bounty" or re.search(r"bounty|sdk|plugin|cli|bug|fix|test|api|pr\b|issue", blob):
+        tracks.append(MonetizationTrack.AUTO_DEV.value)
+    if re.search(r"seo|audit|security|performance|lighthouse|latency|slow|crash|diagnos|log|体检|安全|性能", blob):
+        tracks.append(MonetizationTrack.PROBLEM_DIAGNOSIS.value)
+    if re.search(r"monitor|scrape|alert|notion|feishu|rss|newsletter|saas|cron|subscription|监控|订阅|抓取", blob):
+        tracks.append(MonetizationTrack.MICRO_SAAS.value)
+    if re.search(r"video|ffmpeg|tts|short|tiktok|youtube|avatar|animation|subtitle|视频|短剧|混剪", blob):
+        tracks.append(MonetizationTrack.VIDEO_GEN.value)
+    if re.search(r"design|card|poster|instagram|xiaohongshu|pinterest|copywriting|social|小红书|图文|排版", blob):
+        tracks.append(MonetizationTrack.SOCIAL_MATRIX.value)
+    if re.search(r"review|compare|qa|answer|quora|reddit|search|affiliate|评测|问答", blob):
+        tracks.append(MonetizationTrack.QA_REVENUE.value)
+
+    if not tracks:
+        if source_type == "github_bounty":
+            tracks.append(MonetizationTrack.AUTO_DEV.value)
+        else:
+            tracks.append(MonetizationTrack.MICRO_SAAS.value)
+    return list(dict.fromkeys(tracks))
+
+
+def enrich_payable_lead_signal(sig: SourceSignal) -> SourceSignal:
+    """Backfills payable_lead intent, payout hint, and track tags on historical or live SourceSignal items."""
+    is_lead = (
+        sig.signal_intent == "payable_lead"
+        or sig.source_type in {"github_bounty", "hn_demand"}
+        or "bounty" in (sig.tags or [])
+        or sig.title.lower().startswith("ask hn:")
+    )
+    if is_lead:
+        sig.signal_intent = "payable_lead"
+        if not sig.estimated_payout:
+            default_lbl = "B端/开发者付费痛点" if sig.source_type == "hn_demand" else "开放悬赏/按单报价"
+            sig.estimated_payout = extract_payout_hint(f"{sig.title} {sig.summary} {sig.metrics}", default_lbl)
+    if not sig.monetization_tracks:
+        sig.monetization_tracks = infer_signal_tracks(sig.title, sig.summary, sig.source_type)
+    return sig
+
+
 class MultiSourceCollector:
-    """Concurrently collects real-time AI research, engineering, product, and bounty signals."""
+    """Concurrently collects real-time AI research, engineering, product, and payable buyer-lead signals."""
 
     def __init__(self, timeout: float = 10.0) -> None:
         self.timeout = timeout
         self.headers = {
-            "User-Agent": "AI-Opportunity-Radar/1.0 (+https://github.com/my-ai-test/AI-opportunity)",
+            "User-Agent": "AI-Opportunity-Radar/2.2 (+https://github.com/my-ai-test/AI-opportunity)",
             "Accept": "application/json, application/xml, text/xml, */*",
         }
         gh_token = os.getenv("GITHUB_TOKEN", "").strip()
@@ -38,6 +100,7 @@ class MultiSourceCollector:
                 self._fetch_github_trending_ai(client),
                 self._fetch_hackernews_ai(client),
                 self._fetch_github_bounties(client),
+                self._fetch_hn_buyer_pain_leads(client),
                 return_exceptions=True,
             )
 
@@ -50,15 +113,14 @@ class MultiSourceCollector:
 
         if not signals:
             logger.info("No live network signals fetched; using offline baseline signals.")
-            return self._fallback_signals()
+            return [enrich_payable_lead_signal(s) for s in self._fallback_signals()]
 
-        # Deduplicate by URL preserving order
         seen_urls: set[str] = set()
         unique: list[SourceSignal] = []
         for sig in signals:
             if sig.url not in seen_urls:
                 seen_urls.add(sig.url)
-                unique.append(sig)
+                unique.append(enrich_payable_lead_signal(sig))
         return unique
 
     async def _fetch_huggingface_papers(self, client: httpx.AsyncClient) -> list[SourceSignal]:
@@ -86,6 +148,7 @@ class MultiSourceCollector:
                     metrics=f"Upvotes: {upvotes}",
                     published_at=(paper.get("publishedAt") or "")[:10],
                     tags=["paper", "foundation-model"],
+                    signal_intent="tech_supply",
                 )
             )
         return out
@@ -118,6 +181,7 @@ class MultiSourceCollector:
                     metrics="Preprint Research",
                     published_at=published,
                     tags=["arxiv", "research"],
+                    signal_intent="tech_supply",
                 )
             )
         return out
@@ -152,6 +216,7 @@ class MultiSourceCollector:
                     metrics=f"★ {stars} · {lang}",
                     published_at=(repo.get("created_at") or "")[:10],
                     tags=["open-source", "toolchain"],
+                    signal_intent="tech_supply",
                 )
             )
         return out
@@ -162,13 +227,13 @@ class MultiSourceCollector:
             params={
                 "query": "Show HN AI agent OR LLM automation OR video generation",
                 "tags": "story",
-                "hitsPerPage": 8,
+                "hitsPerPage": 6,
             },
         )
         resp.raise_for_status()
         hits = resp.json().get("hits", [])
         out: list[SourceSignal] = []
-        for hit in hits[:8]:
+        for hit in hits[:6]:
             title = (hit.get("title") or "").strip()
             object_id = hit.get("objectID") or ""
             url = hit.get("url") or f"https://news.ycombinator.com/item?id={object_id}"
@@ -187,6 +252,7 @@ class MultiSourceCollector:
                     metrics=f"▲ {points} · 💬 {comments}",
                     published_at=(hit.get("created_at") or "")[:10],
                     tags=["product", "application"],
+                    signal_intent="tech_supply",
                 )
             )
         return out
@@ -195,23 +261,25 @@ class MultiSourceCollector:
         resp = await client.get(
             "https://api.github.com/search/issues",
             params={
-                "q": "label:bounty state:open",
-                "sort": "created",
+                "q": 'label:bounty state:open is:issue',
+                "sort": "updated",
                 "order": "desc",
-                "per_page": 6,
+                "per_page": 8,
             },
             headers=self.github_headers,
         )
         resp.raise_for_status()
         items = resp.json().get("items", [])
         out: list[SourceSignal] = []
-        for issue in items[:6]:
+        for issue in items[:8]:
             html_url = issue.get("html_url") or ""
             title = (issue.get("title") or "").strip()
             body = (issue.get("body") or "").strip().replace("\n", " ")
             comments = issue.get("comments", 0)
             if not html_url or not title:
                 continue
+            payout = extract_payout_hint(f"{title} {body}", "开放悬赏单")
+            tracks = infer_signal_tracks(title, body, "github_bounty")
             out.append(
                 SourceSignal(
                     id=_make_id("bounty", html_url),
@@ -220,9 +288,53 @@ class MultiSourceCollector:
                     title=title,
                     url=html_url,
                     summary=body[:240] if body else "开源仓库公开悬赏开发任务，适合 Coding Agent 辅助定位、编写测试并提交 PR 交付。",
-                    metrics=f"Open Bounty · 💬 {comments}",
+                    metrics=f"{payout} · 💬 {comments}",
                     published_at=(issue.get("created_at") or "")[:10],
                     tags=["bounty", "monetization", "auto-dev"],
+                    signal_intent="payable_lead",
+                    estimated_payout=payout,
+                    monetization_tracks=tracks,
+                )
+            )
+        return out
+
+    async def _fetch_hn_buyer_pain_leads(self, client: httpx.AsyncClient) -> list[SourceSignal]:
+        """Collects real buyer pain-point & tool requests from Ask HN threads."""
+        resp = await client.get(
+            "https://hn.algolia.com/api/v1/search_by_date",
+            params={
+                "query": "automate OR monitoring OR SEO OR workflow OR scraping",
+                "tags": "ask_hn",
+                "hitsPerPage": 5,
+            },
+        )
+        resp.raise_for_status()
+        hits = resp.json().get("hits", [])
+        out: list[SourceSignal] = []
+        for hit in hits[:5]:
+            title = (hit.get("title") or "").strip()
+            object_id = hit.get("objectID") or ""
+            if not title or not object_id:
+                continue
+            url = f"https://news.ycombinator.com/item?id={object_id}"
+            story_text = re.sub(r"<[^>]+>", " ", str(hit.get("story_text") or "")).strip()
+            points = hit.get("points") or 0
+            comments = hit.get("num_comments") or 0
+            tracks = infer_signal_tracks(title, story_text, "hn_demand")
+            out.append(
+                SourceSignal(
+                    id=_make_id("lead_hn", url),
+                    source_type="hn_demand",
+                    source_label="HN 真实痛点买单求助",
+                    title=title,
+                    url=url,
+                    summary=(story_text[:240] if story_text else "开发者/中小企业主真实业务痛点求助，可切入微SaaS监控或自动化诊断服务。"),
+                    metrics=f"痛点线索 · ▲ {points} · 💬 {comments}",
+                    published_at=(hit.get("created_at") or "")[:10],
+                    tags=["demand-lead", "pain-point"],
+                    signal_intent="payable_lead",
+                    estimated_payout="B端/开发者付费痛点",
+                    monetization_tracks=tracks,
                 )
             )
         return out
@@ -240,6 +352,7 @@ class MultiSourceCollector:
                 metrics="Cost -60%",
                 published_at=today,
                 tags=["infra", "cost-reduction"],
+                signal_intent="tech_supply",
             ),
             SourceSignal(
                 id="curated_2",
@@ -251,16 +364,37 @@ class MultiSourceCollector:
                 metrics="★ Trending",
                 published_at=today,
                 tags=["mcp", "agent", "browser-use"],
+                signal_intent="tech_supply",
             ),
             SourceSignal(
                 id="curated_3",
-                source_type="curated",
+                source_type="github_bounty",
                 source_label="GitHub 实时开源悬赏单",
-                title="Algora & GitHub Open Bounties 标准化 Bug 修复与连接器开发悬赏池",
+                title="[$250 Bounty] Algora & GitHub 标准化连接器与自动化测试补齐悬赏池",
                 url="https://algora.io/bounties",
                 summary="大量 $50-$800 的标准化 SDK 适配、单元测试补齐、文档与爬虫连接器任务支持 PR 验收自动打款。",
-                metrics="$50-$800 / PR",
+                metrics="$250 · PR 合并自动结算",
                 published_at=today,
                 tags=["bounty", "auto-dev"],
+                signal_intent="payable_lead",
+                estimated_payout="$250",
+                monetization_tracks=[MonetizationTrack.AUTO_DEV.value],
+            ),
+            SourceSignal(
+                id="curated_4",
+                source_type="hn_demand",
+                source_label="HN 真实痛点买单求助",
+                title="Ask HN: What lightweight competitor price & SEO monitoring tool actually works for small e-commerce?",
+                url="https://news.ycombinator.com/ask",
+                summary="中小独立站卖家迫切需要低成本自动化竞品价格异动飞书/Notion推送及网站SEO流失点自动体检修复包。",
+                metrics="痛点线索 · 高付费意愿",
+                published_at=today,
+                tags=["demand-lead", "pain-point"],
+                signal_intent="payable_lead",
+                estimated_payout="月付订阅/单次体检需求",
+                monetization_tracks=[
+                    MonetizationTrack.MICRO_SAAS.value,
+                    MonetizationTrack.PROBLEM_DIAGNOSIS.value,
+                ],
             ),
         ]

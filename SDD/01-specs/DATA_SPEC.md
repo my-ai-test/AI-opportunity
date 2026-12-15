@@ -74,3 +74,15 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - `canonical_key`: 剥离括号副标题与通用噪音词后的同赛道规范化业务键（FD-003）
 - `merged_titles`: 跨期自动归并至该主档案的历史同源变体标题数组（FD-003）
 - `sandbox_params_hint`: 面向该细分机会定制的沙箱探针默认测算参数建议字典（FD-003；同字段亦存在于 `MonetizationOpportunity`，配合 `matched_fingerprint` 支持 Agent 2 显式跨期演进绑定）
+
+### 2.6 `SourceSignal` 买单需求线索增强字段（FD-005）
+- `signal_intent`: `"tech_supply"`（技术/论文供给信号）或 `"payable_lead"`（可直接切入报价或变现的买单需求线索，如开放悬赏单、`Ask HN` 付费痛点求助）
+- `estimated_payout`: 提取出的赏金金额或商业预算描述（如 `"$250"`、`"工具订阅痛点"`）
+- `monetization_tracks`: 适配的变现赛道标识数组
+
+### 2.7 `StudioPackage`（L3 可商用投产与上架交付包，FD-005）
+- `fingerprint` / `project_slug` / `title` / `track`
+- `recommended_pricing_tiers`: 三级梯度定价方案（引流体验款 / 主力标准款 / 高毛利包月或定制款）
+- `cold_outreach_script`: 面向目标买家的破冰私信 / 开发信话术
+- `matched_leads`: 当前关联的实时可切入买单需求线索列表
+- `files`: `list[StudioArtifactFile]`（`path`、`description`、`language`、`content`，含内置成本硬熔断的 `pipeline_runner.py`、`storefront_and_outreach.md`、`README.md`、`.env.example`、样稿及 `SDD/spec.md`）
