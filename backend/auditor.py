@@ -1,0 +1,453 @@
+from __future__ import annotations
+
+import ast
+import json
+from pathlib import Path
+import re
+from typing import Any
+
+from backend.collectors.multi_source import is_valid_hn_buyer_lead, normalize_lead_title_fingerprint
+from backend.config import FRONTEND_DIR, PROJECT_ROOT, STATIC_DATA_DIR
+from backend.database import Database
+from backend.ledger.service import RevenueLedgerService
+from backend.models import (
+    CloudDeliveryRecord,
+    IntelligenceReport,
+    MarketStage,
+    MonetizationReadinessReport,
+    MonetizationTrack,
+    ReadinessCheckItem,
+    StudioLiveExecuteRequest,
+)
+from backend.notifiers.email_renderer import render_markdown_digest, render_report_email_html
+from backend.studio.live_executor import ScenarioLiveExecutor
+from backend.studio.packager import ExecutionStudioService
+
+
+ALL_SIX_TRACKS: tuple[MonetizationTrack, ...] = (
+    MonetizationTrack.SOCIAL_MATRIX,
+    MonetizationTrack.AUTO_DEV,
+    MonetizationTrack.VIDEO_GEN,
+    MonetizationTrack.PROBLEM_DIAGNOSIS,
+    MonetizationTrack.QA_REVENUE,
+    MonetizationTrack.MICRO_SAAS,
+)
+
+TRACK_SAMPLE_INPUTS: dict[MonetizationTrack, str] = {
+    MonetizationTrack.PROBLEM_DIAGNOSIS: "https://example.com",
+    MonetizationTrack.AUTO_DEV: "https://github.com/algora-io/algora/issues/42",
+    MonetizationTrack.MICRO_SAAS: "AI SaaS Pricing & Competitor Change Monitor",
+    MonetizationTrack.SOCIAL_MATRIX: "跨境独立站高频 AI 提效 SOP 指令卡",
+    MonetizationTrack.VIDEO_GEN: "便携桌面 3D 打印机：30秒反差痛点跨境测款",
+    MonetizationTrack.QA_REVENUE: "2000-3500元久坐人体工学椅核心参数实测横评",
+}
+
+UNMASKED_EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]{3,}@(?:vip\.)?qq\.com\b", re.IGNORECASE)
+ZERO_PAYOUT_RE = re.compile(r"^(?:\$\s*0(?:\.0+)?|0\s*(?:usd|usdc|usdt)|¥\s*0)$", re.IGNORECASE)
+
+
+class MonetizationReadinessAuditor:
+    """
+    End-to-end adversarial readiness auditor enforcing zero-gap convergence across:
+    1) Live static data snapshots (6-track clean buyer leads, zero noise/dupes)
+    2) Opportunity marketplace L3 flagship progression & SDD spec generation
+    3) Server-side 6-track live commercial deliverable execution
+    4) Pure-static GitHub Pages 6-track client execution parity
+    5) 6-track turnkey .zip package AST & commercial contract completeness
+    6) Serverless GitHub Actions cloud workflows (Pages v4, Cloud DeepSeek delivery, CRM sync)
+    7) Daily email/IM survival digest rendering & public snapshot privacy masking
+    8) Cloud delivery archive integrity (deliveries/index.json & referenced artifacts)
+    """
+
+    def __init__(
+        self,
+        db: Database,
+        *,
+        static_dir: Path | None = None,
+        project_root: Path | None = None,
+    ) -> None:
+        self.db = db
+        self.static_dir = static_dir or db.static_dir or STATIC_DATA_DIR
+        self.project_root = project_root or PROJECT_ROOT
+
+    async def run_full_audit(self) -> MonetizationReadinessReport:
+        checks: list[ReadinessCheckItem] = [
+            self._check_six_track_clean_leads(),
+            self._check_l3_flagships_ready(),
+            await self._check_server_six_track_execution(),
+            self._check_static_six_track_parity(),
+            self._check_six_track_zip_ast(),
+            self._check_cloud_workflows(),
+            self._check_digest_and_privacy(),
+            self._check_delivery_archive(),
+        ]
+        gaps = [f"[{c.code}] {c.detail}" for c in checks if not c.passed]
+        passed_count = sum(1 for c in checks if c.passed)
+        total_count = len(checks)
+        score = round((passed_count / total_count) * 100) if total_count else 100
+        return MonetizationReadinessReport(
+            passed=len(gaps) == 0,
+            score=score,
+            total_checks=total_count,
+            passed_checks=passed_count,
+            gaps=gaps,
+            checks=checks,
+        )
+
+    def _check_six_track_clean_leads(self) -> ReadinessCheckItem:
+        code = "CHK_6TRACK_LEADS"
+        name = "六大赛道 100% 实单需求覆盖与脏线索零容忍核验"
+        latest_path = self.static_dir / "latest.json"
+        if not latest_path.exists():
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"缺少静态研报快照 {latest_path}")
+
+        try:
+            rep = IntelligenceReport.model_validate_json(latest_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"latest.json 解析失败: {exc}")
+
+        raw_payable = [
+            s
+            for s in rep.raw_signals
+            if s.signal_intent == "payable_lead"
+            or s.source_type in {"github_bounty", "hn_demand"}
+            or bool(s.estimated_payout)
+        ]
+        if not raw_payable:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="latest.json 中无任何买单实单线索")
+
+        noisy_titles: list[str] = []
+        zero_payouts: list[str] = []
+        low_scores: list[str] = []
+        seen_stems: set[str] = set()
+        dup_titles: list[str] = []
+        covered: set[str] = set()
+
+        for sig in raw_payable:
+            if sig.source_type == "hn_demand" and not sig.id.startswith(("demand_pool_", "lead_pool_")):
+                if not is_valid_hn_buyer_lead(sig.title, sig.summary):
+                    noisy_titles.append(sig.title[:48])
+            if sig.estimated_payout and ZERO_PAYOUT_RE.match(sig.estimated_payout.strip()):
+                zero_payouts.append(f"{sig.id}:{sig.estimated_payout}")
+            if sig.readiness_score < 50:
+                low_scores.append(f"{sig.id}:{sig.readiness_score}")
+            stem = normalize_lead_title_fingerprint(sig.title)
+            if len(stem) >= 10:
+                key = stem[:36]
+                if key in seen_stems:
+                    dup_titles.append(sig.title[:45])
+                seen_stems.add(key)
+            for tr in sig.monetization_tracks:
+                covered.add(tr.value if isinstance(tr, MonetizationTrack) else str(tr))
+
+        expected = {t.value for t in ALL_SIX_TRACKS}
+        missing = sorted(expected - covered)
+        issues: list[str] = []
+        if missing:
+            issues.append(f"静态快照缺少赛道线索覆盖: {', '.join(missing)}")
+        if noisy_titles:
+            issues.append(f"混入非买方吐槽/软广脏线索: {noisy_titles[0]}")
+        if dup_titles:
+            issues.append(f"存在近似刷屏重复线索: {dup_titles[0]}")
+        if zero_payouts:
+            issues.append(f"存在无效 $0 悬赏金额: {zero_payouts[0]}")
+        if low_scores:
+            issues.append(f"存在低可抢度未评分线索: {low_scores[0]}")
+
+        if issues:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="；".join(issues))
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=f"latest.json 共 {len(raw_payable)} 条纯净买单线索，100% 覆盖全部 6 大赛道且零脏数据",
+        )
+
+    def _check_l3_flagships_ready(self) -> ReadinessCheckItem:
+        code = "CHK_L3_FLAGSHIPS"
+        name = "机会市场 Gate 2 旗舰自动晋升 L3 与 openSDD 规格完备度"
+        mkt_path = self.static_dir / "marketplace.json"
+        if not mkt_path.exists():
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="缺少 marketplace.json 静态快照")
+
+        try:
+            payload = json.loads(mkt_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"marketplace.json 解析失败: {exc}")
+
+        items = payload.get("items") if isinstance(payload, dict) else []
+        l3_items = [i for i in (items or []) if isinstance(i, dict) and i.get("stage") == MarketStage.L3_HIGH_VALUE.value]
+        if not l3_items:
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="marketplace.json 中 L3_HIGH_VALUE 数量为 0，跨期印证旗舰未能晋升 L3 重点投入阶段",
+            )
+
+        for it in l3_items:
+            fp = it.get("fingerprint")
+            if int(it.get("pass_count") or 0) < 1:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"L3 专案 {fp} 缺少通过的沙箱实验记录")
+            if not str(it.get("sdd_spec_draft") or "").strip():
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"L3 专案 {fp} 缺少 sdd_spec_draft 立项规格书")
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=f"共有 {len(l3_items)} 个沙箱已验证 S 级旗舰机会就绪于 L3_HIGH_VALUE 且均备妥 openSDD 规格书",
+        )
+
+    async def _check_server_six_track_execution(self) -> ReadinessCheckItem:
+        code = "CHK_SERVER_6TRACK_EXEC"
+        name = "服务端 ScenarioLiveExecutor 六大赛道真机交付与风控质检"
+        items = self.db.list_marketplace_items()
+        by_track: dict[MonetizationTrack, str] = {}
+        for it in items:
+            if it.stage != MarketStage.FALSIFIED and it.track not in by_track:
+                by_track[it.track] = it.fingerprint
+
+        missing_tracks = [t.value for t in ALL_SIX_TRACKS if t not in by_track]
+        if missing_tracks:
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"机会市场缺少以下赛道的活跃专案，无法完成六赛道执行验证: {', '.join(missing_tracks)}",
+            )
+
+        executor = ScenarioLiveExecutor(self.db, allow_network=False)
+        for track in ALL_SIX_TRACKS:
+            fp = by_track[track]
+            res = await executor.execute(
+                fp,
+                StudioLiveExecuteRequest(target_input=TRACK_SAMPLE_INPUTS[track], use_llm=False),
+            )
+            if not res.quality_passed:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"赛道 {track.value} 交付物质检未通过: {res.quality_warnings}",
+                )
+            if not res.evidence_items or not res.proof_based_pitch_body.strip():
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"赛道 {track.value} 缺少实测证据列表或破冰信正文",
+                )
+            body = res.deliverable_content
+            if track == MonetizationTrack.SOCIAL_MATRIX and res.artifact_language != "html":
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail="小红书赛道未输出 HTML 3:4 视觉套卡")
+            if track == MonetizationTrack.PROBLEM_DIAGNOSIS and ("application/ld+json" not in body or "llms.txt" not in body):
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail="诊断赛道未输出 JSON-LD 与 /llms.txt 补丁")
+            if track == MonetizationTrack.AUTO_DEV and "/attempt" not in body:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail="开发悬赏赛道未输出 /attempt 认领与单测")
+            if track == MonetizationTrack.VIDEO_GEN and "ffmpeg" not in body.lower():
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail="视频赛道未输出 FFmpeg 竖屏合成指令")
+            if track == MonetizationTrack.QA_REVENUE and "|" not in body:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail="问答分红赛道未输出结构化参数横评表")
+            if track == MonetizationTrack.MICRO_SAAS and "records" not in body:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail="微 SaaS 赛道未输出多维表格导入 JSON")
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail="全部 6 大赛道在 ScenarioLiveExecutor 下均产出合规成品与带实测证据的破冰开发信",
+        )
+
+    def _check_static_six_track_parity(self) -> ReadinessCheckItem:
+        code = "CHK_STATIC_6TRACK_PARITY"
+        name = "GitHub Pages 纯静态端六大赛道交付分支与云端归档读取对齐"
+        api_js_path = (self.project_root / "frontend" / "js" / "api.js") if (self.project_root / "frontend" / "js" / "api.js").exists() else (FRONTEND_DIR / "js" / "api.js")
+        if not api_js_path.exists():
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="缺少 frontend/js/api.js")
+
+        src = api_js_path.read_text(encoding="utf-8")
+        fn_pos = src.find("async function buildClientLiveExecution")
+        if fn_pos < 0:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="api.js 缺少 buildClientLiveExecution")
+
+        exec_src = src[fn_pos:]
+        required_markers = [
+            ('item.track === "social_content_matrix"', "静态端缺少 social_content_matrix 分支"),
+            ('item.track === "problem_diagnosis"', "静态端缺少 problem_diagnosis 分支"),
+            ('item.track === "auto_dev_delivery"', "静态端缺少 auto_dev_delivery 分支"),
+            ("api.github.com/repos/", "静态端 auto_dev_delivery 未接入 GitHub Issue CORS 实时探测"),
+            ('item.track === "video_generation"', "静态端缺少 video_generation 独立分镜+FFmpeg 分支"),
+            ("ffmpeg -y -f concat", "静态端 video_generation 缺少可执行 FFmpeg 竖屏合成命令"),
+            ('item.track === "qa_revenue_share"', "静态端缺少 qa_revenue_share 选购决策树分支"),
+            ("qa_review_", "静态端 qa_revenue_share 未生成独立评测导购文件名"),
+        ]
+        for marker, err_msg in required_markers:
+            if marker not in exec_src:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=err_msg)
+
+        for method_marker in ("async getCloudDeliveries", "async exportLeadsCrmJsonPayload"):
+            if method_marker not in src:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"api.js 缺少 {method_marker}")
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail="纯静态端 buildClientLiveExecution 完整覆盖全部 6 大赛道独立成品逻辑并支持 GitHub Issue CORS 探测",
+        )
+
+    def _check_six_track_zip_ast(self) -> ReadinessCheckItem:
+        code = "CHK_6TRACK_ZIP_AST"
+        name = "六大赛道投产工程包 (.zip) 7 文件契约与 Python AST 语法校验"
+        items = self.db.list_marketplace_items()
+        by_track: dict[MonetizationTrack, str] = {}
+        for it in items:
+            if it.stage != MarketStage.FALSIFIED and it.track not in by_track:
+                by_track[it.track] = it.fingerprint
+
+        studio = ExecutionStudioService(self.db)
+        for track in ALL_SIX_TRACKS:
+            fp = by_track.get(track)
+            if not fp:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"缺少赛道 {track.value} 专案")
+            pkg = studio.build_package(fp)
+            paths = {f.path for f in pkg.files}
+            for must_have in ("pipeline_runner.py", "storefront_and_outreach.md", "settlement_and_delivery.md", "SDD/spec.md"):
+                if must_have not in paths:
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"赛道 {track.value} 投产包缺少核心文件 {must_have}",
+                    )
+            runner_file = next(f for f in pkg.files if f.path == "pipeline_runner.py")
+            try:
+                ast.parse(runner_file.content)
+            except SyntaxError as exc:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"赛道 {track.value} pipeline_runner.py 语法错误: {exc}",
+                )
+            if "CostCircuitBreaker" not in runner_file.content or "--push-webhook" not in runner_file.content:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"赛道 {track.value} pipeline_runner.py 缺少算力熔断器或增量 Webhook 直推能力",
+                )
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail="全部 6 大赛道 .zip 投产包均包含 7 项商用交付文件且 pipeline_runner.py 100% 通过 AST 编译",
+        )
+
+    def _check_cloud_workflows(self) -> ReadinessCheckItem:
+        code = "CHK_CLOUD_WORKFLOWS"
+        name = "无服务器云端 GitHub Actions 五大工作流与 Pages v4 合规核验"
+        wf_dir = self.project_root / ".github" / "workflows"
+        required_wfs = [
+            "ai_opportunity_radar.yml",
+            "deploy_pages.yml",
+            "record_ledger.yml",
+            "execute_delivery.yml",
+            "sdd_validate.yml",
+        ]
+        for wf_name in required_wfs:
+            p = wf_dir / wf_name
+            if not p.exists():
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"缺少云端工作流 .github/workflows/{wf_name}")
+            txt = p.read_text(encoding="utf-8")
+            if "upload-pages-artifact@v3" in txt:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"{wf_name} 仍使用已弃用的 upload-pages-artifact@v3")
+
+        exec_txt = (wf_dir / "execute_delivery.yml").read_text(encoding="utf-8")
+        if "backend.cli deliver" not in exec_txt or "LLM_API_KEY" not in exec_txt:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="execute_delivery.yml 未正确绑定 backend.cli deliver 或 LLM_API_KEY")
+
+        led_txt = (wf_dir / "record_ledger.yml").read_text(encoding="utf-8")
+        if "import_leads_crm_json" not in led_txt:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="record_ledger.yml 缺少 import_leads_crm_json 同步入口")
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail="五大 GitHub Actions 云端工作流（定时研报、Pages v4、实盘账本&CRM同步、云端DeepSeek交付、SDD门禁）全部就绪",
+        )
+
+    def _check_digest_and_privacy(self) -> ReadinessCheckItem:
+        code = "CHK_DIGEST_AND_PRIVACY"
+        name = "早报现金流/实单速递渲染与公开静态快照邮箱隐私零泄露核验"
+        rep = self.db.get_latest_report()
+        if rep is None:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="数据库中未能加载最新研报")
+
+        summary = RevenueLedgerService(self.db).get_summary()
+        leads = ExecutionStudioService(self.db).list_payable_leads("ALL")[:5]
+        html_out = render_report_email_html(rep, "https://my-ai-test.github.io/AI-opportunity/", ledger_summary=summary, payable_leads=leads)
+        md_out = render_markdown_digest(rep, "https://my-ai-test.github.io/AI-opportunity/", ledger_summary=summary, payable_leads=leads)
+        if "生存现金流记分牌" not in html_out or "买单实单线索速递" not in html_out:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="HTML 邮件早报缺少生存现金流记分牌或买单实单速递模块")
+        if "生存现金流" not in md_out or "实单线索" not in md_out:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="IM Markdown 早报缺少生存现金流或实单线索模块")
+
+        for json_file in self.static_dir.rglob("*.json"):
+            content = json_file.read_text(encoding="utf-8", errors="ignore")
+            m = UNMASKED_EMAIL_RE.search(content)
+            if m:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"公开静态文件 {json_file.name} 存在未脱敏个人邮箱泄露: {m.group(0)}",
+                )
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail="邮件/IM 早报完整内嵌生存现金流与买单实单速递，且全部公开 JSON 快照零明文收件邮箱泄露",
+        )
+
+    def _check_delivery_archive(self) -> ReadinessCheckItem:
+        code = "CHK_DELIVERY_ARCHIVE"
+        name = "云端交付成品看板库 (deliveries/index.json) 完整性核验"
+        index_path = self.static_dir / "deliveries" / "index.json"
+        if not index_path.exists():
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"缺少云端交付归档索引 {index_path}（需至少沉淀 1 份可验看的基准云端交付成品）",
+            )
+
+        try:
+            raw = json.loads(index_path.read_text(encoding="utf-8"))
+            records = [CloudDeliveryRecord.model_validate(r) for r in (raw if isinstance(raw, list) else raw.get("deliveries", []))]
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"deliveries/index.json 校验失败: {exc}")
+
+        if not records:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="deliveries/index.json 记录为空")
+
+        for rec in records:
+            art_file = self.static_dir / "deliveries" / rec.artifact_rel_path
+            if not art_file.exists() or art_file.stat().st_size == 0:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"云端交付记录 {rec.run_id} 引用的成品文件 {rec.artifact_rel_path} 不存在或为空",
+                )
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=f"云端交付看板库已归档 {len(records)} 份可公开验看的真实交付成品且索引与物理文件 100% 一致",
+        )

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-opportunity-radar-v9";
+const CACHE_NAME = "ai-opportunity-radar-v11";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -30,18 +30,29 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
   // Network-first for API and JSON report data so user always gets freshest report when online,
-  // with cache fallback for offline reading on mobile!
+  // with safe cache fallback (never resolving undefined) for offline reading on mobile!
   if (url.pathname.includes("/api/") || url.pathname.endsWith(".json")) {
     event.respondWith(
       fetch(request)
-        .then((resp) => {
+        .then(async (resp) => {
           if (resp.ok) {
             const copy = resp.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            return resp;
           }
-          return resp;
+          const cached = await caches.match(request);
+          return cached || resp;
         })
-        .catch(() => caches.match(request))
+        .catch(async () => {
+          const cached = await caches.match(request);
+          return (
+            cached ||
+            new Response("{}", {
+              status: 503,
+              headers: { "Content-Type": "application/json" },
+            })
+          );
+        })
     );
     return;
   }

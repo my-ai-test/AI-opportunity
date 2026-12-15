@@ -1220,32 +1220,6 @@
       "win_action_hint": ""
     },
     {
-      "id": "arxiv_6fd87c4f22",
-      "source_type": "arxiv",
-      "source_label": "ArXiv AI/CL/CV",
-      "title": "Track Action Model: Repurposing a 3D Point Tracker as a Generalizable Manipulation Policy",
-      "url": "http://arxiv.org/abs/2612.22942v1",
-      "summary": "We present Track Action Model (TAM), which repurposes a pretrained video-diffusion 3D point tracker into a manipulation policy. From a single RGB-D observation and an instruction, TAM forecasts dense 3D scene motion anchored to the initial scene, and its action head reads these motion latents at tas",
-      "metrics": "Preprint Research",
-      "published_at": "2026-12-14",
-      "tags": [
-        "arxiv",
-        "research"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "video_generation"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
       "id": "arxiv_3335030f14",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
@@ -1429,6 +1403,84 @@
       "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
     },
     {
+      "id": "demand_pool_video_gen",
+      "source_type": "hn_demand",
+      "source_label": "跨境短视频测款素材商单池",
+      "title": "TikTok Creative Center & 跨境卖家多语种黄金3秒 A/B 测品短视频素材外包需求池",
+      "url": "https://ads.tiktok.com/business/creativecenter/inspiration/popular/pc/en",
+      "summary": "跨境铺货卖家与短剧推文分销方持续采购英/西双语前3秒强钩子混剪成片，适合先发2条带水印样片切入 ¥199-¥999 素材包。",
+      "metrics": "商单需求 · 💬 2",
+      "published_at": "2026-12-15",
+      "tags": [
+        "demand-lead",
+        "video-gen"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "¥199-¥999/包",
+      "monetization_tracks": [
+        "video_generation"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 88,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "demand_pool_qa_revenue",
+      "source_type": "hn_demand",
+      "source_label": "PartnerStack & 知乎好物高佣横评池",
+      "title": "PartnerStack 出海 SaaS「Alternatives / Pricing 对比」20%-40% 循环分佣 & 高客单硬件参数横评需求池",
+      "url": "https://partnerstack.com/marketplace",
+      "summary": "围绕成交前高意图词（如 DreamHost/Notion/CRM 替代品与人体工学硬件参数横评）产出无AI腔决策树长文，赚取循环联盟佣金或品牌代写费。",
+      "metrics": "循环分佣 · 💬 1",
+      "published_at": "2026-12-15",
+      "tags": [
+        "demand-lead",
+        "qa-affiliate"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "$50-$180/单分佣",
+      "monetization_tracks": [
+        "qa_revenue_share"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 88,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "demand_pool_social_matrix",
+      "source_type": "hn_demand",
+      "source_label": "小红书蒲公英 & 闲鱼自动发货热榜",
+      "title": "小红书垂直效率 SOP 3:4 杂志套卡定制商单 & 闲鱼虚拟资料 24h 自动秒发高需求选品池",
+      "url": "https://pgy.xiaohongshu.com/",
+      "summary": "职场/外贸/AI提效多维表格模板在闲鱼与小红书店铺具备高搜索转化（¥19.9-¥99自动秒发），同时可承接 AI 工具品牌种草套图定制。",
+      "metrics": "高转化选品 · 💬 1",
+      "published_at": "2026-12-15",
+      "tags": [
+        "demand-lead",
+        "social-matrix"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "¥19.9秒发 / ¥800商单",
+      "monetization_tracks": [
+        "social_content_matrix"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 82,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
       "id": "bounty_691287cb01",
       "source_type": "github_bounty",
       "source_label": "GitHub 实时开源悬赏单",
@@ -1454,32 +1506,6 @@
       "readiness_score": 78,
       "competition_level": "medium",
       "win_action_hint": "中等竞争：投递前先核对最新评论是否已有打开的 PR，附带前置验证样稿抢占信任"
-    },
-    {
-      "id": "lead_hn_4783a94450",
-      "source_type": "hn_demand",
-      "source_label": "HN 真实痛点买单求助",
-      "title": "Tell HN: Mindie.dev is scraping emails from profiles to send spam",
-      "url": "https://news.ycombinator.com/item?id=48165211",
-      "summary": "Got the following from hello@mindie.dev ---- Hey Stackghost — Saw your HN comment about freelance time tracking &#x2F; invoicing. TimeChat is a Telegram bot: type &quot;1.5 acme bug fix&quot; after work, end of month it auto-generates the P",
-      "metrics": "痛点线索 · ▲ 27 · 💬 6",
-      "published_at": "2026-05-17",
-      "tags": [
-        "demand-lead",
-        "pain-point"
-      ],
-      "signal_intent": "payable_lead",
-      "estimated_payout": "$7",
-      "monetization_tracks": [
-        "auto_dev_delivery"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 78,
-      "competition_level": "medium",
-      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
     },
     {
       "id": "bounty_ed829f7bd7",
@@ -1534,87 +1560,6 @@
       "readiness_score": 75,
       "competition_level": "low",
       "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
-    },
-    {
-      "id": "lead_hn_7cff652ba2",
-      "source_type": "hn_demand",
-      "source_label": "HN 真实痛点买单求助",
-      "title": "Security Monitoring and \"Expertise\"",
-      "url": "https://news.ycombinator.com/item?id=50692732",
-      "summary": "Funny how, the more private companies and Uncle Schmuck spend on &quot;security operations providers,&quot; the more they get hacked--although they certainly enjoy glorious, full-color maps and charts. The reason is crystal-clear: these fir",
-      "metrics": "痛点线索 · ▲ 1 · 💬 0",
-      "published_at": "2026-11-29",
-      "tags": [
-        "demand-lead",
-        "pain-point"
-      ],
-      "signal_intent": "payable_lead",
-      "estimated_payout": "B端/开发者付费痛点",
-      "monetization_tracks": [
-        "problem_diagnosis",
-        "micro_saas_arbitrage"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 75,
-      "competition_level": "low",
-      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
-    },
-    {
-      "id": "lead_hn_e8709e4fc3",
-      "source_type": "hn_demand",
-      "source_label": "HN 真实痛点买单求助",
-      "title": "Free Domain Monitoring through echelongraph.io",
-      "url": "https://news.ycombinator.com/item?id=49690102",
-      "summary": "Echelongraph.io launched free domain monitoring currently support only one region for latency (us-central-1) will continue supporting more regions to  monitor cross region latency as well, you can monitor domain health metrics like status, ",
-      "metrics": "痛点线索 · ▲ 2 · 💬 0",
-      "published_at": "2026-09-14",
-      "tags": [
-        "demand-lead",
-        "pain-point"
-      ],
-      "signal_intent": "payable_lead",
-      "estimated_payout": "B端/开发者付费痛点",
-      "monetization_tracks": [
-        "problem_diagnosis",
-        "micro_saas_arbitrage"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 75,
-      "competition_level": "low",
-      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
-    },
-    {
-      "id": "lead_hn_fe56f5cb0e",
-      "source_type": "hn_demand",
-      "source_label": "HN 真实痛点买单求助",
-      "title": "Free domain monitoring through echelongraoh.io",
-      "url": "https://news.ycombinator.com/item?id=49683299",
-      "summary": "We running crawlers that measures how the public websites are setup, whether they force https, how long their certificate has left, TLS version, Security Headers, doamin expiry, reponse time etc. You can access the results of pre monitored ",
-      "metrics": "痛点线索 · ▲ 1 · 💬 0",
-      "published_at": "2026-09-13",
-      "tags": [
-        "demand-lead",
-        "pain-point"
-      ],
-      "signal_intent": "payable_lead",
-      "estimated_payout": "B端/开发者付费痛点",
-      "monetization_tracks": [
-        "problem_diagnosis",
-        "micro_saas_arbitrage"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 75,
-      "competition_level": "low",
-      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
     },
     {
       "id": "lead_hn_0ba7e0dc73",

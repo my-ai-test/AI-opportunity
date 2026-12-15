@@ -105,4 +105,10 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - `StudioLiveExecuteRequest`: `target_input`（必填，目标客户网址 / GitHub Issue URL / 情报源 URL / 细分选题）、`use_llm`（默认 `False`）、`max_cost_yuan`（可选熔断上限）、`custom_params`
 - `StudioLiveExecuteResponse`: `run_id`、`fingerprint`、`track`、`target_input`、`artifact_filename`、`artifact_language`、`deliverable_content`、`evidence_summary`、`evidence_items`、`quality_passed`、`quality_warnings`、`unit_cost_yuan`、`llm_invoked`、`proof_based_pitch_subject`、`proof_based_pitch_body`、`settlement_checklist`
 
+### 2.11 `CloudDeliveryRecord` 与 `MonetizationReadinessReport`（云端交付库与端到端零 Gap 审计，FD-010）
+- `StageTransitionRecord.trigger` 扩展支持 `"auto_gate2"`（跨多期印证或实盘盈利的 S 级已验证机会自动晋升 `L3_HIGH_VALUE`）
+- 静态云端交付快照 `frontend/data/deliveries/index.json` 与 `CloudDeliveryRecord`：`run_id`、`fingerprint`、`opportunity_title`、`track`、`target_input`、`artifact_filename`、`artifact_language`、`artifact_rel_path`、`evidence_summary`、`llm_invoked`、`unit_cost_yuan`、`proof_based_pitch_subject`、`proof_based_pitch_body`、`generated_at`
+- `MonetizationReadinessReport`：`passed`、`score`（0-100）、`total_checks`、`passed_checks`、`gaps`、`checks`（`list[ReadinessCheckItem]`，覆盖八大端到端闭环不变量）
+
+
 

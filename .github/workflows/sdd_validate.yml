@@ -13,10 +13,11 @@ on:
       - "frontend/css/**"
       - "frontend/index.html"
       - "frontend/sw.js"
+      - "frontend/data/**"
       - "SDD/**"
       - ".sdd/**"
       - "tests/**"
-      - ".github/workflows/sdd_validate.yml"
+      - ".github/workflows/**"
 
 jobs:
   sdd-validate:
@@ -44,6 +45,9 @@ jobs:
 
       - name: Run full Pytest suite
         run: python3 -B -m pytest -v
+
+      - name: Enforce End-to-End Zero-Gap Monetization Readiness Audit
+        run: python3 -m backend.cli audit --strict
 
       - name: Validate openSDD Task Evidence & Spec-to-Code Mapping
         run: |

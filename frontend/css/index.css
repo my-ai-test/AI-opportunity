@@ -859,6 +859,8 @@ body {
   border-radius: var(--radius-lg);
   padding: 18px;
   box-shadow: var(--shadow-card);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .settings-panel h3 {
@@ -875,8 +877,18 @@ body {
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
+  min-width: 0;
+}
+
+.form-grid .btn,
+.studio-top-actions .btn {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
 }
 
 .field-label {
@@ -1154,7 +1166,7 @@ body {
 
 .sandbox-layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -1628,6 +1640,39 @@ body {
   padding: 5px 8px;
   border-radius: 6px;
   line-height: 1.45;
+}
+
+/* ==========================================================================
+   FD-010: Cloud DeepSeek Delivery Archive & Mobile-Safe Actions
+   ========================================================================== */
+
+.cloud-deliveries-box {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-hairline);
+}
+
+.cloud-delivery-item {
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cloud-delivery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cloud-delivery-actions .btn {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
 }
 
 

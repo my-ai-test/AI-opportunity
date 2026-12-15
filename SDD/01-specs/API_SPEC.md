@@ -168,5 +168,16 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 - **错误码**：`404 Not Found`（目标 `fingerprint` 不存在）；`400 Bad Request`（`target_input` 为空或单次成本触发硬熔断）
 - **响应 `200 OK`**：`StudioLiveExecuteResponse` JSON 对象
 
+## 8. 云端交付成品库与端到端零 Gap 收敛审计端点契约（FD-010）
+
+### 8.1 `GET /api/studio/deliveries`
+- **功能**：读取由 `python -m backend.cli deliver` 或 GitHub Actions `execute_delivery.yml` 生成并持久化的云端真机交付成品记录列表（支持可选 `?fingerprint=` 过滤）。
+- **响应 `200 OK`**：`{ "count": int, "deliveries": list[CloudDeliveryRecord] }`
+
+### 8.2 `GET /api/audit/readiness`
+- **功能**：运行 `MonetizationReadinessAuditor` 八维端到端变现闭环不变量自检，返回当前系统与静态快照是否达到零 Gap 收敛状态。
+- **响应 `200 OK`**：`MonetizationReadinessReport` JSON 对象
+
+
 
 

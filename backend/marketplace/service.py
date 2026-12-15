@@ -374,6 +374,67 @@ class MarketplaceService:
         self.db.save_marketplace_item(item)
         return item
 
+    def auto_promote_flagship_l3(self, max_l3_count: int = 3) -> list[MarketplaceOpportunity]:
+        """Gate 2 Auto-Promotion: Graduates multi-occurrence (>=2) or proven-winner S-tier verified opportunities into L3_HIGH_VALUE."""
+        all_items = self.db.list_marketplace_items()
+        existing_l3 = [i for i in all_items if i.stage == MarketStage.L3_HIGH_VALUE]
+        slots = max(0, max_l3_count - len(existing_l3))
+        if slots == 0:
+            return []
+
+        eligible: list[MarketplaceOpportunity] = []
+        for item in all_items:
+            if item.stage != MarketStage.L2_FEASIBLE:
+                continue
+            has_proof = item.pass_count > 0 or (
+                item.latest_experiment is not None and item.latest_experiment.passed
+            )
+            if not has_proof:
+                continue
+            if item.value_tier != ValueTier.S or item.composite_value_score < 85:
+                continue
+            if item.realized_health_status == "stop_loss_warning":
+                continue
+            if item.report_occurrences >= 2 or item.realized_health_status == "proven_winner":
+                eligible.append(item)
+
+        eligible.sort(
+            key=lambda x: (
+                1 if x.realized_health_status == "proven_winner" else 0,
+                x.composite_value_score,
+                x.report_occurrences,
+            ),
+            reverse=True,
+        )
+
+        promoted: list[MarketplaceOpportunity] = []
+        now = _now_bj()
+        for cand in eligible[:slots]:
+            prev_stage = cand.stage
+            cand.stage = MarketStage.L3_HIGH_VALUE
+            cand.stage_label = MARKET_STAGE_META[MarketStage.L3_HIGH_VALUE.value]["name"]
+            cand.last_updated_at = now
+            if not cand.sdd_spec_draft:
+                cand.sdd_spec_draft = generate_opensdd_feature_spec(cand)
+            why = (
+                f"实盘已验证盈利赢家（净利 ¥{cand.realized_net_profit_yuan}）"
+                if cand.realized_health_status == "proven_winner"
+                else f"跨 {cand.report_occurrences} 期研报持续印证且沙箱实测达 S 级（综合分 {cand.composite_value_score}/100）"
+            )
+            cand.transition_history.append(
+                StageTransitionRecord(
+                    from_stage=prev_stage,
+                    to_stage=MarketStage.L3_HIGH_VALUE,
+                    trigger="auto_gate2",
+                    reason=f"通过 Gate 2 旗舰晋升门禁：{why}，自动晋升 L3 高价值重点投入并生成 openSDD 规格书",
+                    experiment_id=cand.latest_experiment.experiment_id if cand.latest_experiment else "",
+                    timestamp=now,
+                )
+            )
+            self.db.save_marketplace_item(cand)
+            promoted.append(cand)
+        return promoted
+
     def list_marketplace(
         self,
         *,

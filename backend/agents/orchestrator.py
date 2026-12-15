@@ -117,6 +117,7 @@ class DualAgentOrchestrator:
             for cand in candidates[:auto_smoke_limit]:
                 exp = await runner.run_probe(cand, execution_mode="auto_smoke")
                 market.record_experiment(cand.fingerprint, exp, auto_transition=True)
+        market.auto_promote_flagship_l3(max_l3_count=3)
 
         now_bj = datetime.now(BEIJING_TZ)
         date_label = now_bj.strftime("%Y-%m-%d")

@@ -4,7 +4,11 @@ import io
 import json
 import zipfile
 
-from backend.collectors.multi_source import MultiSourceCollector, enrich_payable_lead_signal
+from backend.collectors.multi_source import (
+    MultiSourceCollector,
+    enrich_payable_lead_signal,
+    ensure_six_track_lead_coverage,
+)
 from backend.database import Database
 from backend.marketplace.service import generate_opensdd_feature_spec
 from backend.models import (
@@ -191,13 +195,7 @@ class ExecutionStudioService:
         latest = self.db.get_latest_report()
         if latest and latest.raw_signals:
             signals.extend(enrich_payable_lead_signal(s.model_copy(deep=True)) for s in latest.raw_signals)
-
-        # Ensure baseline payable leads are always available even if an older cached report lacked hn_demand
-        existing_urls = {s.url for s in signals}
-        for fb in MultiSourceCollector()._fallback_signals():
-            enriched = enrich_payable_lead_signal(fb)
-            if enriched.signal_intent == "payable_lead" and enriched.url not in existing_urls:
-                signals.append(enriched)
+        signals = ensure_six_track_lead_coverage(signals)
 
         lead_states = self.db.list_lead_states()
         leads: list[SourceSignal] = []

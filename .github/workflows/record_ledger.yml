@@ -52,6 +52,11 @@ on:
         required: false
         default: ""
         type: string
+      import_leads_crm_json:
+        description: "批量合并前端导出的 leads_crm.json 内容 (可选，粘贴 JSON 即可跨端同步买单线索跟单状态)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -91,12 +96,16 @@ jobs:
           IN_NOTE: ${{ github.event.inputs.note }}
           IN_TARGET: ${{ github.event.inputs.monthly_target_yuan }}
           IN_JSON: ${{ github.event.inputs.import_ledger_json }}
+          IN_CRM_JSON: ${{ github.event.inputs.import_leads_crm_json }}
         run: |
           if [ -n "$IN_TARGET" ]; then
             python3 -m backend.cli ledger target --amount "$IN_TARGET"
           fi
           if [ -n "$IN_JSON" ]; then
             python3 -m backend.cli ledger import-json --json-str "$IN_JSON"
+          fi
+          if [ -n "$IN_CRM_JSON" ]; then
+            python3 -m backend.cli lead import-json --json-str "$IN_CRM_JSON"
           fi
           if [ -n "$IN_FP" ]; then
             python3 -m backend.cli ledger record \

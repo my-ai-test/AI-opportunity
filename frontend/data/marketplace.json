@@ -2,8 +2,8 @@
   "funnel_counts": {
     "L0_CANDIDATE": 5,
     "L1_SANDBOX": 0,
-    "L2_FEASIBLE": 10,
-    "L3_HIGH_VALUE": 0,
+    "L2_FEASIBLE": 7,
+    "L3_HIGH_VALUE": 3,
     "FALSIFIED": 0
   },
   "tier_counts": {
@@ -240,8 +240,8 @@
         "飞书应用商店",
         "Notion Marketplace"
       ],
-      "stage": "L2_FEASIBLE",
-      "stage_label": "L2 可实现机会库",
+      "stage": "L3_HIGH_VALUE",
+      "stage_label": "L3 高价值重点投入",
       "value_tier": "S",
       "theoretical_roi_score": 88,
       "empirical_feasibility_score": 85,
@@ -329,7 +329,7 @@
         }
       ],
       "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
-      "last_updated_at": "2026-12-15 21:27:04 (UTC+8)",
+      "last_updated_at": "2026-12-16 01:13:52 (UTC+8)",
       "report_occurrences": 4,
       "experiment_count": 3,
       "pass_count": 3,
@@ -397,7 +397,7 @@
         "next_tuning_hint": "先在小红书/知乎发布 7 天免费行业情报精选样刊吸纳精准 B 端种子群友，满 10 人意向即开年费群。"
       },
       "falsified_reason": "",
-      "sdd_spec_draft": "",
+      "sdd_spec_draft": "---\ntitle: \"飞书/Notion 行业自动化监控系统订阅（竞品/舆情/招聘/价格监控） 自动化变现专案\"\ntype: feature-spec\nid: \"HV-0F180D\"\nstatus: \"draft\"\npriority: \"P0\"\ncreated: \"2026-12-16\"\nauthor: \"AI Opportunity Marketplace\"\ndepends_on: [\"001\"]\nrequired_by: []\nlayer: \"B\"\nmvp: true\nrelease: \"v2.1\"\nproduct_spec_ref: \"SDD/01-specs/PRODUCT_SPEC.md v2.0\"\nconstitution_ref: \"SDD/00-constitution/CONSTITUTION.md v1.0\"\n---\n\n# FD-HV-0F180D: 飞书/Notion 行业自动化监控系统订阅（竞品/舆情/招聘/价格监控）\n\n## 概述\n\n本规格书由「机会市场」在机会 `opp_0f180db43a15` 通过沙箱实测并晋升 **L3 高价值重点投入阶段** 时自动生成。\n- **核心商业闭环**：长程常驻 Agent 巡检目标行业数据→自动写入飞书多维表格/Notion 数据库→按席位或月度订阅收费，边际复制成本近零，效率差来自无人化长程巡检\n- **目标平台**：飞书多维表格/机器人、Notion API、独立站订阅页（Stripe/Paddle）、知识星球/微信社群、飞书应用商店、Notion Marketplace\n- **沙箱实测经济指标**：综合价值分 `87/100`（等级 `S`）｜ 单单元算力成本 `¥95.0` ｜ 实测净毛利率 `66.2%` ｜ 自动化率 `88%`\n\n**范围边界（Out of Scope）**:\n- 严禁绕过人工终审卡点（`首次交付前人工设定监控指标口径与异常告警阈值，月度复核数据准确性`）执行无监管违规群发。\n- 数据采集须遵守目标站 robots 与反爬规则，禁止抓取用户隐私或受保护数据\n- 订阅留存依赖真实持续价值，需人工月度复核确保数据准确，否则退订率高\n- 飞书/Notion API 有配额与调用限制，需做限流与降级设计\n\n---\n\n## 用户故事\n\n### US-001: 自动化生产与质检流水线\n作为 **独立变现运营者**，\n我想要 **一键运行从需求/选题捕获到交付物生成与合规自检的批处理管线**，\n以便 **以 `66.2%` 的高净毛利率在 飞书多维表格/机器人、Notion API、独立站订阅页（Stripe/Paddle）、知识星球/微信社群、飞书应用商店、Notion Marketplace 持续规模化交付变现**。\n\n---\n\n## 核心 SOP 流程基线\n- 阶段 1（需求捕获 · 人工卡点确认）：调研目标行业（如跨境电商/招聘/竞品）核心监控指标，确定数据源清单\n- 阶段 2（生产执行 · 全自动）：常驻 Agent 定时抓取/清洗数据，异常检出后自动写入飞书多维表格并推送机器人告警\n- 阶段 3（质检发布 · 人工卡点确认）：月度人工复核数据准确性与告警阈值，修正采集规则\n- 阶段 4（结算复盘 · 全自动）：按订阅席位/月费收款，统计留存与采购率，迭代监控模板\n\n---\n\n## 验收标准\n\n### AC-HV0F180D-001: 端到端交付物生成与Schema质检 [类型: 核心管线] [状态: TODO]\nWHEN 定时触发器或手动任务输入目标赛道信号\nTHE SYSTEM SHALL 自动完成采集与交付物生成，输出符合平台格式规范的成品包并记录单次 Token 成本（目标单次成本 <= ¥95.0）。\n\n### AC-HV0F180D-002: 人工终审卡点与合规拦截 [类型: 风控护栏] [状态: TODO]\nWHEN 生成产物进入待发布队列\nTHE SYSTEM SHALL 执行平台违禁词与质量断言自检，并在 `首次交付前人工设定监控指标口径与异常告警阈值，月度复核数据准确性` 环节推送预览摘要等待人工一键确认。\n\n### AC-HV0F180D-003: 单笔经济账本与停损熔断 [类型: 成本护栏] [状态: TODO]\nWHEN 单任务连续重试或累计 API 开销超过预设熔断阈值且未产出合格结果\nTHE SYSTEM SHALL 自动中止当前任务并告警，确保实盘净毛利率稳定维持在正收益区间。\n",
       "transition_history": [
         {
           "from_stage": "L0_CANDIDATE",
@@ -430,6 +430,14 @@
           "reason": "跨期同源自动归并：吸收同赛道相似方案「飞书/Notion 行业自动化监控订阅系统」(opp_9417dcbb1eba)",
           "experiment_id": "exp_20261215_193611_83d3e",
           "timestamp": "2026-12-15 21:17:59 (UTC+8)"
+        },
+        {
+          "from_stage": "L2_FEASIBLE",
+          "to_stage": "L3_HIGH_VALUE",
+          "trigger": "auto_gate2",
+          "reason": "通过 Gate 2 旗舰晋升门禁：跨 4 期研报持续印证且沙箱实测达 S 级（综合分 87/100），自动晋升 L3 高价值重点投入并生成 openSDD 规格书",
+          "experiment_id": "exp_20261215_165533_78a81",
+          "timestamp": "2026-12-16 01:13:52 (UTC+8)"
         }
       ],
       "bookmarked": false,
@@ -447,6 +455,454 @@
         "monthly_churn_rate": 0.08,
         "prompt_to_signup_rate": 0.06
       },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
+    },
+    {
+      "fingerprint": "opp_fc44e52c6cb2",
+      "track": "video_generation",
+      "track_name": "AI 视频与内容生成变现",
+      "title": "跨境商品短视频代码化混剪与多语种 A/B 投放素材管线",
+      "tagline": "用 cinecode 把 SKU 卖点、镜头和字幕参数化，一次渲染多语种多版本，按素材包月收费而不是按条卖人力。",
+      "target_platforms": [
+        "TikTok Shop",
+        "YouTube Shorts",
+        "Meta Ads",
+        "Amazon 商品视频",
+        "Amazon 站外引流",
+        "Shopify 独立站"
+      ],
+      "stage": "L3_HIGH_VALUE",
+      "stage_label": "L3 高价值重点投入",
+      "value_tier": "S",
+      "theoretical_roi_score": 86,
+      "empirical_feasibility_score": 84,
+      "composite_value_score": 85,
+      "expected_monthly_revenue": "¥4,000 - ¥15,000 / 单管线（服务 2-5 个中小卖家）",
+      "startup_cost": "¥300 - ¥800/月（本地 GPU 电费、存储、免版权素材库）",
+      "payback_period": "10 - 21 天",
+      "gross_margin": "75% - 88%",
+      "difficulty_score": 4,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 84,
+      "human_checkpoint": "交付或发布前人工核对卖点真实性、品牌授权、肖像/音乐版权与平台广告合规词，并抽看 2 条成片。",
+      "tech_stack_required": [
+        "cinecode",
+        "BigRabbit 本地批处理",
+        "FFmpeg 抽帧质检",
+        "多语种 TTS",
+        "免版权素材库",
+        "cinecode 混合剪辑",
+        "Valen-Decision 广告合规判定",
+        "TTS 多语种"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "抓取卖家商品页、评论区与竞品投放素材，自动提取 3-5 个卖点并生成 SKU 脚本表。",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "按 cinecode 模板批量渲染 9:16、1:1、16:9 版本，自动生成中英西等多语种字幕、配音与 A/B 标题。",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "自动抽帧检查黑帧、字幕溢出、Logo 遮挡；人工确认卖点与合规词后交付或上传。",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算复盘",
+          "action": "记录各版本 CTR、完播与转化数据，自动淘汰低表现脚本并生成下月素材清单。",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第 1 天：选 3 个跨境 SKU，收集商品页和 10 条竞品视频，写出 3 套 15 秒脚本模板。",
+        "第 2 天：用 cinecode 渲染 6 条中英西三语版本，整理成一页 A/B 素材清单。",
+        "免费给 1 个跨境卖家试用换案例，同时在小红书/Fiverr 发布「多语种商品视频 299 元/5 条」测试报价。",
+        "记录首轮完播和点击反馈，确认卖家愿意按月续素材包。"
+      ],
+      "acceptance_and_settlement": "以买家确认成片可用且平台审核通过为验收；按素材包或单条 80-300 元结算，跨境卖家常用 PayPal、微信或对公转账。",
+      "risk_warnings": [
+        "平台可能把批量 AI 素材判为低质同质化，需混合真实商品镜头、真人开场 3 秒和差异化脚本，控制日发布量。",
+        "未经授权使用品牌、肖像、音乐和影视片段有侵权风险，只使用免版权素材并保留授权记录。",
+        "功效词、绝对化用语和虚假折扣会触发广告审核，发布前必须人工查合规。"
+      ],
+      "reference_links": [
+        {
+          "title": "sarpstar/cinecode：代码驱动影视生成",
+          "url": "https://github.com/sarpstar/cinecode"
+        },
+        {
+          "title": "TikTok Shop 商家平台",
+          "url": "https://shop.tiktok.com"
+        },
+        {
+          "title": "Vect AI 自主营销系统参考",
+          "url": "https://blog.vect.pro/ai-marketing-command-center-guide"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-16 01:13:52 (UTC+8)",
+      "report_occurrences": 3,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261215_193610_3f226",
+        "fingerprint": "opp_fc44e52c6cb2",
+        "track": "video_generation",
+        "probe_name": "AI 漫剧黄金3秒钩子分镜生成 + FFmpeg 管线算力毛利压测探针",
+        "executed_at": "2026-12-15 19:36:10 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "story_hook_theme": "悬疑逆袭：凌晨收到未来自己发来的3条避险指令",
+          "duration_sec": 60,
+          "shot_count": 14,
+          "cost_per_shot_yuan": 0.28,
+          "expected_cps_orders": 1.6,
+          "cps_commission_yuan": 9.5
+        },
+        "passed": true,
+        "feasibility_score": 84,
+        "assertions": [
+          {
+            "code": "HOOK_PACING",
+            "name": "短视频完播视觉切换密度校验",
+            "passed": true,
+            "expected": "平均每镜 2.5s ~ 6.0s（保障前5秒留存率）",
+            "actual": "4.29s / 镜（共 14 镜）",
+            "detail": ""
+          },
+          {
+            "code": "VIDEO_COMPUTE_CAP",
+            "name": "单集多模态算力成本警戒线",
+            "passed": true,
+            "expected": "单集算力成本 <= ¥8.0",
+            "actual": "¥3.92 / 集",
+            "detail": ""
+          },
+          {
+            "code": "VIDEO_CPS_MARGIN",
+            "name": "单集推文 CPS 净毛利率校验",
+            "passed": true,
+            "expected": "单集净利 > ¥3.0 且净毛利率 >= 45%",
+            "actual": "净利 ¥10.37 (68.2%)",
+            "detail": ""
+          }
+        ],
+        "ledger": {
+          "unit_name": "单集 60 秒连载 AI 漫剧成片",
+          "gross_revenue_yuan": 15.2,
+          "api_compute_cost_yuan": 3.92,
+          "platform_fee_yuan": 0.91,
+          "net_profit_yuan": 10.37,
+          "net_margin_pct": 68.2,
+          "break_even_hint": "单集仅需带来 0.41 单官方小说拉新即可覆盖算力成本",
+          "execution_latency_ms": 1
+        },
+        "sample_artifact_title": "黄金3秒分镜一致性脚本与 FFmpeg 合成指令样稿",
+        "sample_artifact_type": "storyboard_json",
+        "sample_artifact_content": "{\n  \"character_anchor\": \"主角固定 Seed #40912 · 冷色调都市霓虹赛博漫画风 · 高对比边缘光\",\n  \"hook_0_3s\": \"【特写震动手机+急促音效】屏幕弹出红色倒计时警告：悬疑逆袭：凌晨收到未来自己发来的3条避险指令\",\n  \"avg_shot_duration_sec\": 4.29,\n  \"shots_preview\": [\n    {\n      \"shot\": 1,\n      \"time\": \"00:00-00:03\",\n      \"visual\": \"主角瞳孔骤缩特写，手机屏幕蓝光映亮侧脸\",\n      \"tts_emotion\": \"紧张压低声音\"\n    },\n    {\n      \"shot\": 2,\n      \"time\": \"00:03-00:07\",\n      \"visual\": \"俯拍街道转角黑车急刹，字幕高亮关键词卡点弹出\",\n      \"tts_emotion\": \"悬念加快语速\"\n    },\n    {\n      \"shot\": 3,\n      \"time\": \"00:07-00:12\",\n      \"visual\": \"双人同框保持服装发型锚点一致，对话冲突升级\",\n      \"tts_emotion\": \"质问语气\"\n    }\n  ],\n  \"ffmpeg_pipeline_cmd\": \"ffmpeg -y -f concat -safe 0 -i shots.txt -i voice.mp3 -vf 'subtitles=hook.ass:force_style=...' -c:v libx264 -pix_fmt yuv420p out_60s.mp4\"\n}",
+        "debug_logs": [
+          "[STEP 1] 生成固定角色一致性锚点与黄金前3秒冲突分镜：『悬疑逆袭：凌晨收到未来自己发来的3条避险指令』",
+          "[STEP 2] 视觉节奏校验：总长 60s / 14 镜 = 平均 4.29s/镜",
+          "[STEP 3] 单集算力压测：合成成本 ¥3.92 vs 预期推文 CPS 毛收 ¥15.2 -> 净利 ¥10.37 (68.2%)",
+          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "控制关键动态镜头仅用于前 3 秒钩子，其余分镜采用『高清静态角色一致图 + FFmpeg Ken Burns 平移缩放运镜』可将成本再降 60%。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "---\ntitle: \"跨境商品短视频代码化混剪与多语种 A/B 投放素材管线 自动化变现专案\"\ntype: feature-spec\nid: \"HV-FC44E5\"\nstatus: \"draft\"\npriority: \"P0\"\ncreated: \"2026-12-16\"\nauthor: \"AI Opportunity Marketplace\"\ndepends_on: [\"001\"]\nrequired_by: []\nlayer: \"B\"\nmvp: true\nrelease: \"v2.1\"\nproduct_spec_ref: \"SDD/01-specs/PRODUCT_SPEC.md v2.0\"\nconstitution_ref: \"SDD/00-constitution/CONSTITUTION.md v1.0\"\n---\n\n# FD-HV-FC44E5: 跨境商品短视频代码化混剪与多语种 A/B 投放素材管线\n\n## 概述\n\n本规格书由「机会市场」在机会 `opp_fc44e52c6cb2` 通过沙箱实测并晋升 **L3 高价值重点投入阶段** 时自动生成。\n- **核心商业闭环**：用 cinecode 把 SKU 卖点、镜头和字幕参数化，一次渲染多语种多版本，按素材包月收费而不是按条卖人力。\n- **目标平台**：TikTok Shop、YouTube Shorts、Meta Ads、Amazon 商品视频、Amazon 站外引流、Shopify 独立站\n- **沙箱实测经济指标**：综合价值分 `85/100`（等级 `S`）｜ 单单元算力成本 `¥3.92` ｜ 实测净毛利率 `68.2%` ｜ 自动化率 `84%`\n\n**范围边界（Out of Scope）**:\n- 严禁绕过人工终审卡点（`交付或发布前人工核对卖点真实性、品牌授权、肖像/音乐版权与平台广告合规词，并抽看 2 条成片。`）执行无监管违规群发。\n- 平台可能把批量 AI 素材判为低质同质化，需混合真实商品镜头、真人开场 3 秒和差异化脚本，控制日发布量。\n- 未经授权使用品牌、肖像、音乐和影视片段有侵权风险，只使用免版权素材并保留授权记录。\n- 功效词、绝对化用语和虚假折扣会触发广告审核，发布前必须人工查合规。\n\n---\n\n## 用户故事\n\n### US-001: 自动化生产与质检流水线\n作为 **独立变现运营者**，\n我想要 **一键运行从需求/选题捕获到交付物生成与合规自检的批处理管线**，\n以便 **以 `68.2%` 的高净毛利率在 TikTok Shop、YouTube Shorts、Meta Ads、Amazon 商品视频、Amazon 站外引流、Shopify 独立站 持续规模化交付变现**。\n\n---\n\n## 核心 SOP 流程基线\n- 阶段 1（需求捕获 · 全自动）：抓取卖家商品页、评论区与竞品投放素材，自动提取 3-5 个卖点并生成 SKU 脚本表。\n- 阶段 2（生产执行 · 全自动）：按 cinecode 模板批量渲染 9:16、1:1、16:9 版本，自动生成中英西等多语种字幕、配音与 A/B 标题。\n- 阶段 3（质检发布 · 人工卡点确认）：自动抽帧检查黑帧、字幕溢出、Logo 遮挡；人工确认卖点与合规词后交付或上传。\n- 阶段 4（结算复盘 · 全自动）：记录各版本 CTR、完播与转化数据，自动淘汰低表现脚本并生成下月素材清单。\n\n---\n\n## 验收标准\n\n### AC-HVFC44E5-001: 端到端交付物生成与Schema质检 [类型: 核心管线] [状态: TODO]\nWHEN 定时触发器或手动任务输入目标赛道信号\nTHE SYSTEM SHALL 自动完成采集与交付物生成，输出符合平台格式规范的成品包并记录单次 Token 成本（目标单次成本 <= ¥3.92）。\n\n### AC-HVFC44E5-002: 人工终审卡点与合规拦截 [类型: 风控护栏] [状态: TODO]\nWHEN 生成产物进入待发布队列\nTHE SYSTEM SHALL 执行平台违禁词与质量断言自检，并在 `交付或发布前人工核对卖点真实性、品牌授权、肖像/音乐版权与平台广告合规词，并抽看 2 条成片。` 环节推送预览摘要等待人工一键确认。\n\n### AC-HVFC44E5-003: 单笔经济账本与停损熔断 [类型: 成本护栏] [状态: TODO]\nWHEN 单任务连续重试或累计 API 开销超过预设熔断阈值且未产出合格结果\nTHE SYSTEM SHALL 自动中止当前任务并告警，确保实盘净毛利率稳定维持在正收益区间。\n",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 19:36:10 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 84/100，单笔净利 ¥10.37 / 毛利率 68.2%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261215_193610_3f226",
+          "timestamp": "2026-12-15 19:36:10 (UTC+8)"
+        },
+        {
+          "from_stage": "L2_FEASIBLE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "system_init",
+          "reason": "跨期同源自动归并：吸收同赛道相似方案「跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）」(opp_2430cd704a45)",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 21:17:58 (UTC+8)"
+        },
+        {
+          "from_stage": "L2_FEASIBLE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "system_init",
+          "reason": "跨期同源自动归并：吸收同赛道相似方案「跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）」(opp_2430cd704a45)",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 21:17:59 (UTC+8)"
+        },
+        {
+          "from_stage": "L2_FEASIBLE",
+          "to_stage": "L3_HIGH_VALUE",
+          "trigger": "auto_gate2",
+          "reason": "通过 Gate 2 旗舰晋升门禁：跨 3 期研报持续印证且沙箱实测达 S 级（综合分 85/100），自动晋升 L3 高价值重点投入并生成 openSDD 规格书",
+          "experiment_id": "exp_20261215_193610_3f226",
+          "timestamp": "2026-12-16 01:13:52 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": "",
+      "canonical_key": "video_generation:代码|化混|品短|商品|境商|多语|投放|放素|混剪|短视|码化|素材|视频|语种|跨境|频代",
+      "merged_titles": [
+        "跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）"
+      ],
+      "sandbox_params_hint": {},
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live"
+    },
+    {
+      "fingerprint": "opp_c9a06ff1d027",
+      "track": "social_content_matrix",
+      "track_name": "小红书等社媒图文发帖变现",
+      "title": "小红书垂直干货套图 + 虚拟资料自动发货 + 蒲公英商单/买手佣金",
+      "tagline": "用高审美模板批量生产垂直干货套图，引流到自制虚拟资料自动发货，再承接蒲公英商单和买手佣金。",
+      "target_platforms": [
+        "小红书",
+        "闲鱼",
+        "公众号/知识星球",
+        "蒲公英平台",
+        "小红书（蒲公英/买手/私域）",
+        "闲鱼虚拟资料"
+      ],
+      "stage": "L3_HIGH_VALUE",
+      "stage_label": "L3 高价值重点投入",
+      "value_tier": "S",
+      "theoretical_roi_score": 84,
+      "empirical_feasibility_score": 88,
+      "composite_value_score": 85,
+      "expected_monthly_revenue": "¥3,000 - ¥12,000 / 单管线（资料 9.9-99 元 + 商单 500-3,000 元/篇）",
+      "startup_cost": "¥150 - ¥500/月（设计模板、存储、自动发货工具）",
+      "payback_period": "7 - 18 天",
+      "gross_margin": "80% - 92%",
+      "difficulty_score": 4,
+      "difficulty_level": "低门槛快启动",
+      "automation_rate": 82,
+      "human_checkpoint": "发布前人工检查封面审美、标题合规词和资料版权，确认不诱导站外交易。",
+      "tech_stack_required": [
+        "套图排版模板",
+        "本地文案生成",
+        "自动回复/关键词路由",
+        "网盘或闲鱼自动发货",
+        "数据复盘表",
+        "图像生成/排版模板",
+        "sculta 场景渲染",
+        "unslop-anything"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "抓取小红书/闲鱼热词与评论痛点，生成 7 天选题日历和资料需求清单。",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "按模板生成高审美套图、正文、标签和评论区话术；用自有模板生成 PDF 资料。",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "人工 30 秒看封面、侵权词和平台合规，确认后定时发布。",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "自动承接",
+          "action": "评论关键词自动回复，合规引导到平台店铺或闲鱼链接，自动发货虚拟资料。",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 5,
+          "stage": "复盘迭代",
+          "action": "统计收藏、咨询和成交，自动淘汰低互动模板，保留高转化选题。",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "48 小时内选「跨境电商运营表格/面试题库/Notion 模板」一个细分，做 1 份 39 元资料和 12 张套图。",
+        "发 3 篇笔记测试点击、收藏和咨询，不一次铺大量矩阵号。",
+        "设置关键词自动回复和闲鱼自动发货，先卖 1 单验证交付闭环。",
+        "记录哪类封面和标题带来咨询，再决定是否扩到第二个细分。"
+      ],
+      "acceptance_and_settlement": "以资料交付后买家确认、平台订单完成结算；商单以蒲公英验收和平台打款为准，买手佣金按平台结算周期。",
+      "risk_warnings": [
+        "矩阵号同质化会被限流或关联封禁，需原创模板、一机一号并控制发布频率。",
+        "虚拟资料不得盗卖侵权内容，只用自制或授权资料，保留版权说明。",
+        "小红书禁止诱导站外交易，私信话术需合规，优先平台店铺成交。"
+      ],
+      "reference_links": [
+        {
+          "title": "小红书蒲公英商单平台",
+          "url": "https://pgy.xiaohongshu.com"
+        },
+        {
+          "title": "闲鱼虚拟资料交易场景",
+          "url": "https://www.goofish.com"
+        },
+        {
+          "title": "sculta 轻量3D场景引擎",
+          "url": "https://github.com/wrong-nebula/sculta"
+        },
+        {
+          "title": "unslop-anything 去AI味",
+          "url": "https://github.com/erkamyaman/unslop-anything"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-16 01:13:52 (UTC+8)",
+      "report_occurrences": 3,
+      "experiment_count": 3,
+      "pass_count": 3,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261215_193610_dcd14",
+        "fingerprint": "opp_c9a06ff1d027",
+        "track": "social_content_matrix",
+        "probe_name": "小红书 3:4 杂志图卡渲染 + 违禁引流词风控 + 单帖转化毛利探针",
+        "executed_at": "2026-12-15 19:36:10 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "niche_topic": "外贸与跨境高频 AI 自动化提效指令卡",
+          "product_price_yuan": 19.9,
+          "avg_views_per_post": 1200,
+          "conversion_rate_pct": 0.45,
+          "api_render_cost_yuan": 0.12,
+          "draft_copy_override": ""
+        },
+        "passed": true,
+        "feasibility_score": 88,
+        "assertions": [
+          {
+            "code": "LAYOUT_TITLE",
+            "name": "首图标题黄金字数校验",
+            "passed": true,
+            "expected": "6 ~ 22 字且无截断",
+            "actual": "18 字",
+            "detail": "控制首图视觉焦点不超过两行"
+          },
+          {
+            "code": "ANTI_BAN_GUARD",
+            "name": "平台违禁导流与夸大词风控扫描",
+            "passed": true,
+            "expected": "0 命中硬广导流/暴富敏感词",
+            "actual": "0 命中",
+            "detail": "严禁正文出现微信号导流或稳赚承诺"
+          },
+          {
+            "code": "UNIT_MARGIN",
+            "name": "单帖边际净毛利正收益校验",
+            "passed": true,
+            "expected": "单帖净利 > ¥1.0 且净毛利率 >= 60%",
+            "actual": "净利 ¥101.97 (94.9%)",
+            "detail": "仅需 1 次阅读即可覆盖 API 算力成本"
+          }
+        ],
+        "ledger": {
+          "unit_name": "单篇 8 图干货笔记自然流量周期",
+          "gross_revenue_yuan": 107.46,
+          "api_compute_cost_yuan": 0.12,
+          "platform_fee_yuan": 5.37,
+          "net_profit_yuan": 101.97,
+          "net_margin_pct": 94.9,
+          "break_even_hint": "单帖阅读量达 1 次即回本",
+          "execution_latency_ms": 1
+        },
+        "sample_artifact_title": "3:4 小红书高审美首图样稿渲染预览",
+        "sample_artifact_type": "html_card",
+        "sample_artifact_content": "<div style=\"max-width:340px;background:#FAF8F3;border:1px solid #DCD7CA;border-radius:12px;padding:18px;font-family:'PingFang SC',sans-serif;color:#161615;\">\n  <div style=\"font-size:11px;font-weight:700;letter-spacing:0.08em;color:#156646;margin-bottom:6px;\">SOP PLAYBOOK · 实测干货卡 01/06</div>\n  <div style=\"font-size:18px;font-weight:800;line-height:1.35;margin-bottom:10px;\">实测省3小时！外贸与跨境高频 A清单</div>\n  <div style=\"background:#FFFFFF;border:1px solid #E5E1D7;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:10px;\">\n    <div><strong>01 痛点拆解：</strong>告别低效重复手工排版与数据整理</div>\n    <div><strong>02 核心配置：</strong>结构化 JSON 提炼 + 固定 CSS 视觉模板</div>\n    <div><strong>03 交付标准：</strong>10秒批量出图 · 零错别字 · 风格统一</div>\n  </div>\n  <div style=\"font-size:12px;color:#4E4B44;line-height:1.55;\">整理了一套可直接复用的【外贸与跨境高频 AI 自动化提效指令卡】实战SOP，含触发场景、结构化Prompt模板与避坑核对表。不需要写代码，按卡片步骤配置即可跑通，配套完整可编辑模板已整理在店铺橱窗。</div>\n</div>",
+        "debug_logs": [
+          "[STEP 1] 生成 3:4 杂志级首图标题：『实测省3小时！外贸与跨境高频 A清单』（长度 18 字）",
+          "[STEP 2] 扫描社媒导流与夸大宣传违禁词库（共 7 类高危正则）...",
+          "[STEP 3] 单帖经济测算：预估曝光 1200 -> 预期成交 5.40 单 -> 毛收 ¥107.46 / 净利 ¥101.97 (净毛利率 94.9%)",
+          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "建议将虚拟资料包客单价定在 ¥14.9~¥29.9 并统一通过平台合规商品卡自动发货，严禁正文硬留私域联系方式。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "---\ntitle: \"小红书垂直干货套图 + 虚拟资料自动发货 + 蒲公英商单/买手佣金 自动化变现专案\"\ntype: feature-spec\nid: \"HV-C9A06F\"\nstatus: \"draft\"\npriority: \"P0\"\ncreated: \"2026-12-16\"\nauthor: \"AI Opportunity Marketplace\"\ndepends_on: [\"001\"]\nrequired_by: []\nlayer: \"B\"\nmvp: true\nrelease: \"v2.1\"\nproduct_spec_ref: \"SDD/01-specs/PRODUCT_SPEC.md v2.0\"\nconstitution_ref: \"SDD/00-constitution/CONSTITUTION.md v1.0\"\n---\n\n# FD-HV-C9A06F: 小红书垂直干货套图 + 虚拟资料自动发货 + 蒲公英商单/买手佣金\n\n## 概述\n\n本规格书由「机会市场」在机会 `opp_c9a06ff1d027` 通过沙箱实测并晋升 **L3 高价值重点投入阶段** 时自动生成。\n- **核心商业闭环**：用高审美模板批量生产垂直干货套图，引流到自制虚拟资料自动发货，再承接蒲公英商单和买手佣金。\n- **目标平台**：小红书、闲鱼、公众号/知识星球、蒲公英平台、小红书（蒲公英/买手/私域）、闲鱼虚拟资料\n- **沙箱实测经济指标**：综合价值分 `85/100`（等级 `S`）｜ 单单元算力成本 `¥0.12` ｜ 实测净毛利率 `94.9%` ｜ 自动化率 `82%`\n\n**范围边界（Out of Scope）**:\n- 严禁绕过人工终审卡点（`发布前人工检查封面审美、标题合规词和资料版权，确认不诱导站外交易。`）执行无监管违规群发。\n- 矩阵号同质化会被限流或关联封禁，需原创模板、一机一号并控制发布频率。\n- 虚拟资料不得盗卖侵权内容，只用自制或授权资料，保留版权说明。\n- 小红书禁止诱导站外交易，私信话术需合规，优先平台店铺成交。\n\n---\n\n## 用户故事\n\n### US-001: 自动化生产与质检流水线\n作为 **独立变现运营者**，\n我想要 **一键运行从需求/选题捕获到交付物生成与合规自检的批处理管线**，\n以便 **以 `94.9%` 的高净毛利率在 小红书、闲鱼、公众号/知识星球、蒲公英平台、小红书（蒲公英/买手/私域）、闲鱼虚拟资料 持续规模化交付变现**。\n\n---\n\n## 核心 SOP 流程基线\n- 阶段 1（需求捕获 · 全自动）：抓取小红书/闲鱼热词与评论痛点，生成 7 天选题日历和资料需求清单。\n- 阶段 2（生产执行 · 全自动）：按模板生成高审美套图、正文、标签和评论区话术；用自有模板生成 PDF 资料。\n- 阶段 3（质检发布 · 人工卡点确认）：人工 30 秒看封面、侵权词和平台合规，确认后定时发布。\n- 阶段 4（自动承接 · 全自动）：评论关键词自动回复，合规引导到平台店铺或闲鱼链接，自动发货虚拟资料。\n- 阶段 5（复盘迭代 · 全自动）：统计收藏、咨询和成交，自动淘汰低互动模板，保留高转化选题。\n\n---\n\n## 验收标准\n\n### AC-HVC9A06F-001: 端到端交付物生成与Schema质检 [类型: 核心管线] [状态: TODO]\nWHEN 定时触发器或手动任务输入目标赛道信号\nTHE SYSTEM SHALL 自动完成采集与交付物生成，输出符合平台格式规范的成品包并记录单次 Token 成本（目标单次成本 <= ¥0.12）。\n\n### AC-HVC9A06F-002: 人工终审卡点与合规拦截 [类型: 风控护栏] [状态: TODO]\nWHEN 生成产物进入待发布队列\nTHE SYSTEM SHALL 执行平台违禁词与质量断言自检，并在 `发布前人工检查封面审美、标题合规词和资料版权，确认不诱导站外交易。` 环节推送预览摘要等待人工一键确认。\n\n### AC-HVC9A06F-003: 单笔经济账本与停损熔断 [类型: 成本护栏] [状态: TODO]\nWHEN 单任务连续重试或累计 API 开销超过预设熔断阈值且未产出合格结果\nTHE SYSTEM SHALL 自动中止当前任务并告警，确保实盘净毛利率稳定维持在正收益区间。\n",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 19:36:10 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 88/100，单笔净利 ¥101.97 / 毛利率 94.9%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261215_193610_dcd14",
+          "timestamp": "2026-12-15 19:36:10 (UTC+8)"
+        },
+        {
+          "from_stage": "L2_FEASIBLE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "system_init",
+          "reason": "跨期同源自动归并：吸收同赛道相似方案「小红书垂直干货套图自动排版 + 虚拟资料自动发货变现」(opp_3c332bfaa110)",
+          "experiment_id": "exp_20261215_165533_b0fd9",
+          "timestamp": "2026-12-15 21:17:58 (UTC+8)"
+        },
+        {
+          "from_stage": "L2_FEASIBLE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "system_init",
+          "reason": "跨期同源自动归并：吸收同赛道相似方案「小红书垂直干货套图自动排版 + 虚拟资料自动发货变现」(opp_3c332bfaa110)",
+          "experiment_id": "exp_20261215_165533_b0fd9",
+          "timestamp": "2026-12-15 21:17:59 (UTC+8)"
+        },
+        {
+          "from_stage": "L2_FEASIBLE",
+          "to_stage": "L3_HIGH_VALUE",
+          "trigger": "auto_gate2",
+          "reason": "通过 Gate 2 旗舰晋升门禁：跨 3 期研报持续印证且沙箱实测达 S 级（综合分 85/100），自动晋升 L3 高价值重点投入并生成 openSDD 规格书",
+          "experiment_id": "exp_20261215_193610_dcd14",
+          "timestamp": "2026-12-16 01:13:52 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": "",
+      "canonical_key": "social_content_matrix:书垂|买手|佣金|公英|发货|商单|垂直|套图|小红|干货|手佣|拟资|料发|直干|红书|英商|蒲公|虚拟|货套|资料",
+      "merged_titles": [
+        "小红书垂直干货套图自动排版 + 虚拟资料自动发货变现"
+      ],
+      "sandbox_params_hint": {},
       "realized_revenue_yuan": 0.0,
       "realized_cost_yuan": 0.0,
       "realized_net_profit_yuan": 0.0,
@@ -635,438 +1091,6 @@
         "audit_to_rebuild_conversion": 0.4,
         "avg_revision_rounds": 1
       },
-      "realized_revenue_yuan": 0.0,
-      "realized_cost_yuan": 0.0,
-      "realized_net_profit_yuan": 0.0,
-      "realized_order_count": 0,
-      "realized_attempt_count": 0,
-      "realized_health_status": "untested_live"
-    },
-    {
-      "fingerprint": "opp_fc44e52c6cb2",
-      "track": "video_generation",
-      "track_name": "AI 视频与内容生成变现",
-      "title": "跨境商品短视频代码化混剪与多语种 A/B 投放素材管线",
-      "tagline": "用 cinecode 把 SKU 卖点、镜头和字幕参数化，一次渲染多语种多版本，按素材包月收费而不是按条卖人力。",
-      "target_platforms": [
-        "TikTok Shop",
-        "YouTube Shorts",
-        "Meta Ads",
-        "Amazon 商品视频",
-        "Amazon 站外引流",
-        "Shopify 独立站"
-      ],
-      "stage": "L2_FEASIBLE",
-      "stage_label": "L2 可实现机会库",
-      "value_tier": "S",
-      "theoretical_roi_score": 86,
-      "empirical_feasibility_score": 84,
-      "composite_value_score": 85,
-      "expected_monthly_revenue": "¥4,000 - ¥15,000 / 单管线（服务 2-5 个中小卖家）",
-      "startup_cost": "¥300 - ¥800/月（本地 GPU 电费、存储、免版权素材库）",
-      "payback_period": "10 - 21 天",
-      "gross_margin": "75% - 88%",
-      "difficulty_score": 4,
-      "difficulty_level": "中等工程化",
-      "automation_rate": 84,
-      "human_checkpoint": "交付或发布前人工核对卖点真实性、品牌授权、肖像/音乐版权与平台广告合规词，并抽看 2 条成片。",
-      "tech_stack_required": [
-        "cinecode",
-        "BigRabbit 本地批处理",
-        "FFmpeg 抽帧质检",
-        "多语种 TTS",
-        "免版权素材库",
-        "cinecode 混合剪辑",
-        "Valen-Decision 广告合规判定",
-        "TTS 多语种"
-      ],
-      "workflow_steps": [
-        {
-          "step": 1,
-          "stage": "需求捕获",
-          "action": "抓取卖家商品页、评论区与竞品投放素材，自动提取 3-5 个卖点并生成 SKU 脚本表。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 2,
-          "stage": "生产执行",
-          "action": "按 cinecode 模板批量渲染 9:16、1:1、16:9 版本，自动生成中英西等多语种字幕、配音与 A/B 标题。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 3,
-          "stage": "质检发布",
-          "action": "自动抽帧检查黑帧、字幕溢出、Logo 遮挡；人工确认卖点与合规词后交付或上传。",
-          "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "结算复盘",
-          "action": "记录各版本 CTR、完播与转化数据，自动淘汰低表现脚本并生成下月素材清单。",
-          "automation_mode": "全自动"
-        }
-      ],
-      "mvp_48h_plan": [
-        "第 1 天：选 3 个跨境 SKU，收集商品页和 10 条竞品视频，写出 3 套 15 秒脚本模板。",
-        "第 2 天：用 cinecode 渲染 6 条中英西三语版本，整理成一页 A/B 素材清单。",
-        "免费给 1 个跨境卖家试用换案例，同时在小红书/Fiverr 发布「多语种商品视频 299 元/5 条」测试报价。",
-        "记录首轮完播和点击反馈，确认卖家愿意按月续素材包。"
-      ],
-      "acceptance_and_settlement": "以买家确认成片可用且平台审核通过为验收；按素材包或单条 80-300 元结算，跨境卖家常用 PayPal、微信或对公转账。",
-      "risk_warnings": [
-        "平台可能把批量 AI 素材判为低质同质化，需混合真实商品镜头、真人开场 3 秒和差异化脚本，控制日发布量。",
-        "未经授权使用品牌、肖像、音乐和影视片段有侵权风险，只使用免版权素材并保留授权记录。",
-        "功效词、绝对化用语和虚假折扣会触发广告审核，发布前必须人工查合规。"
-      ],
-      "reference_links": [
-        {
-          "title": "sarpstar/cinecode：代码驱动影视生成",
-          "url": "https://github.com/sarpstar/cinecode"
-        },
-        {
-          "title": "TikTok Shop 商家平台",
-          "url": "https://shop.tiktok.com"
-        },
-        {
-          "title": "Vect AI 自主营销系统参考",
-          "url": "https://blog.vect.pro/ai-marketing-command-center-guide"
-        }
-      ],
-      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
-      "last_updated_at": "2026-12-15 19:36:10 (UTC+8)",
-      "report_occurrences": 3,
-      "experiment_count": 1,
-      "pass_count": 1,
-      "fail_count": 0,
-      "latest_experiment": {
-        "experiment_id": "exp_20261215_193610_3f226",
-        "fingerprint": "opp_fc44e52c6cb2",
-        "track": "video_generation",
-        "probe_name": "AI 漫剧黄金3秒钩子分镜生成 + FFmpeg 管线算力毛利压测探针",
-        "executed_at": "2026-12-15 19:36:10 (UTC+8)",
-        "execution_mode": "auto_smoke",
-        "params": {
-          "story_hook_theme": "悬疑逆袭：凌晨收到未来自己发来的3条避险指令",
-          "duration_sec": 60,
-          "shot_count": 14,
-          "cost_per_shot_yuan": 0.28,
-          "expected_cps_orders": 1.6,
-          "cps_commission_yuan": 9.5
-        },
-        "passed": true,
-        "feasibility_score": 84,
-        "assertions": [
-          {
-            "code": "HOOK_PACING",
-            "name": "短视频完播视觉切换密度校验",
-            "passed": true,
-            "expected": "平均每镜 2.5s ~ 6.0s（保障前5秒留存率）",
-            "actual": "4.29s / 镜（共 14 镜）",
-            "detail": ""
-          },
-          {
-            "code": "VIDEO_COMPUTE_CAP",
-            "name": "单集多模态算力成本警戒线",
-            "passed": true,
-            "expected": "单集算力成本 <= ¥8.0",
-            "actual": "¥3.92 / 集",
-            "detail": ""
-          },
-          {
-            "code": "VIDEO_CPS_MARGIN",
-            "name": "单集推文 CPS 净毛利率校验",
-            "passed": true,
-            "expected": "单集净利 > ¥3.0 且净毛利率 >= 45%",
-            "actual": "净利 ¥10.37 (68.2%)",
-            "detail": ""
-          }
-        ],
-        "ledger": {
-          "unit_name": "单集 60 秒连载 AI 漫剧成片",
-          "gross_revenue_yuan": 15.2,
-          "api_compute_cost_yuan": 3.92,
-          "platform_fee_yuan": 0.91,
-          "net_profit_yuan": 10.37,
-          "net_margin_pct": 68.2,
-          "break_even_hint": "单集仅需带来 0.41 单官方小说拉新即可覆盖算力成本",
-          "execution_latency_ms": 1
-        },
-        "sample_artifact_title": "黄金3秒分镜一致性脚本与 FFmpeg 合成指令样稿",
-        "sample_artifact_type": "storyboard_json",
-        "sample_artifact_content": "{\n  \"character_anchor\": \"主角固定 Seed #40912 · 冷色调都市霓虹赛博漫画风 · 高对比边缘光\",\n  \"hook_0_3s\": \"【特写震动手机+急促音效】屏幕弹出红色倒计时警告：悬疑逆袭：凌晨收到未来自己发来的3条避险指令\",\n  \"avg_shot_duration_sec\": 4.29,\n  \"shots_preview\": [\n    {\n      \"shot\": 1,\n      \"time\": \"00:00-00:03\",\n      \"visual\": \"主角瞳孔骤缩特写，手机屏幕蓝光映亮侧脸\",\n      \"tts_emotion\": \"紧张压低声音\"\n    },\n    {\n      \"shot\": 2,\n      \"time\": \"00:03-00:07\",\n      \"visual\": \"俯拍街道转角黑车急刹，字幕高亮关键词卡点弹出\",\n      \"tts_emotion\": \"悬念加快语速\"\n    },\n    {\n      \"shot\": 3,\n      \"time\": \"00:07-00:12\",\n      \"visual\": \"双人同框保持服装发型锚点一致，对话冲突升级\",\n      \"tts_emotion\": \"质问语气\"\n    }\n  ],\n  \"ffmpeg_pipeline_cmd\": \"ffmpeg -y -f concat -safe 0 -i shots.txt -i voice.mp3 -vf 'subtitles=hook.ass:force_style=...' -c:v libx264 -pix_fmt yuv420p out_60s.mp4\"\n}",
-        "debug_logs": [
-          "[STEP 1] 生成固定角色一致性锚点与黄金前3秒冲突分镜：『悬疑逆袭：凌晨收到未来自己发来的3条避险指令』",
-          "[STEP 2] 视觉节奏校验：总长 60s / 14 镜 = 平均 4.29s/镜",
-          "[STEP 3] 单集算力压测：合成成本 ¥3.92 vs 预期推文 CPS 毛收 ¥15.2 -> 净利 ¥10.37 (68.2%)",
-          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
-        ],
-        "failure_root_cause": "",
-        "next_tuning_hint": "控制关键动态镜头仅用于前 3 秒钩子，其余分镜采用『高清静态角色一致图 + FFmpeg Ken Burns 平移缩放运镜』可将成本再降 60%。"
-      },
-      "falsified_reason": "",
-      "sdd_spec_draft": "",
-      "transition_history": [
-        {
-          "from_stage": "L0_CANDIDATE",
-          "to_stage": "L0_CANDIDATE",
-          "trigger": "system_init",
-          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
-          "experiment_id": "",
-          "timestamp": "2026-12-15 19:36:10 (UTC+8)"
-        },
-        {
-          "from_stage": "L0_CANDIDATE",
-          "to_stage": "L2_FEASIBLE",
-          "trigger": "auto_gate1",
-          "reason": "通过沙箱探针实测硬门禁（可行性 84/100，单笔净利 ¥10.37 / 毛利率 68.2%），自动晋升 L2 可实现机会库",
-          "experiment_id": "exp_20261215_193610_3f226",
-          "timestamp": "2026-12-15 19:36:10 (UTC+8)"
-        },
-        {
-          "from_stage": "L2_FEASIBLE",
-          "to_stage": "L2_FEASIBLE",
-          "trigger": "system_init",
-          "reason": "跨期同源自动归并：吸收同赛道相似方案「跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）」(opp_2430cd704a45)",
-          "experiment_id": "",
-          "timestamp": "2026-12-15 21:17:58 (UTC+8)"
-        },
-        {
-          "from_stage": "L2_FEASIBLE",
-          "to_stage": "L2_FEASIBLE",
-          "trigger": "system_init",
-          "reason": "跨期同源自动归并：吸收同赛道相似方案「跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）」(opp_2430cd704a45)",
-          "experiment_id": "",
-          "timestamp": "2026-12-15 21:17:59 (UTC+8)"
-        }
-      ],
-      "bookmarked": false,
-      "user_note": "",
-      "canonical_key": "video_generation:代码|化混|品短|商品|境商|多语|投放|放素|混剪|短视|码化|素材|视频|语种|跨境|频代",
-      "merged_titles": [
-        "跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）"
-      ],
-      "sandbox_params_hint": {},
-      "realized_revenue_yuan": 0.0,
-      "realized_cost_yuan": 0.0,
-      "realized_net_profit_yuan": 0.0,
-      "realized_order_count": 0,
-      "realized_attempt_count": 0,
-      "realized_health_status": "untested_live"
-    },
-    {
-      "fingerprint": "opp_c9a06ff1d027",
-      "track": "social_content_matrix",
-      "track_name": "小红书等社媒图文发帖变现",
-      "title": "小红书垂直干货套图 + 虚拟资料自动发货 + 蒲公英商单/买手佣金",
-      "tagline": "用高审美模板批量生产垂直干货套图，引流到自制虚拟资料自动发货，再承接蒲公英商单和买手佣金。",
-      "target_platforms": [
-        "小红书",
-        "闲鱼",
-        "公众号/知识星球",
-        "蒲公英平台",
-        "小红书（蒲公英/买手/私域）",
-        "闲鱼虚拟资料"
-      ],
-      "stage": "L2_FEASIBLE",
-      "stage_label": "L2 可实现机会库",
-      "value_tier": "S",
-      "theoretical_roi_score": 84,
-      "empirical_feasibility_score": 88,
-      "composite_value_score": 85,
-      "expected_monthly_revenue": "¥3,000 - ¥12,000 / 单管线（资料 9.9-99 元 + 商单 500-3,000 元/篇）",
-      "startup_cost": "¥150 - ¥500/月（设计模板、存储、自动发货工具）",
-      "payback_period": "7 - 18 天",
-      "gross_margin": "80% - 92%",
-      "difficulty_score": 4,
-      "difficulty_level": "低门槛快启动",
-      "automation_rate": 82,
-      "human_checkpoint": "发布前人工检查封面审美、标题合规词和资料版权，确认不诱导站外交易。",
-      "tech_stack_required": [
-        "套图排版模板",
-        "本地文案生成",
-        "自动回复/关键词路由",
-        "网盘或闲鱼自动发货",
-        "数据复盘表",
-        "图像生成/排版模板",
-        "sculta 场景渲染",
-        "unslop-anything"
-      ],
-      "workflow_steps": [
-        {
-          "step": 1,
-          "stage": "需求捕获",
-          "action": "抓取小红书/闲鱼热词与评论痛点，生成 7 天选题日历和资料需求清单。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 2,
-          "stage": "生产执行",
-          "action": "按模板生成高审美套图、正文、标签和评论区话术；用自有模板生成 PDF 资料。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 3,
-          "stage": "质检发布",
-          "action": "人工 30 秒看封面、侵权词和平台合规，确认后定时发布。",
-          "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "自动承接",
-          "action": "评论关键词自动回复，合规引导到平台店铺或闲鱼链接，自动发货虚拟资料。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 5,
-          "stage": "复盘迭代",
-          "action": "统计收藏、咨询和成交，自动淘汰低互动模板，保留高转化选题。",
-          "automation_mode": "全自动"
-        }
-      ],
-      "mvp_48h_plan": [
-        "48 小时内选「跨境电商运营表格/面试题库/Notion 模板」一个细分，做 1 份 39 元资料和 12 张套图。",
-        "发 3 篇笔记测试点击、收藏和咨询，不一次铺大量矩阵号。",
-        "设置关键词自动回复和闲鱼自动发货，先卖 1 单验证交付闭环。",
-        "记录哪类封面和标题带来咨询，再决定是否扩到第二个细分。"
-      ],
-      "acceptance_and_settlement": "以资料交付后买家确认、平台订单完成结算；商单以蒲公英验收和平台打款为准，买手佣金按平台结算周期。",
-      "risk_warnings": [
-        "矩阵号同质化会被限流或关联封禁，需原创模板、一机一号并控制发布频率。",
-        "虚拟资料不得盗卖侵权内容，只用自制或授权资料，保留版权说明。",
-        "小红书禁止诱导站外交易，私信话术需合规，优先平台店铺成交。"
-      ],
-      "reference_links": [
-        {
-          "title": "小红书蒲公英商单平台",
-          "url": "https://pgy.xiaohongshu.com"
-        },
-        {
-          "title": "闲鱼虚拟资料交易场景",
-          "url": "https://www.goofish.com"
-        },
-        {
-          "title": "sculta 轻量3D场景引擎",
-          "url": "https://github.com/wrong-nebula/sculta"
-        },
-        {
-          "title": "unslop-anything 去AI味",
-          "url": "https://github.com/erkamyaman/unslop-anything"
-        }
-      ],
-      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
-      "last_updated_at": "2026-12-15 19:36:10 (UTC+8)",
-      "report_occurrences": 3,
-      "experiment_count": 3,
-      "pass_count": 3,
-      "fail_count": 0,
-      "latest_experiment": {
-        "experiment_id": "exp_20261215_193610_dcd14",
-        "fingerprint": "opp_c9a06ff1d027",
-        "track": "social_content_matrix",
-        "probe_name": "小红书 3:4 杂志图卡渲染 + 违禁引流词风控 + 单帖转化毛利探针",
-        "executed_at": "2026-12-15 19:36:10 (UTC+8)",
-        "execution_mode": "auto_smoke",
-        "params": {
-          "niche_topic": "外贸与跨境高频 AI 自动化提效指令卡",
-          "product_price_yuan": 19.9,
-          "avg_views_per_post": 1200,
-          "conversion_rate_pct": 0.45,
-          "api_render_cost_yuan": 0.12,
-          "draft_copy_override": ""
-        },
-        "passed": true,
-        "feasibility_score": 88,
-        "assertions": [
-          {
-            "code": "LAYOUT_TITLE",
-            "name": "首图标题黄金字数校验",
-            "passed": true,
-            "expected": "6 ~ 22 字且无截断",
-            "actual": "18 字",
-            "detail": "控制首图视觉焦点不超过两行"
-          },
-          {
-            "code": "ANTI_BAN_GUARD",
-            "name": "平台违禁导流与夸大词风控扫描",
-            "passed": true,
-            "expected": "0 命中硬广导流/暴富敏感词",
-            "actual": "0 命中",
-            "detail": "严禁正文出现微信号导流或稳赚承诺"
-          },
-          {
-            "code": "UNIT_MARGIN",
-            "name": "单帖边际净毛利正收益校验",
-            "passed": true,
-            "expected": "单帖净利 > ¥1.0 且净毛利率 >= 60%",
-            "actual": "净利 ¥101.97 (94.9%)",
-            "detail": "仅需 1 次阅读即可覆盖 API 算力成本"
-          }
-        ],
-        "ledger": {
-          "unit_name": "单篇 8 图干货笔记自然流量周期",
-          "gross_revenue_yuan": 107.46,
-          "api_compute_cost_yuan": 0.12,
-          "platform_fee_yuan": 5.37,
-          "net_profit_yuan": 101.97,
-          "net_margin_pct": 94.9,
-          "break_even_hint": "单帖阅读量达 1 次即回本",
-          "execution_latency_ms": 1
-        },
-        "sample_artifact_title": "3:4 小红书高审美首图样稿渲染预览",
-        "sample_artifact_type": "html_card",
-        "sample_artifact_content": "<div style=\"max-width:340px;background:#FAF8F3;border:1px solid #DCD7CA;border-radius:12px;padding:18px;font-family:'PingFang SC',sans-serif;color:#161615;\">\n  <div style=\"font-size:11px;font-weight:700;letter-spacing:0.08em;color:#156646;margin-bottom:6px;\">SOP PLAYBOOK · 实测干货卡 01/06</div>\n  <div style=\"font-size:18px;font-weight:800;line-height:1.35;margin-bottom:10px;\">实测省3小时！外贸与跨境高频 A清单</div>\n  <div style=\"background:#FFFFFF;border:1px solid #E5E1D7;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:10px;\">\n    <div><strong>01 痛点拆解：</strong>告别低效重复手工排版与数据整理</div>\n    <div><strong>02 核心配置：</strong>结构化 JSON 提炼 + 固定 CSS 视觉模板</div>\n    <div><strong>03 交付标准：</strong>10秒批量出图 · 零错别字 · 风格统一</div>\n  </div>\n  <div style=\"font-size:12px;color:#4E4B44;line-height:1.55;\">整理了一套可直接复用的【外贸与跨境高频 AI 自动化提效指令卡】实战SOP，含触发场景、结构化Prompt模板与避坑核对表。不需要写代码，按卡片步骤配置即可跑通，配套完整可编辑模板已整理在店铺橱窗。</div>\n</div>",
-        "debug_logs": [
-          "[STEP 1] 生成 3:4 杂志级首图标题：『实测省3小时！外贸与跨境高频 A清单』（长度 18 字）",
-          "[STEP 2] 扫描社媒导流与夸大宣传违禁词库（共 7 类高危正则）...",
-          "[STEP 3] 单帖经济测算：预估曝光 1200 -> 预期成交 5.40 单 -> 毛收 ¥107.46 / 净利 ¥101.97 (净毛利率 94.9%)",
-          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
-        ],
-        "failure_root_cause": "",
-        "next_tuning_hint": "建议将虚拟资料包客单价定在 ¥14.9~¥29.9 并统一通过平台合规商品卡自动发货，严禁正文硬留私域联系方式。"
-      },
-      "falsified_reason": "",
-      "sdd_spec_draft": "",
-      "transition_history": [
-        {
-          "from_stage": "L0_CANDIDATE",
-          "to_stage": "L0_CANDIDATE",
-          "trigger": "system_init",
-          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
-          "experiment_id": "",
-          "timestamp": "2026-12-15 19:36:10 (UTC+8)"
-        },
-        {
-          "from_stage": "L0_CANDIDATE",
-          "to_stage": "L2_FEASIBLE",
-          "trigger": "auto_gate1",
-          "reason": "通过沙箱探针实测硬门禁（可行性 88/100，单笔净利 ¥101.97 / 毛利率 94.9%），自动晋升 L2 可实现机会库",
-          "experiment_id": "exp_20261215_193610_dcd14",
-          "timestamp": "2026-12-15 19:36:10 (UTC+8)"
-        },
-        {
-          "from_stage": "L2_FEASIBLE",
-          "to_stage": "L2_FEASIBLE",
-          "trigger": "system_init",
-          "reason": "跨期同源自动归并：吸收同赛道相似方案「小红书垂直干货套图自动排版 + 虚拟资料自动发货变现」(opp_3c332bfaa110)",
-          "experiment_id": "exp_20261215_165533_b0fd9",
-          "timestamp": "2026-12-15 21:17:58 (UTC+8)"
-        },
-        {
-          "from_stage": "L2_FEASIBLE",
-          "to_stage": "L2_FEASIBLE",
-          "trigger": "system_init",
-          "reason": "跨期同源自动归并：吸收同赛道相似方案「小红书垂直干货套图自动排版 + 虚拟资料自动发货变现」(opp_3c332bfaa110)",
-          "experiment_id": "exp_20261215_165533_b0fd9",
-          "timestamp": "2026-12-15 21:17:59 (UTC+8)"
-        }
-      ],
-      "bookmarked": false,
-      "user_note": "",
-      "canonical_key": "social_content_matrix:书垂|买手|佣金|公英|发货|商单|垂直|套图|小红|干货|手佣|拟资|料发|直干|红书|英商|蒲公|虚拟|货套|资料",
-      "merged_titles": [
-        "小红书垂直干货套图自动排版 + 虚拟资料自动发货变现"
-      ],
-      "sandbox_params_hint": {},
       "realized_revenue_yuan": 0.0,
       "realized_cost_yuan": 0.0,
       "realized_net_profit_yuan": 0.0,

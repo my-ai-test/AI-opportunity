@@ -1053,6 +1053,118 @@ function renderStudioPackageDetails(pkg) {
   }
 
   renderStudioFileViewer();
+  renderCloudDeliveriesArchive(pkg.fingerprint);
+}
+
+async function renderCloudDeliveriesArchive(fingerprint) {
+  const box = document.getElementById("studio-cloud-deliveries-box");
+  if (!box) return;
+  const items = await api.getCloudDeliveries(fingerprint);
+  if (!items.length) {
+    box.hidden = true;
+    box.innerHTML = "";
+    return;
+  }
+  box.hidden = false;
+  box.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+      <strong style="font-size:12.8px;color:var(--ink-primary);">☁ 云端已归档真机交付成品 (${items.length})</strong>
+      <span class="tag tag-cobalt mono">GitHub Actions 云端沉淀</span>
+    </div>
+    ${items
+      .slice(0, 5)
+      .map(
+        (d, idx) => `
+      <div class="cloud-delivery-item">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+          <span class="tag ${d.llm_invoked ? "tag-emerald" : "tag-neutral"} mono">${
+            d.llm_invoked ? "DeepSeek 增强" : "确定性探针"
+          }</span>
+          <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">${esc(d.generated_at || "")}</span>
+        </div>
+        <div style="font-size:12.8px;font-weight:700;">目标：<code>${esc(d.target_input)}</code></div>
+        <div style="font-size:12px;color:var(--ink-secondary);">${esc(d.evidence_summary || "")}</div>
+        <div class="cloud-delivery-actions">
+          <a href="./data/deliveries/${encodeURIComponent(d.artifact_rel_path)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="text-decoration:none;">
+            ↗ 查看/下载云端成品 (${esc(d.artifact_filename)})
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" data-cloud-pitch-idx="${idx}">
+            📋 复制云端破冰信
+          </button>
+        </div>
+      </div>`
+      )
+      .join("")}
+  `;
+  box.querySelectorAll("[data-cloud-pitch-idx]").forEach((btn) => {
+    btn.onclick = async () => {
+      const idx = Number(btn.dataset.cloudPitchIdx || 0);
+      const d = items[idx];
+      if (!d) return;
+      await safeCopyText(`${d.proof_based_pitch_subject || ""}\n\n${d.proof_based_pitch_body || ""}`.trim());
+      showToast("云端实测破冰开发信已复制到剪贴板！");
+    };
+  });
+}
+
+function openCloudDeepSeekDeliveryDrawer() {
+  const fp = state.studioSelectedFp || "";
+  const inputVal = (document.getElementById("studio-exec-input")?.value || "").trim() || "https://example.com";
+  const pkg = state.currentStudioPkg;
+  const workflowUrl = "https://github.com/my-ai-test/AI-opportunity/actions/workflows/execute_delivery.yml";
+  const html = `
+    <div style="font-size:13.5px;color:var(--ink-secondary);line-height:1.65;margin-bottom:14px;">
+      当客户站点禁止浏览器跨域抓取（CORS 拦截），或你希望调用已配置在 GitHub Secrets 中的 <strong>DeepSeek 大模型 (<code>LLM_API_KEY</code>)</strong> 生成商业级精修成品并<strong>直发你的收件邮箱</strong>时，可通过云端交付工作流零服务器一键完成：
+    </div>
+
+    <div style="background:var(--bg-elevated);padding:12px 14px;border-radius:var(--radius-md);margin-bottom:14px;font-size:13px;">
+      <div style="margin-bottom:6px;"><strong>当前专案：</strong>${esc(pkg?.title || fp)} (<code>${esc(fp)}</code>)</div>
+      <div><strong>客户目标：</strong><code>${esc(inputVal)}</code></div>
+    </div>
+
+    <div class="detail-section" style="margin-top:0;">
+      <h4>方式一：手机端触发 GitHub Actions 云端真机交付（30 秒直达邮箱 &amp; 看板）</h4>
+      <ol style="margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--ink-secondary);line-height:1.65;">
+        <li>点击下方按钮复制 <code>fingerprint</code> 与客户目标参数；</li>
+        <li>打开 <strong>Execute Cloud DeepSeek Scenario Delivery</strong> 工作流点击 <strong>Run workflow</strong>；</li>
+        <li>云端自动执行无跨域深度探测 + DeepSeek 精修，将成品回写本看板并发送至你的 QQ 邮箱！</li>
+      </ol>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-secondary btn-sm" id="drawer-btn-copy-deliv-fp">
+          复制专案指纹 (${esc(fp)})
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="drawer-btn-copy-deliv-input">
+          复制客户目标参数
+        </button>
+        <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm" style="text-decoration:none;">
+          ↗ 打开云端 DeepSeek 交付 Workflow
+        </a>
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <h4>方式二：终端 CLI 一键执行并同步发信</h4>
+      <pre class="code-block-pre" style="padding:10px 12px;border-radius:8px;font-size:12px;">python3 -m backend.cli deliver \\
+  --fingerprint ${esc(fp)} \\
+  --input "${esc(inputVal.replace(/"/g, '\\"'))}" \\
+  --use-llm --send-email</pre>
+    </div>
+  `;
+  openDrawer("☁ 云端 DeepSeek 真机交付工作流", html);
+  const btnFp = document.getElementById("drawer-btn-copy-deliv-fp");
+  if (btnFp) {
+    btnFp.onclick = async () => {
+      await safeCopyText(fp);
+      showToast(`已复制专案指纹 ${fp}`);
+    };
+  }
+  const btnIn = document.getElementById("drawer-btn-copy-deliv-input");
+  if (btnIn) {
+    btnIn.onclick = async () => {
+      await safeCopyText(inputVal);
+      showToast("已复制客户目标参数");
+    };
+  }
 }
 
 async function handleRunStudioLiveExec() {
@@ -1422,25 +1534,32 @@ async function handleImportLedgerFile(e) {
 }
 
 async function openCloudLedgerSyncDrawer() {
-  const payload = await api.exportLedgerJsonPayload();
+  const [payload, crmPayload] = await Promise.all([
+    api.exportLedgerJsonPayload(),
+    api.exportLeadsCrmJsonPayload(),
+  ]);
   const compactJson = JSON.stringify(payload);
+  const compactCrmJson = JSON.stringify(crmPayload);
   const selectedFp = state.studioSelectedFp || "<opportunity_fingerprint>";
   const workflowUrl = "https://github.com/my-ai-test/AI-opportunity/actions/workflows/record_ledger.yml";
   const html = `
     <div style="font-size:13.5px;color:var(--ink-secondary);line-height:1.65;margin-bottom:14px;">
-      在 GitHub Pages 零成本静态托管场景下，本机浏览器记录的实盘盈亏可通过以下受权通道<strong>一键回写云端仓库 <code>frontend/data/ledger.json</code></strong>，确保跨手机/电脑同步，且次日凌晨云端 <code>Agent 2</code> 真实读取你的盈利赢家与止损预警专案：
+      在 GitHub Pages 零成本静态托管场景下，本机浏览器记录的实盘盈亏与买单线索跟单状态可通过以下受权通道<strong>一键回写云端仓库 <code>frontend/data/{ledger,leads_crm}.json</code></strong>，确保跨手机/电脑同步，且次日凌晨云端 <code>Agent 2</code> 真实读取你的盈利赢家与止损预警专案：
     </div>
 
     <div class="detail-section" style="margin-top:0;">
       <h4>方式一：GitHub Actions 云端一键同步（推荐手机端操作）</h4>
       <ol style="margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--ink-secondary);line-height:1.65;">
-        <li>点击下方「复制当前完整账本 JSON」；</li>
-        <li>打开仓库 <strong>Record Live Revenue Ledger &amp; Sync Flywheel</strong> 工作流，点击 <strong>Run workflow</strong>；</li>
-        <li>粘贴至 <code>import_ledger_json</code>（或直接填单笔收支字段）运行，30 秒自动回写仓库并重部署看板。</li>
+        <li>点击下方复制「完整账本 JSON」或「线索跟单 CRM JSON」；</li>
+        <li>打开仓库 <strong>Record Live Revenue &amp; Sync Ledger to Cloud Flywheel</strong> 工作流，点击 <strong>Run workflow</strong>；</li>
+        <li>粘贴至 <code>import_ledger_json</code> / <code>import_leads_crm_json</code> 运行，30 秒自动回写仓库并重部署看板。</li>
       </ol>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button type="button" class="btn btn-emerald btn-sm" id="drawer-btn-copy-ledger-json">
           复制当前完整账本 JSON
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="drawer-btn-copy-leads-crm-json">
+          复制线索跟单 CRM JSON
         </button>
         <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="text-decoration:none;">
           ↗ 打开 GitHub 云端记账 Workflow
@@ -1455,15 +1574,22 @@ async function openCloudLedgerSyncDrawer() {
   --type revenue --amount 399 --channel "小红书/闲鱼商单" \\
   --ext-id order_001
 
-python3 -m backend.cli ledger import-json --file ai-radar-ledger.json</pre>
+python3 -m backend.cli lead update --lead-id &lt;LEAD_ID&gt; --status won --fingerprint ${esc(selectedFp)} --deal-amount 399</pre>
     </div>
   `;
-  openDrawer("☁ 静态-云端实盘账本同步与飞轮反哺", html);
+  openDrawer("☁ 静态-云端实盘账本与线索 CRM 同步", html);
   const copyBtn = document.getElementById("drawer-btn-copy-ledger-json");
   if (copyBtn) {
     copyBtn.onclick = async () => {
       await safeCopyText(compactJson);
       showToast("完整账本 JSON 已复制，可直接粘贴到 GitHub Actions import_ledger_json！");
+    };
+  }
+  const copyCrmBtn = document.getElementById("drawer-btn-copy-leads-crm-json");
+  if (copyCrmBtn) {
+    copyCrmBtn.onclick = async () => {
+      await safeCopyText(compactCrmJson);
+      showToast("线索跟单 CRM JSON 已复制，可直接粘贴到 GitHub Actions import_leads_crm_json！");
     };
   }
 }
@@ -2113,7 +2239,16 @@ function setupPwaInstall() {
   });
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    const isLocalLoopback =
+      window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+    if (isLocalLoopback) {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => regs.forEach((r) => r.unregister()))
+        .catch(() => {});
+    } else {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
   }
 }
 
@@ -2254,6 +2389,8 @@ function wireEvents() {
   document.getElementById("input-import-ledger-file").onchange = handleImportLedgerFile;
   document.getElementById("btn-cloud-sync-ledger").onclick = openCloudLedgerSyncDrawer;
   document.getElementById("btn-run-studio-exec").onclick = handleRunStudioLiveExec;
+  const cloudExecBtn = document.getElementById("btn-cloud-deepseek-exec");
+  if (cloudExecBtn) cloudExecBtn.onclick = openCloudDeepSeekDeliveryDrawer;
   document.getElementById("btn-download-exec-artifact").onclick = handleDownloadLiveExecArtifact;
   document.getElementById("btn-copy-proof-pitch").onclick = handleCopyProofPitch;
 

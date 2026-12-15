@@ -2,20 +2,41 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+from datetime import datetime, timedelta, timezone
+import html
 import json
 import logging
 from pathlib import Path
 import sys
+import tempfile
+from typing import Any
 
 from backend.agents.orchestrator import DualAgentOrchestrator
 from backend.config import DB_PATH, STATIC_DATA_DIR
 from backend.database import Database
 from backend.ledger.service import RevenueLedgerService
-from backend.models import LedgerEntryCreateRequest
+from backend.marketplace.service import MarketplaceService
+from backend.models import (
+    CloudDeliveryRecord,
+    LeadCrmUpdateRequest,
+    LedgerEntryCreateRequest,
+    StudioLiveExecuteRequest,
+)
+from backend.notifiers.dispatcher import NotificationDispatcher
+from backend.studio.lead_crm import LeadConversionService
+from backend.studio.live_executor import ScenarioLiveExecutor
+
+BEIJING_TZ = timezone(timedelta(hours=8))
+
+
+def _now_bj_str() -> str:
+    return datetime.now(BEIJING_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+8)")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="AI Opportunity Radar Dual-Agent & Live Ledger CLI")
+    parser = argparse.ArgumentParser(
+        description="AI Opportunity Radar Dual-Agent, Cloud Delivery, CRM & Zero-Gap Readiness CLI"
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     run_p = sub.add_parser("run", help="Execute Dual-Agent intelligence & monetization pipeline once")
@@ -45,6 +66,48 @@ def build_parser() -> argparse.ArgumentParser:
     imp_p.add_argument("--json-str", default="", help="Inline JSON payload string")
 
     led_sub.add_parser("summary", help="Print current SurvivalLedgerSummary JSON")
+
+    # FD-010: Cloud DeepSeek Live Scenario Delivery CLI
+    deliv_p = sub.add_parser("deliver", help="Execute cloud live scenario delivery, archive artifact & email result")
+    deliv_p.add_argument("--fingerprint", required=True, help="Target opportunity fingerprint (opp_xxxx)")
+    deliv_p.add_argument("--input", dest="target_input", required=True, help="Customer URL, GitHub Issue, feed or topic")
+    deliv_p.add_argument("--use-llm", action="store_true", help="Invoke configured LLM (e.g. DeepSeek) to polish deliverable")
+    deliv_p.add_argument("--send-email", action="store_true", help="Send deliverable & proof-backed pitch to configured email/IM")
+    deliv_p.add_argument("--offline", action="store_true", help="Disable outbound target HTTP probing (deterministic mode)")
+    deliv_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
+    deliv_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+
+    # FD-010: Buyer-Lead CRM Cloud Sync CLI
+    lead_p = sub.add_parser("lead", help="Manage payable buyer-lead CRM state & sync leads_crm.json")
+    lead_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
+    lead_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+    lead_sub = lead_p.add_subparsers(dest="lead_action", required=True)
+
+    l_upd = lead_sub.add_parser("update", help="Update a single buyer lead CRM status (auto-books won revenue)")
+    l_upd.add_argument("--lead-id", required=True, help="Lead signal ID")
+    l_upd.add_argument("--status", choices=["new", "contacted", "negotiating", "won", "archived"], required=True)
+    l_upd.add_argument("--fingerprint", default="", help="Linked opportunity fingerprint")
+    l_upd.add_argument("--deal-amount", type=float, default=None, help="Won deal amount in RMB yuan")
+    l_upd.add_argument("--note", default=None, help="Follow-up note")
+
+    l_imp = lead_sub.add_parser("import-json", help="Import/merge leads_crm.json payload from browser export")
+    l_imp.add_argument("--file", default="", help="Path to exported leads_crm.json")
+    l_imp.add_argument("--json-str", default="", help="Inline leads_crm JSON string")
+
+    # FD-010: Marketplace Gate 2 Flagship Auto-Promotion CLI
+    mkt_p = sub.add_parser("market", help="Manage opportunity marketplace stage promotions")
+    mkt_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
+    mkt_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+    mkt_sub = mkt_p.add_subparsers(dest="market_action", required=True)
+    p_l3 = mkt_sub.add_parser("promote-l3", help="Auto-promote multi-occurrence S-tier verified opportunities to L3")
+    p_l3.add_argument("--max-count", type=int, default=3, help="Maximum total L3 flagship slots")
+
+    # FD-010: End-to-End Zero-Gap Monetization Readiness Auditor CLI
+    aud_p = sub.add_parser("audit", help="Run 8-invariant end-to-end monetization readiness & zero-gap audit")
+    aud_p.add_argument("--strict", action="store_true", help="Exit with code 1 if any readiness gap remains")
+    aud_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
+    aud_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+
     return parser
 
 
@@ -162,6 +225,257 @@ def _run_ledger_cli(args: argparse.Namespace) -> int:
     return 0
 
 
+async def _async_run_deliver_cli(args: argparse.Namespace) -> int:
+    db_path = Path(args.db_path) if args.db_path else DB_PATH
+    static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    db = Database(db_path=db_path, static_dir=static_dir)
+    db.sync_from_static_dir(static_dir)
+
+    fp = args.fingerprint.strip()
+    item = db.get_marketplace_item(fp)
+    if item is None:
+        raise KeyError(f"未在机会市场中找到专案 {fp}")
+
+    executor = ScenarioLiveExecutor(db, allow_network=not args.offline)
+    res = await executor.execute(
+        fp,
+        StudioLiveExecuteRequest(
+            target_input=args.target_input.strip(),
+            use_llm=bool(args.use_llm),
+        ),
+    )
+
+    deliveries_dir = static_dir / "deliveries"
+    deliveries_dir.mkdir(parents=True, exist_ok=True)
+    safe_name = Path(res.artifact_filename).name
+    rel_name = f"{res.run_id}_{safe_name}"
+    artifact_path = deliveries_dir / rel_name
+    artifact_path.write_text(res.deliverable_content, encoding="utf-8")
+
+    record = CloudDeliveryRecord(
+        run_id=res.run_id,
+        fingerprint=res.fingerprint,
+        opportunity_title=item.title,
+        track=res.track,
+        target_input=res.target_input,
+        artifact_filename=safe_name,
+        artifact_language=res.artifact_language,
+        artifact_rel_path=rel_name,
+        evidence_summary=res.evidence_summary,
+        llm_invoked=res.llm_invoked,
+        unit_cost_yuan=res.unit_cost_yuan,
+        proof_based_pitch_subject=res.proof_based_pitch_subject,
+        proof_based_pitch_body=res.proof_based_pitch_body,
+        generated_at=_now_bj_str(),
+    )
+
+    index_path = deliveries_dir / "index.json"
+    existing_records: list[dict[str, Any]] = []
+    if index_path.exists():
+        try:
+            loaded = json.loads(index_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                existing_records = loaded
+            elif isinstance(loaded, dict) and isinstance(loaded.get("deliveries"), list):
+                existing_records = loaded["deliveries"]
+        except Exception:
+            existing_records = []
+
+    merged = [record.model_dump()] + [
+        r for r in existing_records if isinstance(r, dict) and r.get("run_id") != record.run_id
+    ]
+    trimmed = merged[:30]
+    index_path.write_text(json.dumps(trimmed, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    notify_results: list[dict[str, Any]] = []
+    if args.send_email:
+        raw_settings = db.get_raw_settings()
+        dispatcher = NotificationDispatcher(raw_settings)
+        if dispatcher.configured_channels():
+            app_url = (raw_settings.get("public_app_url") or "https://my-ai-test.github.io/AI-opportunity/").rstrip("/")
+            artifact_url = f"{app_url}/data/deliveries/{rel_name}"
+            subject = f"⚡【云端真机交付成品】{item.title[:26]} · {res.artifact_filename}"
+            html_body = (
+                f"<div style='font-family:sans-serif;max-width:680px;margin:0 auto;padding:16px;color:#141413;'>"
+                f"<h2 style='margin:0 0 8px;color:#176B4A;'>☁ 云端真机交付成品已就绪</h2>"
+                f"<p style='font-size:13.5px;color:#4A4843;'>专案：<strong>{html.escape(item.title)}</strong>（<code>{html.escape(fp)}</code>）<br/>"
+                f"客户目标：<code>{html.escape(res.target_input)}</code> · LLM 调用：{'DeepSeek 增强已启用' if res.llm_invoked else '高精度确定性引擎'} · 算力成本：¥{res.unit_cost_yuan:.3f}</p>"
+                f"<div style='background:#F5F9F7;border-left:4px solid #176B4A;padding:12px 14px;border-radius:8px;margin:12px 0;'>"
+                f"<strong>实测核验证据：</strong><br/>{html.escape(res.evidence_summary)}"
+                f"<div style='margin-top:8px;'><a href='{html.escape(artifact_url)}' style='color:#176B4A;font-weight:700;'>↗ 在手机看板打开完整成品文件 ({html.escape(safe_name)})</a></div>"
+                f"</div>"
+                f"<h3 style='font-size:15px;margin:16px 0 6px;'>📋 带实测证据的 1 对 1 破冰开发信（可直接复制发送）</h3>"
+                f"<div style='background:#FFFDF8;border:1px solid #E8DFC8;padding:12px;border-radius:8px;font-size:13px;white-space:pre-wrap;'>"
+                f"<strong>{html.escape(res.proof_based_pitch_subject)}</strong>\n\n{html.escape(res.proof_based_pitch_body)}</div>"
+                f"<h3 style='font-size:15px;margin:16px 0 6px;'>📄 交付成品内容预览</h3>"
+                f"<pre style='background:#F4F3EF;padding:12px;border-radius:8px;font-size:12px;white-space:pre-wrap;word-break:break-word;'>"
+                f"{html.escape(res.deliverable_content[:3600])}</pre>"
+                f"</div>"
+            )
+            md_body = (
+                f"## ☁ 云端真机交付成品：{item.title}\n"
+                f"- 目标：`{res.target_input}`\n"
+                f"- 证据：{res.evidence_summary}\n"
+                f"- 线上成品链接：{artifact_url}\n\n"
+                f"### 破冰信\n**{res.proof_based_pitch_subject}**\n\n{res.proof_based_pitch_body}"
+            )
+            notify_results = await dispatcher._broadcast(
+                subject=subject,
+                html_body=html_body,
+                md_body=md_body,
+                kind="cloud_delivery",
+            )
+
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "run_id": res.run_id,
+                "fingerprint": res.fingerprint,
+                "track": res.track.value,
+                "artifact_rel_path": rel_name,
+                "llm_invoked": res.llm_invoked,
+                "unit_cost_yuan": res.unit_cost_yuan,
+                "quality_passed": res.quality_passed,
+                "notifications": notify_results,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+def _run_lead_cli(args: argparse.Namespace) -> int:
+    db_path = Path(args.db_path) if args.db_path else DB_PATH
+    static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    db = Database(db_path=db_path, static_dir=static_dir)
+    db.sync_from_static_dir(static_dir)
+    crm = LeadConversionService(db)
+
+    if args.lead_action == "update":
+        st, ledger_recorded, deduplicated, summary = crm.update_lead_state(
+            args.lead_id.strip(),
+            LeadCrmUpdateRequest(
+                crm_status=args.status,
+                linked_fingerprint=args.fingerprint.strip(),
+                deal_amount_yuan=args.deal_amount,
+                follow_up_note=args.note,
+            ),
+        )
+        db.export_static_snapshots(static_dir)
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "action": "lead_update",
+                    "lead_id": st.lead_id,
+                    "crm_status": st.crm_status,
+                    "ledger_recorded": ledger_recorded,
+                    "deduplicated": deduplicated,
+                    "month_net_profit_yuan": summary.month_net_profit_yuan if summary else None,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if args.json_str.strip():
+        payload = json.loads(args.json_str)
+    elif args.file.strip():
+        payload = json.loads(Path(args.file).read_text(encoding="utf-8"))
+    else:
+        raise ValueError("必须提供 --file 或 --json-str")
+
+    raw_states: list[dict[str, Any]] = []
+    if isinstance(payload, list):
+        raw_states = [x for x in payload if isinstance(x, dict)]
+    elif isinstance(payload, dict):
+        if isinstance(payload.get("states"), list):
+            raw_states = [x for x in payload["states"] if isinstance(x, dict)]
+        else:
+            for k, v in payload.items():
+                if isinstance(v, dict):
+                    raw_states.append({"lead_id": v.get("lead_id") or k, **v})
+
+    updated_count = 0
+    for raw in raw_states:
+        lid = str(raw.get("lead_id") or "").strip()
+        status = str(raw.get("crm_status") or "new").strip()
+        if not lid or status not in {"new", "contacted", "negotiating", "won", "archived"}:
+            continue
+        fp = str(raw.get("linked_fingerprint") or "").strip()
+        if fp and db.get_marketplace_item(fp) is None:
+            fp = ""
+        amt = raw.get("deal_amount_yuan")
+        crm.update_lead_state(
+            lid,
+            LeadCrmUpdateRequest(
+                crm_status=status,  # type: ignore[arg-type]
+                linked_fingerprint=fp,
+                deal_amount_yuan=float(amt) if isinstance(amt, (int, float)) else None,
+                follow_up_note=str(raw.get("follow_up_note") or ""),
+            ),
+        )
+        updated_count += 1
+
+    db.export_static_snapshots(static_dir)
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "action": "lead_import_json",
+                "updated_count": updated_count,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+def _run_market_cli(args: argparse.Namespace) -> int:
+    db_path = Path(args.db_path) if args.db_path else DB_PATH
+    static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    db = Database(db_path=db_path, static_dir=static_dir)
+    db.sync_from_static_dir(static_dir)
+    market = MarketplaceService(db)
+    promoted = market.auto_promote_flagship_l3(max_l3_count=max(1, args.max_count))
+    db.export_static_snapshots(static_dir)
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "action": "promote-l3",
+                "promoted_count": len(promoted),
+                "promoted_fingerprints": [p.fingerprint for p in promoted],
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
+async def _async_run_audit_cli(args: argparse.Namespace) -> int:
+    from backend.auditor import MonetizationReadinessAuditor
+
+    static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    if args.db_path:
+        db = Database(db_path=Path(args.db_path), static_dir=static_dir)
+        db.sync_from_static_dir(static_dir)
+        auditor = MonetizationReadinessAuditor(db, static_dir=static_dir)
+        report = await auditor.run_full_audit()
+    else:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_db = Database(db_path=Path(tmpdir) / "audit.sqlite3", static_dir=static_dir)
+            tmp_db.sync_from_static_dir(static_dir)
+            auditor = MonetizationReadinessAuditor(tmp_db, static_dir=static_dir)
+            report = await auditor.run_full_audit()
+
+    print(json.dumps(report.model_dump(), ensure_ascii=False, indent=2))
+    if args.strict and not report.passed:
+        return 1
+    return 0
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -169,6 +483,14 @@ def main() -> None:
         sys.exit(asyncio.run(_async_run_pipeline(args)))
     if args.command == "ledger":
         sys.exit(_run_ledger_cli(args))
+    if args.command == "deliver":
+        sys.exit(asyncio.run(_async_run_deliver_cli(args)))
+    if args.command == "lead":
+        sys.exit(_run_lead_cli(args))
+    if args.command == "market":
+        sys.exit(_run_market_cli(args))
+    if args.command == "audit":
+        sys.exit(asyncio.run(_async_run_audit_cli(args)))
 
 
 if __name__ == "__main__":

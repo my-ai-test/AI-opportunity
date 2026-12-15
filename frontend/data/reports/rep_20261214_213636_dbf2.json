@@ -821,7 +821,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_dd2bc49556",
@@ -838,7 +845,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_518f5acdb3",
@@ -855,7 +869,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_37926a0fad",
@@ -872,7 +893,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_46743ac54e",
@@ -889,7 +917,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_466f125fd8",
@@ -906,7 +941,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_3b6834ad07",
@@ -923,7 +965,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_b61a3505f7",
@@ -940,7 +989,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_74f6e5aaa2",
@@ -957,7 +1013,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_df0709a7c6",
@@ -974,7 +1037,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_b81a39fac7",
@@ -991,7 +1061,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_1245d8ef41",
@@ -1008,7 +1085,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_dff015ddbb",
@@ -1025,7 +1109,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_2a3301b979",
@@ -1042,7 +1133,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_e204919d55",
@@ -1059,7 +1157,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_f454c94d17",
@@ -1076,7 +1181,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_f72ddee8dc",
@@ -1093,7 +1205,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_fe7a3332d1",
@@ -1110,7 +1229,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_092f89bf96",
@@ -1127,7 +1253,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_a531659fcb",
@@ -1144,7 +1277,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_5e2d55c09b",
@@ -1161,7 +1301,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_24e6092503",
@@ -1178,7 +1325,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hn_26df1b0958",
@@ -1195,7 +1349,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hn_894702a61d",
@@ -1212,7 +1373,14 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     }
   ],
   "notification_results": []

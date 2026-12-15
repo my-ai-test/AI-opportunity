@@ -368,6 +368,38 @@ async def execute_studio_live_scenario(
     return res.model_dump()
 
 
+@app.get("/api/studio/deliveries")
+async def list_cloud_deliveries(fingerprint: str = "") -> dict[str, Any]:
+    import json
+
+    index_path = db.static_dir / "deliveries" / "index.json"
+    records: list[dict[str, Any]] = []
+    if index_path.exists():
+        try:
+            loaded = json.loads(index_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, list):
+                records = [r for r in loaded if isinstance(r, dict)]
+            elif isinstance(loaded, dict) and isinstance(loaded.get("deliveries"), list):
+                records = [r for r in loaded["deliveries"] if isinstance(r, dict)]
+        except Exception:
+            records = []
+    clean_fp = fingerprint.strip()
+    if clean_fp:
+        records = [r for r in records if r.get("fingerprint") == clean_fp]
+    return {
+        "count": len(records),
+        "deliveries": records,
+    }
+
+
+@app.get("/api/audit/readiness")
+async def get_monetization_readiness_audit() -> dict[str, Any]:
+    from backend.auditor import MonetizationReadinessAuditor
+
+    auditor = MonetizationReadinessAuditor(db, static_dir=db.static_dir)
+    report = await auditor.run_full_audit()
+    return report.model_dump()
+
 
 # ==============================================================================
 # FD-006: Live Revenue & Cost Ledger, Webhook & Survival Target Endpoints

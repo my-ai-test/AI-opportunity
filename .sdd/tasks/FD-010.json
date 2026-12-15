@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-010",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-010-zero-gap-convergence-and-cloud-delivery/spec.md",
+      "acs": [
+        "AC-FD010-001",
+        "AC-FD010-002",
+        "AC-FD010-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/collectors/multi_source.py",
+    "backend/marketplace/service.py",
+    "backend/agents/orchestrator.py",
+    "backend/studio/packager.py",
+    "backend/auditor.py",
+    "backend/cli.py",
+    "backend/main.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-010-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_zero_gap_convergence_and_cloud_delivery.py",
+      "acs": [
+        "AC-FD010-001",
+        "AC-FD010-002",
+        "AC-FD010-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-010-zero-gap-convergence-and-cloud-delivery/spec.md": "ab5be8b725a41ffb6cbccb0183b9e5813e8cd5ca7cf684c42fff5dfe00f2dcd7",
+      "SDD/02-plans/FD-010-test-design.md": "ad8f27763454981eb00e224a82347fcda0602971d04a738fde0775830508cf89"
+    },
+    "digest": "ce49ea7edda2fd415585164154f0dbac1d9e69759901a0edac68349bdd73117a",
+    "generation": "cfed19b2-474a-4bf9-baa5-a8ccf804a379",
+    "at": "2026-12-15T16:58:54.571Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "5ae4ed57b31ab0d4dc0345072b28762a76fde90f6c2eddb6f5e197e4ea7f0b1f",
+    "at": "2026-12-15T17:28:05.022Z"
+  }
+}

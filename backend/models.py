@@ -354,7 +354,7 @@ class SandboxExperimentResult(BaseModel):
 class StageTransitionRecord(BaseModel):
     from_stage: MarketStage
     to_stage: MarketStage
-    trigger: Literal["auto_gate1", "manual_review", "sandbox_retry", "falsified_reject", "system_init"]
+    trigger: Literal["auto_gate1", "auto_gate2", "manual_review", "sandbox_retry", "falsified_reject", "system_init"]
     reason: str
     experiment_id: str = ""
     timestamp: str
@@ -582,6 +582,45 @@ class StudioLiveExecuteResponse(BaseModel):
     proof_based_pitch_subject: str
     proof_based_pitch_body: str
     settlement_checklist: list[str] = Field(default_factory=list)
+
+
+# ==============================================================================
+# FD-010: Cloud Delivery Archive & Zero-Gap Monetization Readiness Auditor Models
+# ==============================================================================
+
+
+class CloudDeliveryRecord(BaseModel):
+    run_id: str
+    fingerprint: str
+    opportunity_title: str
+    track: MonetizationTrack
+    target_input: str
+    artifact_filename: str
+    artifact_language: Literal["markdown", "html", "json"] = "markdown"
+    artifact_rel_path: str
+    evidence_summary: str
+    llm_invoked: bool = False
+    unit_cost_yuan: float = 0.0
+    proof_based_pitch_subject: str = ""
+    proof_based_pitch_body: str = ""
+    generated_at: str
+
+
+class ReadinessCheckItem(BaseModel):
+    code: str
+    name: str
+    passed: bool
+    detail: str
+
+
+class MonetizationReadinessReport(BaseModel):
+    passed: bool
+    score: int = Field(ge=0, le=100)
+    total_checks: int
+    passed_checks: int
+    gaps: list[str] = Field(default_factory=list)
+    checks: list[ReadinessCheckItem] = Field(default_factory=list)
+
 
 
 

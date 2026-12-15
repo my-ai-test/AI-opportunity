@@ -1,0 +1,116 @@
+name: Execute Cloud DeepSeek Scenario Delivery
+
+on:
+  workflow_dispatch:
+    inputs:
+      fingerprint:
+        description: "目标专案指纹 (如 opp_0f180db43a15、opp_b94accb9a8be、opp_c9a06ff1d027)"
+        required: true
+        type: string
+      target_input:
+        description: "真实客户目标 (网址 / GitHub 悬赏 Issue 链接 / 监控情报源 / 细分选题)"
+        required: true
+        type: string
+      use_llm:
+        description: "启用 DeepSeek 大模型 (secrets.LLM_API_KEY) 精修商用成品"
+        required: false
+        default: true
+        type: boolean
+      send_email:
+        description: "将交付成品与带实测证据的破冰开发信直发配置邮箱/Webhook"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "ai-opportunity-radar"
+  cancel-in-progress: false
+
+jobs:
+  execute-cloud-delivery:
+    runs-on: ubuntu-latest
+    env:
+      # --- Tier 1: 高敏凭证 ---
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+      DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+      SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+      PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+
+      # --- Tier 2: 可查看与原位追加变量 ---
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL || secrets.LLM_BASE_URL }}
+      LLM_MODEL: ${{ vars.LLM_MODEL || secrets.LLM_MODEL }}
+      MONTHLY_SURVIVAL_TARGET_YUAN: ${{ vars.MONTHLY_SURVIVAL_TARGET_YUAN || '15000' }}
+      EMAIL_ENABLED: ${{ vars.EMAIL_ENABLED || secrets.EMAIL_ENABLED }}
+      SMTP_HOST: ${{ vars.SMTP_HOST || secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ vars.SMTP_PORT || secrets.SMTP_PORT }}
+      SMTP_USERNAME: ${{ vars.SMTP_USERNAME || secrets.SMTP_USERNAME }}
+      EMAIL_FROM: ${{ vars.EMAIL_FROM || secrets.EMAIL_FROM }}
+      EMAIL_TO: ${{ vars.EMAIL_TO || secrets.EMAIL_TO }}
+      EMAIL_TO_EXTRA: ${{ vars.EMAIL_TO_EXTRA }}
+      PUBLIC_APP_URL: ${{ vars.PUBLIC_APP_URL || secrets.PUBLIC_APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Cloud Scenario Live Delivery & Archive Deliverable
+        env:
+          IN_FP: ${{ github.event.inputs.fingerprint }}
+          IN_TARGET: ${{ github.event.inputs.target_input }}
+          IN_USE_LLM: ${{ github.event.inputs.use_llm }}
+          IN_SEND_EMAIL: ${{ github.event.inputs.send_email }}
+        run: |
+          EXTRA_FLAGS=()
+          if [ "$IN_USE_LLM" = "true" ]; then
+            EXTRA_FLAGS+=("--use-llm")
+          fi
+          if [ "$IN_SEND_EMAIL" = "true" ]; then
+            EXTRA_FLAGS+=("--send-email")
+          fi
+          python3 -m backend.cli deliver \
+            --fingerprint "$IN_FP" \
+            --input "$IN_TARGET" \
+            "${EXTRA_FLAGS[@]}"
+
+      - name: Commit cloud delivery artifact to repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/data/deliveries/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(delivery): archive cloud scenario deliverable for ${{ github.event.inputs.fingerprint }} ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git push
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload PWA Frontend Artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "./frontend"
+
+      - name: Wait for Pages artifact index propagation
+        run: sleep 3
+
+      - name: Deploy Updated Deliverables to GitHub Pages
+        uses: actions/deploy-pages@v4
