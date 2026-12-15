@@ -1,35 +1,13 @@
 [
   {
-    "id": "rep_20261214_213636_dbf2",
-    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-14)",
+    "id": "rep_20261215_091206_a209",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-15)",
     "period_type": "daily",
-    "generated_at": "2026-12-14 21:36 (UTC+8)",
+    "generated_at": "2026-12-15 09:12 (UTC+8)",
     "engine_mode": "实时多源信号研判引擎 (Live Signal Synthesis)",
     "high_roi_count": 5,
     "insight_count": 7,
     "opportunity_count": 7,
     "executive_summary": "本期雷达实时扫描全球 30 条一手技术与市场信号（含前沿论文 14 篇、GitHub 飙升工程 8 个、HN 产品动态 2 条、实时开源悬赏单 6 个）。核心研判：底层推理成本骤降（L1）与高推理代码/多模态模型成熟（L2），正通过 MCP 与无头浏览器沙箱（L3）转化为『高一致性连载视频、HTML高审美图卡、仓库级代码自动修复』（L4），最上层商业红利集中爆发于『按可验收结果结算』的自动化交付与高转化垂直内容矩阵（L5）。"
-  },
-  {
-    "id": "rep_20261214_213637_f3b9",
-    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-14)",
-    "period_type": "daily",
-    "generated_at": "2026-12-14 21:36 (UTC+8)",
-    "engine_mode": "实时多源信号研判引擎 (Live Signal Synthesis)",
-    "high_roi_count": 5,
-    "insight_count": 7,
-    "opportunity_count": 7,
-    "executive_summary": "本期雷达实时扫描全球 22 条一手技术与市场信号（含前沿论文 14 篇、GitHub 飙升工程 0 个、HN 产品动态 2 条、实时开源悬赏单 6 个）。核心研判：底层推理成本骤降（L1）与高推理代码/多模态模型成熟（L2），正通过 MCP 与无头浏览器沙箱（L3）转化为『高一致性连载视频、HTML高审美图卡、仓库级代码自动修复』（L4），最上层商业红利集中爆发于『按可验收结果结算』的自动化交付与高转化垂直内容矩阵（L5）。"
-  },
-  {
-    "id": "rep_20261214_213656_bc43",
-    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-14)",
-    "period_type": "daily",
-    "generated_at": "2026-12-14 21:36 (UTC+8)",
-    "engine_mode": "实时多源信号研判引擎 (Live Signal Synthesis)",
-    "high_roi_count": 5,
-    "insight_count": 7,
-    "opportunity_count": 7,
-    "executive_summary": "本期雷达实时扫描全球 22 条一手技术与市场信号（含前沿论文 14 篇、GitHub 飙升工程 0 个、HN 产品动态 2 条、实时开源悬赏单 6 个）。核心研判：底层推理成本骤降（L1）与高推理代码/多模态模型成熟（L2），正通过 MCP 与无头浏览器沙箱（L3）转化为『高一致性连载视频、HTML高审美图卡、仓库级代码自动修复』（L4），最上层商业红利集中爆发于『按可验收结果结算』的自动化交付与高转化垂直内容矩阵（L5）。"
   }
 ]

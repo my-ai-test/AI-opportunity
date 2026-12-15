@@ -1,8 +1,8 @@
 {
-  "id": "rep_20261214_213636_dbf2",
-  "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-14)",
+  "id": "rep_20261215_091206_a209",
+  "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-15)",
   "period_type": "daily",
-  "generated_at": "2026-12-14 21:36 (UTC+8)",
+  "generated_at": "2026-12-15 09:12 (UTC+8)",
   "engine_mode": "实时多源信号研判引擎 (Live Signal Synthesis)",
   "executive_summary": "本期雷达实时扫描全球 30 条一手技术与市场信号（含前沿论文 14 篇、GitHub 飙升工程 8 个、HN 产品动态 2 条、实时开源悬赏单 6 个）。核心研判：底层推理成本骤降（L1）与高推理代码/多模态模型成熟（L2），正通过 MCP 与无头浏览器沙箱（L3）转化为『高一致性连载视频、HTML高审美图卡、仓库级代码自动修复』（L4），最上层商业红利集中爆发于『按可验收结果结算』的自动化交付与高转化垂直内容矩阵（L5）。",
   "key_takeaways": [
@@ -47,12 +47,12 @@
       "opportunity_hint": "将过去单点高成本 Prompt 升级为『采集-生成-多轮质检』批处理流水线，毛利率普遍提升至 80% 以上。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] DecisionScore: Exploring Decision Models for Summarization Evaluation",
-          "url": "https://huggingface.co/papers/2612.15773"
+          "title": "[HuggingFace Daily Papers] EfficientJev: Data-Free Typed Decision Acceleration with Binary Balanced",
+          "url": "https://huggingface.co/papers/2612.17597"
         },
         {
-          "title": "[HuggingFace Daily Papers] Async Attention",
-          "url": "https://huggingface.co/papers/2612.13771"
+          "title": "[ArXiv AI/CL/CV] PLAMI: Efficient Robot Agents for Long-Horizon Manipulation",
+          "url": "http://arxiv.org/abs/2612.19034v1"
         }
       ]
     },
@@ -63,7 +63,7 @@
       "layer_name": "基座模型与架构层",
       "grade": "S",
       "grade_label": "S级 · 范式拐点（立即可抓）",
-      "title": "L2 基座跃迁：可验证强化学习（RLVR）与轻量级高推理模型突破（前沿焦点：PatchlessBench: Can Coding Agents Spot Hig...）",
+      "title": "L2 基座跃迁：可验证强化学习（RLVR）与轻量级高推理模型突破（前沿焦点：Self-Supervised Camera-Controllable World ...）",
       "summary": "新一代推理基座在代码仓库级理解、工具调用规划与复杂逻辑归因上跨过『无人值守交付线』。特别是具备推理思维链的中小尺寸模型与高性价比 API，能够在明确验收标准（单元测试、Schema 校验、事实核查）约束下实现接近中高级工程师/分析师的一次通过率。",
       "breakthrough_point": "具备明确单元测试或验收规则的代码与数据分析任务，AI 独立闭环交付率突破 75%",
       "maturity_score": 89,
@@ -76,12 +76,12 @@
       "opportunity_hint": "直接赋能开源悬赏单自动认领、标准化脚本接单交付及企业网站/SEO/安全诊断报告变现。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] DecisionScore: Exploring Decision Models for Summarization Evaluation",
-          "url": "https://huggingface.co/papers/2612.15773"
+          "title": "[HuggingFace Daily Papers] Self-Supervised Camera-Controllable World Models with Latent Transform A",
+          "url": "https://huggingface.co/papers/2612.15909"
         },
         {
-          "title": "[HuggingFace Daily Papers] ProbTraj: Benchmarking and Post-Training for Probabilistic Forecasting",
-          "url": "https://huggingface.co/papers/2612.12443"
+          "title": "[HuggingFace Daily Papers] Mosaic4D: Ray-Anchored 4D Mesh Generation",
+          "url": "https://huggingface.co/papers/2612.18685"
         }
       ]
     },
@@ -92,7 +92,7 @@
       "layer_name": "框架、协议与工具链层",
       "grade": "S",
       "grade_label": "S级 · 范式拐点（立即可抓）",
-      "title": "L3 工具链爆发：MCP 协议 + 无头浏览器沙箱（Browser-Use）打通跨平台执行最后一公里（热门工程：ersinkoc/phonebox: Turn an old Android...）",
+      "title": "L3 工具链爆发：MCP 协议 + 无头浏览器沙箱（Browser-Use）打通跨平台执行最后一公里（热门工程：wrong-nebula/sculta: A 1.2 MB pure-Rus...）",
       "summary": "开源生态围绕 MCP（Model Context Protocol）与视觉/DOM 混合浏览器操作沙箱快速收敛。Agent 不再局限于无状态对话，而是能够标准化接入真实网页后台、开源仓库 CI、电商选品库与社媒排版渲染引擎，实现『感知商机 -> 沙箱执行 -> 截图/单测自验收 -> 待发布入库』。",
       "breakthrough_point": "无官方 API 的长尾内容平台与外包任务市场可通过受控无头浏览器稳定采集与半自动交互",
       "maturity_score": 86,
@@ -105,12 +105,12 @@
       "opportunity_hint": "谁先把垂直平台的『找题/找单 -> 生产 -> 质检』封装成确定性工作流，谁就能吃掉手工工作室的利润。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] PatchlessBench: Can Coding Agents Spot High-Severity Fixes Inside the Pa",
-          "url": "https://huggingface.co/papers/2612.13924"
+          "title": "[HuggingFace Daily Papers] EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproduci",
+          "url": "https://huggingface.co/papers/2612.16826"
         },
         {
-          "title": "[HuggingFace Daily Papers] ProbTraj: Benchmarking and Post-Training for Probabilistic Forecasting",
-          "url": "https://huggingface.co/papers/2612.12443"
+          "title": "[HuggingFace Daily Papers] EfficientJev: Data-Free Typed Decision Acceleration with Binary Balanced",
+          "url": "https://huggingface.co/papers/2612.17597"
         }
       ]
     },
@@ -134,12 +134,12 @@
       "opportunity_hint": "避开泛娱乐红海，切入有明确 CPS 分佣（小说推文、短剧分销、TikTok 跨境挂车）的垂直视频赛道。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] Grog3D: 3D Grounded Generation of Complete Scenes from Sparse Views",
-          "url": "https://huggingface.co/papers/2612.16782"
+          "title": "[HuggingFace Daily Papers] Self-Supervised Camera-Controllable World Models with Latent Transform A",
+          "url": "https://huggingface.co/papers/2612.15909"
         },
         {
-          "title": "[HuggingFace Daily Papers] MAGE: Metric Agentic Geometry Estimation using Accidental Rulers",
-          "url": "https://huggingface.co/papers/2612.17342"
+          "title": "[HuggingFace Daily Papers] Mosaic4D: Ray-Anchored 4D Mesh Generation",
+          "url": "https://huggingface.co/papers/2612.18685"
         }
       ]
     },
@@ -163,12 +163,12 @@
       "opportunity_hint": "非常适合打造垂直工具测评、考公职场资料、跨境选品分析等高收藏率种草矩阵并衔接虚拟资料自动发货。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] DecisionScore: Exploring Decision Models for Summarization Evaluation",
-          "url": "https://huggingface.co/papers/2612.15773"
+          "title": "[HuggingFace Daily Papers] Mosaic4D: Ray-Anchored 4D Mesh Generation",
+          "url": "https://huggingface.co/papers/2612.18685"
         },
         {
-          "title": "[HuggingFace Daily Papers] Grog3D: 3D Grounded Generation of Complete Scenes from Sparse Views",
-          "url": "https://huggingface.co/papers/2612.16782"
+          "title": "[HuggingFace Daily Papers] EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproduci",
+          "url": "https://huggingface.co/papers/2612.16826"
         }
       ]
     },
@@ -192,12 +192,12 @@
       "opportunity_hint": "优先选择『验收标准客观清晰 + 平台自带公域流量或现成悬赏池』的场景切入。",
       "sources": [
         {
-          "title": "[GitHub 热门开源] blotato/contentskills: Content Skills for AI Agents: create videos, edit",
-          "url": "https://github.com/blotato/contentskills"
-        },
-        {
           "title": "[Hacker News 产品风向] Show HN: Vibe scrape with AI Web Agents, prompt => get data [video]",
           "url": "https://www.youtube.com/watch?v=ggLDvZKuBlU"
+        },
+        {
+          "title": "[Hacker News 产品风向] Show HN: I Built an Autonomous Marketing OS from a Small Town in India (",
+          "url": "https://blog.vect.pro/ai-marketing-command-center-guide"
         }
       ]
     },
@@ -220,12 +220,12 @@
       "opportunity_hint": "任何内容与问答分红赛道都必须内置『真实信源锚定 + 人工终审预览』环节，拒绝无脑群发垃圾内容。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] DecisionScore: Exploring Decision Models for Summarization Evaluation",
-          "url": "https://huggingface.co/papers/2612.15773"
+          "title": "[HuggingFace Daily Papers] EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproduci",
+          "url": "https://huggingface.co/papers/2612.16826"
         },
         {
-          "title": "[HuggingFace Daily Papers] ProbTraj: Benchmarking and Post-Training for Probabilistic Forecasting",
-          "url": "https://huggingface.co/papers/2612.12443"
+          "title": "[ArXiv AI/CL/CV] True Friends: Cross-Lingual Alignment for Similar Words in Subword, Char",
+          "url": "http://arxiv.org/abs/2612.19027v1"
         }
       ]
     }
@@ -307,13 +307,13 @@
           "url": "https://pgy.xiaohongshu.com/"
         },
         {
-          "title": "开源工具参考：ersinkoc/phonebox: Turn an old Android phone into a cust",
-          "url": "https://github.com/ersinkoc/phonebox"
+          "title": "开源工具参考：wrong-nebula/sculta: A 1.2 MB pure-Rust 3D modeling engi",
+          "url": "https://github.com/wrong-nebula/sculta"
         }
       ],
-      "bookmarked": true,
-      "user_status": "evaluating",
-      "user_note": "周末优先跑通MVP",
+      "bookmarked": false,
+      "user_status": "new",
+      "user_note": "",
       "is_high_roi_alert": true
     },
     {
@@ -388,16 +388,16 @@
       ],
       "reference_links": [
         {
+          "title": "实时悬赏单：Add a Python version of the Fibonacci demo",
+          "url": "https://github.com/BrianSeong99/journeyman/issues/87"
+        },
+        {
           "title": "实时悬赏单：[radar] SN open bounty 2026-12-14T07:41",
           "url": "https://github.com/relayhop/sn-monetization-runtime/issues/1473"
         },
         {
           "title": "实时悬赏单：[Bounty] answer 4 linked question(s)",
           "url": "https://github.com/Ikalus1988/MisakaNet/issues/6664"
-        },
-        {
-          "title": "实时悬赏单：[radar] SN open bounty 2026-12-13T21:19",
-          "url": "https://github.com/relayhop/sn-monetization-runtime/issues/1471"
         }
       ],
       "bookmarked": false,
@@ -479,8 +479,8 @@
           "url": "https://www.xingtu.cn/"
         },
         {
-          "title": "开源工具参考：blotato/contentskills: Content Skills for AI Agents: cre",
-          "url": "https://github.com/blotato/contentskills"
+          "title": "开源工具参考：simplexai-labs/linger: Linger is An Open-Source Personal",
+          "url": "https://github.com/simplexai-labs/linger"
         }
       ],
       "bookmarked": false,
@@ -793,27 +793,13 @@
   ],
   "raw_signals": [
     {
-      "id": "hf_400f15d231",
+      "id": "hf_fa168c50d9",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "PatchlessBench: Can Coding Agents Spot High-Severity Fixes Inside the Patchless Window?",
-      "url": "https://huggingface.co/papers/2612.13924",
-      "summary": "When a vulnerability in open-source software is fixed, the fix is committed in public before anyone announces it. Until the advisory appears, the fix is visible to everyone and flagged to no one. This is the patchless window: attackers can read the commit and work out the vulnerability, while the scanners defenders rel",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-12-08",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_dd2bc49556",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "DecisionScore: Exploring Decision Models for Summarization Evaluation",
-      "url": "https://huggingface.co/papers/2612.15773",
-      "summary": "Two widely used approaches to automatic summarization evaluation are pre-trained language model (PLM)-based evaluators and prompted large language model (LLM) judges. The former are efficient but often limited in flexibility, while the latter are flexible but costly. Recent decision models build on the language underst",
-      "metrics": "Upvotes: 1",
+      "title": "Self-Supervised Camera-Controllable World Models with Latent Transform Attention",
+      "url": "https://huggingface.co/papers/2612.15909",
+      "summary": "Latent actions learned from unlabeled video are a promising alternative to action labels for training controllable video world models. However, a latent action only relates a pair of views, so a set of latent actions can be locally sound yet globally unsound: each is valid for its own pair of views, but together they m",
+      "metrics": "Upvotes: 2",
       "published_at": "2026-12-09",
       "tags": [
         "paper",
@@ -821,84 +807,98 @@
       ]
     },
     {
-      "id": "hf_518f5acdb3",
+      "id": "hf_85dd538e1b",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "ProbTraj: Benchmarking and Post-Training for Probabilistic Forecasting",
-      "url": "https://huggingface.co/papers/2612.12443",
-      "summary": "We present ProbTraj for benchmarking and post-training probabilistic forecasters. ProbTraj-Bench pairs precisely defined events with forecast cutoffs, frozen evidence, and resolved outcomes, evaluating probability quality alongside valid-output coverage. A complementary trajectory-based method distills tool use and evi",
-      "metrics": "Upvotes: 3",
-      "published_at": "2026-12-08",
+      "title": "Mosaic4D: Ray-Anchored 4D Mesh Generation",
+      "url": "https://huggingface.co/papers/2612.18685",
+      "summary": "Generating high-quality 4D meshes from video, a key step toward building dynamic virtual worlds, requires a precise correspondence between each frame's image evidence and the generated geometry. Existing 4D generators generate the whole sequence in one canonical box, which costs resolution and quality under large trans",
+      "metrics": "Upvotes: 2",
+      "published_at": "2026-12-11",
       "tags": [
         "paper",
         "foundation-model"
       ]
     },
     {
-      "id": "hf_37926a0fad",
+      "id": "hf_b66d935456",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "Grog3D: 3D Grounded Generation of Complete Scenes from Sparse Views",
-      "url": "https://huggingface.co/papers/2612.16782",
-      "summary": "Reconstructing a complete 3D scene from images requires recovering what is visible and inferring what is not. Feed-forward reconstructors recover visible parts but leave holes, whereas image-to-3D generators can infer missing geometry but mostly target single objects in single images. We bridge the two with Grog3D, whi",
+      "title": "Language Models Under False Lean 4 Reports: Initial Decisions and Final Proofs",
+      "url": "https://huggingface.co/papers/2612.02471",
+      "summary": "A proof assistant can check a proof correctly while an interface displays the wrong result. We study how language models respond to such reports using 14 pairs of elementary Lean 4 statements and seven model deployments. Each model sees a statement, a candidate proof and a report, then chooses whether to keep, revise o",
       "metrics": "Upvotes: 1",
-      "published_at": "2026-12-10",
+      "published_at": "2026-11-10",
       "tags": [
         "paper",
         "foundation-model"
       ]
     },
     {
-      "id": "hf_46743ac54e",
+      "id": "hf_c8bb208268",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "Async Attention",
-      "url": "https://huggingface.co/papers/2612.13771",
-      "summary": "Long-context LLM decoding is slow and memory-intensive since layers wait for attention to read a growing KV cache that fills scarce GPU memory. We introduce asynchronous attention (async attention), which delays the use of attention outputs to later steps, taking attention off the critical path. During decode, async at",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-12-03",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_466f125fd8",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "MAGE: Metric Agentic Geometry Estimation using Accidental Rulers",
-      "url": "https://huggingface.co/papers/2612.17342",
-      "summary": "Modern geometry estimation models can reliably recover relative scene geometry from an image or video, but often struggle to accurately estimate its metric scale. Learning to estimate scale accurately requires large amounts of real-world data, which are difficult to collect outside of controlled indoor environments or ",
-      "metrics": "Upvotes: 3",
-      "published_at": "2026-12-10",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_3b6834ad07",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Loxi-Edit: Real-Time Reference-Guided Character Replacement for Live Video Streams",
-      "url": "https://huggingface.co/papers/2612.12697",
-      "summary": "We present Loxi-Edit, a 1.3B four-step autoregressive diffusion model that replaces a performer in live video with the character in a single reference image while preserving the motion and scene. A key challenge is to faithfully follow the motion of each incoming frame while maintaining consistent character appearance ",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-12-09",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_b61a3505f7",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "TRACER: Dual Evidence Modeling for Generalizable Image Forgery Detection",
-      "url": "https://huggingface.co/papers/2612.18922",
-      "summary": "Recent advances in image generation and editing have led to increasingly diverse and realistic image forgeries, making reliable detection more challenging. However, existing forensic methods are typically designed for specific forgery forms and rely on type-specific artifacts, such as boundary and noise inconsistencies",
+      "title": "Config2Weights: Generating LLM Initializations from Architecture Configurations",
+      "url": "https://huggingface.co/papers/2612.18451",
+      "summary": "Training large language models (LLMs) from scratch remains prohibitively expensive, motivating growing interest in weight-space generative modeling as a route to direct parameter synthesis. Existing generative approaches, however, are largely confined to small vision models or model-specific, task-conditioned low-rank ",
       "metrics": "Upvotes: 1",
       "published_at": "2026-12-11",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_591a4e9aae",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproducible Evaluations of Web Agents",
+      "url": "https://huggingface.co/papers/2612.16826",
+      "summary": "Benchmarks for tool-using agents should measure task performance, not fact recall, lenient grading, or luck with a working search engine. We introduce EvidenceQuest, a benchmark of 120 Brazilian Portuguese web-agent tasks built around four requirements: capability isolation, evaluation verifiability, grader reliability",
+      "metrics": "Upvotes: 3",
+      "published_at": "2026-12-10",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_a0aa96669c",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "EfficientJev: Data-Free Typed Decision Acceleration with Binary Balanced Permutations",
+      "url": "https://huggingface.co/papers/2612.17597",
+      "summary": "Typed decisions have emerged for large language model agents to make frequent decisions efficiently in dynamically changing contexts. This efficiency comes from fast prefill-based option scoring instead of slow generation, but the scoring is largely biased by the option order. Permutation at runtime reduces this bias e",
+      "metrics": "Upvotes: 7",
+      "published_at": "2026-12-10",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_b8a1b42ff6",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "Self-Awareness in Frontier Language Models",
+      "url": "https://huggingface.co/papers/2612.18003",
+      "summary": "A model that can predict its own behavior can help users decide when to rely on it and help researchers monitor its behavior. Prior work has studied self-prediction on a limited amount of individual tasks using fixed datasets, limiting the generality of any finding derived and of measurement framework itself. We argue ",
+      "metrics": "Upvotes: 6",
+      "published_at": "2026-12-11",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_b47fbd2b79",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "Can AI Agents Repair Patient World Models?",
+      "url": "https://huggingface.co/papers/2612.13763",
+      "summary": "AI agents that edit a patient world model's weights, an instance of weight-space programming, can repair its drug effect on the question asked, yet leave it wrong where no one asked. In simulated intensive care units with known drug effects, Claude and Codex edited trained models, without gradients or the truth, to cor",
+      "metrics": "Upvotes: 1",
+      "published_at": "2026-11-27",
       "tags": [
         "paper",
         "foundation-model"
@@ -989,55 +989,97 @@
       ]
     },
     {
-      "id": "gh_e204919d55",
+      "id": "gh_e327d0bf7b",
       "source_type": "github_repo",
       "source_label": "GitHub 热门开源",
-      "title": "ersinkoc/phonebox: Turn an old Android phone into a customizable desk panel and touch control deck for Window",
-      "url": "https://github.com/ersinkoc/phonebox",
-      "summary": "Turn an old Android phone into a customizable desk panel and touch control deck for Windows, Linux and macOS. 124 widgets and 30 templates for system stats, AI coding, media and automation, in 13 languages. USB or paired Wi-Fi. No cloud required.",
-      "metrics": "★ 16296 · JavaScript",
-      "published_at": "2026-11-07",
+      "title": "wrong-nebula/sculta: A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headles",
+      "url": "https://github.com/wrong-nebula/sculta",
+      "summary": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
+      "metrics": "★ 26211 · Rust",
+      "published_at": "2026-12-02",
       "tags": [
         "open-source",
         "toolchain"
       ]
     },
     {
-      "id": "gh_f454c94d17",
+      "id": "gh_4eebbb4ad2",
       "source_type": "github_repo",
       "source_label": "GitHub 热门开源",
-      "title": "blotato/contentskills: Content Skills for AI Agents: create videos, edit videos, full video editor, write scripts",
-      "url": "https://github.com/blotato/contentskills",
-      "summary": "Content Skills for AI Agents: create videos, edit videos, full video editor, write scripts, 1000+ effects, post to social media, and create DM automations. Ready-to-deploy whitelabel for your agency & SaaS.",
-      "metrics": "★ 791 · JavaScript",
-      "published_at": "2026-11-21",
+      "title": "simplexai-labs/linger: Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big T",
+      "url": "https://github.com/simplexai-labs/linger",
+      "summary": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech’s grip on AI by bringing powerful local AI to everyday computers through efficient model–harness co-design, so everyone can run their own.",
+      "metrics": "★ 6914 · TypeScript",
+      "published_at": "2026-11-10",
       "tags": [
         "open-source",
         "toolchain"
       ]
     },
     {
-      "id": "gh_f72ddee8dc",
+      "id": "gh_9a2d977585",
       "source_type": "github_repo",
       "source_label": "GitHub 热门开源",
-      "title": "Echoxiawan/Astra: Astra: open-source AI mobile UI automation testing. Write natural-language test cases, run",
-      "url": "https://github.com/Echoxiawan/Astra",
-      "summary": "Astra: open-source AI mobile UI automation testing. Write natural-language test cases, run them with AI on real Android/iOS devices via Appium, and generate standalone pytest + Appium scripts. 用自然语言写移动端测试用例，AI 在 Android / iOS 真机上执行，跑通后生成可独立运行的 pytest + Appium 脚本。",
-      "metrics": "★ 256 · Python",
-      "published_at": "2026-11-18",
+      "title": "nexu-io/opengame: The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding a",
+      "url": "https://github.com/nexu-io/opengame",
+      "summary": "The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat, Douyin, Telegram & itch.io, and playable ads to 9 networks (AppLovin, Meta, TikTok & more).",
+      "metrics": "★ 6910 · TypeScript",
+      "published_at": "2026-11-25",
       "tags": [
         "open-source",
         "toolchain"
       ]
     },
     {
-      "id": "gh_fe7a3332d1",
+      "id": "gh_4a5a9b50a2",
       "source_type": "github_repo",
       "source_label": "GitHub 热门开源",
-      "title": "AbuZar-Ansarii/Jarvis: An autonomous, local-first on-device AI agent and Android OS automation framework featurin",
-      "url": "https://github.com/AbuZar-Ansarii/Jarvis",
-      "summary": "An autonomous, local-first on-device AI agent and Android OS automation framework featuring full accessibility control,   │ continuous voice intelligence, and self-evolving workflow execution.",
-      "metrics": "★ 171 · Dart",
+      "title": "pierridotite/mobile-agent-testers: AI testers that use your mobile app like real users. 20 Claude Code agents on 20 iOS and A",
+      "url": "https://github.com/pierridotite/mobile-agent-testers",
+      "summary": "AI testers that use your mobile app like real users. 20 Claude Code agents on 20 iOS and Android phones, in parallel, on GitHub Actions. They report broken flows, translation, layout and accessibility bugs.",
+      "metrics": "★ 4572 · Python",
+      "published_at": "2026-11-16",
+      "tags": [
+        "open-source",
+        "toolchain"
+      ]
+    },
+    {
+      "id": "gh_7c1b1efc03",
+      "source_type": "github_repo",
+      "source_label": "GitHub 热门开源",
+      "title": "erkamyaman/unslop-anything: Your app looks AI-generated. Vincent Van Gogh noticed. An agent skill that finds and fixes",
+      "url": "https://github.com/erkamyaman/unslop-anything",
+      "summary": "Your app looks AI-generated. Vincent Van Gogh noticed. An agent skill that finds and fixes AI-looking UI and UX in mobile apps, web apps, and websites.",
+      "metrics": "★ 3900 · JavaScript",
+      "published_at": "2026-11-09",
+      "tags": [
+        "open-source",
+        "toolchain"
+      ]
+    },
+    {
+      "id": "gh_4e3134df7e",
+      "source_type": "github_repo",
+      "source_label": "GitHub 热门开源",
+      "title": "clipy-recorder/clipy: Open-source, AI-native screen recorder. Record your screen and talk; AI agents like Claude",
+      "url": "https://github.com/clipy-recorder/clipy",
+      "summary": "Open-source, AI-native screen recorder. Record your screen and talk; AI agents like Claude Code, Codex and Cursor get the transcript, key moments and screenshots.",
+      "metrics": "★ 3823 · Rust",
+      "published_at": "2026-11-22",
+      "tags": [
+        "open-source",
+        "toolchain"
+      ]
+    },
+    {
+      "id": "gh_7bbd34ebff",
+      "source_type": "github_repo",
+      "source_label": "GitHub 热门开源",
+      "title": "sarpstar/cinecode: Films made with code. Short films, long YouTube videos, ads, explainers and music videos: ",
+      "url": "https://github.com/sarpstar/cinecode",
+      "summary": "Films made with code. Short films, long YouTube videos, ads, explainers and music videos: an AI coding agent writes the script, builds every frame in code, designs the sound and hands you an MP4.",
+      "metrics": "★ 3485 · Python",
       "published_at": "2026-11-03",
       "tags": [
         "open-source",
@@ -1045,56 +1087,14 @@
       ]
     },
     {
-      "id": "gh_092f89bf96",
+      "id": "gh_4302af2a92",
       "source_type": "github_repo",
       "source_label": "GitHub 热门开源",
-      "title": "kamalnandana/viruagent-automation-cli: ViruAgent Automation CLI: AI agent-powered command-line system for streamlined workflow au",
-      "url": "https://github.com/kamalnandana/viruagent-automation-cli",
-      "summary": "ViruAgent Automation CLI: AI agent-powered command-line system for streamlined workflow automation a",
-      "metrics": "★ 163 · HTML",
-      "published_at": "2026-11-27",
-      "tags": [
-        "open-source",
-        "toolchain"
-      ]
-    },
-    {
-      "id": "gh_a531659fcb",
-      "source_type": "github_repo",
-      "source_label": "GitHub 热门开源",
-      "title": "pierrecinema/ai-music-studio: Free, open-source AI music studio and DAW for Windows. Make songs, seamless loops and stem",
-      "url": "https://github.com/pierrecinema/ai-music-studio",
-      "summary": "Free, open-source AI music studio and DAW for Windows. Make songs, seamless loops and stems with AI on your own PC (ACE-Step, MusicGen, Demucs), then arrange them in a full studio with mixer, piano roll and automation. Runs on CPU, NVIDIA, AMD and Intel. No account, no subscription.",
-      "metrics": "★ 144 · TypeScript",
+      "title": "DIYgod/pinky: Let AI use your iPhone or Android phone, with you in the loop: any MCP agent from macOS, W",
+      "url": "https://github.com/DIYgod/pinky",
+      "summary": "Let AI use your iPhone or Android phone, with you in the loop: any MCP agent from macOS, Windows or Linux, or Pinky itself, right on the phone.",
+      "metrics": "★ 3446 · Go",
       "published_at": "2026-11-06",
-      "tags": [
-        "open-source",
-        "toolchain"
-      ]
-    },
-    {
-      "id": "gh_5e2d55c09b",
-      "source_type": "github_repo",
-      "source_label": "GitHub 热门开源",
-      "title": "nhrbuilds/flashbrowse: Token-compressed, AXTree-native headless browser controller and MCP server for AI agents. ",
-      "url": "https://github.com/nhrbuilds/flashbrowse",
-      "summary": "Token-compressed, AXTree-native headless browser controller and MCP server for AI agents. Sub-100ms CDP automation in pure Rust. Zero Python.",
-      "metrics": "★ 123 · Rust",
-      "published_at": "2026-11-08",
-      "tags": [
-        "open-source",
-        "toolchain"
-      ]
-    },
-    {
-      "id": "gh_24e6092503",
-      "source_type": "github_repo",
-      "source_label": "GitHub 热门开源",
-      "title": "KylonAI/self-driving-seo: An open-source SEO loop run by AI agents: Find, Draft, You publish, Watch. Packaged as Ski",
-      "url": "https://github.com/KylonAI/self-driving-seo",
-      "summary": "An open-source SEO loop run by AI agents: Find, Draft, You publish, Watch. Packaged as Skills, scripts, and Automation templates for Kylon, Claude Code, or Codex.",
-      "metrics": "★ 89 · Python",
-      "published_at": "2026-12-08",
       "tags": [
         "open-source",
         "toolchain"
@@ -1129,5 +1129,12 @@
       ]
     }
   ],
-  "notification_results": []
+  "notification_results": [
+    {
+      "channel": "local_archive",
+      "kind": "digest",
+      "status": "skipped",
+      "detail": "未配置外部邮件或 Webhook 密钥，报告已归档至手机端 PWA 看板（可在「推送设置」一键开启）"
+    }
+  ]
 }
