@@ -212,6 +212,11 @@ function renderMarketplaceCardHtml(item) {
           <span class="tag ${stageMeta.cls}">${esc(stageMeta.label)}</span>
           <span class="tag ${tierClass} mono">Tier ${esc(item.value_tier)} · 价值分 ${item.composite_value_score}</span>
           <span class="tag tag-neutral">${esc(item.track_name)}</span>
+          ${
+            (item.report_occurrences || 1) > 1
+              ? `<span class="tag tag-cobalt mono" title="多期研报技术信号印证或同源方案自动归并">跨期印证 ${item.report_occurrences} 次</span>`
+              : ""
+          }
         </div>
         <button
           type="button"
@@ -352,10 +357,12 @@ function renderSandboxTab() {
   const preset = state.sandboxPresets[currentItem.track] || { probe_name: "通用商业可行性压测探针", fields: [] };
   document.getElementById("sandbox-probe-name").textContent = `探针：${preset.probe_name}`;
 
-  const existingParams = currentItem.latest_experiment?.params || {};
+  const hintParams = currentItem.sandbox_params_hint || {};
+  const existingParams = currentItem.latest_experiment?.params || hintParams;
   document.getElementById("sandbox-params-container").innerHTML = (preset.fields || [])
     .map((field) => {
-      const val = existingParams[field.key] !== undefined ? existingParams[field.key] : field.default;
+      const baseDefault = hintParams[field.key] !== undefined ? hintParams[field.key] : field.default;
+      const val = existingParams[field.key] !== undefined ? existingParams[field.key] : baseDefault;
       return `
         <div>
           <label class="field-label" for="sb-param-${esc(field.key)}">${esc(field.label)}</label>
@@ -365,7 +372,7 @@ function renderSandboxTab() {
             id="sb-param-${esc(field.key)}"
             data-param-key="${esc(field.key)}"
             data-param-type="${esc(field.type)}"
-            data-param-default="${esc(field.default)}"
+            data-param-default="${esc(baseDefault)}"
             class="input-control ${field.type === "number" ? "mono" : ""}"
             value="${esc(val)}"
           />
@@ -712,15 +719,29 @@ function openMarketplaceDrawer(item) {
       </div>`
     : "";
 
+  const mergedTitlesHtml =
+    (item.merged_titles || []).length > 0
+      ? `<div style="background:var(--bg-subtle);border-radius:var(--radius-sm);padding:9px 12px;margin-bottom:14px;font-size:12.5px;color:var(--ink-secondary);">
+           <strong>已归并同源方案（共印证 ${item.report_occurrences || 1} 期）：</strong>
+           ${item.merged_titles.map((t) => `「${esc(t)}」`).join("、")}
+         </div>`
+      : "";
+
   const html = `
     <div class="badge-group" style="margin-bottom:10px;">
       <span class="tag ${stageMeta.cls}">${esc(stageMeta.label)}</span>
       <span class="tag tag-cobalt">Tier ${esc(item.value_tier || "B")} · 综合价值 ${item.composite_value_score ?? item.roi_score}</span>
       <span class="tag tag-neutral">${esc(item.track_name)}</span>
+      ${
+        (item.report_occurrences || 1) > 1
+          ? `<span class="tag tag-emerald mono">跨期印证 ${item.report_occurrences} 次</span>`
+          : ""
+      }
     </div>
 
     <h3 style="margin:0 0 8px;font-size:19px;line-height:1.35;">${esc(item.title)}</h3>
     <p style="margin:0 0 14px;font-size:14px;color:var(--ink-secondary);">${esc(item.tagline)}</p>
+    ${mergedTitlesHtml}
 
     <!-- Stage Funnel Action Controls -->
     <div style="background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:16px;">

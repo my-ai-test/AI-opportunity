@@ -86,3 +86,21 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 ### 2.6 `GET /api/marketplace/{fingerprint}/sdd-spec`
 - **功能**：获取或实时生成该高价值机会的 `openSDD` Feature Spec 立项规格 Markdown 文本
 - **响应 `200 OK`**：`{ "fingerprint": "...", "spec_markdown": "...", "suggested_path": "SDD/01-specs/features/FD-..." }`
+
+### 2.7 `POST /api/marketplace/compact`（FD-003）
+- **功能**：对机会市场存量条目执行幂等跨期同源去重与择优归并（保留最高已验证阶段、实测证据与收藏备注，累加 `report_occurrences` 并记录 `merged_titles`），同步刷新 `frontend/data/marketplace.json`。
+- **请求体**：无（空请求或 `{}`）
+- **响应 `200 OK`**：
+  ```json
+  {
+    "merged_count": 4,
+    "remaining_count": 10,
+    "merged_pairs": [
+      {
+        "kept_fingerprint": "opp_0f180db43a15",
+        "merged_fingerprint": "opp_9417dcbb1eba",
+        "merged_title": "飞书/Notion 行业自动化监控订阅系统"
+      }
+    ]
+  }
+  ```

@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-003",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-003-opportunity-dedup-and-evolution/spec.md",
+      "acs": [
+        "AC-FD003-001",
+        "AC-FD003-002",
+        "AC-FD003-003",
+        "AC-FD003-004"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/marketplace/dedup.py",
+    "backend/marketplace/service.py",
+    "backend/agents/monetization_agent.py",
+    "backend/agents/orchestrator.py",
+    "backend/sandbox/runner.py",
+    "backend/database.py",
+    "backend/main.py",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-003-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_opportunity_dedup_and_evolution.py",
+      "acs": [
+        "AC-FD003-001",
+        "AC-FD003-002",
+        "AC-FD003-003",
+        "AC-FD003-004"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-003-opportunity-dedup-and-evolution/spec.md": "a98400266bc6e38e204cc519e78b39024146a536d1d8374233a038e0780a8a89",
+      "SDD/02-plans/FD-003-test-design.md": "a50dc37f5939f50dfb5675a2a2285065769721c9f3a45e27ae599a2d9b44c66c"
+    },
+    "digest": "09f90caf905a7f088b11ba1253b678833b02f68b135f6dd2ef5a22a027cbc87a",
+    "generation": "07ddb5d5-356d-4caf-ad93-40c8497b76c0",
+    "at": "2026-12-15T13:18:43.237Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "d23a398acb29bc53cf704497116f7178134c5655924660297c56ad2d8fba3190",
+    "at": "2026-12-15T13:18:52.292Z"
+  }
+}

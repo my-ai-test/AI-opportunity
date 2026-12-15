@@ -33,3 +33,7 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - **横屏手机 / 平板 / 桌面端（`>= 640px`）**：
   - `.top-header` 切换为左右单行分布（`flex-direction: row; justify-content: space-between`），依靠 `.brand-group` 与 `.brand-titles` 的 `min-width: 0` 与 `flex: 1` 保持与右侧按钮区的安全间距。
 
+## 4. 跨期同源归并标识与沙箱细分预填展示规范（FD-003）
+- 当机会条目跨多期研报被印证或归并（`report_occurrences > 1`）时，机会卡片顶部徽章组展示 `跨期印证 N 次` 标签；若 `merged_titles` 非空，在机会详情抽屉中展示「已归并同源方案」折叠/摘要列表，向用户透明呈现跨期合并轨迹。
+- 在实验沙箱（`#panel-sandbox`）加载尚未运行实验的候选机会参数时，优先读取该机会携带的 `sandbox_params_hint` 覆盖赛道通用默认值。
+

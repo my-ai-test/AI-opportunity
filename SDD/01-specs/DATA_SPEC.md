@@ -70,3 +70,6 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - `falsified_reason`: 证伪淘汰原因
 - `sdd_spec_draft`: 晋升 `L3_HIGH_VALUE` 时自动生成的 `openSDD` Feature Spec Markdown 文本
 - `transition_history`: `list[StageTransitionRecord]`
+- `canonical_key`: 剥离括号副标题与通用噪音词后的同赛道规范化业务键（FD-003）
+- `merged_titles`: 跨期自动归并至该主档案的历史同源变体标题数组（FD-003）
+- `sandbox_params_hint`: 面向该细分机会定制的沙箱探针默认测算参数建议字典（FD-003；同字段亦存在于 `MonetizationOpportunity`，配合 `matched_fingerprint` 支持 Agent 2 显式跨期演进绑定）

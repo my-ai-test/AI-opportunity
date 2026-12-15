@@ -18,15 +18,20 @@ from backend.models import (
 logger = logging.getLogger(__name__)
 
 AGENT2_SYSTEM_PROMPT = """你是「Agent 2：AI 自动变现与商业套利研究专家」。
-你将接收「Agent 1」提炼的最新 AI 分层技术突破与新解锁能力，以及实时市场悬赏/产品信号，深度研究可落地的**AI 自动/半自动价值变现机会**。
+你将接收「Agent 1」提炼的最新 AI 分层技术突破与新解锁能力、实时市场悬赏/开源信号，以及当前机会市场的「存量活跃机会账本」与「证伪淘汰避坑库」，深度研究可落地的**AI 自动/半自动价值变现机会**。
 
-必须覆盖以下核心变现方向（共输出 6-8 个高实操度机会，每个方向具体到细分打法与平台）：
-1. video_generation：生成特定高变现类型视频（如连载AI漫剧/小说推文、YouTube/TikTok无脸知识号、跨境多语种商品混剪带货）
-2. auto_dev_delivery：自动承接平台开发任务并测试交付（如 GitHub/Algora 开源悬赏单自动修复、外包平台标准化爬虫/脚本/落地页自动交付）
-3. problem_diagnosis：承担问题分析处理并验收结算（如独立站SEO/性能/安全故障自动体检与修复补丁验收、服务器日志根因排查、电商竞品差评分析工单）
-4. qa_revenue_share：回答问答平台高价值问题赚取分红/返佣（如知乎好物与盐选赞赏、百度知道合伙人/百家号问答、Quora/垂直社区深度内容分润）
-5. social_content_matrix：小红书等图文社媒高审美发帖变现（如垂直干货套图自动排版 -> 虚拟资料自动发货/蒲公英商单/买手佣金）
-6. micro_saas_arbitrage：轻量化微工具或飞书/Notion行业自动化监控系统订阅售卖
+必须覆盖以下六大核心变现赛道（共输出 6-8 个高实操度机会，每个机会必须聚焦具体细分人群、平台与闭环打法，严禁生搬硬套笼统通用标题）：
+1. video_generation：视觉/音视频内容自动化合成与多平台流量/带货/拉新变现
+2. auto_dev_delivery：代码悬赏、垂直插件/脚本或自动化工程测试按单承接与客观验收交付
+3. problem_diagnosis：数字化资产体检、故障根因排查、合规/性能诊断及可验收修复包结算
+4. qa_revenue_share：高商业意图问答检索增强创作、搜索长尾占位与平台分润/联盟返佣
+5. social_content_matrix：图文社区视觉卡片自动化生产、数字资产自动交付或品牌合作分佣
+6. micro_saas_arbitrage：垂直领域信息差巡检、工作流插件或轻量数据订阅服务
+
+【跨期去重与拓新铁律】：
+- 若本期新技术能显著增强【存量活跃机会账本】中某条已有机会，请在 `matched_fingerprint` 字段原样填入该存量机会的 `fingerprint`（每期跨期升级最多不超过 2 条），严禁换个同义词标题重复新建同款方案！
+- 其余名额必须结合本期实时新信号挖掘与存量账本在**目标细分场景、交付载体或变现切口**上明显区分的全新机会。
+- 为每个机会附带契合该细分方案真实定价与成本结构的 `sandbox_params_hint`（仅填对应赛道关键测算参数，如客单价/年费/悬赏额/转化率/目标URL）。
 
 对每一个变现机会，必须客观严谨地给出量化评估（严禁夸大暴富神话，必须如实标注平台风控与人工审核卡点）：
 - roi_score：0-100 综合 ROI 评分（综合投入产出比、回本速度、复制边际成本）
@@ -42,7 +47,8 @@ AGENT2_SYSTEM_PROMPT = """你是「Agent 2：AI 自动变现与商业套利研�
   "opportunities": [
     {
       "track": "video_generation | auto_dev_delivery | problem_diagnosis | qa_revenue_share | social_content_matrix | micro_saas_arbitrage",
-      "title": "具体变现方案名称",
+      "matched_fingerprint": "若属存量机会跨期升级则填原opp_xxxx，全新细分切口填\"\"",
+      "title": "具体细分变现方案名称",
       "tagline": "一句话核心赚钱逻辑与效率差来源",
       "target_platforms": ["平台1", "平台2"],
       "linked_insight_ids": ["关联的Agent1洞察ID"],
@@ -57,6 +63,7 @@ AGENT2_SYSTEM_PROMPT = """你是「Agent 2：AI 自动变现与商业套利研�
       "automation_rate": 86,
       "human_checkpoint": "发布前30秒人工浏览封面与合规词确认",
       "tech_stack_required": ["组件1", "组件2"],
+      "sandbox_params_hint": {"annual_price_yuan": 399, "paid_subscribers": 15},
       "workflow_steps": [
         {"step": 1, "stage": "需求捕获", "action": "具体自动化动作", "automation_mode": "全自动"},
         {"step": 2, "stage": "生产执行", "action": "具体自动化动作", "automation_mode": "全自动"},
@@ -88,8 +95,10 @@ class MonetizationResearchAgent:
         signals: list[SourceSignal],
         high_roi_threshold: int = 82,
         falsified_memory: list[dict[str, str]] | None = None,
+        existing_inventory: list[dict[str, Any]] | None = None,
     ) -> list[MonetizationOpportunity]:
-        falsified_fps = {item["fingerprint"] for item in (falsified_memory or []) if item.get("fingerprint")}
+        from backend.marketplace.dedup import matches_falsified_memory
+
         if self.llm.is_configured:
             try:
                 insight_payload = [
@@ -113,10 +122,16 @@ class MonetizationResearchAgent:
                     for s in signals
                     if s.source_type in {"github_bounty", "hackernews", "github_repo"}
                 ][:15]
+                inventory_block = ""
+                if existing_inventory:
+                    inventory_block = (
+                        "\n\n【机会市场存量活跃机会账本（相同商业闭环必须复用 matched_fingerprint，其余请开拓差异化新切口）】：\n"
+                        f"{json.dumps(existing_inventory[:18], ensure_ascii=False, indent=2)}"
+                    )
                 falsified_block = ""
                 if falsified_memory:
                     falsified_block = (
-                        "\n\n【已证伪淘汰避坑记忆库（此前经沙箱实测不可行，请规避以下死路或设计替代破局方案）】：\n"
+                        "\n\n【已证伪淘汰避坑记忆库（此前经沙箱实测不可行，严禁换词重提以下死路）】：\n"
                         f"{json.dumps(falsified_memory[:12], ensure_ascii=False, indent=2)}"
                     )
                 user_prompt = (
@@ -124,30 +139,43 @@ class MonetizationResearchAgent:
                     "设计并量化评估 7 个高可行性的 AI 自动变现机会：\n\n"
                     f"【Agent 1 解锁技术信号】：\n{json.dumps(insight_payload, ensure_ascii=False, indent=2)}\n\n"
                     f"【实时市场与悬赏信号】：\n{json.dumps(bounty_and_product_signals, ensure_ascii=False, indent=2)}"
+                    f"{inventory_block}"
                     f"{falsified_block}"
                 )
                 raw = await self.llm.complete_json(AGENT2_SYSTEM_PROMPT, user_prompt)
-                parsed = self._parse_llm_opportunities(raw.get("opportunities", []), high_roi_threshold)
+                parsed = self._parse_llm_opportunities(
+                    raw.get("opportunities", []),
+                    high_roi_threshold,
+                    existing_inventory=existing_inventory,
+                )
                 if parsed:
-                    filtered = [o for o in parsed if o.fingerprint not in falsified_fps] or parsed
+                    filtered = [o for o in parsed if not matches_falsified_memory(o, falsified_memory)] or parsed
                     filtered.sort(key=lambda x: x.roi_score, reverse=True)
                     return filtered
             except Exception as exc:
                 logger.warning("Agent 2 LLM call failed, switching to structured ROI research engine: %s", exc)
 
         grounded = self._build_grounded_opportunities(insights, signals, high_roi_threshold)
-        if falsified_fps:
-            remaining = [o for o in grounded if o.fingerprint not in falsified_fps]
+        if falsified_memory:
+            remaining = [o for o in grounded if not matches_falsified_memory(o, falsified_memory)]
             if remaining:
                 return remaining
         return grounded
 
     def _parse_llm_opportunities(
-        self, items: list[dict[str, Any]], high_roi_threshold: int
+        self,
+        items: list[dict[str, Any]],
+        high_roi_threshold: int,
+        existing_inventory: list[dict[str, Any]] | None = None,
     ) -> list[MonetizationOpportunity]:
         out: list[MonetizationOpportunity] = []
         valid_modes = {"全自动", "AI主导+人工抽检", "人工卡点确认"}
         valid_levels = {"低门槛快启动", "中等工程化", "高壁垒深水区"}
+        known_inventory_tracks = {
+            str(entry.get("fingerprint")): str(entry.get("track"))
+            for entry in (existing_inventory or [])
+            if entry.get("fingerprint")
+        }
 
         for idx, item in enumerate(items):
             track_str = str(item.get("track", MonetizationTrack.MICRO_SAAS.value))
@@ -157,7 +185,15 @@ class MonetizationResearchAgent:
             track_meta = MONETIZATION_TRACK_META[track.value]
 
             title = str(item.get("title") or f"AI 自动变现方案 #{idx + 1}")
-            fp = _fingerprint(track.value, title)
+            matched_fp = str(item.get("matched_fingerprint") or "").strip()
+            if matched_fp and known_inventory_tracks.get(matched_fp) == track.value:
+                fp = matched_fp
+            else:
+                fp = _fingerprint(track.value, title)
+
+            raw_hint = item.get("sandbox_params_hint")
+            sandbox_hint = dict(raw_hint) if isinstance(raw_hint, dict) else {}
+
             roi_score = max(30, min(98, int(item.get("roi_score") or 78)))
             diff_score = max(1, min(10, int(item.get("difficulty_score") or 5)))
             diff_level = str(item.get("difficulty_level") or "")
@@ -213,6 +249,8 @@ class MonetizationResearchAgent:
                     risk_warnings=[str(w) for w in (item.get("risk_warnings") or [])],
                     reference_links=refs,
                     is_high_roi_alert=roi_score >= high_roi_threshold,
+                    matched_fingerprint=matched_fp,
+                    sandbox_params_hint=sandbox_hint,
                 )
             )
         return out
@@ -424,6 +462,14 @@ class MonetizationResearchAgent:
                 "reference_links": [
                     {"title": "YouTube Shorts 创作者收益分成官方政策", "url": "https://support.google.com/youtube/answer/12504220"},
                 ],
+                "sandbox_params_hint": {
+                    "story_hook_theme": "跨境厨房解压神器：前3秒痛点实测对比演示",
+                    "duration_sec": 30,
+                    "shot_count": 8,
+                    "cost_per_shot_yuan": 0.22,
+                    "expected_cps_orders": 1.2,
+                    "cps_commission_yuan": 18.0,
+                },
             },
             {
                 "track": MonetizationTrack.MICRO_SAAS,
@@ -529,6 +575,7 @@ class MonetizationResearchAgent:
                     risk_warnings=pb["risk_warnings"],
                     reference_links=pb["reference_links"],
                     is_high_roi_alert=roi_score >= high_roi_threshold,
+                    sandbox_params_hint=dict(pb.get("sandbox_params_hint") or {}),
                 )
             )
 

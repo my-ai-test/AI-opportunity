@@ -135,14 +135,22 @@ class MarketplaceService:
     def sync_opportunities_from_report(
         self, opportunities: list[MonetizationOpportunity]
     ) -> list[MarketplaceOpportunity]:
+        from backend.marketplace.dedup import (
+            build_canonical_key,
+            find_best_matching_marketplace_item,
+            merge_reference_links,
+            merge_unique_strings,
+        )
+
         now = _now_bj()
-        synced: list[MarketplaceOpportunity] = []
+        synced_map: dict[str, MarketplaceOpportunity] = {}
         state_map = self.db.get_opportunity_states_map()
+        active_pool = self.db.list_marketplace_items()
 
         for opp in opportunities:
-            existing = self.db.get_marketplace_item(opp.fingerprint)
-            st = state_map.get(opp.fingerprint, {})
+            existing = find_best_matching_marketplace_item(opp, active_pool)
             if existing is None:
+                st = state_map.get(opp.fingerprint, {})
                 composite, tier = compute_composite_and_tier(opp.roi_score, None, opp.automation_rate)
                 init_tx = StageTransitionRecord(
                     from_stage=MarketStage.L0_CANDIDATE,
@@ -184,12 +192,29 @@ class MarketplaceService:
                     transition_history=[init_tx],
                     bookmarked=bool(st.get("bookmarked", opp.bookmarked)),
                     user_note=str(st.get("user_note", opp.user_note)),
+                    canonical_key=build_canonical_key(opp.track.value, opp.title),
+                    merged_titles=[],
+                    sandbox_params_hint=dict(opp.sandbox_params_hint or {}),
                 )
+                active_pool.append(item)
             else:
-                # Preserve verified stage, experiment proofs, falsified status, and SDD spec draft!
+                # Rewrite report opportunity fingerprint to canonical record so UI & High-ROI alert dedup align
+                opp.fingerprint = existing.fingerprint
+                st = state_map.get(existing.fingerprint, {})
                 item = existing
-                item.theoretical_roi_score = opp.roi_score
-                item.reference_links = opp.reference_links or item.reference_links
+                item.theoretical_roi_score = max(item.theoretical_roi_score, opp.roi_score)
+                item.target_platforms = merge_unique_strings(item.target_platforms, opp.target_platforms, limit=6)
+                item.tech_stack_required = merge_unique_strings(
+                    item.tech_stack_required, opp.tech_stack_required, limit=8
+                )
+                item.reference_links = merge_reference_links(item.reference_links, opp.reference_links, limit=6)
+                if opp.sandbox_params_hint:
+                    item.sandbox_params_hint = {**(item.sandbox_params_hint or {}), **opp.sandbox_params_hint}
+                if not item.canonical_key:
+                    item.canonical_key = build_canonical_key(item.track.value, item.title)
+                incoming_title = opp.title.strip()
+                if incoming_title and incoming_title != item.title.strip():
+                    item.merged_titles = merge_unique_strings(item.merged_titles, [incoming_title], limit=10)
                 item.last_updated_at = now
                 item.report_occurrences += 1
                 composite, tier = compute_composite_and_tier(
@@ -204,9 +229,9 @@ class MarketplaceService:
                     item.user_note = str(st.get("user_note", item.user_note))
 
             self.db.save_marketplace_item(item)
-            synced.append(item)
+            synced_map[item.fingerprint] = item
 
-        return synced
+        return list(synced_map.values())
 
     def record_experiment(
         self,
@@ -398,3 +423,158 @@ class MarketplaceService:
             for i in all_items
             if i.stage == MarketStage.FALSIFIED
         ]
+
+    def get_active_inventory_memory(self) -> list[dict[str, Any]]:
+        """Returns active (non-falsified) marketplace inventory summary so Agent 2 avoids duplicate creation."""
+        all_items = self.db.list_marketplace_items()
+        return [
+            {
+                "fingerprint": i.fingerprint,
+                "track": i.track.value,
+                "stage": i.stage.value,
+                "title": i.title,
+                "target_platforms": i.target_platforms[:4],
+                "tagline": i.tagline[:100],
+            }
+            for i in all_items
+            if i.stage != MarketStage.FALSIFIED
+        ]
+
+    def compact_duplicate_items(self) -> dict[str, Any]:
+        """Idempotently merges cross-report duplicate opportunities within each track, keeping highest verified stage."""
+        from backend.marketplace.dedup import (
+            STAGE_PRIORITY,
+            build_canonical_key,
+            choose_primary_and_secondary,
+            compute_opportunity_similarity,
+            merge_reference_links,
+            merge_unique_strings,
+        )
+
+        items = self.db.list_marketplace_items()
+        # Process highest-maturity items first for deterministic convergence
+        items.sort(
+            key=lambda x: (
+                -STAGE_PRIORITY.get(x.stage, 1),
+                -x.composite_value_score,
+                x.first_seen_at or "",
+                x.fingerprint,
+            )
+        )
+
+        survivors: list[MarketplaceOpportunity] = []
+        merged_pairs: list[dict[str, str]] = []
+
+        for candidate in items:
+            if not candidate.canonical_key:
+                candidate.canonical_key = build_canonical_key(candidate.track.value, candidate.title)
+
+            matched_idx: int | None = None
+            best_sim = -1.0
+            for idx, existing in enumerate(survivors):
+                if existing.track != candidate.track:
+                    continue
+                metrics = compute_opportunity_similarity(
+                    track_a=candidate.track.value,
+                    title_a=candidate.title,
+                    platforms_a=candidate.target_platforms,
+                    tagline_a=candidate.tagline,
+                    track_b=existing.track.value,
+                    title_b=existing.title,
+                    platforms_b=existing.target_platforms,
+                    tagline_b=existing.tagline,
+                )
+                if metrics["is_duplicate"]:
+                    score = (1.0 if metrics["exact_canonical"] else 0.0) + metrics["composite_similarity"]
+                    if score > best_sim:
+                        best_sim = score
+                        matched_idx = idx
+
+            if matched_idx is None:
+                self.db.save_marketplace_item(candidate)
+                survivors.append(candidate)
+                continue
+
+            incumbent = survivors[matched_idx]
+            primary, secondary = choose_primary_and_secondary(incumbent, candidate)
+
+            primary.report_occurrences = max(1, primary.report_occurrences) + max(1, secondary.report_occurrences)
+            extra_titles = [
+                t
+                for t in [secondary.title, *(secondary.merged_titles or [])]
+                if t and t.strip() != primary.title.strip()
+            ]
+            primary.merged_titles = merge_unique_strings(primary.merged_titles, extra_titles, limit=10)
+            primary.target_platforms = merge_unique_strings(
+                primary.target_platforms, secondary.target_platforms, limit=6
+            )
+            primary.tech_stack_required = merge_unique_strings(
+                primary.tech_stack_required, secondary.tech_stack_required, limit=8
+            )
+            primary.reference_links = merge_reference_links(
+                primary.reference_links, secondary.reference_links, limit=6
+            )
+            primary.theoretical_roi_score = max(primary.theoretical_roi_score, secondary.theoretical_roi_score)
+            primary.automation_rate = max(primary.automation_rate, secondary.automation_rate)
+            primary.experiment_count += secondary.experiment_count
+            primary.pass_count += secondary.pass_count
+            primary.fail_count += secondary.fail_count
+            if primary.latest_experiment is None and secondary.latest_experiment is not None:
+                sec_exp = secondary.latest_experiment
+                sec_exp.fingerprint = primary.fingerprint
+                primary.latest_experiment = sec_exp
+                primary.empirical_feasibility_score = secondary.empirical_feasibility_score
+
+            primary.bookmarked = bool(primary.bookmarked or secondary.bookmarked)
+            if secondary.user_note and secondary.user_note not in (primary.user_note or ""):
+                primary.user_note = (
+                    f"{primary.user_note}\n{secondary.user_note}".strip()
+                    if primary.user_note
+                    else secondary.user_note
+                )
+            primary.sandbox_params_hint = {
+                **(secondary.sandbox_params_hint or {}),
+                **(primary.sandbox_params_hint or {}),
+            }
+            primary.canonical_key = build_canonical_key(primary.track.value, primary.title)
+            if primary.first_seen_at and secondary.first_seen_at:
+                primary.first_seen_at = min(primary.first_seen_at, secondary.first_seen_at)
+            primary.last_updated_at = max(primary.last_updated_at or "", secondary.last_updated_at or "") or _now_bj()
+
+            composite, tier = compute_composite_and_tier(
+                primary.theoretical_roi_score,
+                primary.empirical_feasibility_score,
+                primary.automation_rate,
+            )
+            primary.composite_value_score = composite
+            primary.value_tier = tier
+            primary.transition_history.append(
+                StageTransitionRecord(
+                    from_stage=primary.stage,
+                    to_stage=primary.stage,
+                    trigger="system_init",
+                    reason=f"跨期同源自动归并：吸收同赛道相似方案「{secondary.title}」({secondary.fingerprint})",
+                    experiment_id=secondary.latest_experiment.experiment_id if secondary.latest_experiment else "",
+                    timestamp=_now_bj(),
+                )
+            )
+
+            self.db.reassign_sandbox_experiments(secondary.fingerprint, primary.fingerprint)
+            self.db.remap_opportunity_references(secondary.fingerprint, primary.fingerprint)
+            self.db.delete_marketplace_item(secondary.fingerprint)
+            self.db.save_marketplace_item(primary)
+            survivors[matched_idx] = primary
+            merged_pairs.append(
+                {
+                    "kept_fingerprint": primary.fingerprint,
+                    "kept_title": primary.title,
+                    "merged_fingerprint": secondary.fingerprint,
+                    "merged_title": secondary.title,
+                }
+            )
+
+        return {
+            "merged_count": len(merged_pairs),
+            "remaining_count": len(survivors),
+            "merged_pairs": merged_pairs,
+        }

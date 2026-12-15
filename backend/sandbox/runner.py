@@ -103,6 +103,36 @@ SANDBOX_TRACK_PRESETS: dict[str, dict[str, Any]] = {
 }
 
 
+def sanitize_sandbox_params_hint(
+    track: MonetizationTrack,
+    hint: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Whitelists and type-coerces opportunity-level sandbox parameter hints against track preset fields."""
+    if not hint or not isinstance(hint, dict):
+        return {}
+    preset = SANDBOX_TRACK_PRESETS.get(track.value, {})
+    field_types = {f["key"]: f["type"] for f in preset.get("fields", [])}
+    cleaned: dict[str, Any] = {}
+    for key, val in hint.items():
+        if key not in field_types or val is None or val == "":
+            continue
+        if field_types[key] == "number":
+            if isinstance(val, bool):
+                continue
+            try:
+                num = float(val)
+                if num != num or num in (float("inf"), float("-inf")):
+                    continue
+                cleaned[key] = int(num) if num.is_integer() and isinstance(val, int) else num
+            except (TypeError, ValueError):
+                continue
+        else:
+            text_val = str(val).strip()
+            if text_val:
+                cleaned[key] = text_val
+    return cleaned
+
+
 def get_default_params_for_track(
     track: MonetizationTrack,
     opp: MonetizationOpportunity | MarketplaceOpportunity | None = None,
@@ -113,6 +143,8 @@ def get_default_params_for_track(
         first_url = opp.reference_links[0].get("url", "")
         if "github.com" in first_url:
             defaults["bounty_issue_url"] = first_url
+    if opp and getattr(opp, "sandbox_params_hint", None):
+        defaults.update(sanitize_sandbox_params_hint(track, opp.sandbox_params_hint))
     return defaults
 
 

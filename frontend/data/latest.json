@@ -329,7 +329,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_c9a06ff1d027_5",
@@ -422,7 +424,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_b94accb9a8be_3",
@@ -515,11 +519,13 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_9417dcbb1eba_6",
-      "fingerprint": "opp_9417dcbb1eba",
+      "fingerprint": "opp_0f180db43a15",
       "track": "micro_saas_arbitrage",
       "track_name": "微工具与信息差自动化服务",
       "title": "飞书/Notion 行业自动化监控订阅系统",
@@ -609,7 +615,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_3e6b9c3c5c17_2",
@@ -703,7 +711,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_8bd36a60bf13_4",
@@ -796,7 +806,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_7e4c3f229944_7",
@@ -893,7 +905,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     }
   ],
   "raw_signals": [

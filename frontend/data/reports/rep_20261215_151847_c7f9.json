@@ -352,7 +352,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_8497efaea0fa_1",
@@ -448,11 +450,13 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_3c332bfaa110_6",
-      "fingerprint": "opp_3c332bfaa110",
+      "fingerprint": "opp_c9a06ff1d027",
       "track": "social_content_matrix",
       "track_name": "小红书等社媒图文发帖变现",
       "title": "小红书垂直干货套图自动排版 + 虚拟资料自动发货变现",
@@ -536,7 +540,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_90e165b66873_3",
@@ -628,11 +634,13 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_2430cd704a45_2",
-      "fingerprint": "opp_2430cd704a45",
+      "fingerprint": "opp_fc44e52c6cb2",
       "track": "video_generation",
       "track_name": "AI 视频与内容生成变现",
       "title": "跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）",
@@ -717,11 +725,13 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_3227018c788d_4",
-      "fingerprint": "opp_3227018c788d",
+      "fingerprint": "opp_b94accb9a8be",
       "track": "problem_diagnosis",
       "track_name": "问题诊断分析处理与验收",
       "title": "独立站 SEO/性能/安全自动体检 + 服务器日志根因排查工单结算",
@@ -805,7 +815,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_f7a8bf865579_5",
@@ -892,7 +904,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     }
   ],
   "raw_signals": [

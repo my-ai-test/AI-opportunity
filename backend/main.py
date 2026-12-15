@@ -45,7 +45,7 @@ scheduler = ReportScheduler(db)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     orchestrator = DualAgentOrchestrator(db)
-    if db.get_latest_report() is None:
+    if db.get_latest_report() is None and not db.list_marketplace_items():
         logger.info("No existing report found in SQLite; generating initial Dual-Agent report...")
         await orchestrator.execute_pipeline(
             period_type="daily",
@@ -55,6 +55,11 @@ async def lifespan(_app: FastAPI):
     elif not db.list_marketplace_items():
         logger.info("Backfilling Opportunity Marketplace and initial Auto-Smoke Sandbox proofs...")
         await orchestrator.backfill_marketplace_from_latest(export_static=True)
+    else:
+        compacted = MarketplaceService(db).compact_duplicate_items()
+        if compacted["merged_count"] > 0:
+            logger.info("Compacted %d duplicate marketplace opportunities on startup", compacted["merged_count"])
+            db.export_static_snapshots()
     scheduler.start_or_reload()
     try:
         yield
@@ -178,6 +183,14 @@ async def get_marketplace(
         "total_count": data["total_count"],
         "items": [i.model_dump() for i in data["items"]],
     }
+
+
+@app.post("/api/marketplace/compact")
+async def compact_marketplace_duplicates() -> dict[str, Any]:
+    market = MarketplaceService(db)
+    result = market.compact_duplicate_items()
+    db.export_static_snapshots()
+    return result
 
 
 @app.get("/api/marketplace/{fingerprint}")

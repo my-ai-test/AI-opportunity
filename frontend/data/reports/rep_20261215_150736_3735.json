@@ -314,7 +314,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_48d62f7f9a25_2",
@@ -403,7 +405,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_208040399624_3",
@@ -486,7 +490,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_83eab6fceb44_4",
@@ -566,7 +572,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_5cc60d69e538_5",
@@ -643,7 +651,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": true
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_e1a562f117b6_6",
@@ -716,7 +726,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     },
     {
       "id": "opp_b1215e445fb1_7",
@@ -788,7 +800,9 @@
       "bookmarked": false,
       "user_status": "new",
       "user_note": "",
-      "is_high_roi_alert": false
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {}
     }
   ],
   "raw_signals": [

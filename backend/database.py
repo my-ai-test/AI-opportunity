@@ -433,6 +433,89 @@ class Database:
             ).fetchall()
         return [MarketplaceOpportunity.model_validate_json(r["payload_json"]) for r in rows]
 
+    def delete_marketplace_item(self, fingerprint: str) -> None:
+        with self.connect() as conn:
+            conn.execute("DELETE FROM marketplace_items WHERE fingerprint = ?", (fingerprint,))
+
+    def reassign_sandbox_experiments(self, old_fingerprint: str, new_fingerprint: str) -> None:
+        if not old_fingerprint or not new_fingerprint or old_fingerprint == new_fingerprint:
+            return
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT experiment_id, payload_json FROM sandbox_experiments WHERE fingerprint = ?",
+                (old_fingerprint,),
+            ).fetchall()
+            for row in rows:
+                exp = SandboxExperimentResult.model_validate_json(row["payload_json"])
+                exp.fingerprint = new_fingerprint
+                conn.execute(
+                    "UPDATE sandbox_experiments SET fingerprint = ?, payload_json = ? WHERE experiment_id = ?",
+                    (new_fingerprint, exp.model_dump_json(), row["experiment_id"]),
+                )
+
+    def remap_opportunity_references(self, old_fingerprint: str, new_fingerprint: str) -> None:
+        """Remaps user bookmarks/notes, high-ROI alert history, and stored report entries to the canonical fingerprint."""
+        if not old_fingerprint or not new_fingerprint or old_fingerprint == new_fingerprint:
+            return
+        now = utc_now_iso()
+        with self.connect() as conn:
+            old_state = conn.execute(
+                "SELECT bookmarked, user_status, user_note FROM opportunity_states WHERE fingerprint = ?",
+                (old_fingerprint,),
+            ).fetchone()
+            if old_state:
+                new_state = conn.execute(
+                    "SELECT bookmarked, user_status, user_note FROM opportunity_states WHERE fingerprint = ?",
+                    (new_fingerprint,),
+                ).fetchone()
+                merged_bm = int(bool(old_state["bookmarked"]) or bool(new_state["bookmarked"] if new_state else 0))
+                merged_note = str(new_state["user_note"] if new_state else "")
+                if old_state["user_note"] and old_state["user_note"] not in merged_note:
+                    merged_note = f"{merged_note}\n{old_state['user_note']}".strip() if merged_note else old_state["user_note"]
+                conn.execute(
+                    """
+                    INSERT INTO opportunity_states (fingerprint, bookmarked, user_status, user_note, updated_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT(fingerprint) DO UPDATE SET
+                        bookmarked = excluded.bookmarked,
+                        user_note = excluded.user_note,
+                        updated_at = excluded.updated_at
+                    """,
+                    (new_fingerprint, merged_bm, (new_state["user_status"] if new_state else old_state["user_status"]), merged_note, now),
+                )
+                conn.execute("DELETE FROM opportunity_states WHERE fingerprint = ?", (old_fingerprint,))
+
+            old_alert = conn.execute(
+                "SELECT title, roi_score, alerted_at FROM alert_history WHERE fingerprint = ?",
+                (old_fingerprint,),
+            ).fetchone()
+            if old_alert:
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO alert_history (fingerprint, title, roi_score, alerted_at)
+                    VALUES (?, ?, ?, ?)
+                    """,
+                    (new_fingerprint, old_alert["title"], old_alert["roi_score"], old_alert["alerted_at"]),
+                )
+                conn.execute("DELETE FROM alert_history WHERE fingerprint = ?", (old_fingerprint,))
+
+            rep_rows = conn.execute("SELECT id, payload_json FROM reports").fetchall()
+            for r_row in rep_rows:
+                raw_json = r_row["payload_json"]
+                if old_fingerprint not in raw_json:
+                    continue
+                rep = IntelligenceReport.model_validate_json(raw_json)
+                changed = False
+                for opp in rep.opportunities:
+                    if opp.fingerprint == old_fingerprint:
+                        opp.fingerprint = new_fingerprint
+                        changed = True
+                if changed:
+                    conn.execute(
+                        "UPDATE reports SET payload_json = ? WHERE id = ?",
+                        (rep.model_dump_json(), r_row["id"]),
+                    )
+
     def save_sandbox_experiment(self, exp: SandboxExperimentResult) -> None:
         with self.connect() as conn:
             conn.execute(
@@ -575,6 +658,9 @@ class Database:
 
         # Merge any pre-existing git-tracked static report archives & marketplace state before building snapshots
         self.sync_from_static_dir(target_dir)
+        from backend.marketplace.service import MarketplaceService
+
+        MarketplaceService(self).compact_duplicate_items()
 
         latest = self.get_latest_report()
         if latest:

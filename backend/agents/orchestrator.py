@@ -78,7 +78,9 @@ class DualAgentOrchestrator:
         )
         threshold = int(settings.get("high_roi_threshold") or 82)
         market = MarketplaceService(self.db)
+        market.compact_duplicate_items()
         falsified_memory = market.get_falsified_memory()
+        existing_inventory = market.get_active_inventory_memory()
 
         _notify_progress("collecting", 15, "正在并发采集 HuggingFace、ArXiv、GitHub、HN 与实时开源悬赏信号...")
         collector = MultiSourceCollector()
@@ -88,16 +90,17 @@ class DualAgentOrchestrator:
         agent1 = TechInsightAgent(llm)
         tech_insights, exec_summary, takeaways, engine_mode = await agent1.analyze(signals)
 
-        _notify_progress("agent2_evaluating", 65, "Agent 2 正在结合新解锁技术与证伪避坑库评估六大变现赛道...")
+        _notify_progress("agent2_evaluating", 65, "Agent 2 正在结合新解锁技术、存量机会账本与证伪避坑库评估六大变现赛道...")
         agent2 = MonetizationResearchAgent(llm)
         opportunities = await agent2.research(
             tech_insights,
             signals,
             high_roi_threshold=threshold,
             falsified_memory=falsified_memory,
+            existing_inventory=existing_inventory,
         )
 
-        _notify_progress("sandbox_verifying", 80, "正在同步机会市场并对高优候选执行沙箱自动冒烟实验 (Gate 1)...")
+        _notify_progress("sandbox_verifying", 80, "正在同步归并机会市场并对高优候选执行沙箱自动冒烟实验 (Gate 1)...")
         synced_market_items = market.sync_opportunities_from_report(opportunities)
         if auto_smoke_sandbox and auto_smoke_limit > 0:
             runner = SandboxExperimentRunner(allow_network=allow_sandbox_network)

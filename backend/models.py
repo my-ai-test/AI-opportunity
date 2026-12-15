@@ -170,6 +170,8 @@ class MonetizationOpportunity(BaseModel):
     user_status: Literal["new", "evaluating", "running", "validated", "archived"] = "new"
     user_note: str = ""
     is_high_roi_alert: bool = False
+    matched_fingerprint: str = ""
+    sandbox_params_hint: dict[str, Any] = Field(default_factory=dict)
 
 
 class IntelligenceReport(BaseModel):
@@ -384,6 +386,9 @@ class MarketplaceOpportunity(BaseModel):
     transition_history: list[StageTransitionRecord] = Field(default_factory=list)
     bookmarked: bool = False
     user_note: str = ""
+    canonical_key: str = ""
+    merged_titles: list[str] = Field(default_factory=list)
+    sandbox_params_hint: dict[str, Any] = Field(default_factory=dict)
 
 
 class SandboxRunRequest(BaseModel):
