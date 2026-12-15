@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-004",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-004-tiered-config-and-recipient-privacy/spec.md",
+      "acs": [
+        "AC-FD004-001",
+        "AC-FD004-002",
+        "AC-FD004-003",
+        "AC-FD004-004"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/config.py",
+    "backend/notifiers/dispatcher.py",
+    "frontend/index.html",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-004-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_tiered_config_and_privacy.py",
+      "acs": [
+        "AC-FD004-001",
+        "AC-FD004-002",
+        "AC-FD004-003",
+        "AC-FD004-004"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-004-tiered-config-and-recipient-privacy/spec.md": "bedf62f400b98e2e10f2d6a8311c5a24ac7d45118834d4b6d4a698b03698d362",
+      "SDD/02-plans/FD-004-test-design.md": "ed34cf09e527de0e97acc6b79d2fcffadedefa7d1266d77188ed28c5c71a9241"
+    },
+    "digest": "e0a5eca1d909289b56a6408f9c6bdf3150814cd0fd30b74c7f6a0d3a488e6e5e",
+    "generation": "ef2167e6-8eda-469a-96a9-b0de20299e1e",
+    "at": "2026-12-15T13:35:32.652Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "353540591ff078f16f6b3c511b0a83dae972ba78a77ee00467e44d87c540ceba",
+    "at": "2026-12-15T13:39:16.438Z"
+  }
+}

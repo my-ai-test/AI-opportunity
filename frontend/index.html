@@ -436,6 +436,13 @@
             <h3>三、邮件与微信生态多通道推送</h3>
             <p class="settings-desc">可同时开启结构化 HTML 邮件（SMTP 或 Resend）及企业微信、飞书、钉钉、Server酱、PushPlus 个人微信推送。</p>
 
+            <div style="font-size:12.8px;color:var(--ink-secondary);background:var(--bg-elevated);border:1px solid var(--border-hairline);padding:11px 13px;border-radius:var(--radius-md);line-height:1.65;margin-bottom:14px;">
+              <div style="font-weight:700;color:var(--ink-primary);margin-bottom:4px;">GitHub Actions 三层配置指南（告别 Secrets 盲填覆盖）</div>
+              <div><strong>1. Repository variables（<code>Variables</code> 页签 · 明文可见、随时原位追加）：</strong>配置 <code>EMAIL_TO</code>（支持每行一个邮箱或逗号/分号分隔，点编辑即可直接看原值追加新邮箱）、<code>EMAIL_ENABLED</code>（<code>true</code>/<code>false</code>）、<code>SMTP_USERNAME</code>、<code>LLM_MODEL</code>、<code>HIGH_ROI_THRESHOLD</code>。</div>
+              <div><strong>2. Repository secrets（<code>Secrets</code> 页签 · 加密只写）：</strong>仅存放真正的高敏口令：<code>LLM_API_KEY</code>、<code>SMTP_PASSWORD</code>（邮箱授权码）、<code>SERVERCHAN_SENDKEY</code>、<code>RESEND_API_KEY</code> 及各类 Webhook 密钥。</div>
+              <div><strong>3. 仓库基线默认参数：</strong><code>config/radar_defaults.json</code>（非隐私默认运行参数，公开结果 JSON 中的收件邮箱均已自动掩码脱敏）。</div>
+            </div>
+
             <div class="toggle-row" style="margin-bottom:12px;">
               <div>
                 <div style="font-weight:600;font-size:14px;">开启 HTML 深度报告邮件推送</div>
@@ -445,9 +452,9 @@
             </div>
 
             <div class="form-grid two-col" style="margin-bottom:16px;">
-              <div>
-                <label class="field-label" for="cfg-email-to">收件人邮箱（多个用英文逗号分隔）</label>
-                <input type="text" id="cfg-email-to" class="input-control" placeholder="you@example.com" />
+              <div style="grid-column: 1 / -1;">
+                <label class="field-label" for="cfg-email-to">收件人邮箱（支持每行一个邮箱，或用中英文逗号/分号分隔，自动去重）</label>
+                <textarea id="cfg-email-to" class="textarea-control" rows="2" placeholder="user1@qq.com&#10;user2@vip.qq.com"></textarea>
               </div>
               <div>
                 <label class="field-label" for="cfg-email-from">发件人显示邮箱</label>

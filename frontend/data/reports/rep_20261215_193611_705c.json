@@ -1253,7 +1253,7 @@
       "channel": "email_smtp",
       "kind": "digest",
       "status": "sent",
-      "detail": "已发送至 yangnianlei01@qq.com,yangnianlei01@vip.qq.com"
+      "detail": "已发送至 ya***01@qq.com, ya***01@vip.qq.com（共 2 个收件邮箱）"
     },
     {
       "channel": "serverchan",
@@ -1265,7 +1265,7 @@
       "channel": "email_smtp",
       "kind": "high_roi_alert",
       "status": "sent",
-      "detail": "已发送至 yangnianlei01@qq.com,yangnianlei01@vip.qq.com"
+      "detail": "已发送至 ya***01@qq.com, ya***01@vip.qq.com（共 2 个收件邮箱）"
     },
     {
       "channel": "serverchan",

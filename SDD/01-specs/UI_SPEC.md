@@ -37,3 +37,6 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - 当机会条目跨多期研报被印证或归并（`report_occurrences > 1`）时，机会卡片顶部徽章组展示 `跨期印证 N 次` 标签；若 `merged_titles` 非空，在机会详情抽屉中展示「已归并同源方案」折叠/摘要列表，向用户透明呈现跨期合并轨迹。
 - 在实验沙箱（`#panel-sandbox`）加载尚未运行实验的候选机会参数时，优先读取该机会携带的 `sandbox_params_hint` 覆盖赛道通用默认值。
 
+## 5. 推送设置页分层配置引导规范（FD-004）
+- 在「推送/设置 (`#panel-settings`)」中明确提供 GitHub Actions `Secrets`（只放密码/API Key/SendKey）与 `Variables`（放 `EMAIL_ENABLED`、`EMAIL_TO` 等可随时查看与换行原位追加的配置）分层对照卡片，收件人输入框兼容换行及中英文逗号/分号分隔。
+

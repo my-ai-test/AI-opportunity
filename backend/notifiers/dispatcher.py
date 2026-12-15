@@ -8,6 +8,7 @@ import smtplib
 from typing import Any
 import httpx
 
+from backend.config import format_masked_recipients, parse_email_recipients
 from backend.models import IntelligenceReport, MonetizationOpportunity
 from backend.notifiers.email_renderer import (
     render_high_roi_alert_html,
@@ -26,9 +27,15 @@ class NotificationDispatcher:
         self.s = settings
         self.app_url = settings.get("public_app_url") or "http://localhost:8000"
 
+    def _resolved_recipients(self) -> list[str]:
+        return parse_email_recipients(
+            str(self.s.get("email_to") or ""),
+            str(self.s.get("email_to_extra") or ""),
+        )
+
     def configured_channels(self) -> list[str]:
         channels: list[str] = []
-        if self.s.get("email_enabled") and self.s.get("email_to"):
+        if self.s.get("email_enabled") and self._resolved_recipients():
             if self.s.get("resend_api_key"):
                 channels.append("email_resend")
             elif self.s.get("smtp_host") and self.s.get("smtp_username"):
@@ -121,13 +128,14 @@ class NotificationDispatcher:
         return list(await asyncio.gather(*tasks))
 
     async def _send_smtp(self, subject: str, html_body: str, kind: str) -> dict[str, Any]:
+        recipients = self._resolved_recipients()
+
         def _blocking_send() -> None:
             host = self.s["smtp_host"]
             port = int(self.s.get("smtp_port") or 465)
             username = self.s["smtp_username"]
             password = self.s.get("smtp_password") or ""
             sender = self.s.get("email_from") or username
-            recipients = [addr.strip() for addr in str(self.s["email_to"]).split(",") if addr.strip()]
 
             msg = MIMEMultipart("alternative")
             msg["Subject"] = subject
@@ -149,14 +157,19 @@ class NotificationDispatcher:
 
         try:
             await asyncio.to_thread(_blocking_send)
-            return {"channel": "email_smtp", "kind": kind, "status": "sent", "detail": f"已发送至 {self.s['email_to']}"}
+            return {
+                "channel": "email_smtp",
+                "kind": kind,
+                "status": "sent",
+                "detail": f"已发送至 {format_masked_recipients(recipients)}",
+            }
         except Exception as exc:
             logger.warning("SMTP send failed: %s", exc)
             return {"channel": "email_smtp", "kind": kind, "status": "error", "detail": str(exc)}
 
     async def _send_resend(self, subject: str, html_body: str, kind: str) -> dict[str, Any]:
         try:
-            recipients = [addr.strip() for addr in str(self.s["email_to"]).split(",") if addr.strip()]
+            recipients = self._resolved_recipients()
             sender = self.s.get("email_from") or "AI Opportunity Radar <onboarding@resend.dev>"
             async with httpx.AsyncClient(timeout=20.0) as client:
                 resp = await client.post(
@@ -165,7 +178,12 @@ class NotificationDispatcher:
                     json={"from": sender, "to": recipients, "subject": subject, "html": html_body},
                 )
                 resp.raise_for_status()
-            return {"channel": "email_resend", "kind": kind, "status": "sent", "detail": f"Resend 已投递至 {', '.join(recipients)}"}
+            return {
+                "channel": "email_resend",
+                "kind": kind,
+                "status": "sent",
+                "detail": f"Resend 已投递至 {format_masked_recipients(recipients)}",
+            }
         except Exception as exc:
             logger.warning("Resend failed: %s", exc)
             return {"channel": "email_resend", "kind": kind, "status": "error", "detail": str(exc)}

@@ -13,7 +13,8 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 ## 1. 存储双轨机制
 
 - **服务端常驻持久化**：SQLite（`data/radar.db`），包含 `reports`、`opportunity_states`、`alert_history`、`settings_overrides`、`run_jobs` 以及新增的 `marketplace_items`、`sandbox_experiments`、`stage_transitions`。
-- **GitHub Pages 静态同步层**：`frontend/data/marketplace.json`（完整导出机会市场条目、最新实验快照、各阶段漏斗计数与证伪库摘要），并在无状态 CI 容器启动时自动反向导入合并至 SQLite（与 `reports_index.json` 一致，防止跨容器状态丢失）。
+- **GitHub Pages 静态同步层**：`frontend/data/marketplace.json`（完整导出机会市场条目、最新实验快照、各阶段漏斗计数与证伪库摘要），并在无状态 CI 容器启动时自动反向导入合并至 SQLite（与 `reports_index.json` 一致，防止跨容器状态丢失）。所有导出至 `frontend/data/` 公开目录的 `notification_results` 邮件回执均自动对收件邮箱做局部掩码脱敏（FD-004）。
+- **三层运行配置源（FD-004）**：仓库公开默认配置文件 `config/radar_defaults.json`（非隐私基线参数）→ GitHub `Repository variables`（可随时查看并原位追加的开关与收件邮箱列表 `EMAIL_TO` / `EMAIL_TO_EXTRA`）→ GitHub `Repository secrets`（只写加密 API Key、授权码与 Webhook 令牌）。
 
 ## 2. 沙箱实验与机会市场核心实体
 

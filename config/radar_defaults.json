@@ -1,0 +1,14 @@
+{
+  "llm_base_url": "https://api.deepseek.com/v1",
+  "llm_model": "deepseek-chat",
+  "enable_scheduler": true,
+  "schedule_cron": "30 8 * * *",
+  "schedule_timezone": "Asia/Shanghai",
+  "enable_high_roi_alert": true,
+  "high_roi_threshold": 82,
+  "email_enabled": false,
+  "smtp_host": "smtp.qq.com",
+  "smtp_port": 465,
+  "smtp_use_ssl": true,
+  "public_app_url": "http://localhost:8000"
+}
