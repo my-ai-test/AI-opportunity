@@ -99,3 +99,31 @@ def test_fastapi_endpoints() -> None:
 
         pwa_resp = client.get("/manifest.webmanifest")
         assert pwa_resp.status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_ephemeral_runner_preserves_report_history(tmp_path: Path) -> None:
+    import json
+
+    export_dir = tmp_path / "pages_data"
+
+    # Run 1 on Runner A
+    db1 = Database(db_path=tmp_path / "runner_a.db")
+    rep1 = await DualAgentOrchestrator(db1).execute_pipeline(
+        period_type="daily", send_notifications=False, export_static=False
+    )
+    db1.export_static_snapshots(target_dir=export_dir)
+
+    # Run 2 on brand-new ephemeral Runner B (fresh empty SQLite DB, same git-tracked export_dir)
+    db2 = Database(db_path=tmp_path / "runner_b.db")
+    rep2 = await DualAgentOrchestrator(db2).execute_pipeline(
+        period_type="manual", send_notifications=False, export_static=False
+    )
+    db2.export_static_snapshots(target_dir=export_dir)
+
+    index_items = json.loads((export_dir / "reports_index.json").read_text(encoding="utf-8"))
+    exported_ids = [item["id"] for item in index_items]
+    assert rep1.id in exported_ids
+    assert rep2.id in exported_ids
+    assert len(index_items) == 2
+

@@ -311,9 +311,9 @@
           "url": "https://github.com/ersinkoc/phonebox"
         }
       ],
-      "bookmarked": true,
-      "user_status": "evaluating",
-      "user_note": "周末优先跑通MVP",
+      "bookmarked": false,
+      "user_status": "new",
+      "user_note": "",
       "is_high_roi_alert": true
     },
     {

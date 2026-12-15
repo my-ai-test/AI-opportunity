@@ -638,10 +638,12 @@ async function refreshReportsAndLoad(targetId = "latest") {
   const sel = document.getElementById("select-report-history");
   if (state.reportsList.length) {
     sel.innerHTML = state.reportsList
-      .map(
-        (r, idx) =>
-          `<option value="${esc(r.id)}">${idx === 0 ? "最新 · " : ""}${esc(r.generated_at)} (${r.opportunity_count}个机会)</option>`
-      )
+      .map((r, idx) => {
+        const em = r.engine_mode || "";
+        const m = em.match(/\(([^)]+)\)/);
+        const engineTag = em.includes("LLM") ? ` · ${m ? m[1] : "LLM"}` : "";
+        return `<option value="${esc(r.id)}">${idx === 0 ? "最新 · " : ""}${esc(r.generated_at)} (${r.opportunity_count}个机会${esc(engineTag)})</option>`;
+      })
       .join("");
   }
   state.report = await api.getReport(targetId);
@@ -689,8 +691,13 @@ function wireEvents() {
 
   // Report selector
   document.getElementById("select-report-history").onchange = async (e) => {
-    state.report = await api.getReport(e.target.value);
-    renderAll();
+    try {
+      state.report = await api.getReport(e.target.value);
+      renderAll();
+      showToast(`已切换至 ${state.report.generated_at} 研报`);
+    } catch (err) {
+      showToast(err.message || "加载历史研报失败");
+    }
   };
 
   // Agent 1 Layer stepper

@@ -20,6 +20,8 @@ class Database:
         self.db_path = db_path
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
+        if self.db_path == DB_PATH:
+            self.sync_from_static_dir(STATIC_DATA_DIR)
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -195,7 +197,7 @@ class Database:
     def get_latest_report(self) -> IntelligenceReport | None:
         with self.connect() as conn:
             row = conn.execute(
-                "SELECT payload_json FROM reports ORDER BY generated_at DESC LIMIT 1"
+                "SELECT payload_json FROM reports ORDER BY generated_at DESC, id DESC LIMIT 1"
             ).fetchone()
         if not row:
             return None
@@ -212,13 +214,13 @@ class Database:
         report = IntelligenceReport.model_validate_json(row["payload_json"])
         return self.hydrate_report(report)
 
-    def list_reports_summary(self, limit: int = 30) -> list[dict[str, Any]]:
+    def list_reports_summary(self, limit: int = 50) -> list[dict[str, Any]]:
         with self.connect() as conn:
             rows = conn.execute(
                 """
                 SELECT id, title, period_type, generated_at, engine_mode, high_roi_count, payload_json
                 FROM reports
-                ORDER BY generated_at DESC
+                ORDER BY generated_at DESC, id DESC
                 LIMIT ?
                 """,
                 (limit,),
@@ -358,11 +360,53 @@ class Database:
             row = conn.execute("SELECT * FROM run_jobs WHERE run_id = ?", (run_id,)).fetchone()
         return dict(row) if row else None
 
-    # ------------------------- Static Export for GitHub Pages -------------------------
+    # ------------------------- Static Export & Sync for GitHub Pages -------------------------
+    def sync_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
+        """Imports historical report JSON files from frontend/data/reports into SQLite (critical for ephemeral CI runners)."""
+        reports_dir = source_dir / "reports"
+        if not reports_dir.exists():
+            return 0
+
+        imported = 0
+        with self.connect() as conn:
+            existing_ids = {
+                row["id"] for row in conn.execute("SELECT id FROM reports").fetchall()
+            }
+            for json_file in sorted(reports_dir.glob("*.json")):
+                try:
+                    raw_text = json_file.read_text(encoding="utf-8")
+                    rep = IntelligenceReport.model_validate_json(raw_text)
+                    if rep.id in existing_ids:
+                        continue
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO reports (
+                            id, title, period_type, generated_at, engine_mode, high_roi_count, payload_json
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            rep.id,
+                            rep.title,
+                            rep.period_type,
+                            rep.generated_at,
+                            rep.engine_mode,
+                            rep.high_roi_count,
+                            rep.model_dump_json(),
+                        ),
+                    )
+                    existing_ids.add(rep.id)
+                    imported += 1
+                except Exception:
+                    continue
+        return imported
+
     def export_static_snapshots(self, target_dir: Path = STATIC_DATA_DIR) -> None:
         target_dir.mkdir(parents=True, exist_ok=True)
         reports_dir = target_dir / "reports"
         reports_dir.mkdir(parents=True, exist_ok=True)
+
+        # Merge any pre-existing git-tracked static report archives before building the index
+        self.sync_from_static_dir(target_dir)
 
         latest = self.get_latest_report()
         if latest:
@@ -371,7 +415,7 @@ class Database:
                 encoding="utf-8",
             )
 
-        summaries = self.list_reports_summary(limit=30)
+        summaries = self.list_reports_summary(limit=50)
         (target_dir / "reports_index.json").write_text(
             json.dumps(summaries, ensure_ascii=False, indent=2),
             encoding="utf-8",
