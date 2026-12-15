@@ -141,3 +141,16 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 ### 4.4 `PUT /api/ledger/target`
 - **功能**：设置个人月度生存净利目标金额（人民币 `monthly_target_yuan`）
 - **响应 `200 OK`**：更新后的 `SurvivalLedgerSummary`
+
+## 5. 买方实单线索跟单转化 CRM 与定制破冰提案端点契约（FD-007）
+
+### 5.1 `PATCH /api/leads/{lead_id}/state`
+- **功能**：更新指定买单需求线索的跟单阶段（`new | contacted | negotiating | won | archived`）、关联机会 `linked_fingerprint`、成交金额 `deal_amount_yuan` 与跟进备注 `follow_up_note`；当设为 `won` 且 `deal_amount_yuan > 0` 时，自动按 `lead_won_{lead_id}` 幂等记入实盘营收账本。
+- **错误码**：`404 Not Found`（传入的 `linked_fingerprint` 非空但在机会市场中不存在）
+- **响应 `200 OK`**：`{ "state": LeadCrmState, "ledger_recorded": bool, "deduplicated": bool, "summary": SurvivalLedgerSummary | null }`
+
+### 5.2 `POST /api/leads/pitch`
+- **功能**：结合具体买单线索痛点/悬赏信息与目标市场机会的沙箱实测指标，一键生成高针对性定制破冰开发信 / 悬赏认领提案。
+- **错误码**：`404 Not Found`（目标 `fingerprint` 不存在）
+- **响应 `200 OK`**：`TailoredLeadPitch` JSON 对象
+

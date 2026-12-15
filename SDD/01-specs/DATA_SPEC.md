@@ -92,3 +92,10 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - `LedgerEntry`: `entry_id`、`fingerprint`、`track`、`entry_type`（`"revenue" | "cost" | "attempt"`）、`amount_yuan`、`units`、`channel`、`external_order_id`（幂等去重键）、`note`、`recorded_at`
 - `MarketplaceOpportunity` 实盘聚合字段：`realized_revenue_yuan`、`realized_cost_yuan`、`realized_net_profit_yuan`、`realized_order_count`、`realized_attempt_count`、`realized_health_status`（`"untested_live" | "in_trial" | "proven_winner" | "stop_loss_warning"`）
 - `SurvivalLedgerSummary`: `monthly_target_yuan`（默认 `15000.0`）、当月与累计营收/成本/净利、`target_progress_pct`、`proven_winner_count`、`stop_loss_warning_count`、`recent_entries`
+
+### 2.9 `LeadCrmState` 与 `TailoredLeadPitch`（买方实单线索跟进转化 CRM，FD-007）
+- SQLite `lead_states` 表与静态快照 `frontend/data/leads_crm.json`：
+- `LeadCrmState`: `lead_id`、`crm_status`（`"new" | "contacted" | "negotiating" | "won" | "archived"`）、`linked_fingerprint`、`deal_amount_yuan`、`follow_up_note`、`updated_at`
+- `SourceSignal` 补充可选跟单视图字段：`crm_status`（默认 `"new"`）、`linked_fingerprint`、`deal_amount_yuan`、`follow_up_note`
+- `TailoredLeadPitch`: `lead_id`、`fingerprint`、`subject_line`、`pitch_body`、`recommended_tier`、`recommended_price`、`deliverable_hook`、`generated_mode`（`"llm"` | `"precision_template"`）
+

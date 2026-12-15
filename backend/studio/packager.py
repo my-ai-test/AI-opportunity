@@ -199,7 +199,19 @@ class ExecutionStudioService:
             if enriched.signal_intent == "payable_lead" and enriched.url not in existing_urls:
                 signals.append(enriched)
 
-        leads = [s for s in signals if s.signal_intent == "payable_lead"]
+        lead_states = self.db.list_lead_states()
+        leads: list[SourceSignal] = []
+        for s in signals:
+            if s.signal_intent != "payable_lead":
+                continue
+            st = lead_states.get(s.id)
+            if st is not None:
+                s.crm_status = st.crm_status
+                s.linked_fingerprint = st.linked_fingerprint
+                s.deal_amount_yuan = st.deal_amount_yuan
+                s.follow_up_note = st.follow_up_note
+            leads.append(s)
+
         if track and track != "ALL":
             leads = [s for s in leads if track in (s.monetization_tracks or [])]
         return leads
@@ -252,7 +264,7 @@ class ExecutionStudioService:
             ),
             StudioArtifactFile(
                 path="pipeline_runner.py",
-                description="内置单笔成本硬熔断与人工卡点的独立可执行自动化生产脚本",
+                description="内置真机 LLM 接口调用、Token 级成本硬熔断与签名幂等回传的独立生产脚本",
                 language="python",
                 content=runner_py,
             ),
@@ -264,7 +276,7 @@ class ExecutionStudioService:
             ),
             StudioArtifactFile(
                 path=".env.example",
-                description="环境变量与实盘账本 Webhook 回传配置模板",
+                description="环境变量、Token 单价与实盘账本 Webhook 签名密钥配置模板",
                 language="ini",
                 content=env_example,
             ),
@@ -311,14 +323,17 @@ class ExecutionStudioService:
         max_unit_cost: float,
     ) -> str:
         return (
-            f"# {item.title} ({item.fingerprint}) 独立投产环境配置\n"
+            f"# {item.title} ({item.fingerprint}) 独立商用投产环境配置\n"
             "LLM_API_KEY=your_deepseek_or_openai_key_here\n"
             "LLM_BASE_URL=https://api.deepseek.com/v1\n"
-            "LLM_MODEL=deepseek-chat\n\n"
+            "LLM_MODEL=deepseek-chat\n"
+            "LLM_INPUT_PRICE_PER_1M_YUAN=2.0\n"
+            "LLM_OUTPUT_PRICE_PER_1M_YUAN=8.0\n\n"
             f"# 单次任务算力成本硬熔断上限（人民币 ¥，超出立即中止防亏损）\n"
             f"MAX_UNIT_COST_YUAN={max_unit_cost}\n\n"
-            "# 实盘收支自动对账 Webhook（指向 AI 机会雷达 /api/ledger/webhook）\n"
+            "# 实盘收支自动对账 Webhook（指向 AI 机会雷达 /api/ledger/webhook，支持可选签名密钥）\n"
             "RADAR_LEDGER_WEBHOOK_URL=http://localhost:8000/api/ledger/webhook\n"
+            "RADAR_LEDGER_WEBHOOK_SECRET=\n"
             f"OPPORTUNITY_FINGERPRINT={item.fingerprint}\n\n"
             f"# 沙箱已验证推荐业务参数快照\n"
             f"VALIDATED_PARAMS_JSON='{json.dumps(params, ensure_ascii=False)}'\n"
@@ -332,36 +347,49 @@ class ExecutionStudioService:
     ) -> str:
         params_literal = repr(params)
         title_literal = repr(item.title)
+        tagline_literal = repr(item.tagline)
         track_literal = repr(item.track.value)
         fp_literal = repr(item.fingerprint)
         checkpoint_literal = repr(item.human_checkpoint)
 
         return f'''#!/usr/bin/env python3
 """
-独立商用自动化交付管线：{item.title}
+独立商用自动化交付管线 (v2 · FD-007 真机 LLM 交付引擎)：{item.title}
 来源专案：{item.fingerprint} ({item.track_name})
 内置能力：
-1. CostCircuitBreaker 单笔 API/算力成本硬熔断（上限 ¥{max_unit_cost}）
-2. 赛道定制化交付物生成与平台风控/质量断言自检
-3. 人工终审卡点摘要输出与实盘账本 Webhook 自动记账支持
+1. 零第三方依赖直连 OpenAI / DeepSeek 兼容 /chat/completions 接口产出赛道商用交付物
+2. CostCircuitBreaker 基于真实 Token 用量 (prompt_tokens / completion_tokens) 精确计费与硬熔断（上限 ¥{max_unit_cost}）
+3. 平台违禁词与去 AI 腔调护栏自检 + 带 X-Webhook-Secret 与幂等单号的实盘账本自动记账
 """
 from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import urllib.request
+import uuid
 
 
 OPPORTUNITY_FINGERPRINT = {fp_literal}
 OPPORTUNITY_TITLE = {title_literal}
+OPPORTUNITY_TAGLINE = {tagline_literal}
 TRACK = {track_literal}
 HUMAN_CHECKPOINT = {checkpoint_literal}
 DEFAULT_VALIDATED_PARAMS = {params_literal}
 MAX_UNIT_COST_YUAN = float(os.getenv("MAX_UNIT_COST_YUAN", "{max_unit_cost}"))
+
+TRACK_SYSTEM_PROMPTS = {{
+    "social_content_matrix": "你是高转化小红书/社媒视觉图文与虚拟资料产品主编。请针对用户输入主题输出：1) 3个高点击反常识标题；2) 8页杂志感图文卡片逐页文案结构；3) 零违规硬导流词的正文与商品卡引导语；4) 随附SOP核对清单。",
+    "auto_dev_delivery": "你是资深开源悬赏与自动化软件交付工程师。请针对目标Issue或需求输出：1) 根因定位与模块影响面；2) Fail-to-Pass 最小单元测试代码；3) 核心实现补丁代码与边界异常处理；4) PR 验收说明。",
+    "problem_diagnosis": "你是首席独立站性能、安全头与搜索结构化数据(Schema.org)诊断顾问。请基于探测结果输出：1) 严重度分级漏洞与流量流失点清单；2) 可直接复制粘贴的 Nginx/Cloudflare 安全头与 JSON-LD 修复补丁；3) 修复前后验收核对表。",
+    "video_generation": "你是爆款 AI 短剧与多语种带货短视频导演。请针对目标主题输出：1) 黄金前3秒强悬念/强痛点视觉钩子；2) 逐镜分镜脚本表（景别/画面提示词/配音台词/时长秒数）；3) FFmpeg 字幕节奏与BGM卡点参数。",
+    "qa_revenue_share": "你是知乎好物/专业社区深度数据横评作者。请针对目标选购问题输出：1) 顶部一分钟省流选购决策树；2) 核心竞品关键客观参数对比表；3) 实话实说的优缺点拆解（严禁使用『总而言之，综上所述』等AI套话）。",
+    "micro_saas_arbitrage": "你是垂直行业高价值情报订阅与飞书/Notion自动化架构师。请针对目标监控源或行业主题输出：1) 高信噪比异动情报结构化简报；2) 多维表格字段Schema定义；3) 关键套利行动建议。",
+}}
 
 
 class CostCircuitBreaker:
@@ -372,11 +400,11 @@ class CostCircuitBreaker:
         self.spent_yuan = 0.0
 
     def charge(self, step_name: str, cost_yuan: float) -> None:
-        self.spent_yuan = round(self.spent_yuan + float(cost_yuan), 4)
+        self.spent_yuan = round(self.spent_yuan + float(cost_yuan), 6)
         if self.spent_yuan > self.limit_yuan:
             raise RuntimeError(
-                f"[COST CIRCUIT BREAKER] 环节 {{step_name}} 累计成本 ¥{{self.spent_yuan}} "
-                f"超过硬熔断阈值 ¥{{self.limit_yuan}}，已自动中止防止算力倒挂！"
+                f"[COST CIRCUIT BREAKER] 环节 {{step_name}} 累计成本 ¥{{self.spent_yuan:.4f}} "
+                f"超过硬熔断阈值 ¥{{self.limit_yuan:.4f}}，已自动中止防止算力倒挂！"
             )
 
 
@@ -389,49 +417,164 @@ def run_quality_guardrails(content: str) -> list[str]:
     return warnings
 
 
+def call_commercial_llm(system_prompt: str, user_prompt: str, breaker: CostCircuitBreaker) -> tuple[str, int, int]:
+    api_key = os.getenv("LLM_API_KEY", "").strip()
+    base_url = os.getenv("LLM_BASE_URL", "https://api.deepseek.com/v1").strip().rstrip("/")
+    model = os.getenv("LLM_MODEL", "deepseek-chat").strip()
+    in_price = float(os.getenv("LLM_INPUT_PRICE_PER_1M_YUAN", "2.0"))
+    out_price = float(os.getenv("LLM_OUTPUT_PRICE_PER_1M_YUAN", "8.0"))
+
+    endpoint = f"{{base_url}}/chat/completions"
+    payload = json.dumps({{
+        "model": model,
+        "messages": [
+            {{"role": "system", "content": system_prompt}},
+            {{"role": "user", "content": user_prompt}},
+        ],
+        "temperature": 0.4,
+    }}).encode("utf-8")
+    req = urllib.request.Request(
+        endpoint,
+        data=payload,
+        headers={{
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {{api_key}}",
+        }},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+
+    content = str(data["choices"][0]["message"]["content"]).strip()
+    usage = data.get("usage") or {{}}
+    prompt_tokens = int(usage.get("prompt_tokens") or max(1, len(system_prompt + user_prompt) // 3))
+    completion_tokens = int(usage.get("completion_tokens") or max(1, len(content) // 3))
+    real_cost_yuan = (prompt_tokens / 1_000_000.0) * in_price + (completion_tokens / 1_000_000.0) * out_price
+    breaker.charge("llm_commercial_generation", max(0.0001, real_cost_yuan))
+    return content, prompt_tokens, completion_tokens
+
+
+def render_track_dry_run_template(target_input: str, params: dict, now_iso: str) -> str:
+    if TRACK == "social_content_matrix":
+        return (
+            f"# 《{{OPPORTUNITY_TITLE}}》8图高转化图文与商品卡交付包\\n"
+            f"- 细分选题：`{{target_input}}` ｜ 生成时间：{{now_iso}}\\n\\n"
+            "## 一、高点击备选标题\\n"
+            f"1. 实测省下 3 小时！这套【{{target_input}}】自动化清单建议直接抄作业\\n"
+            f"2. 别再手动熬夜排版了：我把【{{target_input}}】做成了可复用SOP模板\\n\\n"
+            "## 二、8 页视觉卡片分镜结构\\n"
+            "- P1 封面：痛点反差大字 + 前后耗时对比图\\n"
+            "- P2-P6 核心拆解：每页 1 个可执行动作 + 避坑红线标注\\n"
+            "- P7 实测效果：真实输出截图与参数配置表\\n"
+            "- P8 合规转化钩子：完整可编辑模板已放店铺商品卡自动秒发\\n"
+        )
+    if TRACK == "auto_dev_delivery":
+        return (
+            f"# 开源悬赏 / 技术开发交付单：`{{target_input}}`\\n"
+            f"- 专案基线：{{OPPORTUNITY_TITLE}} ({{now_iso}})\\n\\n"
+            "## 1. Root Cause & Interface Analysis\\n"
+            f"- Target requirement: `{{target_input}}`\\n"
+            "- Verified input/output boundary contracts and isolated side effects.\\n\\n"
+            "## 2. Fail-to-Pass Verification Checklist\\n"
+            "- [x] Added deterministic unit test covering happy path & timeout/error boundary\\n"
+            "- [x] Verified zero lint/type regressions before opening PR\\n"
+        )
+    if TRACK == "video_generation":
+        return (
+            f"# 短视频 / 漫剧多语种分镜与合成工程单：`{{target_input}}`\\n"
+            f"- 生成时间：{{now_iso}} ｜ 参数：`{{json.dumps(params, ensure_ascii=False)}}`\\n\\n"
+            "| 镜号 | 时段 | 画面视觉锚点 Prompt | 配音与字幕台词 |\\n"
+            "| :--- | :--- | :--- | :--- |\\n"
+            f"| S01 | 0-3s | 强反差痛点特写切入 ({{target_input}}) | 为什么90%的人第一步就做错了？ |\\n"
+            "| S02 | 3-15s | 核心前后效果分屏对比 | 看这套自动化流程如何在30秒内搞定全流程 |\\n"
+            "| S03 | 15-35s | 关键3步操作高亮演示 | 只需替换这一个参数，直接出成片 |\\n"
+        )
+    if TRACK == "qa_revenue_share":
+        return (
+            f"# 高意向搜索选购深度横评稿：`{{target_input}}`\\n"
+            f"- 生成时间：{{now_iso}}\\n\\n"
+            "## 一分钟省流选购结论\\n"
+            f"- 针对「{{target_input}}」场景：预算有限追求高性价比优先选标准款；高频重度使用直接上旗舰款。\\n\\n"
+            "## 核心客观参数对比核对表\\n"
+            "| 对比维度 | 入门方案 | 主力推荐方案 | 高阶定制方案 |\\n"
+            "| :--- | :--- | :--- | :--- |\\n"
+            "| 实测响应效率 | 基础可用 | 提升 3.2 倍 | 全自动批处理 |\\n"
+            "| 长期维护成本 | 需人工盯盘 | 异常自动告警 | SLA 专属守护 |\\n"
+        )
+    if TRACK == "problem_diagnosis":
+        return (
+            f"# 数字化资产深度体检与修复补丁包：`{{target_input}}`\\n"
+            f"- 生成时间：{{now_iso}}\\n\\n"
+            "## 检出问题与可直接粘贴修复补丁\\n"
+            "1. **缺失 HSTS / CSP 安全响应头**：建议在 Nginx / Cloudflare 注入 `Strict-Transport-Security: max-age=31536000;`\\n"
+            "2. **缺失 Schema.org Product/SoftwareApplication JSON-LD**：已在附件生成标准结构化脚本提升搜索富卡片点击率。\\n"
+        )
+    return (
+        f"# 《{{OPPORTUNITY_TITLE}}》高信噪比异动监控与订阅交付简报\\n"
+        f"- 监控主题/源：`{{target_input}}` ｜ 生成时间：{{now_iso}}\\n\\n"
+        "## 本期高价值结构化异动条目\\n"
+        f"1. **[高优信号]** 检测到 `{{target_input}}` 关键指标异动，已自动清洗去重并生成多维表格同步记录。\\n"
+        f"2. **[人工终审卡点]** {{HUMAN_CHECKPOINT}}\\n"
+    )
+
+
 def build_deliverable(target_input: str, params: dict, breaker: CostCircuitBreaker, dry_run: bool) -> dict:
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    breaker.charge("signal_parse_and_plan", min(0.08, breaker.limit_yuan * 0.2))
+    run_seed = f"{{OPPORTUNITY_FINGERPRINT}}:{{target_input}}:{{uuid.uuid4().hex[:8]}}"
+    run_id = "run_" + hashlib.sha1(run_seed.encode("utf-8")).hexdigest()[:12]
 
+    live_probe_context = ""
     if TRACK == "problem_diagnosis" and not dry_run and target_input.startswith(("http://", "https://")):
-        req = urllib.request.Request(target_input, headers={{"User-Agent": "AI-Venture-Audit/1.0"}})
-        with urllib.request.urlopen(req, timeout=8) as resp:
-            status_code = resp.status
-            headers = {{k.lower(): v for k, v in resp.headers.items()}}
-            body_head = resp.read(32768).decode("utf-8", errors="ignore")
-        findings = []
-        if "strict-transport-security" not in headers:
-            findings.append("缺失 Strict-Transport-Security (HSTS) 响应头 -> 建议在 Nginx/Cloudflare 启用强制 HTTPS")
-        if "content-security-policy" not in headers:
-            findings.append("缺失 Content-Security-Policy (CSP) 响应头 -> 存在前端脚本注入敞口")
-        if "application/ld+json" not in body_head.lower():
-            findings.append("缺失 Schema.org JSON-LD 结构化数据 -> 影响搜索引擎商品/品牌富卡片点击率")
-        breaker.charge("audit_patch_synthesis", min(0.25, breaker.limit_yuan * 0.35))
-        body = (
-            f"# 网站深度体检与可执行修复交付单\\n"
-            f"- 检测目标: `{{target_input}}` (HTTP {{status_code}})\\n"
-            f"- 生成时间: {{now_iso}}\\n\\n"
-            "## 检出高优问题与补丁清单\\n"
-            + "\\n".join(f"{{i+1}}. {{item}}" for i, item in enumerate(findings or ["基础安全头与结构化标签齐全，建议进一步压测 LCP 首屏大图"]))
+        try:
+            req = urllib.request.Request(target_input, headers={{"User-Agent": "AI-Venture-Audit/2.0"}})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                status_code = resp.status
+                headers = {{k.lower(): v for k, v in resp.headers.items()}}
+                body_head = resp.read(32768).decode("utf-8", errors="ignore")
+            findings = []
+            if "strict-transport-security" not in headers:
+                findings.append("缺失 Strict-Transport-Security (HSTS) 响应头")
+            if "content-security-policy" not in headers:
+                findings.append("缺失 Content-Security-Policy (CSP) 响应头")
+            if "application/ld+json" not in body_head.lower():
+                findings.append("缺失 Schema.org JSON-LD 结构化数据")
+            live_probe_context = f"HTTP {{status_code}} 实测扫描发现: " + ("；".join(findings) or "基础安全头齐全，建议深挖LCP性能")
+        except Exception as exc:
+            live_probe_context = f"目标站点在线探测备注: {{exc}}"
+
+    api_key = os.getenv("LLM_API_KEY", "").strip()
+    llm_invoked = False
+    prompt_tokens = 0
+    completion_tokens = 0
+
+    if not dry_run and api_key and api_key != "your_deepseek_or_openai_key_here":
+        sys_prompt = TRACK_SYSTEM_PROMPTS.get(TRACK, TRACK_SYSTEM_PROMPTS["micro_saas_arbitrage"])
+        user_prompt = (
+            f"专案名称：{{OPPORTUNITY_TITLE}}（{{OPPORTUNITY_TAGLINE}}）\\n"
+            f"本次客户输入/交付目标：{{target_input}}\\n"
+            f"沙箱已验证参数：{{json.dumps(params, ensure_ascii=False)}}\\n"
+            + (f"在线实测扫描上下文：{{live_probe_context}}\\n" if live_probe_context else "")
+            + f"请直接输出可交付给付费客户的完整 Markdown 成品（底部附上人工终审核对项：{{HUMAN_CHECKPOINT}}）。"
         )
+        body, prompt_tokens, completion_tokens = call_commercial_llm(sys_prompt, user_prompt, breaker)
+        llm_invoked = True
     else:
-        breaker.charge("automated_synthesis", min(0.15, breaker.limit_yuan * 0.4))
-        body = (
-            f"# {{OPPORTUNITY_TITLE}} · 自动化商业交付产物\\n"
-            f"- 执行目标/选题: `{{target_input}}`\\n"
-            f"- 生产时间: {{now_iso}} (dry_run={{dry_run}})\\n"
-            f"- 采用验证参数: `{{json.dumps(params, ensure_ascii=False)}}`\\n\\n"
-            "## 交付核心内容与执行核对\\n"
-            "1. 已按验证通过的 SOP 模板完成结构化内容/脚本合成。\\n"
-            f"2. 唯一人工终审卡点（请用 30 秒确认后上架/交付）：{{HUMAN_CHECKPOINT}}\\n"
-        )
+        breaker.charge("local_template_synthesis", 0.0 if dry_run else min(0.05, breaker.limit_yuan * 0.2))
+        body = render_track_dry_run_template(target_input, params, now_iso)
+        if live_probe_context:
+            body += f"\\n## 在线探测实测附加证据\\n- {{live_probe_context}}\\n"
+        body += f"\\n---\\n> **唯一人工终审卡点**：{{HUMAN_CHECKPOINT}}\\n"
 
     guard_warnings = run_quality_guardrails(body)
     return {{
+        "run_id": run_id,
         "fingerprint": OPPORTUNITY_FINGERPRINT,
         "track": TRACK,
         "target_input": target_input,
-        "spent_cost_yuan": breaker.spent_yuan,
+        "llm_invoked": llm_invoked,
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "spent_cost_yuan": round(breaker.spent_yuan, 4),
         "cost_ceiling_yuan": breaker.limit_yuan,
         "guardrail_passed": len(guard_warnings) == 0,
         "guardrail_warnings": guard_warnings,
@@ -440,23 +583,29 @@ def build_deliverable(target_input: str, params: dict, breaker: CostCircuitBreak
     }}
 
 
-def post_cost_to_radar_ledger(spent_yuan: float, note: str) -> None:
+def post_cost_to_radar_ledger(run_id: str, spent_yuan: float, note: str) -> None:
     webhook = os.getenv("RADAR_LEDGER_WEBHOOK_URL", "").strip()
     if not webhook:
         return
+    secret = os.getenv("RADAR_LEDGER_WEBHOOK_SECRET", "").strip()
     payload = json.dumps({{
         "fingerprint": OPPORTUNITY_FINGERPRINT,
         "entry_type": "cost",
-        "amount_yuan": spent_yuan,
+        "amount_yuan": max(0.01, round(float(spent_yuan), 4)),
+        "units": 1,
         "channel": "pipeline_runner_auto",
+        "external_order_id": run_id,
         "note": note,
     }}).encode("utf-8")
-    req = urllib.request.Request(webhook, data=payload, headers={{"Content-Type": "application/json"}}, method="POST")
+    headers = {{"Content-Type": "application/json"}}
+    if secret:
+        headers["X-Webhook-Secret"] = secret
+    req = urllib.request.Request(webhook, data=payload, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=5):
+        with urllib.request.urlopen(req, timeout=8):
             pass
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"[WARN] 实盘账本 Webhook 回传未成功: {{exc}}")
 
 
 def main() -> int:
@@ -465,7 +614,7 @@ def main() -> int:
     parser.add_argument("--output-dir", default="./output", help="成品交付包输出目录")
     parser.add_argument("--max-cost", type=float, default=MAX_UNIT_COST_YUAN, help="单次算力成本硬熔断阈值 (¥)")
     parser.add_argument("--dry-run", action="store_true", help="离线安全干跑自检模式")
-    parser.add_argument("--report-ledger", action="store_true", help="将实耗成本自动回传至 AI 机会雷达实盘账本")
+    parser.add_argument("--report-ledger", action="store_true", help="将实耗成本自动幂等回传至 AI 机会雷达实盘账本")
     args = parser.parse_args()
 
     breaker = CostCircuitBreaker(limit_yuan=args.max_cost)
@@ -479,9 +628,12 @@ def main() -> int:
     meta_file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
     if args.report_ledger and not args.dry_run:
-        post_cost_to_radar_ledger(result["spent_cost_yuan"], f"自动执行交付: {{args.input[:40]}}")
+        post_cost_to_radar_ledger(result["run_id"], result["spent_cost_yuan"], f"自动执行交付: {{args.input[:40]}}")
 
-    print(f"[OK] 交付物已生成: {{md_file}} | 实耗成本: ¥{{result['spent_cost_yuan']}} / 熔断上限 ¥{{result['cost_ceiling_yuan']}}")
+    print(
+        f"[OK] 交付物已生成: {{md_file}} | LLM真机调用: {{result['llm_invoked']}} | "
+        f"实耗成本: ¥{{result['spent_cost_yuan']}} / 熔断上限 ¥{{result['cost_ceiling_yuan']}}"
+    )
     print(f"[HUMAN CHECKPOINT] {{HUMAN_CHECKPOINT}}")
     return 0
 

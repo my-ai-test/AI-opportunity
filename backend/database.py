@@ -11,6 +11,7 @@ from backend.config import DATA_DIR, DB_PATH, STATIC_DATA_DIR, get_default_raw_s
 from backend.models import (
     AppSettings,
     IntelligenceReport,
+    LeadCrmState,
     LedgerEntry,
     MarketStage,
     MarketplaceOpportunity,
@@ -131,6 +132,16 @@ class Database:
 
                 CREATE INDEX IF NOT EXISTS idx_ledger_ext_order
                 ON ledger_entries (fingerprint, external_order_id);
+
+                CREATE TABLE IF NOT EXISTS lead_states (
+                    lead_id TEXT PRIMARY KEY,
+                    crm_status TEXT NOT NULL,
+                    linked_fingerprint TEXT NOT NULL DEFAULT '',
+                    deal_amount_yuan REAL NOT NULL DEFAULT 0,
+                    follow_up_note TEXT NOT NULL DEFAULT '',
+                    updated_at TEXT NOT NULL,
+                    payload_json TEXT NOT NULL
+                );
                 """
             )
 
@@ -546,6 +557,18 @@ class Database:
                     (new_fingerprint, entry.model_dump_json(), l_row["entry_id"]),
                 )
 
+            crm_rows = conn.execute(
+                "SELECT lead_id, payload_json FROM lead_states WHERE linked_fingerprint = ?",
+                (old_fingerprint,),
+            ).fetchall()
+            for c_row in crm_rows:
+                st = LeadCrmState.model_validate_json(c_row["payload_json"])
+                st.linked_fingerprint = new_fingerprint
+                conn.execute(
+                    "UPDATE lead_states SET linked_fingerprint = ?, payload_json = ? WHERE lead_id = ?",
+                    (new_fingerprint, st.model_dump_json(), c_row["lead_id"]),
+                )
+
     def save_sandbox_experiment(self, exp: SandboxExperimentResult) -> None:
         with self.connect() as conn:
             conn.execute(
@@ -652,11 +675,56 @@ class Database:
                 ).fetchall()
         return [LedgerEntry.model_validate_json(r["payload_json"]) for r in rows]
 
+    # ------------------------- FD-007: Payable Lead CRM State Persistence -------------------------
+    def save_lead_state(self, state: LeadCrmState) -> None:
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO lead_states (
+                    lead_id, crm_status, linked_fingerprint, deal_amount_yuan, follow_up_note, updated_at, payload_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(lead_id) DO UPDATE SET
+                    crm_status = excluded.crm_status,
+                    linked_fingerprint = excluded.linked_fingerprint,
+                    deal_amount_yuan = excluded.deal_amount_yuan,
+                    follow_up_note = excluded.follow_up_note,
+                    updated_at = excluded.updated_at,
+                    payload_json = excluded.payload_json
+                """,
+                (
+                    state.lead_id,
+                    state.crm_status,
+                    state.linked_fingerprint,
+                    state.deal_amount_yuan,
+                    state.follow_up_note,
+                    state.updated_at,
+                    state.model_dump_json(),
+                ),
+            )
+
+    def get_lead_state(self, lead_id: str) -> LeadCrmState | None:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT payload_json FROM lead_states WHERE lead_id = ?",
+                (lead_id,),
+            ).fetchone()
+        return LeadCrmState.model_validate_json(row["payload_json"]) if row else None
+
+    def list_lead_states(self) -> dict[str, LeadCrmState]:
+        with self.connect() as conn:
+            rows = conn.execute("SELECT payload_json FROM lead_states ORDER BY updated_at DESC").fetchall()
+        out: dict[str, LeadCrmState] = {}
+        for r in rows:
+            st = LeadCrmState.model_validate_json(r["payload_json"])
+            out[st.lead_id] = st
+        return out
+
     # ------------------------- Static Export & Sync for GitHub Pages -------------------------
     def sync_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
-        """Imports historical report JSON files, marketplace state, and ledger state from frontend/data into SQLite."""
+        """Imports historical report JSON files, marketplace state, ledger state, and lead CRM state from frontend/data."""
         self.sync_marketplace_from_static_dir(source_dir)
         self.sync_ledger_from_static_dir(source_dir)
+        self.sync_lead_states_from_static_dir(source_dir)
         reports_dir = source_dir / "reports"
         if not reports_dir.exists():
             return 0
@@ -692,6 +760,46 @@ class Database:
                     imported += 1
                 except Exception:
                     continue
+        return imported
+
+    def sync_lead_states_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
+        crm_file = source_dir / "leads_crm.json"
+        if not crm_file.exists():
+            return 0
+        imported = 0
+        try:
+            payload = json.loads(crm_file.read_text(encoding="utf-8"))
+            raw_list = payload.get("states") if isinstance(payload, dict) else []
+            if not isinstance(raw_list, list):
+                return 0
+            with self.connect() as conn:
+                existing_ids = {
+                    row["lead_id"] for row in conn.execute("SELECT lead_id FROM lead_states").fetchall()
+                }
+                for raw in raw_list:
+                    st = LeadCrmState.model_validate(raw)
+                    if st.lead_id in existing_ids:
+                        continue
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO lead_states (
+                            lead_id, crm_status, linked_fingerprint, deal_amount_yuan, follow_up_note, updated_at, payload_json
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            st.lead_id,
+                            st.crm_status,
+                            st.linked_fingerprint,
+                            st.deal_amount_yuan,
+                            st.follow_up_note,
+                            st.updated_at,
+                            st.model_dump_json(),
+                        ),
+                    )
+                    existing_ids.add(st.lead_id)
+                    imported += 1
+        except Exception:
+            return imported
         return imported
 
     def sync_ledger_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
@@ -888,5 +996,15 @@ class Database:
         ledger_summary["entries"] = [e.model_dump() for e in self.list_ledger_entries(limit=500)]
         (target_dir / "ledger.json").write_text(
             json.dumps(ledger_summary, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+        lead_states_map = self.list_lead_states()
+        (target_dir / "leads_crm.json").write_text(
+            json.dumps(
+                {"states": [st.model_dump() for st in lead_states_map.values()]},
+                ensure_ascii=False,
+                indent=2,
+            ),
             encoding="utf-8",
         )

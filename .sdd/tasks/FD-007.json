@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-007",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-007-commercial-llm-runner-and-lead-crm/spec.md",
+      "acs": [
+        "AC-FD007-001",
+        "AC-FD007-002",
+        "AC-FD007-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/database.py",
+    "backend/studio/packager.py",
+    "backend/studio/lead_crm.py",
+    "backend/main.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-007-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_commercial_runner_and_lead_crm.py",
+      "acs": [
+        "AC-FD007-001",
+        "AC-FD007-002",
+        "AC-FD007-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-007-commercial-llm-runner-and-lead-crm/spec.md": "7f7f833e8c4560f38647e39534a14f1061f852dc80a6633e91a3580ef421b244",
+      "SDD/02-plans/FD-007-test-design.md": "fb3d57a289bb68d5808697b5325ef4b20d4d6c8587e8ef3fa7c8c3597f1c6d90"
+    },
+    "digest": "8ca3ac0d34e51254f66f4340d92f03c461449d0d20cc07606160413639292efd",
+    "generation": "9055bcaf-b992-41e6-b3bb-627273c1fcc2",
+    "at": "2026-12-15T14:57:30.255Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "080f5f74161b2d0385793b81e390876e2450bc763239c492927d411ea2a33bf6",
+    "at": "2026-12-15T15:04:06.644Z"
+  }
+}

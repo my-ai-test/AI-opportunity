@@ -22,6 +22,8 @@ from backend.marketplace.service import (
     generate_opensdd_feature_spec,
 )
 from backend.models import (
+    LeadCrmUpdateRequest,
+    LeadPitchRequest,
     LedgerEntryCreateRequest,
     MARKET_STAGE_META,
     MONETIZATION_TRACK_META,
@@ -35,6 +37,7 @@ from backend.notifiers.dispatcher import NotificationDispatcher
 from backend.notifiers.email_renderer import render_report_email_html
 from backend.sandbox.runner import SANDBOX_TRACK_PRESETS, SandboxExperimentRunner
 from backend.scheduler import ReportScheduler
+from backend.studio.lead_crm import LeadConversionService
 from backend.studio.packager import ExecutionStudioService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -285,6 +288,32 @@ async def get_payable_leads(track: str = "ALL") -> dict[str, Any]:
         "count": len(leads),
         "leads": [s.model_dump() for s in leads],
     }
+
+
+@app.patch("/api/leads/{lead_id}/state")
+async def update_payable_lead_crm_state(lead_id: str, req: LeadCrmUpdateRequest) -> dict[str, Any]:
+    crm = LeadConversionService(db)
+    try:
+        st, ledger_recorded, deduplicated, summary = crm.update_lead_state(lead_id, req)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    db.export_static_snapshots()
+    return {
+        "state": st.model_dump(),
+        "ledger_recorded": ledger_recorded,
+        "deduplicated": deduplicated,
+        "summary": summary.model_dump() if summary else None,
+    }
+
+
+@app.post("/api/leads/pitch")
+async def create_tailored_lead_pitch(req: LeadPitchRequest) -> dict[str, Any]:
+    crm = LeadConversionService(db)
+    try:
+        pitch = await crm.generate_tailored_pitch(req)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return pitch.model_dump()
 
 
 @app.get("/api/studio/{fingerprint}/package")

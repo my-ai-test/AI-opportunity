@@ -96,6 +96,9 @@ MONETIZATION_TRACK_META: dict[str, dict[str, str]] = {
 }
 
 
+LeadCrmStatus = Literal["new", "contacted", "negotiating", "won", "archived"]
+
+
 class SourceSignal(BaseModel):
     id: str
     source_type: Literal["huggingface", "arxiv", "github_repo", "hackernews", "github_bounty", "hn_demand", "curated"]
@@ -109,6 +112,10 @@ class SourceSignal(BaseModel):
     signal_intent: Literal["tech_supply", "payable_lead"] = "tech_supply"
     estimated_payout: str = ""
     monetization_tracks: list[str] = Field(default_factory=list)
+    crm_status: LeadCrmStatus = "new"
+    linked_fingerprint: str = ""
+    deal_amount_yuan: float = 0.0
+    follow_up_note: str = ""
 
 
 class TechInsightItem(BaseModel):
@@ -495,6 +502,47 @@ class SurvivalLedgerSummary(BaseModel):
     proven_winner_count: int = 0
     stop_loss_warning_count: int = 0
     recent_entries: list[LedgerEntry] = Field(default_factory=list)
+
+
+# ==============================================================================
+# FD-007: Payable Buyer-Lead Conversion CRM & Tailored Outreach Pitch Models
+# ==============================================================================
+
+
+class LeadCrmState(BaseModel):
+    lead_id: str
+    crm_status: LeadCrmStatus = "new"
+    linked_fingerprint: str = ""
+    deal_amount_yuan: float = Field(default=0.0, ge=0.0)
+    follow_up_note: str = ""
+    updated_at: str
+
+
+class LeadCrmUpdateRequest(BaseModel):
+    crm_status: LeadCrmStatus
+    linked_fingerprint: str = ""
+    deal_amount_yuan: float | None = Field(default=None, ge=0.0)
+    follow_up_note: str | None = None
+
+
+class LeadPitchRequest(BaseModel):
+    fingerprint: str
+    lead_id: str = ""
+    lead_title: str = ""
+    lead_summary: str = ""
+    lead_url: str = ""
+    estimated_payout: str = ""
+
+
+class TailoredLeadPitch(BaseModel):
+    lead_id: str
+    fingerprint: str
+    subject_line: str
+    pitch_body: str
+    recommended_tier: str
+    recommended_price: str
+    deliverable_hook: str
+    generated_mode: Literal["llm", "precision_template"] = "precision_template"
 
 
 
