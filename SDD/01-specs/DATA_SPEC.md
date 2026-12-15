@@ -99,3 +99,10 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - `SourceSignal` 补充可选跟单视图字段：`crm_status`（默认 `"new"`）、`linked_fingerprint`、`deal_amount_yuan`、`follow_up_note`
 - `TailoredLeadPitch`: `lead_id`、`fingerprint`、`subject_line`、`pitch_body`、`recommended_tier`、`recommended_price`、`deliverable_hook`、`generated_mode`（`"llm"` | `"precision_template"`）
 
+### 2.10 `SourceSignal` 可抢度评分与 `StudioLiveExecuteResponse`（单场景首单真机交付，FD-009）
+- `SourceSignal` 首单精筛扩展字段：`readiness_score`（`0-100` 首单可抢度评分）、`competition_level`（`"low" | "medium" | "high"`）、`win_action_hint`（防踩坑与首单切入动作建议）
+- `StudioPackage.files` 新增 `settlement_and_delivery.md`（客户报价验收单、自动发货/托管认领指令与防扯皮边界条款），且 `pipeline_runner.py` 升级至 v3（内置站点 10 维补丁生成、GitHub Issue 实时探测、情报源 `seen_state.json` 增量去重 + `--push-webhook` 卡片直推、3:4 视觉套卡 HTML 导出）
+- `StudioLiveExecuteRequest`: `target_input`（必填，目标客户网址 / GitHub Issue URL / 情报源 URL / 细分选题）、`use_llm`（默认 `False`）、`max_cost_yuan`（可选熔断上限）、`custom_params`
+- `StudioLiveExecuteResponse`: `run_id`、`fingerprint`、`track`、`target_input`、`artifact_filename`、`artifact_language`、`deliverable_content`、`evidence_summary`、`evidence_items`、`quality_passed`、`quality_warnings`、`unit_cost_yuan`、`llm_invoked`、`proof_based_pitch_subject`、`proof_based_pitch_body`、`settlement_checklist`
+
+

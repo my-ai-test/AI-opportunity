@@ -378,4 +378,8 @@ def test_ac_fd008_003_dual_mode_frontend_lead_crm_tailored_pitch_and_ledger_sync
     ):
         assert app_fn in app_js, f"Missing {app_fn} in frontend/js/app.js"
 
-    assert "ai-opportunity-radar-v8" in sw_js
+    import re
+
+    m_sw = re.search(r"ai-opportunity-radar-v(\d+)", sw_js)
+    assert m_sw and int(m_sw.group(1)) >= 8
+

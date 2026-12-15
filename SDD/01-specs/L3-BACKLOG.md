@@ -10,3 +10,5 @@
 | FD-006 | P0 | DONE | 实盘营收成本对账账本、Webhook 回传、月度生存目标与实盘正负反馈飞轮 | `SDD/01-specs/features/FD-006-live-revenue-ledger-and-flywheel/spec.md` |
 | FD-007 | P0 | DONE | 真机商用 LLM 交付引擎升级与买方实单线索转化 CRM 工坊 | `SDD/01-specs/features/FD-007-commercial-llm-runner-and-lead-crm/spec.md` |
 | FD-008 | P0 | DONE | 静态云端账本双向同步、实盘经营早报推送与双模前端跟单闭环 | `SDD/01-specs/features/FD-008-cloud-ledger-sync-and-ops-digest/spec.md` |
+| FD-009 | P0 | DONE | 单场景首单变现真机实战引擎、高胜率实单线索精筛与带证据破冰交付闭环 | `SDD/01-specs/features/FD-009-single-scenario-first-order-execution/spec.md` |
+

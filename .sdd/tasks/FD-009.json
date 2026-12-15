@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-009",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-009-single-scenario-first-order-execution/spec.md",
+      "acs": [
+        "AC-FD009-001",
+        "AC-FD009-002",
+        "AC-FD009-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/collectors/multi_source.py",
+    "backend/agents/orchestrator.py",
+    "backend/studio/live_executor.py",
+    "backend/studio/packager.py",
+    "backend/main.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-009-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_single_scenario_first_order_execution.py",
+      "acs": [
+        "AC-FD009-001",
+        "AC-FD009-002",
+        "AC-FD009-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-009-single-scenario-first-order-execution/spec.md": "8f8f1bf7478d71ad217994fd4ad955dc3158bb17250259e476cf1657600c138b",
+      "SDD/02-plans/FD-009-test-design.md": "c4333e3152a1764d5544a798f1cb36a06acb654a57e9971dd13c571990272750"
+    },
+    "digest": "f7fe70ed550e05be9d3168b9f61a6f229372e3e296305a9985461c21d1716c55",
+    "generation": "69455270-2983-4737-b364-a92cd42418a2",
+    "at": "2026-12-15T15:47:31.763Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "64c6d0218473e23706f5ded3188196e48eaf65a494c62bf33dba7299c6519d52",
+    "at": "2026-12-15T16:23:28.615Z"
+  }
+}

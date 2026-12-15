@@ -20,6 +20,7 @@ const state = {
   studioSelectedFp: "",
   currentStudioPkg: null,
   selectedStudioFileIdx: 0,
+  lastLiveExecResult: null,
   deferredInstallPrompt: null,
 };
 
@@ -878,15 +879,66 @@ async function safeCopyText(text) {
   return true;
 }
 
+const TRACK_LIVE_EXEC_DEFAULTS = {
+  problem_diagnosis: {
+    label: "待体检修复的真实客户站点 URL",
+    sample: "https://example.com",
+  },
+  auto_dev_delivery: {
+    label: "目标 GitHub 悬赏 Issue 链接或开发需求描述",
+    sample: "https://github.com/algora-io/algora/issues/1",
+  },
+  micro_saas_arbitrage: {
+    label: "监控行业关键词或实时 JSON/RSS 情报源 URL",
+    sample: "AI SaaS Competitor Pricing & SEO Monitoring",
+  },
+  social_content_matrix: {
+    label: "小红书高痛点细分选题（一键直出 6 页 3:4 高清视觉套卡 HTML）",
+    sample: "外贸与跨境电商高频 AI 自动化提效指令卡",
+  },
+  video_generation: {
+    label: "短视频测品单品卖点或漫剧冲突主题",
+    sample: "便携式桌面 3D 打印机：痛点反差 30 秒跨境带货测款",
+  },
+  qa_revenue_share: {
+    label: "高购买意图搜索评测问题",
+    sample: "2000-3500元价位久坐办公人体工学椅核心参数实测横评",
+  },
+};
+
+const COMP_LABELS = {
+  low: "低竞争",
+  medium: "中竞争",
+  high: "高竞争",
+};
+
 function renderStudioPackageDetails(pkg) {
   const leadsBox = document.getElementById("studio-leads-container");
   const leadsBadge = document.getElementById("studio-leads-badge");
   const leads = pkg.matched_leads || [];
-  if (leadsBadge) leadsBadge.textContent = `${leads.length} 条买单线索`;
+  if (leadsBadge) leadsBadge.textContent = `${leads.length} 条精筛线索`;
+
+  const execInput = document.getElementById("studio-exec-input");
+  const execLabel = document.getElementById("studio-exec-input-label");
+  const execResultBox = document.getElementById("studio-exec-result-box");
+  const trackMeta = TRACK_LIVE_EXEC_DEFAULTS[pkg.track] || TRACK_LIVE_EXEC_DEFAULTS.micro_saas_arbitrage;
+  if (execLabel) execLabel.textContent = trackMeta.label;
+  if (execInput && (!execInput.value.trim() || execInput.dataset.boundFp !== pkg.fingerprint)) {
+    const firstLead = leads[0];
+    const autoTarget =
+      pkg.track === "auto_dev_delivery" && firstLead && /github\.com\/.+\/issues\/\d+/.test(firstLead.url || "")
+        ? firstLead.url
+        : trackMeta.sample;
+    execInput.value = autoTarget;
+    execInput.dataset.boundFp = pkg.fingerprint;
+  }
+  if (execResultBox && state.lastLiveExecResult?.fingerprint !== pkg.fingerprint) {
+    execResultBox.hidden = true;
+  }
 
   if (leadsBox) {
     if (!leads.length) {
-      leadsBox.innerHTML = `<div style="font-size:13px;color:var(--ink-muted);">当前本地缓存暂无直连悬赏单，运行最新洞察跑批后将自动抓取 GitHub Bounties / Ask HN 买方急迫痛点。</div>`;
+      leadsBox.innerHTML = `<div style="font-size:13px;color:var(--ink-muted);">当前本地缓存暂无直连悬赏单，可直接用下方「首单真机实战交付台」输入客户网址或选题产出前置样稿主动破冰。</div>`;
     } else {
       leadsBox.innerHTML = leads
         .map((l, idx) => {
@@ -894,6 +946,9 @@ function renderStudioPackageDetails(pkg) {
           const optsHtml = CRM_STATUS_OPTIONS.map(
             (o) => `<option value="${o.value}" ${o.value === curStatus ? "selected" : ""}>${esc(o.label)}</option>`
           ).join("");
+          const rScore = typeof l.readiness_score === "number" ? l.readiness_score : 75;
+          const compCls = l.competition_level === "low" ? "tag-emerald" : l.competition_level === "high" ? "tag-crimson" : "tag-cobalt";
+          const compText = COMP_LABELS[l.competition_level] || "中竞争";
           const wonTag =
             curStatus === "won" && Number(l.deal_amount_yuan) > 0
               ? `<span class="tag tag-cobalt mono">已入账 ${fmtMoney(l.deal_amount_yuan)}</span>`
@@ -901,6 +956,7 @@ function renderStudioPackageDetails(pkg) {
           return `
           <div class="lead-item-row">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+              <span class="tag ${compCls} mono">可抢度 ${rScore}分 · ${compText}</span>
               <span class="tag tag-emerald">${esc(l.source_label)}</span>
               ${l.estimated_payout ? `<span class="tag tag-amber mono">预算/悬赏 ${esc(l.estimated_payout)}</span>` : ""}
               ${wonTag}
@@ -910,17 +966,38 @@ function renderStudioPackageDetails(pkg) {
               ↗ ${esc(l.title)}
             </a>
             ${l.summary ? `<div style="font-size:12.5px;color:var(--ink-secondary);">${esc(l.summary.slice(0, 140))}</div>` : ""}
+            ${l.win_action_hint ? `<div class="lead-win-hint">💡 ${esc(l.win_action_hint)}</div>` : ""}
             <div class="lead-crm-toolbar">
               <select class="select-control lead-crm-select" data-lead-crm-idx="${idx}" aria-label="线索跟单状态">
                 ${optsHtml}
               </select>
-              <button type="button" class="btn btn-secondary btn-sm" data-lead-pitch-idx="${idx}">
-                ✨ 定制破冰提案
-              </button>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                <button type="button" class="btn btn-secondary btn-sm" data-lead-fill-idx="${idx}">
+                  🎯 填入真机交付台
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" data-lead-pitch-idx="${idx}">
+                  ✨ 定制破冰提案
+                </button>
+              </div>
             </div>
           </div>`;
         })
         .join("");
+
+      leadsBox.querySelectorAll("[data-lead-fill-idx]").forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.leadFillIdx || 0);
+          const lead = leads[idx];
+          if (!lead || !execInput) return;
+          const val =
+            /github\.com\/.+\/issues\/\d+/.test(lead.url || "") || pkg.track === "problem_diagnosis"
+              ? lead.url
+              : lead.title.replace(/^Ask HN:\s*/i, "");
+          execInput.value = val;
+          document.getElementById("studio-live-exec-panel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+          showToast("已将实单目标带入「首单真机实战交付台」，点击下方绿色按钮即可生成前置样稿！");
+        };
+      });
 
       leadsBox.querySelectorAll("[data-lead-pitch-idx]").forEach((btn) => {
         btn.onclick = () => {
@@ -976,6 +1053,83 @@ function renderStudioPackageDetails(pkg) {
   }
 
   renderStudioFileViewer();
+}
+
+async function handleRunStudioLiveExec() {
+  if (!state.studioSelectedFp) return;
+  const inputEl = document.getElementById("studio-exec-input");
+  const targetInput = (inputEl?.value || "").trim();
+  if (!targetInput) {
+    showToast("请先输入真实客户网址、GitHub 悬赏链接、情报源或细分选题");
+    return;
+  }
+  const btn = document.getElementById("btn-run-studio-exec");
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = "正在执行单场景真机探测与交付物合成...";
+  try {
+    const res = await api.executeStudioScenario(state.studioSelectedFp, {
+      target_input: targetInput,
+      use_llm: false,
+    });
+    state.lastLiveExecResult = res;
+    const box = document.getElementById("studio-exec-result-box");
+    const titleEl = document.getElementById("studio-exec-summary-title");
+    const metaTag = document.getElementById("studio-exec-meta-tag");
+    const listEl = document.getElementById("studio-exec-evidence-list");
+    const previewEl = document.getElementById("studio-exec-preview");
+    const dlBtn = document.getElementById("btn-download-exec-artifact");
+
+    if (titleEl) titleEl.textContent = res.evidence_summary || "真机交付成品已生成";
+    if (metaTag) {
+      metaTag.textContent = res.quality_passed
+        ? `合规通过 · 成本 ${fmtMoney(res.unit_cost_yuan || 0)}`
+        : "含风控提醒";
+      metaTag.className = `tag ${res.quality_passed ? "tag-emerald" : "tag-amber"} mono`;
+    }
+    if (listEl) {
+      listEl.innerHTML = (res.evidence_items || []).map((ev) => `<li>${esc(ev)}</li>`).join("");
+    }
+    if (dlBtn) {
+      const extBadge = res.artifact_language === "html" ? ".html 视觉套卡" : ".md 交付成品";
+      dlBtn.textContent = `⬇ 下载客户成品 (${extBadge})`;
+      dlBtn.title = res.artifact_filename || "";
+    }
+    if (previewEl) {
+      previewEl.textContent = res.deliverable_content || "";
+    }
+    if (box) box.hidden = false;
+    showToast(`已产出可交付成品 ${res.artifact_filename} 及带实测证据破冰信！`);
+  } catch (err) {
+    showToast(err.message || "真机交付执行失败");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
+  }
+}
+
+function handleDownloadLiveExecArtifact() {
+  const res = state.lastLiveExecResult;
+  if (!res || !res.deliverable_content) return;
+  const mime = res.artifact_language === "html" ? "text/html;charset=utf-8" : "text/markdown;charset=utf-8";
+  const blob = new Blob([res.deliverable_content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = res.artifact_filename || "deliverable_output.md";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast(`已下载客户交付成品 ${res.artifact_filename}`);
+}
+
+async function handleCopyProofPitch() {
+  const res = state.lastLiveExecResult;
+  if (!res) return;
+  const fullPitch = `${res.proof_based_pitch_subject}\n\n${res.proof_based_pitch_body}`;
+  await safeCopyText(fullPitch);
+  showToast("带本次真机实测证据的破冰开发信已复制到剪贴板！");
 }
 
 async function openTailoredPitchDrawer(pkg, lead) {
@@ -2099,6 +2253,9 @@ function wireEvents() {
   };
   document.getElementById("input-import-ledger-file").onchange = handleImportLedgerFile;
   document.getElementById("btn-cloud-sync-ledger").onclick = openCloudLedgerSyncDrawer;
+  document.getElementById("btn-run-studio-exec").onclick = handleRunStudioLiveExec;
+  document.getElementById("btn-download-exec-artifact").onclick = handleDownloadLiveExecArtifact;
+  document.getElementById("btn-copy-proof-pitch").onclick = handleCopyProofPitch;
 
   // Drawer close
   document.getElementById("drawer-close-btn").onclick = closeDrawer;

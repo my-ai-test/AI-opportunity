@@ -1589,4 +1589,46 @@ body {
   border-radius: var(--radius-sm);
 }
 
+/* ==========================================================================
+   FD-009: Single-Scenario First-Order Live Execution & Readiness Badges
+   ========================================================================== */
+
+.exec-evidence-box {
+  margin-top: 12px;
+  padding: 12px 13px;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+}
+
+.live-exec-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.live-exec-actions .btn {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+
+@media (min-width: 640px) {
+  .live-exec-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.lead-win-hint {
+  font-size: 11.8px;
+  color: var(--emerald-700);
+  background: var(--emerald-50, #EFF7F3);
+  padding: 5px 8px;
+  border-radius: 6px;
+  line-height: 1.45;
+}
+
+
 

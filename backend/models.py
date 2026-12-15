@@ -116,6 +116,9 @@ class SourceSignal(BaseModel):
     linked_fingerprint: str = ""
     deal_amount_yuan: float = 0.0
     follow_up_note: str = ""
+    readiness_score: int = Field(default=50, ge=0, le=100)
+    competition_level: Literal["low", "medium", "high"] = "medium"
+    win_action_hint: str = ""
 
 
 class TechInsightItem(BaseModel):
@@ -548,6 +551,38 @@ class TailoredLeadPitch(BaseModel):
 class LedgerImportRequest(BaseModel):
     monthly_target_yuan: float | None = Field(default=None, ge=100.0, le=10000000.0)
     entries: list[dict[str, Any]] = Field(default_factory=list)
+
+
+# ==============================================================================
+# FD-009: Single-Scenario First-Order Live Delivery & Proof-Backed Pitch Models
+# ==============================================================================
+
+
+class StudioLiveExecuteRequest(BaseModel):
+    target_input: str = Field(min_length=1, max_length=500)
+    use_llm: bool = False
+    max_cost_yuan: float | None = Field(default=None, ge=0.05, le=200.0)
+    custom_params: dict[str, Any] = Field(default_factory=dict)
+
+
+class StudioLiveExecuteResponse(BaseModel):
+    run_id: str
+    fingerprint: str
+    track: MonetizationTrack
+    target_input: str
+    artifact_filename: str
+    artifact_language: Literal["markdown", "html", "json"] = "markdown"
+    deliverable_content: str
+    evidence_summary: str
+    evidence_items: list[str] = Field(default_factory=list)
+    quality_passed: bool = True
+    quality_warnings: list[str] = Field(default_factory=list)
+    unit_cost_yuan: float = 0.0
+    llm_invoked: bool = False
+    proof_based_pitch_subject: str
+    proof_based_pitch_body: str
+    settlement_checklist: list[str] = Field(default_factory=list)
+
 
 
 

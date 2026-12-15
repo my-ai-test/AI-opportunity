@@ -8,7 +8,7 @@ import uuid
 
 from backend.agents.monetization_agent import MonetizationResearchAgent
 from backend.agents.tech_insight_agent import TechInsightAgent
-from backend.collectors.multi_source import MultiSourceCollector
+from backend.collectors.multi_source import MultiSourceCollector, select_balanced_raw_signals
 from backend.database import Database
 from backend.llm import LLMClient
 from backend.marketplace.service import MarketplaceService
@@ -143,7 +143,7 @@ class DualAgentOrchestrator:
             avg_automation_rate=avg_auto,
             tech_insights=tech_insights,
             opportunities=opportunities,
-            raw_signals=signals[:24],
+            raw_signals=select_balanced_raw_signals(signals, max_total=28, min_payable_leads=10),
         )
 
         if send_notifications:
@@ -153,7 +153,11 @@ class DualAgentOrchestrator:
             dispatcher = NotificationDispatcher(settings)
             already_alerted = self.db.get_alerted_fingerprints()
             ledger_summary = RevenueLedgerService(self.db).get_summary()
-            payable_leads = [s for s in signals if s.signal_intent == "payable_lead"][:5]
+            payable_leads = sorted(
+                [s for s in signals if s.signal_intent == "payable_lead"],
+                key=lambda x: x.readiness_score,
+                reverse=True,
+            )[:5]
             notif_results, newly_alerted = await dispatcher.dispatch_report(
                 report,
                 already_alerted,

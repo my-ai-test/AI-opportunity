@@ -214,6 +214,7 @@ class ExecutionStudioService:
 
         if track and track != "ALL":
             leads = [s for s in leads if track in (s.monetization_tracks or [])]
+        leads.sort(key=lambda s: s.readiness_score, reverse=True)
         return leads
 
     def build_package(self, fingerprint: str) -> StudioPackage:
@@ -252,6 +253,7 @@ class ExecutionStudioService:
         runner_py = self._render_pipeline_runner_py(item, params, max_unit_cost)
         env_example = self._render_env_example(item, params, max_unit_cost)
         storefront_md = self._render_storefront_markdown(item, tiers, outreach, matched_leads)
+        settlement_md = self._render_settlement_markdown(item, tiers)
         sample_path, sample_lang, sample_content = self._render_sample_deliverable(item)
         readme_md = self._render_readme_markdown(item, slug, max_unit_cost, sample_path)
 
@@ -264,15 +266,21 @@ class ExecutionStudioService:
             ),
             StudioArtifactFile(
                 path="pipeline_runner.py",
-                description="内置真机 LLM 接口调用、Token 级成本硬熔断与签名幂等回传的独立生产脚本",
+                description="v3 商用交付脚本：内置真机 LLM、站点补丁/3:4套卡生成、增量去重 Webhook 直推与 Token 硬熔断",
                 language="python",
                 content=runner_py,
             ),
             StudioArtifactFile(
                 path="storefront_and_outreach.md",
-                description="闲鱼/小红书/Fiverr 三级定价表、破冰开发信话术与验收免责条款",
+                description="闲鱼/小红书/Fiverr 三级定价表、破冰开发信话术与实时买单线索",
                 language="markdown",
                 content=storefront_md,
+            ),
+            StudioArtifactFile(
+                path="settlement_and_delivery.md",
+                description="首单收款结算单、自动发货/悬赏认领口令配置卡与防扯皮边界条款",
+                language="markdown",
+                content=settlement_md,
             ),
             StudioArtifactFile(
                 path=".env.example",
@@ -354,24 +362,29 @@ class ExecutionStudioService:
 
         return f'''#!/usr/bin/env python3
 """
-独立商用自动化交付管线 (v2 · FD-007 真机 LLM 交付引擎)：{item.title}
+独立商用自动化交付管线 (v3 · FD-009 首单深度交付引擎)：{item.title}
 来源专案：{item.fingerprint} ({item.track_name})
 内置能力：
 1. 零第三方依赖直连 OpenAI / DeepSeek 兼容 /chat/completions 接口产出赛道商用交付物
 2. CostCircuitBreaker 基于真实 Token 用量 (prompt_tokens / completion_tokens) 精确计费与硬熔断（上限 ¥{max_unit_cost}）
-3. 平台违禁词与去 AI 腔调护栏自检 + 带 X-Webhook-Secret 与幂等单号的实盘账本自动记账
+3. 单场景深度交付：站点 10 维补丁包生成 / 情报源 seen_state.json 增量去重与飞书企微 Webhook 直推 / 6页 3:4 视觉套卡 HTML 导出
+4. 平台违禁词护栏自检 + 带 X-Webhook-Secret 与幂等单号的实盘账本自动记账
 """
 from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
 import hashlib
+import html
 import json
 import os
 from pathlib import Path
 import re
+from urllib.parse import urlparse
 import urllib.request
 import uuid
+import xml.etree.ElementTree as ET
+
 
 
 OPPORTUNITY_FINGERPRINT = {fp_literal}
@@ -518,29 +531,165 @@ def render_track_dry_run_template(target_input: str, params: dict, now_iso: str)
     )
 
 
-def build_deliverable(target_input: str, params: dict, breaker: CostCircuitBreaker, dry_run: bool) -> dict:
+def render_social_cards_html(topic: str) -> str:
+    cards = [
+        ("01 / COVER", f"一套跑通【{{topic[:18]}}】高效率SOP清单", ["耗时从 2.5h 压缩至 10 分钟", "按卡复制指令直接跑通全流程"]),
+        ("02 / PAIN", "手工低效重复的 3 个隐形时间黑洞", ["每次从零排版输出不稳定", "缺少固定字段与发布前合规自检"]),
+        ("03 / FLOW", "标准化 3 步自动化出单流水线", ["输入细分痛点提炼大纲", "绑定 3:4 视觉套卡批量出图", "挂载店铺商品卡 24h 自动秒发"]),
+        ("04 / PROMPT", "高信噪比结构化指令公式", ["限定行业角色与受众痛点", "强制输出结论表+分步动作+避坑项"]),
+        ("05 / ROI", "前后效率与单套成本实测账本", ["手工 150 分钟 vs 自动化 8 分钟", "单套算力成本 < ¥0.20"]),
+        ("06 / PACK", "完整可编辑多维表与指令卡获取", [f"含【{{topic[:16]}}】全套可复用模板", f"人工终审卡点：{{HUMAN_CHECKPOINT}}"]),
+    ]
+    sections = "".join(
+        f"<section class='card'><div class='no'>{{html.escape(no)}}</div><h2>{{html.escape(t)}}</h2>"
+        f"<ul>{{''.join(f'<li>{{html.escape(b)}}</li>' for b in bs)}}</ul></section>"
+        for no, t, bs in cards
+    )
+    return (
+        "<!DOCTYPE html><html lang='zh-CN'><head><meta charset='utf-8'><title>"
+        + html.escape(topic)
+        + "</title><style>body{{background:#EFECE4;font-family:'PingFang SC',sans-serif;padding:20px;}}"
+        ".grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,330px));gap:18px;justify-content:center;}}"
+        ".card{{aspect-ratio:3/4;background:#FAF8F3;border:2px solid #161615;border-radius:16px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;}}"
+        ".no{{font-family:monospace;color:#156646;font-weight:800;font-size:12px;}}h2{{font-size:21px;line-height:1.35;margin:10px 0;}}ul{{padding-left:18px;line-height:1.7;flex:1;}}"
+        "</style></head><body><div class='grid'>"
+        + sections
+        + "</div></body></html>"
+    )
+
+
+def fetch_and_diff_feed_items(target_input: str, state_file: Path, dry_run: bool) -> tuple[list[dict], list[dict]]:
+    all_items: list[dict] = []
+    if not dry_run and target_input.startswith(("http://", "https://")):
+        req = urllib.request.Request(target_input, headers={{"User-Agent": "AI-Venture-Monitor/3.0"}})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            raw = resp.read(131072).decode("utf-8", errors="ignore")
+        if raw.lstrip().startswith(("{{", "[")):
+            data = json.loads(raw)
+            entries = data if isinstance(data, list) else (data.get("hits") or data.get("items") or data.get("results") or [])
+            for e in entries[:10]:
+                if not isinstance(e, dict):
+                    continue
+                title = str(e.get("title") or e.get("name") or "").strip()
+                url = str(e.get("url") or e.get("html_url") or e.get("id") or title).strip()
+                if title:
+                    item_id = hashlib.sha1(f"{{title}}::{{url}}".encode("utf-8")).hexdigest()[:14]
+                    all_items.append({{"id": item_id, "title": title, "url": url}})
+        elif "<rss" in raw[:400].lower() or "<feed" in raw[:400].lower():
+            root = ET.fromstring(raw)
+            for node in list(root.iter())[:40]:
+                if node.tag.lower().endswith(("item", "entry")):
+                    t, u = "", ""
+                    for ch in node:
+                        if ch.tag.lower().endswith("title") and ch.text:
+                            t = ch.text.strip()
+                        elif ch.tag.lower().endswith("link"):
+                            u = (ch.attrib.get("href") or ch.text or "").strip()
+                    if t:
+                        item_id = hashlib.sha1(f"{{t}}::{{u}}".encode("utf-8")).hexdigest()[:14]
+                        all_items.append({{"id": item_id, "title": t, "url": u or target_input}})
+
+    if not all_items:
+        sample_id = hashlib.sha1(target_input.encode("utf-8")).hexdigest()[:14]
+        all_items = [{{"id": sample_id, "title": f"{{target_input}} 结构化异动样本", "url": target_input}}]
+
+    seen_ids: set[str] = set()
+    if state_file.exists():
+        try:
+            seen_ids = set(json.loads(state_file.read_text(encoding="utf-8")).get("seen_ids") or [])
+        except Exception:
+            seen_ids = set()
+
+    delta = [it for it in all_items if it["id"] not in seen_ids]
+    merged_seen = list(seen_ids.union(it["id"] for it in all_items))[-500:]
+    state_file.parent.mkdir(parents=True, exist_ok=True)
+    state_file.write_text(json.dumps({{"seen_ids": merged_seen}}, ensure_ascii=False, indent=2), encoding="utf-8")
+    return all_items, delta
+
+
+def push_delta_to_webhook(webhook_url: str, delta_items: list[dict]) -> bool:
+    if not webhook_url or not delta_items:
+        return False
+    lines = "\\n".join(f"• {{it['title']}} ({{it['url']}})" for it in delta_items[:6])
+    text_msg = f"【{{OPPORTUNITY_TITLE}}】捕获 {{len(delta_items)}} 条新异动：\\n{{lines}}"
+    if "feishu.cn" in webhook_url or "larksuite.com" in webhook_url:
+        body = {{"msg_type": "text", "content": {{"text": text_msg}}}}
+    elif "qyapi.weixin.qq.com" in webhook_url:
+        body = {{"msgtype": "text", "text": {{"content": text_msg}}}}
+    else:
+        body = {{"title": OPPORTUNITY_TITLE, "new_delta_count": len(delta_items), "items": delta_items, "text": text_msg}}
+    req = urllib.request.Request(
+        webhook_url,
+        data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+        headers={{"Content-Type": "application/json"}},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=8):
+        return True
+
+
+def build_deliverable(
+    target_input: str,
+    params: dict,
+    breaker: CostCircuitBreaker,
+    dry_run: bool,
+    state_file: Path | None = None,
+) -> dict:
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     run_seed = f"{{OPPORTUNITY_FINGERPRINT}}:{{target_input}}:{{uuid.uuid4().hex[:8]}}"
     run_id = "run_" + hashlib.sha1(run_seed.encode("utf-8")).hexdigest()[:12]
 
     live_probe_context = ""
-    if TRACK == "problem_diagnosis" and not dry_run and target_input.startswith(("http://", "https://")):
+    patch_appendix = ""
+    delta_items: list[dict] = []
+
+    if TRACK == "problem_diagnosis" and target_input.startswith(("http://", "https://")):
+        parsed = urlparse(target_input)
+        domain = parsed.netloc or "example.com"
+        origin = f"{{parsed.scheme or 'https'}}://{{domain}}"
+        site_title = domain
+        if not dry_run:
+            try:
+                req = urllib.request.Request(target_input, headers={{"User-Agent": "AI-Venture-Audit/3.0"}})
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    status_code = resp.status
+                    headers = {{k.lower(): v for k, v in resp.headers.items()}}
+                    body_head = resp.read(49152).decode("utf-8", errors="ignore")
+                t_m = re.search(r"<title[^>]*>(.*?)</title>", body_head, flags=re.IGNORECASE | re.DOTALL)
+                if t_m:
+                    site_title = re.sub(r"\\s+", " ", t_m.group(1)).strip()
+                findings = []
+                for h_key, h_lbl in [
+                    ("strict-transport-security", "HSTS"),
+                    ("content-security-policy", "CSP"),
+                    ("x-content-type-options", "X-Content-Type-Options"),
+                    ("x-frame-options", "X-Frame-Options"),
+                ]:
+                    if h_key not in headers:
+                        findings.append(f"缺失 {{h_lbl}}")
+                if "application/ld+json" not in body_head.lower():
+                    findings.append("缺失 Schema.org JSON-LD")
+                live_probe_context = f"HTTP {{status_code}} ({{domain}}) 实测检出: " + ("；".join(findings) or "基础安全头齐全")
+            except Exception as exc:
+                live_probe_context = f"目标站点在线探测备注: {{exc}}"
+        json_ld_str = json.dumps(
+            {{"@context": "https://schema.org", "@type": "WebSite", "name": site_title, "url": origin}},
+            ensure_ascii=False,
+        )
+        patch_appendix = (
+            f"\\n## 可直接粘贴专属修复补丁（已填入 `{{domain}}`）\\n"
+            f"```html\\n<script type=\\"application/ld+json\\">\\n{{json_ld_str}}\\n</script>\\n```\\n"
+            f"```nginx\\nadd_header Strict-Transport-Security \\"max-age=31536000; includeSubDomains\\" always;\\n"
+            f"add_header X-Content-Type-Options \\"nosniff\\" always;\\n```\\n"
+            f"```markdown\\n# /llms.txt for {{origin}}\\n- Homepage: {{origin}}/\\n```\\n"
+        )
+
+    if TRACK == "micro_saas_arbitrage" and state_file is not None:
         try:
-            req = urllib.request.Request(target_input, headers={{"User-Agent": "AI-Venture-Audit/2.0"}})
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                status_code = resp.status
-                headers = {{k.lower(): v for k, v in resp.headers.items()}}
-                body_head = resp.read(32768).decode("utf-8", errors="ignore")
-            findings = []
-            if "strict-transport-security" not in headers:
-                findings.append("缺失 Strict-Transport-Security (HSTS) 响应头")
-            if "content-security-policy" not in headers:
-                findings.append("缺失 Content-Security-Policy (CSP) 响应头")
-            if "application/ld+json" not in body_head.lower():
-                findings.append("缺失 Schema.org JSON-LD 结构化数据")
-            live_probe_context = f"HTTP {{status_code}} 实测扫描发现: " + ("；".join(findings) or "基础安全头齐全，建议深挖LCP性能")
+            _, delta_items = fetch_and_diff_feed_items(target_input, state_file, dry_run=dry_run)
+            live_probe_context = f"本次增量巡检捕获 {{len(delta_items)}} 条全新未推送异动"
         except Exception as exc:
-            live_probe_context = f"目标站点在线探测备注: {{exc}}"
+            live_probe_context = f"监控源抓取备注: {{exc}}"
 
     api_key = os.getenv("LLM_API_KEY", "").strip()
     llm_invoked = False
@@ -557,12 +706,18 @@ def build_deliverable(target_input: str, params: dict, breaker: CostCircuitBreak
             + f"请直接输出可交付给付费客户的完整 Markdown 成品（底部附上人工终审核对项：{{HUMAN_CHECKPOINT}}）。"
         )
         body, prompt_tokens, completion_tokens = call_commercial_llm(sys_prompt, user_prompt, breaker)
+        if patch_appendix:
+            body += patch_appendix
         llm_invoked = True
     else:
         breaker.charge("local_template_synthesis", 0.0 if dry_run else min(0.05, breaker.limit_yuan * 0.2))
         body = render_track_dry_run_template(target_input, params, now_iso)
         if live_probe_context:
             body += f"\\n## 在线探测实测附加证据\\n- {{live_probe_context}}\\n"
+        if delta_items:
+            body += "\\n## 本次新增未推送异动明细\\n" + "\\n".join(f"- [{{it['title']}}]({{it['url']}})" for it in delta_items) + "\\n"
+        if patch_appendix:
+            body += patch_appendix
         body += f"\\n---\\n> **唯一人工终审卡点**：{{HUMAN_CHECKPOINT}}\\n"
 
     guard_warnings = run_quality_guardrails(body)
@@ -576,6 +731,8 @@ def build_deliverable(target_input: str, params: dict, breaker: CostCircuitBreak
         "completion_tokens": completion_tokens,
         "spent_cost_yuan": round(breaker.spent_yuan, 4),
         "cost_ceiling_yuan": breaker.limit_yuan,
+        "new_delta_count": len(delta_items),
+        "delta_items": delta_items,
         "guardrail_passed": len(guard_warnings) == 0,
         "guardrail_warnings": guard_warnings,
         "human_checkpoint": HUMAN_CHECKPOINT,
@@ -610,18 +767,39 @@ def post_cost_to_radar_ledger(run_id: str, spent_yuan: float, note: str) -> None
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=OPPORTUNITY_TITLE)
-    parser.add_argument("--input", default="默认种子客户/首单验证目标", help="目标网址、悬赏链接或细分选题")
+    parser.add_argument("--input", default="默认种子客户/首单验证目标", help="目标网址、悬赏链接、监控源或细分选题")
     parser.add_argument("--output-dir", default="./output", help="成品交付包输出目录")
+    parser.add_argument("--state-file", default="", help="增量监控去重状态文件路径（默认 <output-dir>/seen_state.json）")
+    parser.add_argument("--push-webhook", default="", help="飞书/企微/自定义订阅群 Webhook URL（仅当存在新增异动时推送）")
+    parser.add_argument("--html-cards", action="store_true", help="同时导出小红书 6 页 3:4 视觉杂志套卡 HTML")
     parser.add_argument("--max-cost", type=float, default=MAX_UNIT_COST_YUAN, help="单次算力成本硬熔断阈值 (¥)")
     parser.add_argument("--dry-run", action="store_true", help="离线安全干跑自检模式")
     parser.add_argument("--report-ledger", action="store_true", help="将实耗成本自动幂等回传至 AI 机会雷达实盘账本")
     args = parser.parse_args()
 
-    breaker = CostCircuitBreaker(limit_yuan=args.max_cost)
-    result = build_deliverable(args.input, DEFAULT_VALIDATED_PARAMS, breaker, dry_run=args.dry_run)
-
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    state_path = Path(args.state_file) if args.state_file else (out_dir / "seen_state.json")
+
+    breaker = CostCircuitBreaker(limit_yuan=args.max_cost)
+    result = build_deliverable(
+        args.input,
+        DEFAULT_VALIDATED_PARAMS,
+        breaker,
+        dry_run=args.dry_run,
+        state_file=state_path,
+    )
+
+    pushed = False
+    if args.push_webhook and result.get("new_delta_count", 0) > 0:
+        pushed = push_delta_to_webhook(args.push_webhook, result.get("delta_items") or [])
+    result["webhook_pushed"] = pushed
+
+    if TRACK == "social_content_matrix" or args.html_cards:
+        cards_file = out_dir / "deliverable_cards.html"
+        cards_file.write_text(render_social_cards_html(args.input), encoding="utf-8")
+        result["html_cards_file"] = str(cards_file)
+
     md_file = out_dir / "deliverable_output.md"
     meta_file = out_dir / "execution_receipt.json"
     md_file.write_text(result["deliverable_markdown"], encoding="utf-8")
@@ -632,6 +810,7 @@ def main() -> int:
 
     print(
         f"[OK] 交付物已生成: {{md_file}} | LLM真机调用: {{result['llm_invoked']}} | "
+        f"新增异动: {{result['new_delta_count']}} | Webhook推送: {{pushed}} | "
         f"实耗成本: ¥{{result['spent_cost_yuan']}} / 熔断上限 ¥{{result['cost_ceiling_yuan']}}"
     )
     print(f"[HUMAN CHECKPOINT] {{HUMAN_CHECKPOINT}}")
@@ -641,6 +820,38 @@ def main() -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 '''
+
+    def _render_settlement_markdown(
+        self,
+        item: MarketplaceOpportunity,
+        tiers: list[StudioPricingTier],
+    ) -> str:
+        entry = tiers[0]
+        std = tiers[1] if len(tiers) > 1 else tiers[0]
+        return f"""# 《{item.title}》首单收款结算单、自动发货配置与防扯皮边界合同
+
+- **专案编号**：`{item.fingerprint}`（{item.track_name}）
+- **推荐首单切入款**：**{entry.tier_name}**（`{entry.price_label}`） → 复购主力款 **{std.tier_name}**（`{std.price_label}`）
+
+---
+
+## 一、各渠道零摩擦收款与自动发货 / 托管认领配置卡
+
+### 1. 闲鱼 / 小红书店铺（适合 ¥9.9 - ¥399 标准化虚拟资料与体检包）
+- **自动发货口令设置**：将 `deliverables/` 下跑出的成品或专属飞书文档只读复制链接设为拍下自动发送，附言：『感谢支持！基础通用包已秒发；如需针对您的网址/业务定制专属补丁包，请直接留言目标链接，24h 内人工复核交付。』
+- **防白嫖策略**：破冰时仅发送前 2 项实测问题截图或加水印的 2 张预览卡，拍下担保订单后再发送完整可复制代码包/无水印源文件。
+
+### 2. GitHub Algora / Polar.sh / Upwork（适合 $50 - $500 技术悬赏与外包单）
+- **锁定认领标准指令**：在目标 Issue 下先发送 `/attempt #<issue_number>` 并贴出本地复现日志摘要；
+- **提交 PR 自动结算指令**：PR 正文首行写明 `Fixes #<issue_number>` 与 `/claim #<issue_number>`，确保合并时触发平台自动分账。
+
+---
+
+## 二、客户确认与防范围蔓延（Anti-Scope-Creep）三原则
+1. **客观验收红线**：{item.acceptance_and_settlement}
+2. **明确不包含项**：本报价仅覆盖约定的结构化交付清单，不包含客户私有服务器运维代管、第三方付费 SaaS 账号代买或无上限改稿（默认含 1 次基于原始需求的微调）。
+3. **交付前唯一人工终审（30 秒）**：{item.human_checkpoint}
+"""
 
     def _render_storefront_markdown(
         self,
@@ -654,7 +865,7 @@ if __name__ == "__main__":
             for t in tiers
         )
         leads_md = "\n".join(
-            f"- **[{s.estimated_payout or '实单线索'}]** [{s.title}]({s.url}) — _{s.source_label}_"
+            f"- **[可抢度 {s.readiness_score}分 · {s.estimated_payout or '实单线索'}]** [{s.title}]({s.url}) — _{s.source_label}_"
             for s in leads
         ) or "- 暂无同赛道外部实时悬赏，建议直接通过下方破冰话术在目标平台发起首单测试。"
 
@@ -689,7 +900,7 @@ if __name__ == "__main__":
 
 ---
 
-## 四、当前可直接切入的实时买单线索（Payable Leads）
+## 四、当前可直接切入的实时买单线索（按首单可抢度降序）
 {leads_md}
 
 ---
@@ -729,8 +940,9 @@ if __name__ == "__main__":
 本工程包由 **AI 机会雷达 · L3 投产交付工坊** 自动导出，旨在帮助独立超级个体在 **1 小时内** 完成从「验证可行」到「真实上架获客与收款记账」的商业闭环。
 
 ## 目录结构
-- `pipeline_runner.py`：内置单笔成本硬熔断（`MAX_UNIT_COST_YUAN=¥{max_unit_cost}`）与质量风控护栏的独立生产脚本
+- `pipeline_runner.py`：v3 商用生产脚本（内置 `MAX_UNIT_COST_YUAN=¥{max_unit_cost}` 硬熔断、站点补丁/3:4套卡生成、增量去重 `--push-webhook` 直推）
 - `storefront_and_outreach.md`：三级梯度定价表、闲鱼/小红书/Fiverr 商品标题与首单破冰私信话术
+- `settlement_and_delivery.md`：首单收款结算单、自动发货/Algora 认领口令配置与防扯皮边界条款
 - `{sample_path}`：可直接发给种子客户预览的首批实测样稿
 - `.env.example`：API 密钥与实盘对账 Webhook 配置模板
 - `SDD/spec.md`：符合 `openSDD` V5 规范的独立特性立项规格书
@@ -741,13 +953,14 @@ if __name__ == "__main__":
 # 1. 本地安全干跑自检（零外部开销，验证交付物产出与成本熔断器）
 python3 pipeline_runner.py --dry-run --input "首单种子客户目标"
 
-# 2. 查看 output/deliverable_output.md 与 storefront_and_outreach.md，完成商品上架或发送 5 封破冰私信
+# 2. 查看 output/deliverable_output.md 与 settlement_and_delivery.md，完成商品上架或发送带证据破冰信
 
-# 3. 正式交付并自动将算力成本回传至 AI 机会雷达实盘账本
+# 3. 正式交付（监控类可加 --push-webhook 秒级增量推群）并自动将算力成本回传至实盘账本
 cp .env.example .env
-python3 pipeline_runner.py --input "真实客户URL或选题" --report-ledger
+python3 pipeline_runner.py --input "真实客户URL或监控源" --report-ledger
 ```
 
 ## 48 小时首单现金流行动清单
 {mvp_lines}
 """
+

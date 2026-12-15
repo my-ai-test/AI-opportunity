@@ -31,6 +31,7 @@ from backend.models import (
     SandboxRunRequest,
     SettingsUpdateRequest,
     StageTransitionRequest,
+    StudioLiveExecuteRequest,
     SurvivalTargetUpdateRequest,
     TECH_LAYER_META,
 )
@@ -39,6 +40,7 @@ from backend.notifiers.email_renderer import render_report_email_html
 from backend.sandbox.runner import SANDBOX_TRACK_PRESETS, SandboxExperimentRunner
 from backend.scheduler import ReportScheduler
 from backend.studio.lead_crm import LeadConversionService
+from backend.studio.live_executor import ScenarioLiveExecutor
 from backend.studio.packager import ExecutionStudioService
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -349,6 +351,22 @@ async def download_studio_package_zip(fingerprint: str) -> Response:
             "Content-Disposition": f'attachment; filename="ai-venture-{pkg.project_slug}.zip"',
         },
     )
+
+
+@app.post("/api/studio/{fingerprint}/execute")
+async def execute_studio_live_scenario(
+    fingerprint: str,
+    req: StudioLiveExecuteRequest,
+) -> dict[str, Any]:
+    executor = ScenarioLiveExecutor(db)
+    try:
+        res = await executor.execute(fingerprint, req)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return res.model_dump()
+
 
 
 # ==============================================================================

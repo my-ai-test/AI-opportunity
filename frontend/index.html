@@ -479,20 +479,58 @@
             <div style="min-width:0;">
               <div class="settings-panel" style="margin-bottom:14px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-                  <h3 style="margin:0;font-size:15.5px;">一、实时匹配买方悬赏与急迫痛点线索</h3>
+                  <h3 style="margin:0;font-size:15.5px;">一、实时匹配买方悬赏与急迫痛点线索（按首单可抢度精筛）</h3>
                   <span class="tag tag-emerald mono" id="studio-leads-badge">实时抓取</span>
                 </div>
                 <div id="studio-leads-container"></div>
               </div>
 
+              <div class="settings-panel" id="studio-live-exec-panel" style="margin-bottom:14px;border-color:var(--emerald-500);">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <h3 style="margin:0;font-size:15.5px;">二、⚡ 首单真机实战交付台（即刻产出前置样稿 &amp; 带证据破冰信）</h3>
+                  <span class="tag tag-cobalt mono">零配置即刻交付</span>
+                </div>
+                <p class="settings-desc" style="margin-bottom:10px;">
+                  粘贴真实客户网址（生成 10 维体检与专属代码补丁）、GitHub 悬赏 Issue 链接（生成 <code>/attempt</code> 认领与单测骨架）、实时情报源 URL 或小红书选题（生成 6 页 3:4 高清视觉套卡 HTML），也可从上方线索一键带入：
+                </p>
+                <div class="form-grid" style="gap:10px;">
+                  <div>
+                    <label class="field-label" for="studio-exec-input" id="studio-exec-input-label">真实客户目标（网址 / GitHub Issue / 监控源 / 选题）</label>
+                    <input type="text" id="studio-exec-input" class="input-control" placeholder="例如 https://example.com 或 https://github.com/org/repo/issues/42" />
+                  </div>
+                  <button type="button" class="btn btn-emerald" id="btn-run-studio-exec" style="width:100%;">
+                    ⚡ 运行真机交付产出样稿与带证据破冰信
+                  </button>
+                </div>
+
+                <div id="studio-exec-result-box" class="exec-evidence-box" hidden>
+                  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+                    <strong style="font-size:13.5px;color:var(--emerald-700);" id="studio-exec-summary-title">实测交付完成</strong>
+                    <span class="tag tag-emerald mono" id="studio-exec-meta-tag">质检通过</span>
+                  </div>
+                  <ul id="studio-exec-evidence-list" style="margin:0 0 10px;padding-left:18px;font-size:12.5px;color:var(--ink-secondary);line-height:1.6;"></ul>
+                  <div class="live-exec-actions">
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-download-exec-artifact">
+                      ⬇ 下载客户交付成品
+                    </button>
+                    <button type="button" class="btn btn-emerald btn-sm" id="btn-copy-proof-pitch">
+                      📋 复制带实测证据破冰信
+                    </button>
+                  </div>
+                  <div class="artifact-preview-frame" style="max-height:240px;overflow-y:auto;margin-top:10px;">
+                    <pre class="code-block-pre" id="studio-exec-preview"></pre>
+                  </div>
+                </div>
+              </div>
+
               <div class="settings-panel" style="margin-bottom:14px;">
-                <h3 style="margin:0 0 8px;font-size:15.5px;">二、三层阶梯定价与收款转化矩阵</h3>
+                <h3 style="margin:0 0 8px;font-size:15.5px;">三、三层阶梯定价与收款转化矩阵</h3>
                 <div id="studio-pricing-container" class="pricing-tier-grid"></div>
               </div>
 
               <div class="settings-panel">
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-                  <h3 style="margin:0;font-size:15.5px;">三、投产工程包源码与上架话术预览</h3>
+                  <h3 style="margin:0;font-size:15.5px;">四、投产工程包源码与结算合同预览</h3>
                   <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-studio-file">复制当前文件</button>
                 </div>
                 <div class="studio-file-tabs" id="studio-files-tabs"></div>

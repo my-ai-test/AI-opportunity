@@ -160,4 +160,13 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 - **功能**：批量幂等导入合并前端导出的 `ledger.json` 流水数组与可选 `monthly_target_yuan`，按 `entry_id` 与 `(fingerprint, external_order_id)` 双重防重，自动重算关联机会健康度并刷新静态快照。
 - **响应 `200 OK`**：`{ "imported_count": int, "skipped_count": int, "summary": SurvivalLedgerSummary }`
 
+## 7. 单场景首单真机实战交付与带证据破冰端点契约（FD-009）
+
+### 7.1 `POST /api/studio/{fingerprint}/execute`
+- **功能**：针对指定机会专案与真实客户目标输入（`target_input`：独立站 URL、GitHub 悬赏 Issue URL、实时情报源 URL 或社媒选题）执行单场景深度真机交付，产出可直接发送给买方的成品文件（`.md` 修复补丁包 / 悬赏认领包 / 多维表样刊 或 `.html` 6 页 `3:4` 视觉杂志套卡）、客观实测证据清单（`evidence_items`）、合规质检结果及自动嵌入实测证据的破冰开发信（`proof_based_pitch_subject` / `proof_based_pitch_body`）。
+- **请求体**：`StudioLiveExecuteRequest`
+- **错误码**：`404 Not Found`（目标 `fingerprint` 不存在）；`400 Bad Request`（`target_input` 为空或单次成本触发硬熔断）
+- **响应 `200 OK`**：`StudioLiveExecuteResponse` JSON 对象
+
+
 

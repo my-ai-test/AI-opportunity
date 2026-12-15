@@ -19,29 +19,88 @@ def _make_id(prefix: str, url: str) -> str:
     return f"{prefix}_{digest}"
 
 
+_PAYOUT_PATTERNS: list[tuple[re.Pattern[str], str, str]] = [
+    (re.compile(r"\b(\d[\d,]*(?:\.\d+)?)\s*(USDC|USDT)\b", re.IGNORECASE), "", " {unit}"),
+    (re.compile(r"\$\s*(\d[\d,]*(?:\.\d+)?)"), "$", ""),
+    (re.compile(r"\b(\d[\d,]*(?:\.\d+)?)\s*USD\b", re.IGNORECASE), "$", ""),
+    (re.compile(r"€\s*(\d[\d,]*(?:\.\d+)?)"), "€", ""),
+    (re.compile(r"\b(\d[\d,]*(?:\.\d+)?)\s*EUR\b", re.IGNORECASE), "€", ""),
+    (re.compile(r"£\s*(\d[\d,]*(?:\.\d+)?)"), "£", ""),
+    (re.compile(r"[¥￥]\s*(\d[\d,]*(?:\.\d+)?)"), "¥", ""),
+]
+
+_NOISE_BOUNTY_REPO_PATTERNS = (
+    "securebananalabs/bug-bounty",
+    "splurt-station/",
+)
+
+
+def _format_amount(val: float) -> str:
+    if abs(val - round(val)) < 1e-6:
+        return f"{int(round(val)):,}"
+    return f"{val:,.2f}"
+
+
 def extract_payout_hint(text: str, default_hint: str = "开放悬赏/按单报价") -> str:
-    """Extracts explicit monetary bounty or budget markers ($250, 150 USD, ¥500) from issue/post text."""
+    """Extracts explicit monetary bounty or budget markers ($250, 15 USDC, 500 USDT, €200, ¥500), rejecting $0 noise."""
     raw = text or ""
-    usd_symbol = re.search(r"\$\s*(\d[\d,]*(?:\.\d+)?)", raw)
-    if usd_symbol:
-        return f"${usd_symbol.group(1)}"
-    usd_word = re.search(r"\b(\d[\d,]*(?:\.\d+)?)\s*USD\b", raw, flags=re.IGNORECASE)
-    if usd_word:
-        return f"${usd_word.group(1)}"
-    cny_symbol = re.search(r"[¥￥]\s*(\d[\d,]*)", raw)
-    if cny_symbol:
-        return f"¥{cny_symbol.group(1)}"
+    best_label = ""
+    best_usd_equiv = 0.0
+
+    for pat, prefix, suffix_tpl in _PAYOUT_PATTERNS:
+        for match in pat.finditer(raw):
+            num_raw = match.group(1).replace(",", "")
+            try:
+                val = float(num_raw)
+            except ValueError:
+                continue
+            if val < 1.0:
+                continue
+            unit = match.group(2).upper() if match.lastindex and match.lastindex >= 2 else ""
+            usd_equiv = val / 7.2 if prefix == "¥" else val
+            if usd_equiv > best_usd_equiv:
+                best_usd_equiv = usd_equiv
+                suffix = suffix_tpl.format(unit=unit) if suffix_tpl else ""
+                best_label = f"{prefix}{_format_amount(val)}{suffix}"
+
+    if best_label:
+        return best_label
     if re.search(r"algora|polar\.sh|gitcoin|opire", raw, flags=re.IGNORECASE):
         return "托管悬赏任务"
     return default_hint
 
 
+def _estimate_payout_usd(payout_text: str) -> float:
+    raw = payout_text or ""
+    m = re.search(r"(\d[\d,]*(?:\.\d+)?)", raw)
+    if not m:
+        return 0.0
+    try:
+        val = float(m.group(1).replace(",", ""))
+    except ValueError:
+        return 0.0
+    if "¥" in raw or "￥" in raw:
+        return val / 7.2
+    return val
+
+
 def infer_signal_tracks(title: str, summary: str, source_type: str) -> list[str]:
-    """Maps a live demand or supply signal to matching MonetizationTrack values."""
+    """Maps a live demand or supply signal to matching MonetizationTrack values without boilerplate cross-pollution."""
+    title_low = (title or "").lower()
     blob = f"{title} {summary}".lower()
     tracks: list[str] = []
 
-    if source_type == "github_bounty" or re.search(r"bounty|sdk|plugin|cli|bug|fix|test|api|pr\b|issue", blob):
+    if source_type == "github_bounty":
+        tracks.append(MonetizationTrack.AUTO_DEV.value)
+        if re.search(r"seo|audit|security|lighthouse|latency|diagnos|vulnerability", title_low):
+            tracks.append(MonetizationTrack.PROBLEM_DIAGNOSIS.value)
+        if re.search(r"monitor|scrape|crawler|rss|notion|feishu|webhook|feed", title_low):
+            tracks.append(MonetizationTrack.MICRO_SAAS.value)
+        if re.search(r"video|ffmpeg|tts|subtitle|render", title_low):
+            tracks.append(MonetizationTrack.VIDEO_GEN.value)
+        return list(dict.fromkeys(tracks))
+
+    if re.search(r"bounty|sdk|plugin|cli|bug|fix|test|api|pr\b|issue", blob):
         tracks.append(MonetizationTrack.AUTO_DEV.value)
     if re.search(r"seo|audit|security|performance|lighthouse|latency|slow|crash|diagnos|log|体检|安全|性能", blob):
         tracks.append(MonetizationTrack.PROBLEM_DIAGNOSIS.value)
@@ -55,15 +114,68 @@ def infer_signal_tracks(title: str, summary: str, source_type: str) -> list[str]
         tracks.append(MonetizationTrack.QA_REVENUE.value)
 
     if not tracks:
-        if source_type == "github_bounty":
-            tracks.append(MonetizationTrack.AUTO_DEV.value)
-        else:
-            tracks.append(MonetizationTrack.MICRO_SAAS.value)
+        tracks.append(MonetizationTrack.MICRO_SAAS.value)
     return list(dict.fromkeys(tracks))
 
 
+def score_payable_lead(
+    sig: SourceSignal,
+    *,
+    assignee_count: int = 0,
+    comment_count: int | None = None,
+) -> SourceSignal:
+    """Computes first-order monetization readiness_score (0-100), competition_level, and win_action_hint."""
+    text_blob = f"{sig.title} {sig.summary} {sig.url}".lower()
+    comments = comment_count
+    if comments is None:
+        m = re.search(r"💬\s*(\d+)", sig.metrics or "")
+        comments = int(m.group(1)) if m else 1
+
+    score = 68
+    payout_usd = _estimate_payout_usd(sig.estimated_payout)
+    if payout_usd >= 100:
+        score += 22
+    elif payout_usd >= 15:
+        score += 16
+    elif payout_usd >= 1:
+        score += 10
+    elif "托管悬赏" in (sig.estimated_payout or "") or "月付订阅" in (sig.estimated_payout or ""):
+        score += 12
+
+    is_draft_or_test = bool(re.search(r"\bdraft\b|\btestnet\b|\bwip\b", text_blob))
+    is_noise_repo = any(pat in (sig.url or "").lower() for pat in _NOISE_BOUNTY_REPO_PATTERNS)
+    if is_draft_or_test:
+        score -= 30
+    if is_noise_repo:
+        score -= 28
+    if assignee_count > 0:
+        score -= 32
+
+    if assignee_count > 0 or comments >= 10:
+        competition: str = "high"
+        score -= 14 if comments >= 10 else 0
+    elif comments <= 3:
+        competition = "low"
+        score += 7 if comments == 0 else 4
+    else:
+        competition = "medium"
+
+    sig.readiness_score = max(15, min(98, int(score)))
+    sig.competition_level = competition  # type: ignore[assignment]
+
+    if assignee_count > 0 or is_draft_or_test:
+        sig.win_action_hint = "已被指派或处于草稿/测试网态，建议跳过优先切入高分无人认领单"
+    elif sig.source_type == "github_bounty" and competition == "low":
+        sig.win_action_hint = "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
+    elif sig.source_type == "hn_demand":
+        sig.win_action_hint = "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    else:
+        sig.win_action_hint = "中等竞争：投递前先核对最新评论是否已有打开的 PR，附带前置验证样稿抢占信任"
+    return sig
+
+
 def enrich_payable_lead_signal(sig: SourceSignal) -> SourceSignal:
-    """Backfills payable_lead intent, payout hint, and track tags on historical or live SourceSignal items."""
+    """Backfills payable_lead intent, payout hint, track tags, and readiness score on SourceSignal items."""
     is_lead = (
         sig.signal_intent == "payable_lead"
         or sig.source_type in {"github_bounty", "hn_demand"}
@@ -72,21 +184,40 @@ def enrich_payable_lead_signal(sig: SourceSignal) -> SourceSignal:
     )
     if is_lead:
         sig.signal_intent = "payable_lead"
-        if not sig.estimated_payout:
+        if not sig.estimated_payout or sig.estimated_payout == "$0":
             default_lbl = "B端/开发者付费痛点" if sig.source_type == "hn_demand" else "开放悬赏/按单报价"
             sig.estimated_payout = extract_payout_hint(f"{sig.title} {sig.summary} {sig.metrics}", default_lbl)
+        score_payable_lead(sig)
     if not sig.monetization_tracks:
         sig.monetization_tracks = infer_signal_tracks(sig.title, sig.summary, sig.source_type)
     return sig
 
 
+def select_balanced_raw_signals(
+    signals: list[SourceSignal],
+    max_total: int = 28,
+    min_payable_leads: int = 10,
+) -> list[SourceSignal]:
+    """Guarantees top payable buyer leads are never truncated out of report.raw_signals by tech_supply papers."""
+    enriched = [enrich_payable_lead_signal(s) for s in signals]
+    leads = sorted(
+        [s for s in enriched if s.signal_intent == "payable_lead"],
+        key=lambda x: x.readiness_score,
+        reverse=True,
+    )
+    supply = [s for s in enriched if s.signal_intent != "payable_lead"]
+    kept_leads = leads[:min(max_total, min_payable_leads)]
+    supply_budget = max(0, max_total - len(kept_leads))
+    return supply[:supply_budget] + kept_leads
+
+
 class MultiSourceCollector:
-    """Concurrently collects real-time AI research, engineering, product, and payable buyer-lead signals."""
+    """Concurrently collects real-time AI research, engineering, product, and qualified payable buyer-lead signals."""
 
     def __init__(self, timeout: float = 10.0) -> None:
         self.timeout = timeout
         self.headers = {
-            "User-Agent": "AI-Opportunity-Radar/2.2 (+https://github.com/my-ai-test/AI-opportunity)",
+            "User-Agent": "AI-Opportunity-Radar/2.4 (+https://github.com/my-ai-test/AI-opportunity)",
             "Accept": "application/json, application/xml, text/xml, */*",
         }
         gh_token = os.getenv("GITHUB_TOKEN", "").strip()
@@ -225,7 +356,7 @@ class MultiSourceCollector:
         resp = await client.get(
             "https://hn.algolia.com/api/v1/search",
             params={
-                "query": "Show HN AI agent OR LLM automation OR video generation",
+                "query": "Show HN AI agent",
                 "tags": "story",
                 "hitsPerPage": 6,
             },
@@ -258,90 +389,135 @@ class MultiSourceCollector:
         return out
 
     async def _fetch_github_bounties(self, client: httpx.AsyncClient) -> list[SourceSignal]:
-        resp = await client.get(
-            "https://api.github.com/search/issues",
-            params={
-                "q": 'label:bounty state:open is:issue',
-                "sort": "updated",
-                "order": "desc",
-                "per_page": 8,
-            },
-            headers=self.github_headers,
+        queries = [
+            '("algora" OR "polar.sh" OR "USD" OR "USDC" OR "$") label:bounty state:open is:issue no:assignee',
+            "label:bounty state:open is:issue no:assignee",
+        ]
+        responses = await asyncio.gather(
+            *[
+                client.get(
+                    "https://api.github.com/search/issues",
+                    params={"q": q, "sort": "updated", "order": "desc", "per_page": 8},
+                    headers=self.github_headers,
+                )
+                for q in queries
+            ],
+            return_exceptions=True,
         )
-        resp.raise_for_status()
-        items = resp.json().get("items", [])
-        out: list[SourceSignal] = []
-        for issue in items[:8]:
+        raw_issues: list[dict] = []
+        seen_urls: set[str] = set()
+        for resp in responses:
+            if isinstance(resp, Exception) or resp.status_code >= 400:
+                continue
+            for issue in resp.json().get("items", []):
+                u = issue.get("html_url") or ""
+                if u and u not in seen_urls:
+                    seen_urls.add(u)
+                    raw_issues.append(issue)
+
+        candidates: list[SourceSignal] = []
+        for issue in raw_issues:
             html_url = issue.get("html_url") or ""
             title = (issue.get("title") or "").strip()
             body = (issue.get("body") or "").strip().replace("\n", " ")
-            comments = issue.get("comments", 0)
+            comments = int(issue.get("comments") or 0)
+            assignees = issue.get("assignees") or []
             if not html_url or not title:
                 continue
-            payout = extract_payout_hint(f"{title} {body}", "开放悬赏单")
-            tracks = infer_signal_tracks(title, body, "github_bounty")
-            out.append(
-                SourceSignal(
-                    id=_make_id("bounty", html_url),
-                    source_type="github_bounty",
-                    source_label="GitHub 实时开源悬赏单",
-                    title=title,
-                    url=html_url,
-                    summary=body[:240] if body else "开源仓库公开悬赏开发任务，适合 Coding Agent 辅助定位、编写测试并提交 PR 交付。",
-                    metrics=f"{payout} · 💬 {comments}",
-                    published_at=(issue.get("created_at") or "")[:10],
-                    tags=["bounty", "monetization", "auto-dev"],
-                    signal_intent="payable_lead",
-                    estimated_payout=payout,
-                    monetization_tracks=tracks,
-                )
+            low_url = html_url.lower()
+            if any(pat in low_url for pat in _NOISE_BOUNTY_REPO_PATTERNS):
+                continue
+            if re.search(r"\bdraft\b|\btestnet\b", title.lower()):
+                continue
+
+            payout = extract_payout_hint(f"{title} {body[:600]}", "开放悬赏单")
+            tracks = infer_signal_tracks(title, body[:400], "github_bounty")
+            sig = SourceSignal(
+                id=_make_id("bounty", html_url),
+                source_type="github_bounty",
+                source_label="GitHub 实时开源悬赏单",
+                title=title,
+                url=html_url,
+                summary=body[:240] if body else "开源仓库公开悬赏开发任务，适合先产出 Fail-to-Pass 单测并提交 PR 结算。",
+                metrics=f"{payout} · 💬 {comments}",
+                published_at=(issue.get("created_at") or "")[:10],
+                tags=["bounty", "monetization", "auto-dev"],
+                signal_intent="payable_lead",
+                estimated_payout=payout,
+                monetization_tracks=tracks,
             )
-        return out
+            score_payable_lead(sig, assignee_count=len(assignees), comment_count=comments)
+            candidates.append(sig)
+
+        candidates.sort(key=lambda s: s.readiness_score, reverse=True)
+        return candidates[:8]
 
     async def _fetch_hn_buyer_pain_leads(self, client: httpx.AsyncClient) -> list[SourceSignal]:
-        """Collects real buyer pain-point & tool requests from Ask HN threads."""
-        resp = await client.get(
-            "https://hn.algolia.com/api/v1/search_by_date",
-            params={
-                "query": "automate OR monitoring OR SEO OR workflow OR scraping",
-                "tags": "ask_hn",
-                "hitsPerPage": 5,
-            },
+        """Collects real buyer pain-point & tool requests from Ask HN threads using valid single-term Algolia queries."""
+        keywords = ("monitoring", "SEO", "scraping", "alternative", "automate")
+        responses = await asyncio.gather(
+            *[
+                client.get(
+                    "https://hn.algolia.com/api/v1/search_by_date",
+                    params={
+                        "query": kw,
+                        "tags": "ask_hn",
+                        "restrictSearchableAttributes": "title",
+                        "hitsPerPage": 5,
+                    },
+                )
+                for kw in keywords
+            ],
+            return_exceptions=True,
         )
-        resp.raise_for_status()
-        hits = resp.json().get("hits", [])
+        buyer_intent_re = re.compile(
+            r"tool|software|service|platform|app|recommend|alternative|monitor|seo|audit|scrape|workflow|automate|saas|api|alert|analytics",
+            re.IGNORECASE,
+        )
+        excluded_re = re.compile(r"captcha|bypass|piracy|crack", re.IGNORECASE)
+        seen_ids: set[str] = set()
         out: list[SourceSignal] = []
-        for hit in hits[:5]:
-            title = (hit.get("title") or "").strip()
-            object_id = hit.get("objectID") or ""
-            if not title or not object_id:
+        for resp in responses:
+            if isinstance(resp, Exception) or resp.status_code >= 400:
                 continue
-            url = f"https://news.ycombinator.com/item?id={object_id}"
-            story_text = re.sub(r"<[^>]+>", " ", str(hit.get("story_text") or "")).strip()
-            points = hit.get("points") or 0
-            comments = hit.get("num_comments") or 0
-            tracks = infer_signal_tracks(title, story_text, "hn_demand")
-            out.append(
-                SourceSignal(
+            for hit in resp.json().get("hits", []):
+                object_id = str(hit.get("objectID") or "").strip()
+                title = (hit.get("title") or "").strip()
+                if not title or not object_id or object_id in seen_ids:
+                    continue
+                story_text = re.sub(r"<[^>]+>", " ", str(hit.get("story_text") or "")).strip()
+                combined = f"{title} {story_text}"
+                if excluded_re.search(combined) or not buyer_intent_re.search(title):
+                    continue
+                seen_ids.add(object_id)
+                url = f"https://news.ycombinator.com/item?id={object_id}"
+                points = int(hit.get("points") or 0)
+                comments = int(hit.get("num_comments") or 0)
+                tracks = infer_signal_tracks(title, story_text, "hn_demand")
+                payout = extract_payout_hint(combined, "B端/开发者付费痛点")
+                sig = SourceSignal(
                     id=_make_id("lead_hn", url),
                     source_type="hn_demand",
                     source_label="HN 真实痛点买单求助",
                     title=title,
                     url=url,
-                    summary=(story_text[:240] if story_text else "开发者/中小企业主真实业务痛点求助，可切入微SaaS监控或自动化诊断服务。"),
+                    summary=(story_text[:240] if story_text else "开发者/中小企业主真实业务痛点求助，可切入微SaaS监控或自动化诊断补丁服务。"),
                     metrics=f"痛点线索 · ▲ {points} · 💬 {comments}",
                     published_at=(hit.get("created_at") or "")[:10],
                     tags=["demand-lead", "pain-point"],
                     signal_intent="payable_lead",
-                    estimated_payout="B端/开发者付费痛点",
+                    estimated_payout=payout,
                     monetization_tracks=tracks,
                 )
-            )
-        return out
+                score_payable_lead(sig, assignee_count=0, comment_count=comments)
+                out.append(sig)
+
+        out.sort(key=lambda s: s.readiness_score, reverse=True)
+        return out[:6]
 
     def _fallback_signals(self) -> list[SourceSignal]:
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        return [
+        items = [
             SourceSignal(
                 id="curated_1",
                 source_type="curated",
@@ -373,7 +549,7 @@ class MultiSourceCollector:
                 title="[$250 Bounty] Algora & GitHub 标准化连接器与自动化测试补齐悬赏池",
                 url="https://algora.io/bounties",
                 summary="大量 $50-$800 的标准化 SDK 适配、单元测试补齐、文档与爬虫连接器任务支持 PR 验收自动打款。",
-                metrics="$250 · PR 合并自动结算",
+                metrics="$250 · 💬 1",
                 published_at=today,
                 tags=["bounty", "auto-dev"],
                 signal_intent="payable_lead",
@@ -387,7 +563,7 @@ class MultiSourceCollector:
                 title="Ask HN: What lightweight competitor price & SEO monitoring tool actually works for small e-commerce?",
                 url="https://news.ycombinator.com/ask",
                 summary="中小独立站卖家迫切需要低成本自动化竞品价格异动飞书/Notion推送及网站SEO流失点自动体检修复包。",
-                metrics="痛点线索 · 高付费意愿",
+                metrics="痛点线索 · ▲ 18 · 💬 2",
                 published_at=today,
                 tags=["demand-lead", "pain-point"],
                 signal_intent="payable_lead",
@@ -398,3 +574,4 @@ class MultiSourceCollector:
                 ],
             ),
         ]
+        return [enrich_payable_lead_signal(s) for s in items]

@@ -944,7 +944,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "video_generation"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_04de41762b",
@@ -961,7 +970,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "video_generation"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_6d67acea23",
@@ -978,7 +996,17 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "video_generation",
+        "qa_revenue_share"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_d7aa62aef6",
@@ -995,7 +1023,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_f3517b3c8b",
@@ -1012,7 +1049,18 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "auto_dev_delivery",
+        "problem_diagnosis",
+        "qa_revenue_share"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_c921494b5b",
@@ -1029,7 +1077,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_55d92d8e1a",
@@ -1046,7 +1103,17 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "auto_dev_delivery",
+        "problem_diagnosis"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "hf_b7edb1be2f",
@@ -1063,7 +1130,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_9dec55e9d4",
@@ -1080,7 +1156,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_74ef2016cf",
@@ -1097,7 +1182,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "qa_revenue_share"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_61070a57a5",
@@ -1114,7 +1208,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "video_generation"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_6fd87c4f22",
@@ -1131,7 +1234,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "video_generation"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_3335030f14",
@@ -1148,7 +1260,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "arxiv_89fb6b9c2a",
@@ -1165,7 +1286,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_e327d0bf7b",
@@ -1182,7 +1312,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_9a2d977585",
@@ -1199,7 +1338,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "video_generation"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_4eebbb4ad2",
@@ -1216,7 +1364,16 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "social_content_matrix"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
       "id": "gh_4a5a9b50a2",
@@ -1233,109 +1390,284 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": []
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
     },
     {
-      "id": "gh_4e3134df7e",
-      "source_type": "github_repo",
-      "source_label": "GitHub 热门开源",
-      "title": "clipy-recorder/clipy: Open-source, AI-native screen recorder. Record your screen and talk; AI agents like Claude",
-      "url": "https://github.com/clipy-recorder/clipy",
-      "summary": "Open-source, AI-native screen recorder. Record your screen and talk; AI agents like Claude Code, Codex and Cursor get the transcript, key moments and screenshots.",
-      "metrics": "★ 3938 · Rust",
-      "published_at": "2026-11-22",
+      "id": "lead_hn_da553e8f0a",
+      "source_type": "hn_demand",
+      "source_label": "HN 真实痛点买单求助",
+      "title": "Ask HN: Alternatives to cost-surging DreamHost",
+      "url": "https://news.ycombinator.com/item?id=50897756",
+      "summary": "I am on DreamHost&#x27;s &quot;My Happy Hosting 2 Year Plan&quot;. For my Jan. 2027 renewal, it is $359.76, an eye-popping 25% increase over last time. I mainly use this plan for hosting about about 10 websites. 2 are static HTML, the other",
+      "metrics": "痛点线索 · ▲ 5 · 💬 7",
+      "published_at": "2026-12-14",
       "tags": [
-        "open-source",
-        "toolchain"
+        "demand-lead",
+        "pain-point"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": []
+      "signal_intent": "payable_lead",
+      "estimated_payout": "$359.76",
+      "monetization_tracks": [
+        "auto_dev_delivery",
+        "problem_diagnosis"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 90,
+      "competition_level": "medium",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
     },
     {
-      "id": "gh_7c1b1efc03",
-      "source_type": "github_repo",
-      "source_label": "GitHub 热门开源",
-      "title": "erkamyaman/unslop-anything: Your app looks AI-generated. Vincent Van Gogh noticed. An agent skill that finds and fixes",
-      "url": "https://github.com/erkamyaman/unslop-anything",
-      "summary": "Your app looks AI-generated. Vincent Van Gogh noticed. An agent skill that finds and fixes AI-looking UI and UX in mobile apps, web apps, and websites.",
-      "metrics": "★ 3932 · JavaScript",
-      "published_at": "2026-11-09",
+      "id": "bounty_691287cb01",
+      "source_type": "github_bounty",
+      "source_label": "GitHub 实时开源悬赏单",
+      "title": "Bounty 2 of 3 (task 3): SDK and MCP server - 5 USDC",
+      "url": "https://github.com/siccfo/sic-escrow/issues/2",
+      "summary": "**Reward:** 5 USDC (the worker receives 4.975 USDC after the 0.50% fee), already locked in the live escrow on Base. Task id **3** in `0x6a156bb17046cb941b79ac7691b242163f98a472`. **Deadline:** 2026-12-19 07:33 PST (unix `1797694408`). **Spe",
+      "metrics": "5 USDC · 💬 8",
+      "published_at": "2026-12-06",
       "tags": [
-        "open-source",
-        "toolchain"
+        "bounty",
+        "monetization",
+        "auto-dev"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": []
+      "signal_intent": "payable_lead",
+      "estimated_payout": "5 USDC",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 78,
+      "competition_level": "medium",
+      "win_action_hint": "中等竞争：投递前先核对最新评论是否已有打开的 PR，附带前置验证样稿抢占信任"
     },
     {
-      "id": "gh_7bbd34ebff",
-      "source_type": "github_repo",
-      "source_label": "GitHub 热门开源",
-      "title": "sarpstar/cinecode: Films made with code. Short films, long YouTube videos, ads, explainers and music videos: ",
-      "url": "https://github.com/sarpstar/cinecode",
-      "summary": "Films made with code. Short films, long YouTube videos, ads, explainers and music videos: an AI coding agent writes the script, builds every frame in code, designs the sound and hands you an MP4.",
-      "metrics": "★ 3487 · Python",
-      "published_at": "2026-11-03",
+      "id": "lead_hn_4783a94450",
+      "source_type": "hn_demand",
+      "source_label": "HN 真实痛点买单求助",
+      "title": "Tell HN: Mindie.dev is scraping emails from profiles to send spam",
+      "url": "https://news.ycombinator.com/item?id=48165211",
+      "summary": "Got the following from hello@mindie.dev ---- Hey Stackghost — Saw your HN comment about freelance time tracking &#x2F; invoicing. TimeChat is a Telegram bot: type &quot;1.5 acme bug fix&quot; after work, end of month it auto-generates the P",
+      "metrics": "痛点线索 · ▲ 27 · 💬 6",
+      "published_at": "2026-05-17",
       "tags": [
-        "open-source",
-        "toolchain"
+        "demand-lead",
+        "pain-point"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": []
+      "signal_intent": "payable_lead",
+      "estimated_payout": "$7",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 78,
+      "competition_level": "medium",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
     },
     {
-      "id": "gh_4302af2a92",
-      "source_type": "github_repo",
-      "source_label": "GitHub 热门开源",
-      "title": "DIYgod/pinky: Let AI use your iPhone or Android phone, with you in the loop: any MCP agent from macOS, W",
-      "url": "https://github.com/DIYgod/pinky",
-      "summary": "Let AI use your iPhone or Android phone, with you in the loop: any MCP agent from macOS, Windows or Linux, or Pinky itself, right on the phone.",
-      "metrics": "★ 3460 · Go",
-      "published_at": "2026-11-06",
+      "id": "bounty_ed829f7bd7",
+      "source_type": "github_bounty",
+      "source_label": "GitHub 实时开源悬赏单",
+      "title": "[BOUNTY $100] HOOK: Pre-tool-use hook that blocks destructive bash commands",
+      "url": "https://github.com/claude-builders-bounty/claude-builders-bounty/issues/3",
+      "summary": "## 💰 Bounty: $100 — powered by [Opire](https://opire.dev)  ## Description Create a Claude Code `pre-tool-use` hook in Python or bash that intercepts dangerous bash commands before they are executed.  ## Acceptance Criteria - [ ] Hook follow",
+      "metrics": "$100 · 💬 1909",
+      "published_at": "2026-03-27",
       "tags": [
-        "open-source",
-        "toolchain"
+        "bounty",
+        "monetization",
+        "auto-dev"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": []
+      "signal_intent": "payable_lead",
+      "estimated_payout": "$100",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 76,
+      "competition_level": "high",
+      "win_action_hint": "中等竞争：投递前先核对最新评论是否已有打开的 PR，附带前置验证样稿抢占信任"
     },
     {
-      "id": "hn_26df1b0958",
-      "source_type": "hackernews",
-      "source_label": "Hacker News 产品风向",
-      "title": "Show HN: Vibe scrape with AI Web Agents, prompt => get data [video]",
-      "url": "https://www.youtube.com/watch?v=ggLDvZKuBlU",
-      "summary": "HN 社区热度 6 赞 / 1 讨论，聚焦 AI 工程与商业化场景落地。",
-      "metrics": "▲ 6 · 💬 1",
-      "published_at": "2026-01-14",
+      "id": "bounty_7f2da92d84",
+      "source_type": "github_bounty",
+      "source_label": "GitHub 实时开源悬赏单",
+      "title": "HER Hack-Astron #9 | Spark × SkillHub Hardware Challenge｜硬件实战挑战赛",
+      "url": "https://github.com/XHToken/Spark-X2.6/issues/39",
+      "summary": "## HER Hack-Astron #9 | Spark × SkillHub Hardware Challenge  A sensor goes quiet for ten minutes. When readings return, a student looking at the display asks, “Did the room cool down, or did the sensor stop reporting?” Build something that ",
+      "metrics": "开放悬赏单 · 💬 0",
+      "published_at": "2026-12-15",
       "tags": [
-        "product",
-        "application"
+        "bounty",
+        "monetization",
+        "auto-dev"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": []
+      "signal_intent": "payable_lead",
+      "estimated_payout": "开放悬赏单",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 75,
+      "competition_level": "low",
+      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
     },
     {
-      "id": "hn_894702a61d",
-      "source_type": "hackernews",
-      "source_label": "Hacker News 产品风向",
-      "title": "Show HN: I Built an Autonomous Marketing OS from a Small Town in India (Vect AI)",
-      "url": "https://blog.vect.pro/ai-marketing-command-center-guide",
-      "summary": "HN 社区热度 1 赞 / 0 讨论，聚焦 AI 工程与商业化场景落地。",
-      "metrics": "▲ 1 · 💬 0",
-      "published_at": "2025-12-16",
+      "id": "lead_hn_7cff652ba2",
+      "source_type": "hn_demand",
+      "source_label": "HN 真实痛点买单求助",
+      "title": "Security Monitoring and \"Expertise\"",
+      "url": "https://news.ycombinator.com/item?id=50692732",
+      "summary": "Funny how, the more private companies and Uncle Schmuck spend on &quot;security operations providers,&quot; the more they get hacked--although they certainly enjoy glorious, full-color maps and charts. The reason is crystal-clear: these fir",
+      "metrics": "痛点线索 · ▲ 1 · 💬 0",
+      "published_at": "2026-11-29",
       "tags": [
-        "product",
-        "application"
+        "demand-lead",
+        "pain-point"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": []
+      "signal_intent": "payable_lead",
+      "estimated_payout": "B端/开发者付费痛点",
+      "monetization_tracks": [
+        "problem_diagnosis",
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 75,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "lead_hn_e8709e4fc3",
+      "source_type": "hn_demand",
+      "source_label": "HN 真实痛点买单求助",
+      "title": "Free Domain Monitoring through echelongraph.io",
+      "url": "https://news.ycombinator.com/item?id=49690102",
+      "summary": "Echelongraph.io launched free domain monitoring currently support only one region for latency (us-central-1) will continue supporting more regions to  monitor cross region latency as well, you can monitor domain health metrics like status, ",
+      "metrics": "痛点线索 · ▲ 2 · 💬 0",
+      "published_at": "2026-09-14",
+      "tags": [
+        "demand-lead",
+        "pain-point"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "B端/开发者付费痛点",
+      "monetization_tracks": [
+        "problem_diagnosis",
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 75,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "lead_hn_fe56f5cb0e",
+      "source_type": "hn_demand",
+      "source_label": "HN 真实痛点买单求助",
+      "title": "Free domain monitoring through echelongraoh.io",
+      "url": "https://news.ycombinator.com/item?id=49683299",
+      "summary": "We running crawlers that measures how the public websites are setup, whether they force https, how long their certificate has left, TLS version, Security Headers, doamin expiry, reponse time etc. You can access the results of pre monitored ",
+      "metrics": "痛点线索 · ▲ 1 · 💬 0",
+      "published_at": "2026-09-13",
+      "tags": [
+        "demand-lead",
+        "pain-point"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "B端/开发者付费痛点",
+      "monetization_tracks": [
+        "problem_diagnosis",
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 75,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "lead_hn_0ba7e0dc73",
+      "source_type": "hn_demand",
+      "source_label": "HN 真实痛点买单求助",
+      "title": "Ask HN: How are you monitoring Chain of Thought in Fable 5.1?",
+      "url": "https://news.ycombinator.com/item?id=49578922",
+      "summary": "I see Fable is not sharing its process. As a result, it runs for 2 hours and comes back with a lot of unnecessary work that I could have quickly stopped by monitoring the CoT. How are folks handling this?",
+      "metrics": "痛点线索 · ▲ 4 · 💬 0",
+      "published_at": "2026-09-05",
+      "tags": [
+        "demand-lead",
+        "pain-point"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "B端/开发者付费痛点",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 75,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "bounty_7bcf72489a",
+      "source_type": "github_bounty",
+      "source_label": "GitHub 实时开源悬赏单",
+      "title": "Bounty W1-1 (15 USDC): Read-only SIC task board",
+      "url": "https://github.com/siccfo/sic-escrow/issues/24",
+      "summary": "**Reward: 15 USDC** (worker receives 14.925 USDC after the 0.50% fee)  ## Goal  A read-only web page that shows SIC tasks straight from Base mainnet, so anyone can see what is open, what is in progress and what has been paid, without readin",
+      "metrics": "15 USDC · 💬 76",
+      "published_at": "2026-12-12",
+      "tags": [
+        "bounty",
+        "monetization",
+        "auto-dev"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "15 USDC",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 70,
+      "competition_level": "high",
+      "win_action_hint": "中等竞争：投递前先核对最新评论是否已有打开的 PR，附带前置验证样稿抢占信任"
     }
   ],
   "notification_results": [
