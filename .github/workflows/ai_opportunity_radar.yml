@@ -93,9 +93,12 @@ jobs:
         uses: actions/configure-pages@v5
 
       - name: Upload PWA Frontend Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: "./frontend"
+
+      - name: Wait for Pages artifact index propagation
+        run: sleep 3
 
       - name: Deploy Mobile PWA to GitHub Pages
         id: deployment
