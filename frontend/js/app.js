@@ -533,7 +533,7 @@ function renderSandboxExperimentResult(item, exp) {
       }
 
       <h4 style="margin:0 0 8px;font-size:14px;">一、单笔实测经济账本 (${esc(ledger.unit_name)})</h4>
-      <div class="opp-metrics-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px;">
+      <div class="ledger-metrics-grid">
         <div class="opp-metric-cell">
           <span class="opp-metric-label">单单元毛收入</span>
           <span class="opp-metric-val mono">¥${ledger.gross_revenue_yuan}</span>
@@ -864,6 +864,54 @@ function openMarketplaceDrawer(item) {
   };
 }
 
+function buildClientEmailPreviewHtml(rep) {
+  const takeaways = (rep.key_takeaways || [])
+    .map((t) => `<li style="margin-bottom:6px;line-height:1.6;">${esc(t)}</li>`)
+    .join("");
+  const insights = (rep.tech_insights || [])
+    .slice(0, 5)
+    .map(
+      (ins) => `
+      <div style="padding:14px;border:1px solid #E6E3DC;border-radius:10px;margin-bottom:10px;background:#FFF;">
+        <div style="font-size:12px;font-weight:700;color:#176B4A;margin-bottom:4px;">${esc(ins.layer_code)} · ${esc(ins.layer_name)} (${esc(ins.grade_label)})</div>
+        <div style="font-size:15px;font-weight:700;margin-bottom:5px;">${esc(ins.title)}</div>
+        <div style="font-size:13px;color:#4A4843;line-height:1.6;">${esc(ins.breakthrough_point)}</div>
+      </div>`
+    )
+    .join("");
+  const opps = (rep.opportunities || [])
+    .slice(0, 5)
+    .map(
+      (opp) => `
+      <div style="padding:14px;border:1px solid #E6E3DC;border-radius:10px;margin-bottom:10px;background:#FFF;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:12px;font-weight:700;background:#F3F1EC;padding:2px 8px;border-radius:4px;">${esc(opp.track_name)}</span>
+          <span style="font-size:12px;font-weight:700;color:#FFF;background:#176B4A;padding:2px 9px;border-radius:99px;">ROI ${opp.roi_score} · 自动化 ${opp.automation_rate}%</span>
+        </div>
+        <div style="font-size:15.5px;font-weight:700;margin-bottom:5px;">${esc(opp.title)}</div>
+        <div style="font-size:13px;color:#176B4A;font-weight:600;">预估月收益：${esc(opp.expected_monthly_revenue)} ｜ 回本：${esc(opp.payback_period)}</div>
+      </div>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
+  <body style="margin:0;padding:12px;background:#F4F2ED;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#141413;">
+    <div style="background:#141413;color:#FFF;padding:18px;border-radius:12px 12px 0 0;">
+      <div style="font-size:11px;letter-spacing:1px;color:#B8B4AA;margin-bottom:4px;">AI OPPORTUNITY RADAR · 邮件推送预览</div>
+      <div style="font-size:18px;font-weight:700;line-height:1.35;">${esc(rep.title)}</div>
+      <div style="font-size:12px;color:#D0CCC2;margin-top:6px;">${esc(rep.generated_at)} · ${esc(rep.engine_mode)}</div>
+    </div>
+    <div style="background:#FAF9F5;padding:16px;border:1px solid #E6E3DC;border-top:none;border-radius:0 0 12px 12px;">
+      <p style="margin:0 0 10px;font-size:13.5px;line-height:1.65;color:#3D3B37;">${esc(rep.executive_summary)}</p>
+      <ul style="margin:0 0 16px;padding-left:18px;font-size:13px;">${takeaways}</ul>
+      <div style="font-size:15px;font-weight:700;margin-bottom:8px;">一、Agent 1 新技术分层重点</div>
+      ${insights}
+      <div style="font-size:15px;font-weight:700;margin:16px 0 8px;">二、Agent 2 自动变现机会榜</div>
+      ${opps}
+    </div>
+  </body></html>`;
+}
+
 function openEmailPreviewDrawer() {
   if (!state.report) return;
   if (api.isServerMode) {
@@ -877,9 +925,16 @@ function openEmailPreviewDrawer() {
     );
   } else {
     openDrawer(
-      "邮件推送说明（静态预览模式）",
-      `<p style="font-size:14px;color:var(--ink-secondary);">当前处于纯静态托管预览，在服务端或 GitHub Actions Secrets 中配置 <code>SMTP_*</code> 或 <code>RESEND_API_KEY</code> 后将自动投递完整结构化 HTML 邮件。</p>`
+      "定期推送 HTML 邮件排版预览",
+      `<div style="font-size:12.5px;color:var(--ink-muted);margin-bottom:10px;">
+        以下为推送至 QQ 邮箱的响应式 HTML 研报排版预览：
+      </div>
+      <iframe id="static-email-preview-frame" title="HTML邮件预览" style="width:100%;height:72dvh;border:1px solid var(--border-hairline);border-radius:10px;background:#F4F2ED;"></iframe>`
     );
+    const frame = document.getElementById("static-email-preview-frame");
+    if (frame) {
+      frame.srcdoc = buildClientEmailPreviewHtml(state.report);
+    }
   }
 }
 

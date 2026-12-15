@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-002",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-002-mobile-responsive-layout/spec.md",
+      "acs": [
+        "AC-FD002-001",
+        "AC-FD002-002",
+        "AC-FD002-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "frontend/css/index.css",
+    "frontend/index.html",
+    "frontend/js/app.js",
+    "frontend/sw.js",
+    "backend/notifiers/email_renderer.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-002-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_mobile_responsive_layout.py",
+      "acs": [
+        "AC-FD002-001",
+        "AC-FD002-002",
+        "AC-FD002-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-002-mobile-responsive-layout/spec.md": "953b0eea50b03423edef113fb74e70b3e5ecdab80864a802296e96327a0fc700",
+      "SDD/02-plans/FD-002-test-design.md": "38fab2d91227ee1c332f1819287959be73ca4620654b429431f60a575b276f7f"
+    },
+    "digest": "0c3909bdd209edd5eca73e1a57437f80b121522ab47ef6bd9e01686b6c896339",
+    "generation": "26ca6d36-1eb1-4af4-98a0-a4c791c45e7d",
+    "at": "2026-12-15T11:56:33.813Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "68a82459b5ccf59af6643e15e60b23b43efcab4ebb188a03cdf6583333629308",
+    "at": "2026-12-15T11:56:42.573Z"
+  }
+}

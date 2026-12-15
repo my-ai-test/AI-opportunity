@@ -44,29 +44,37 @@ def render_report_email_html(report: IntelligenceReport, app_url: str = "http://
             f'<li style="margin-bottom:4px;">{_esc(step)}</li>' for step in opp.mvp_48h_plan[:3]
         )
         opps_html += f"""
-        <div style="padding:18px;border:1px solid #E6E3DC;border-radius:10px;margin-bottom:14px;background:#FFFFFF;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div style="padding:16px;border:1px solid #E6E3DC;border-radius:10px;margin-bottom:14px;background:#FFFFFF;">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;margin-bottom:8px;">
             <span style="font-size:12px;font-weight:700;color:#57554F;background:#F3F1EC;padding:3px 8px;border-radius:4px;">
               {_esc(opp.track_name)}
             </span>
-            <span style="font-size:13px;font-weight:700;color:#FFFFFF;background:{badge_color};padding:3px 10px;border-radius:99px;">
+            <span style="font-size:12.5px;font-weight:700;color:#FFFFFF;background:{badge_color};padding:3px 10px;border-radius:99px;">
               综合 ROI {opp.roi_score} · 自动化 {opp.automation_rate}%
             </span>
           </div>
           <div style="font-size:17px;font-weight:700;color:#141413;margin-bottom:6px;line-height:1.4;">{_esc(opp.title)}</div>
           <div style="font-size:14px;color:#4A4843;margin-bottom:12px;line-height:1.55;">{_esc(opp.tagline)}</div>
-          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;background:#FAF9F6;border-radius:8px;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:12px;background:#FAF9F6;border-radius:8px;table-layout:fixed;">
             <tr>
-              <td style="padding:8px 10px;border-bottom:1px solid #ECE9E1;color:#6E6B64;">预估月收益</td>
-              <td style="padding:8px 10px;border-bottom:1px solid #ECE9E1;font-weight:700;color:#176B4A;">{_esc(opp.expected_monthly_revenue)}</td>
-              <td style="padding:8px 10px;border-bottom:1px solid #ECE9E1;color:#6E6B64;">启动成本</td>
-              <td style="padding:8px 10px;border-bottom:1px solid #ECE9E1;font-weight:600;color:#141413;">{_esc(opp.startup_cost)}</td>
+              <td style="width:50%;padding:8px 10px;border-bottom:1px solid #ECE9E1;border-right:1px solid #ECE9E1;vertical-align:top;word-break:break-word;">
+                <div style="font-size:11.5px;color:#6E6B64;margin-bottom:2px;">预估月收益</div>
+                <div style="font-weight:700;color:#176B4A;">{_esc(opp.expected_monthly_revenue)}</div>
+              </td>
+              <td style="width:50%;padding:8px 10px;border-bottom:1px solid #ECE9E1;vertical-align:top;word-break:break-word;">
+                <div style="font-size:11.5px;color:#6E6B64;margin-bottom:2px;">启动成本</div>
+                <div style="font-weight:600;color:#141413;">{_esc(opp.startup_cost)}</div>
+              </td>
             </tr>
             <tr>
-              <td style="padding:8px 10px;color:#6E6B64;">回本周期</td>
-              <td style="padding:8px 10px;font-weight:600;color:#141413;">{_esc(opp.payback_period)}</td>
-              <td style="padding:8px 10px;color:#6E6B64;">落地难度</td>
-              <td style="padding:8px 10px;font-weight:600;color:#141413;">{opp.difficulty_score}/10 ({_esc(opp.difficulty_level)})</td>
+              <td style="width:50%;padding:8px 10px;border-right:1px solid #ECE9E1;vertical-align:top;word-break:break-word;">
+                <div style="font-size:11.5px;color:#6E6B64;margin-bottom:2px;">回本周期</div>
+                <div style="font-weight:600;color:#141413;">{_esc(opp.payback_period)}</div>
+              </td>
+              <td style="width:50%;padding:8px 10px;vertical-align:top;word-break:break-word;">
+                <div style="font-size:11.5px;color:#6E6B64;margin-bottom:2px;">落地难度</div>
+                <div style="font-weight:600;color:#141413;">{opp.difficulty_score}/10 ({_esc(opp.difficulty_level)})</div>
+              </td>
             </tr>
           </table>
           <div style="font-size:13px;color:#2C2B28;margin-bottom:6px;"><strong>适用平台：</strong>{_esc(platforms)}</div>

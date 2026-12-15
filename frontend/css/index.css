@@ -102,21 +102,22 @@ body {
   padding: calc(12px + var(--safe-top)) 16px calc(var(--bottom-nav-height) + var(--safe-bottom) + 28px);
 }
 
-/* Top Mobile Header */
+/* Top Mobile Header — Stacked on portrait (<640px), single-row on >=640px */
 .top-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0 16px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 11px;
+  padding: 6px 0 14px;
   border-bottom: 1px solid var(--border-hairline);
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .brand-group {
   display: flex;
   align-items: center;
   gap: 11px;
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -128,6 +129,11 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+.brand-titles {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .brand-titles h1 {
   margin: 0;
   font-size: 18px;
@@ -135,6 +141,9 @@ body {
   letter-spacing: -0.02em;
   line-height: 1.25;
   color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .brand-subtitle {
@@ -147,10 +156,15 @@ body {
 }
 
 .header-actions {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-  flex-shrink: 0;
+  width: 100%;
+}
+
+.header-actions .btn {
+  width: 100%;
+  min-width: 0;
 }
 
 /* ==========================================================================
@@ -732,11 +746,67 @@ body {
 
 .opp-card-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   font-size: 12.5px;
   color: var(--ink-muted);
+}
+
+.report-switcher-select {
+  width: 100%;
+}
+
+.ledger-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+}
+
+@media (max-width: 479px) {
+  .opp-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .opp-metrics-grid .opp-metric-cell:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 640px) {
+  .top-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 6px 0 16px;
+    margin-bottom: 18px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .header-actions .btn {
+    width: auto;
+  }
+
+  .report-switcher-select {
+    width: auto;
+    min-width: 245px;
+  }
+
+  .ledger-metrics-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .platform-pills {
