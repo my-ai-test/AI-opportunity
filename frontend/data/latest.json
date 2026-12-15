@@ -1,8 +1,8 @@
 {
-  "id": "rep_20261215_091206_a209",
+  "id": "rep_20261215_150736_3735",
   "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-15)",
   "period_type": "daily",
-  "generated_at": "2026-12-15 09:12 (UTC+8)",
+  "generated_at": "2026-12-15 15:07 (UTC+8)",
   "engine_mode": "实时多源信号研判引擎 (Live Signal Synthesis)",
   "executive_summary": "本期雷达实时扫描全球 30 条一手技术与市场信号（含前沿论文 14 篇、GitHub 飙升工程 8 个、HN 产品动态 2 条、实时开源悬赏单 6 个）。核心研判：底层推理成本骤降（L1）与高推理代码/多模态模型成熟（L2），正通过 MCP 与无头浏览器沙箱（L3）转化为『高一致性连载视频、HTML高审美图卡、仓库级代码自动修复』（L4），最上层商业红利集中爆发于『按可验收结果结算』的自动化交付与高转化垂直内容矩阵（L5）。",
   "key_takeaways": [
@@ -47,12 +47,12 @@
       "opportunity_hint": "将过去单点高成本 Prompt 升级为『采集-生成-多轮质检』批处理流水线，毛利率普遍提升至 80% 以上。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] EfficientJev: Data-Free Typed Decision Acceleration with Binary Balanced",
-          "url": "https://huggingface.co/papers/2612.17597"
+          "title": "[HuggingFace Daily Papers] Valen-Decision-1.5 Technical Report",
+          "url": "https://huggingface.co/papers/2612.19976"
         },
         {
-          "title": "[ArXiv AI/CL/CV] PLAMI: Efficient Robot Agents for Long-Horizon Manipulation",
-          "url": "http://arxiv.org/abs/2612.19034v1"
+          "title": "[HuggingFace Daily Papers] LoopServe: Efficient Serving of Looped Language Models at Loop-Step Gran",
+          "url": "https://huggingface.co/papers/2612.20507"
         }
       ]
     },
@@ -63,7 +63,7 @@
       "layer_name": "基座模型与架构层",
       "grade": "S",
       "grade_label": "S级 · 范式拐点（立即可抓）",
-      "title": "L2 基座跃迁：可验证强化学习（RLVR）与轻量级高推理模型突破（前沿焦点：Self-Supervised Camera-Controllable World ...）",
+      "title": "L2 基座跃迁：可验证强化学习（RLVR）与轻量级高推理模型突破（前沿焦点：AuxGeoWAM: Auxiliary Geometry Denoising fo...）",
       "summary": "新一代推理基座在代码仓库级理解、工具调用规划与复杂逻辑归因上跨过『无人值守交付线』。特别是具备推理思维链的中小尺寸模型与高性价比 API，能够在明确验收标准（单元测试、Schema 校验、事实核查）约束下实现接近中高级工程师/分析师的一次通过率。",
       "breakthrough_point": "具备明确单元测试或验收规则的代码与数据分析任务，AI 独立闭环交付率突破 75%",
       "maturity_score": 89,
@@ -76,12 +76,12 @@
       "opportunity_hint": "直接赋能开源悬赏单自动认领、标准化脚本接单交付及企业网站/SEO/安全诊断报告变现。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] Self-Supervised Camera-Controllable World Models with Latent Transform A",
-          "url": "https://huggingface.co/papers/2612.15909"
+          "title": "[HuggingFace Daily Papers] AuxGeoWAM: Auxiliary Geometry Denoising for World Action Models",
+          "url": "https://huggingface.co/papers/2612.21728"
         },
         {
-          "title": "[HuggingFace Daily Papers] Mosaic4D: Ray-Anchored 4D Mesh Generation",
-          "url": "https://huggingface.co/papers/2612.18685"
+          "title": "[HuggingFace Daily Papers] Valen-Decision-1.5 Technical Report",
+          "url": "https://huggingface.co/papers/2612.19976"
         }
       ]
     },
@@ -105,12 +105,12 @@
       "opportunity_hint": "谁先把垂直平台的『找题/找单 -> 生产 -> 质检』封装成确定性工作流，谁就能吃掉手工工作室的利润。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproduci",
-          "url": "https://huggingface.co/papers/2612.16826"
+          "title": "[HuggingFace Daily Papers] PreMortem: Predicting the Payoff of Agentic Code Changes",
+          "url": "https://huggingface.co/papers/2612.21234"
         },
         {
-          "title": "[HuggingFace Daily Papers] EfficientJev: Data-Free Typed Decision Acceleration with Binary Balanced",
-          "url": "https://huggingface.co/papers/2612.17597"
+          "title": "[ArXiv AI/CL/CV] KV-Cheese: Proactive Learned KV Eviction for Long-Horizon Agents",
+          "url": "http://arxiv.org/abs/2612.22802v1"
         }
       ]
     },
@@ -134,12 +134,12 @@
       "opportunity_hint": "避开泛娱乐红海，切入有明确 CPS 分佣（小说推文、短剧分销、TikTok 跨境挂车）的垂直视频赛道。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] Self-Supervised Camera-Controllable World Models with Latent Transform A",
-          "url": "https://huggingface.co/papers/2612.15909"
+          "title": "[HuggingFace Daily Papers] AuxGeoWAM: Auxiliary Geometry Denoising for World Action Models",
+          "url": "https://huggingface.co/papers/2612.21728"
         },
         {
-          "title": "[HuggingFace Daily Papers] Mosaic4D: Ray-Anchored 4D Mesh Generation",
-          "url": "https://huggingface.co/papers/2612.18685"
+          "title": "[HuggingFace Daily Papers] Valen-Decision-1.5 Technical Report",
+          "url": "https://huggingface.co/papers/2612.19976"
         }
       ]
     },
@@ -163,12 +163,12 @@
       "opportunity_hint": "非常适合打造垂直工具测评、考公职场资料、跨境选品分析等高收藏率种草矩阵并衔接虚拟资料自动发货。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] Mosaic4D: Ray-Anchored 4D Mesh Generation",
-          "url": "https://huggingface.co/papers/2612.18685"
+          "title": "[HuggingFace Daily Papers] SENS: Self-Evolving LLM via OPD for Needs-Driven Synthesis",
+          "url": "https://huggingface.co/papers/2612.20551"
         },
         {
-          "title": "[HuggingFace Daily Papers] EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproduci",
-          "url": "https://huggingface.co/papers/2612.16826"
+          "title": "[HuggingFace Daily Papers] BiSeek: Repurposing Generative Video--Language Models for Fine-Grained P",
+          "url": "https://huggingface.co/papers/2612.20721"
         }
       ]
     },
@@ -220,12 +220,12 @@
       "opportunity_hint": "任何内容与问答分红赛道都必须内置『真实信源锚定 + 人工终审预览』环节，拒绝无脑群发垃圾内容。",
       "sources": [
         {
-          "title": "[HuggingFace Daily Papers] EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproduci",
-          "url": "https://huggingface.co/papers/2612.16826"
+          "title": "[HuggingFace Daily Papers] PreMortem: Predicting the Payoff of Agentic Code Changes",
+          "url": "https://huggingface.co/papers/2612.21234"
         },
         {
-          "title": "[ArXiv AI/CL/CV] True Friends: Cross-Lingual Alignment for Similar Words in Subword, Char",
-          "url": "http://arxiv.org/abs/2612.19027v1"
+          "title": "[HuggingFace Daily Papers] Thanks for Failing: Better Test-Time Search from Wrong Attempts",
+          "url": "https://huggingface.co/papers/2612.21487"
         }
       ]
     }
@@ -388,16 +388,16 @@
       ],
       "reference_links": [
         {
-          "title": "实时悬赏单：Add a Python version of the Fibonacci demo",
-          "url": "https://github.com/BrianSeong99/journeyman/issues/87"
+          "title": "实时悬赏单：[radar] SN open bounty 2026-12-15T04:56",
+          "url": "https://github.com/relayhop/sn-monetization-runtime/issues/1477"
         },
         {
-          "title": "实时悬赏单：[radar] SN open bounty 2026-12-14T07:41",
-          "url": "https://github.com/relayhop/sn-monetization-runtime/issues/1473"
+          "title": "实时悬赏单：[Bounty] `relevant returned search` — answer 2 linked qu",
+          "url": "https://github.com/Ikalus1988/MisakaNet/issues/6716"
         },
         {
-          "title": "实时悬赏单：[Bounty] answer 4 linked question(s)",
-          "url": "https://github.com/Ikalus1988/MisakaNet/issues/6664"
+          "title": "实时悬赏单：[Bounty] `appropriate shell way` — answer 2 linked quest",
+          "url": "https://github.com/Ikalus1988/MisakaNet/issues/6715"
         }
       ],
       "bookmarked": false,
@@ -479,8 +479,8 @@
           "url": "https://www.xingtu.cn/"
         },
         {
-          "title": "开源工具参考：simplexai-labs/linger: Linger is An Open-Source Personal",
-          "url": "https://github.com/simplexai-labs/linger"
+          "title": "开源工具参考：nexu-io/opengame: The Super Game Agent — ship your first",
+          "url": "https://github.com/nexu-io/opengame"
         }
       ],
       "bookmarked": false,
@@ -793,196 +793,196 @@
   ],
   "raw_signals": [
     {
-      "id": "hf_fa168c50d9",
+      "id": "hf_25b638e110",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "Self-Supervised Camera-Controllable World Models with Latent Transform Attention",
-      "url": "https://huggingface.co/papers/2612.15909",
-      "summary": "Latent actions learned from unlabeled video are a promising alternative to action labels for training controllable video world models. However, a latent action only relates a pair of views, so a set of latent actions can be locally sound yet globally unsound: each is valid for its own pair of views, but together they m",
-      "metrics": "Upvotes: 2",
-      "published_at": "2026-12-09",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_85dd538e1b",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Mosaic4D: Ray-Anchored 4D Mesh Generation",
-      "url": "https://huggingface.co/papers/2612.18685",
-      "summary": "Generating high-quality 4D meshes from video, a key step toward building dynamic virtual worlds, requires a precise correspondence between each frame's image evidence and the generated geometry. Existing 4D generators generate the whole sequence in one canonical box, which costs resolution and quality under large trans",
-      "metrics": "Upvotes: 2",
-      "published_at": "2026-12-11",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_b66d935456",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Language Models Under False Lean 4 Reports: Initial Decisions and Final Proofs",
-      "url": "https://huggingface.co/papers/2612.02471",
-      "summary": "A proof assistant can check a proof correctly while an interface displays the wrong result. We study how language models respond to such reports using 14 pairs of elementary Lean 4 statements and seven model deployments. Each model sees a statement, a candidate proof and a report, then chooses whether to keep, revise o",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-11-10",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_c8bb208268",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Config2Weights: Generating LLM Initializations from Architecture Configurations",
-      "url": "https://huggingface.co/papers/2612.18451",
-      "summary": "Training large language models (LLMs) from scratch remains prohibitively expensive, motivating growing interest in weight-space generative modeling as a route to direct parameter synthesis. Existing generative approaches, however, are largely confined to small vision models or model-specific, task-conditioned low-rank ",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-12-11",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_591a4e9aae",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "EvidenceQuest: A Woven, Deterministically Graded Benchmark for Reproducible Evaluations of Web Agents",
-      "url": "https://huggingface.co/papers/2612.16826",
-      "summary": "Benchmarks for tool-using agents should measure task performance, not fact recall, lenient grading, or luck with a working search engine. We introduce EvidenceQuest, a benchmark of 120 Brazilian Portuguese web-agent tasks built around four requirements: capability isolation, evaluation verifiability, grader reliability",
-      "metrics": "Upvotes: 3",
-      "published_at": "2026-12-10",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_a0aa96669c",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "EfficientJev: Data-Free Typed Decision Acceleration with Binary Balanced Permutations",
-      "url": "https://huggingface.co/papers/2612.17597",
-      "summary": "Typed decisions have emerged for large language model agents to make frequent decisions efficiently in dynamically changing contexts. This efficiency comes from fast prefill-based option scoring instead of slow generation, but the scoring is largely biased by the option order. Permutation at runtime reduces this bias e",
-      "metrics": "Upvotes: 7",
-      "published_at": "2026-12-10",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ]
-    },
-    {
-      "id": "hf_b8a1b42ff6",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Self-Awareness in Frontier Language Models",
-      "url": "https://huggingface.co/papers/2612.18003",
-      "summary": "A model that can predict its own behavior can help users decide when to rely on it and help researchers monitor its behavior. Prior work has studied self-prediction on a limited amount of individual tasks using fixed datasets, limiting the generality of any finding derived and of measurement framework itself. We argue ",
+      "title": "AuxGeoWAM: Auxiliary Geometry Denoising for World Action Models",
+      "url": "https://huggingface.co/papers/2612.21728",
+      "summary": "World action models (WAMs) learn robotic manipulation through joint visual prediction and action generation. Yet reconstructing scene appearance does not explicitly constrain the relative 3D positions of the gripper, the object, and the placement target. A depth error of just a few centimeters can lead to a missed gras",
       "metrics": "Upvotes: 6",
-      "published_at": "2026-12-11",
+      "published_at": "2026-12-14",
       "tags": [
         "paper",
         "foundation-model"
       ]
     },
     {
-      "id": "hf_b47fbd2b79",
+      "id": "hf_e4867f0ce0",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "Can AI Agents Repair Patient World Models?",
-      "url": "https://huggingface.co/papers/2612.13763",
-      "summary": "AI agents that edit a patient world model's weights, an instance of weight-space programming, can repair its drug effect on the question asked, yet leave it wrong where no one asked. In simulated intensive care units with known drug effects, Claude and Codex edited trained models, without gradients or the truth, to cor",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-11-27",
+      "title": "Valen-Decision-1.5 Technical Report",
+      "url": "https://huggingface.co/papers/2612.19976",
+      "summary": "Valen-Decision-1.5 is an open family of five fast, non-deliberative (System One) multimodal decision models (0.8B--27B). Given text, images, or video, the models return probabilities for predicates, choices, and ordinal scores in one forward pass without decoding text. We adapt the block-bidirectional attention used in",
+      "metrics": "Upvotes: 3",
+      "published_at": "2026-12-12",
       "tags": [
         "paper",
         "foundation-model"
       ]
     },
     {
-      "id": "arxiv_74f6e5aaa2",
+      "id": "hf_44db7314df",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "SENS: Self-Evolving LLM via OPD for Needs-Driven Synthesis",
+      "url": "https://huggingface.co/papers/2612.20551",
+      "summary": "Sustained LLM self-evolution depends on continually generating training data suited to the model's current state rather than relying on static corpora or manually escalating surface complexity. We introduce SENS (Self-Evolution via Needs-Driven Synthesis), which uses a model's post-RL copy to expose capability gaps via",
+      "metrics": "Upvotes: 3",
+      "published_at": "2026-12-13",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_6a02e88653",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "PreMortem: Predicting the Payoff of Agentic Code Changes",
+      "url": "https://huggingface.co/papers/2612.21234",
+      "summary": "Autonomous coding and research agents improve programs through iterative experimentation, yet most proposed changes fail to improve the target metric. We investigate whether LLM judges can predict the outcomes of these changes before costly execution. We introduce PREMORTEM, comprising 448 changes proposed, planned, im",
+      "metrics": "Upvotes: 3",
+      "published_at": "2026-12-13",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_f069467145",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "BiSeek: Repurposing Generative Video--Language Models for Fine-Grained Perception",
+      "url": "https://huggingface.co/papers/2612.20721",
+      "summary": "Fine-grained video perception requires language understanding to be associated with specific times and regions. Generative video--language models provide semantic context through autoregressive response states, while their native video positions retain temporal and spatial indices. Under a video-first input order, howe",
+      "metrics": "Upvotes: 6",
+      "published_at": "2026-12-13",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_a25978f2cd",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "LoopServe: Efficient Serving of Looped Language Models at Loop-Step Granularity",
+      "url": "https://huggingface.co/papers/2612.20507",
+      "summary": "Looped language models (LoopLMs) iterate a weight-shared Transformer block across multiple loop steps per token, and adaptive-depth decoding varies that depth per request or per token. Existing LLM serving systems schedule only at inter-token boundaries and treat each token as a black box. Preserving exact per-step sem",
+      "metrics": "Upvotes: 9",
+      "published_at": "2026-12-13",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_d9653e4834",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "EraseAnything: A Unified Video Eraser for Objects and Overlays",
+      "url": "https://huggingface.co/papers/2612.20776",
+      "summary": "Removing a selected object can also require removing its shadow or reflection outside the mask, whereas an instruction to erase an overlay may leave its location entirely unspecified. We present EraseAnything, which conditions full-frame reconstruction on spatial or semantic selection and learns complete edits from inc",
+      "metrics": "Upvotes: 5",
+      "published_at": "2026-12-13",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "hf_e1aa29bc75",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "Thanks for Failing: Better Test-Time Search from Wrong Attempts",
+      "url": "https://huggingface.co/papers/2612.21487",
+      "summary": "Test-time scaling (TTS) methods are central to both LLM evaluation and post-training pipelines. They not only improve inference-time accuracy but also support rejection sampling and search- or verifier-guided trajectory generation for reinforcement learning. For rollout generation, TTS methods often comprise two primit",
+      "metrics": "Upvotes: 6",
+      "published_at": "2026-12-14",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ]
+    },
+    {
+      "id": "arxiv_bb8062a7ba",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
-      "title": "ArcheOne-3D: Grounding Any 3D Object in the Wild",
-      "url": "http://arxiv.org/abs/2612.19038v1",
-      "summary": "Multimodal large language models (MLLMs) have established a general-purpose interface for visual-language understanding, enabling strong performance across various vision tasks. However, most existing MLLMs remain fundamentally 2D-centric. These paradigms are insufficient for spatial intelligence sy",
+      "title": "An Interactive Simulation Benchmark for Sequential Diagnosis of Engineered Systems",
+      "url": "http://arxiv.org/abs/2612.22815v1",
+      "summary": "Diagnosis has a long and challenging history in AI. It is also of critical importance in the context of maintenance of equipment failures, where sequential diagnosis, identifying root causes through iterative probing of the failed system, is especially difficult as each test changes the information ",
       "metrics": "Preprint Research",
-      "published_at": "2026-12-11",
+      "published_at": "2026-12-14",
       "tags": [
         "arxiv",
         "research"
       ]
     },
     {
-      "id": "arxiv_df0709a7c6",
+      "id": "arxiv_088099b3f2",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
-      "title": "SCHetch: Benchmarking VLMs for Verifiable PCB Schematic Reconstruction from Images",
-      "url": "http://arxiv.org/abs/2612.19037v1",
-      "summary": "Vision-language models (VLMs) have made promising progress in visual understanding, but it remains under-explored how well they can understand complex visual artifacts and construct practical engineering designs. We introduce SCHetch, a benchmark for verifiable printed circuit board (PCB) schematic ",
+      "title": "Operator Language Model: a world model of PDEs with the precision of numerical solvers",
+      "url": "http://arxiv.org/abs/2612.22806v1",
+      "summary": "Partial differential equations (PDEs) express the laws of nature, which reach us in many forms: written descriptions, sparse measurements, and example solutions. Obtaining PDE solutions from these forms requires experts or large language models (LLMs) to write dedicated code for every problem, a cos",
       "metrics": "Preprint Research",
-      "published_at": "2026-12-11",
+      "published_at": "2026-12-14",
       "tags": [
         "arxiv",
         "research"
       ]
     },
     {
-      "id": "arxiv_b81a39fac7",
+      "id": "arxiv_a080082bb6",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
-      "title": "PLAMI: Efficient Robot Agents for Long-Horizon Manipulation",
-      "url": "http://arxiv.org/abs/2612.19034v1",
-      "summary": "Vision-language-action models (VLAs) provide efficient action execution but remain limited in long-horizon reasoning and failure recovery. General-purpose agents offer complementary reasoning and adaptation capabilities, yet direct robot control incurs substantial inference overhead. Combining these",
+      "title": "Strategic Oscillation, Adaptive Memory, and Variable Neighborhood Search: A Framework for AI-Integrated Optimization",
+      "url": "http://arxiv.org/abs/2612.22803v1",
+      "summary": "Variable neighborhood search has popularized multi-neighborhood approaches for optimization. Previously, Strategic Oscillation (SO) employed multiple neighborhoods, varied move types, assessment functions, and feasibility checks (along with other search controls). Adaptive Memory Programming (AMP) i",
       "metrics": "Preprint Research",
-      "published_at": "2026-12-11",
+      "published_at": "2026-12-14",
       "tags": [
         "arxiv",
         "research"
       ]
     },
     {
-      "id": "arxiv_1245d8ef41",
+      "id": "arxiv_70e1ffbd2b",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
-      "title": "Beyond Compliance: Norm Internalisation in Multi-Agent Systems",
-      "url": "http://arxiv.org/abs/2612.19031v1",
-      "summary": "Social norms in multi-agent systems specify expected behaviours, and sanctions promote compliance with them. However, compliance under enforcement does not imply internalisation. A norm is internalised when agents continue to follow it after enforcement stops. We ask whether, and under what sanction",
+      "title": "KV-Cheese: Proactive Learned KV Eviction for Long-Horizon Agents",
+      "url": "http://arxiv.org/abs/2612.22802v1",
+      "summary": "In long-horizon tool-using agents, exploratory reasoning and tool observations typically occupy over two-thirds of resident context, exhausting GPU memory and triggering prefix-cache thrashing in local multi-session serving. While architectural compression and quantization reduce per-token KV footpr",
       "metrics": "Preprint Research",
-      "published_at": "2026-12-11",
+      "published_at": "2026-12-14",
       "tags": [
         "arxiv",
         "research"
       ]
     },
     {
-      "id": "arxiv_dff015ddbb",
+      "id": "arxiv_b51a8aa706",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
-      "title": "EigenMark : Robust and Undetectable Image Watermarking",
-      "url": "http://arxiv.org/abs/2612.19030v1",
-      "summary": "We study robust and computationally undetectable image watermarking for diffusion models. Edits such as crop-resize can preserve visible image content while substantially perturbing the recovered latent, making watermark detection difficult. We introduce EigenMark, a watermarking scheme that draws o",
+      "title": "Does PROF Fix What It Claims? A Diagnostic Evaluation of Process Consistency Filtering in RLVR",
+      "url": "http://arxiv.org/abs/2612.22800v1",
+      "summary": "We present an independent reimplementation of PROF-GRPO (Ye et al., 2025), a process-reward filtering method for RLVR in mathematical reasoning, and evaluate it with diagnostics beyond average accuracy: pass@k against a base-model anchor, paired bootstrap tests, and cross-family Reasoning-Answer Con",
       "metrics": "Preprint Research",
-      "published_at": "2026-12-11",
+      "published_at": "2026-12-14",
       "tags": [
         "arxiv",
         "research"
       ]
     },
     {
-      "id": "arxiv_2a3301b979",
+      "id": "arxiv_be662bf5e7",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
-      "title": "True Friends: Cross-Lingual Alignment for Similar Words in Subword, Character-Based and PIXEL Models",
-      "url": "http://arxiv.org/abs/2612.19027v1",
-      "summary": "Subword tokenizers often split closely related word forms into entirely different tokens. This has motivated the development of alternative input representations such as characters or visually rendered text. We study how the input representations affect the alignment of words with high surface simil",
+      "title": "BEP: Enforcing Energy Budgets for Individual Sessions in Adaptive Video Streaming",
+      "url": "http://arxiv.org/abs/2612.22795v1",
+      "summary": "Delivering high quality of experience (QoE) within a limited energy budget is challenging for adaptive bitrate (ABR) streaming. However, fixed energy weights cannot directly constrain individual session consumption under varying network conditions. We propose Budget Enforcement via Projection (BEP),",
       "metrics": "Preprint Research",
-      "published_at": "2026-12-11",
+      "published_at": "2026-12-14",
       "tags": [
         "arxiv",
         "research"
@@ -995,22 +995,8 @@
       "title": "wrong-nebula/sculta: A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headles",
       "url": "https://github.com/wrong-nebula/sculta",
       "summary": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
-      "metrics": "★ 26211 · Rust",
+      "metrics": "★ 26841 · Rust",
       "published_at": "2026-12-02",
-      "tags": [
-        "open-source",
-        "toolchain"
-      ]
-    },
-    {
-      "id": "gh_4eebbb4ad2",
-      "source_type": "github_repo",
-      "source_label": "GitHub 热门开源",
-      "title": "simplexai-labs/linger: Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big T",
-      "url": "https://github.com/simplexai-labs/linger",
-      "summary": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech’s grip on AI by bringing powerful local AI to everyday computers through efficient model–harness co-design, so everyone can run their own.",
-      "metrics": "★ 6914 · TypeScript",
-      "published_at": "2026-11-10",
       "tags": [
         "open-source",
         "toolchain"
@@ -1023,8 +1009,22 @@
       "title": "nexu-io/opengame: The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding a",
       "url": "https://github.com/nexu-io/opengame",
       "summary": "The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat, Douyin, Telegram & itch.io, and playable ads to 9 networks (AppLovin, Meta, TikTok & more).",
-      "metrics": "★ 6910 · TypeScript",
+      "metrics": "★ 6936 · TypeScript",
       "published_at": "2026-11-25",
+      "tags": [
+        "open-source",
+        "toolchain"
+      ]
+    },
+    {
+      "id": "gh_4eebbb4ad2",
+      "source_type": "github_repo",
+      "source_label": "GitHub 热门开源",
+      "title": "simplexai-labs/linger: Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big T",
+      "url": "https://github.com/simplexai-labs/linger",
+      "summary": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech’s grip on AI by bringing powerful local AI to everyday computers through efficient model–harness co-design, so everyone can run their own.",
+      "metrics": "★ 6927 · TypeScript",
+      "published_at": "2026-11-10",
       "tags": [
         "open-source",
         "toolchain"
@@ -1037,7 +1037,7 @@
       "title": "pierridotite/mobile-agent-testers: AI testers that use your mobile app like real users. 20 Claude Code agents on 20 iOS and A",
       "url": "https://github.com/pierridotite/mobile-agent-testers",
       "summary": "AI testers that use your mobile app like real users. 20 Claude Code agents on 20 iOS and Android phones, in parallel, on GitHub Actions. They report broken flows, translation, layout and accessibility bugs.",
-      "metrics": "★ 4572 · Python",
+      "metrics": "★ 4615 · Python",
       "published_at": "2026-11-16",
       "tags": [
         "open-source",
@@ -1051,7 +1051,7 @@
       "title": "erkamyaman/unslop-anything: Your app looks AI-generated. Vincent Van Gogh noticed. An agent skill that finds and fixes",
       "url": "https://github.com/erkamyaman/unslop-anything",
       "summary": "Your app looks AI-generated. Vincent Van Gogh noticed. An agent skill that finds and fixes AI-looking UI and UX in mobile apps, web apps, and websites.",
-      "metrics": "★ 3900 · JavaScript",
+      "metrics": "★ 3913 · JavaScript",
       "published_at": "2026-11-09",
       "tags": [
         "open-source",
@@ -1065,7 +1065,7 @@
       "title": "clipy-recorder/clipy: Open-source, AI-native screen recorder. Record your screen and talk; AI agents like Claude",
       "url": "https://github.com/clipy-recorder/clipy",
       "summary": "Open-source, AI-native screen recorder. Record your screen and talk; AI agents like Claude Code, Codex and Cursor get the transcript, key moments and screenshots.",
-      "metrics": "★ 3823 · Rust",
+      "metrics": "★ 3901 · Rust",
       "published_at": "2026-11-22",
       "tags": [
         "open-source",
@@ -1079,7 +1079,7 @@
       "title": "sarpstar/cinecode: Films made with code. Short films, long YouTube videos, ads, explainers and music videos: ",
       "url": "https://github.com/sarpstar/cinecode",
       "summary": "Films made with code. Short films, long YouTube videos, ads, explainers and music videos: an AI coding agent writes the script, builds every frame in code, designs the sound and hands you an MP4.",
-      "metrics": "★ 3485 · Python",
+      "metrics": "★ 3486 · Python",
       "published_at": "2026-11-03",
       "tags": [
         "open-source",
@@ -1093,7 +1093,7 @@
       "title": "DIYgod/pinky: Let AI use your iPhone or Android phone, with you in the loop: any MCP agent from macOS, W",
       "url": "https://github.com/DIYgod/pinky",
       "summary": "Let AI use your iPhone or Android phone, with you in the loop: any MCP agent from macOS, Windows or Linux, or Pinky itself, right on the phone.",
-      "metrics": "★ 3446 · Go",
+      "metrics": "★ 3458 · Go",
       "published_at": "2026-11-06",
       "tags": [
         "open-source",
