@@ -16,6 +16,7 @@ on:
       - "SDD/**"
       - ".sdd/**"
       - "tests/**"
+      - ".github/workflows/sdd_validate.yml"
 
 jobs:
   sdd-validate:
@@ -41,11 +42,8 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r requirements.txt
 
-      - name: Materialize openSDD runtime from pinned submodule
-        run: node vendor/openSDD/runtime/cli.mjs install --project . --host codex
-
       - name: Run full Pytest suite
-        run: pytest -v
+        run: python3 -B -m pytest -v
 
       - name: Validate openSDD Task Evidence & Spec-to-Code Mapping
         run: |
@@ -55,7 +53,8 @@ jobs:
             BASE_SHA="${{ github.event.before }}"
           fi
           if [ -n "$BASE_SHA" ] && [ "$BASE_SHA" != "0000000000000000000000000000000000000000" ]; then
-            node .sdd/framework/runtime/cli.mjs validate --project . --base "$BASE_SHA" --head "${{ github.sha }}"
+            node vendor/openSDD/runtime/cli.mjs validate --project . --base "$BASE_SHA" --head "${{ github.sha }}"
           else
-            node .sdd/framework/runtime/cli.mjs validate --project .
+            node vendor/openSDD/runtime/cli.mjs validate --project .
           fi
+          node vendor/openSDD/runtime/cli.mjs coverage --project . --commits 10
