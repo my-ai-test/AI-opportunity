@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261215_212705_297a",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-15)",
+    "period_type": "daily",
+    "generated_at": "2026-12-15 21:27 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 5,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号显示，AI竞争正从单点模型能力转向“可被代理调用的工程闭环”：本地MoE并发推理与轻量MCP工具链降低执行成本，移动端真机代理测试把QA验收推向无人化，代码生成影片与UI审美修复则把内容生产从辅助生成推进到可交付成品。空间记忆、Agentic RL和机器人策略仍是中长期变量，但游戏创作、营销OS与测试服务已出现清晰变现路径。"
+  },
+  {
     "id": "rep_20261215_193611_705c",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-15)",
     "period_type": "daily",
