@@ -11,8 +11,10 @@ from backend.agents.tech_insight_agent import TechInsightAgent
 from backend.collectors.multi_source import MultiSourceCollector
 from backend.database import Database
 from backend.llm import LLMClient
-from backend.models import IntelligenceReport
+from backend.marketplace.service import MarketplaceService
+from backend.models import IntelligenceReport, MarketStage
 from backend.notifiers.dispatcher import NotificationDispatcher
+from backend.sandbox.runner import SandboxExperimentRunner
 
 logger = logging.getLogger(__name__)
 
@@ -20,10 +22,35 @@ BEIJING_TZ = timezone(timedelta(hours=8))
 
 
 class DualAgentOrchestrator:
-    """Coordinates signal collection, Agent 1 (Tech Insight), Agent 2 (Monetization ROI), persistence, and push."""
+    """Coordinates signal collection, Agent 1, Agent 2, Agent 3 (Auto-Smoke Sandbox), Marketplace, and push."""
 
     def __init__(self, db: Database) -> None:
         self.db = db
+
+    async def backfill_marketplace_from_latest(
+        self,
+        *,
+        auto_smoke_limit: int = 4,
+        allow_sandbox_network: bool = True,
+        export_static: bool = True,
+    ) -> int:
+        """Backfills the Opportunity Marketplace from the latest existing report and runs initial auto-smoke probes."""
+        latest = self.db.get_latest_report()
+        if not latest:
+            return 0
+        market = MarketplaceService(self.db)
+        synced = market.sync_opportunities_from_report(latest.opportunities)
+        runner = SandboxExperimentRunner(allow_network=allow_sandbox_network)
+        untested = [
+            it for it in synced if it.stage == MarketStage.L0_CANDIDATE and it.experiment_count == 0
+        ]
+        untested.sort(key=lambda x: x.theoretical_roi_score, reverse=True)
+        for candidate in untested[:auto_smoke_limit]:
+            exp = await runner.run_probe(candidate, execution_mode="auto_smoke")
+            market.record_experiment(candidate.fingerprint, exp, auto_transition=True)
+        if export_static:
+            self.db.export_static_snapshots()
+        return len(synced)
 
     async def execute_pipeline(
         self,
@@ -31,6 +58,9 @@ class DualAgentOrchestrator:
         period_type: Literal["daily", "weekly", "manual"] = "daily",
         send_notifications: bool = True,
         export_static: bool = True,
+        auto_smoke_sandbox: bool = True,
+        auto_smoke_limit: int = 4,
+        allow_sandbox_network: bool = True,
         run_id: str | None = None,
         progress_cb: Callable[[str, int, str], None] | None = None,
     ) -> IntelligenceReport:
@@ -47,18 +77,39 @@ class DualAgentOrchestrator:
             model=settings.get("llm_model", "deepseek-chat"),
         )
         threshold = int(settings.get("high_roi_threshold") or 82)
+        market = MarketplaceService(self.db)
+        falsified_memory = market.get_falsified_memory()
 
         _notify_progress("collecting", 15, "正在并发采集 HuggingFace、ArXiv、GitHub、HN 与实时开源悬赏信号...")
         collector = MultiSourceCollector()
         signals = await collector.collect_all()
 
-        _notify_progress("agent1_analyzing", 45, f"已捕获 {len(signals)} 条信号，Agent 1 正在进行 L1-L5 五层技术洞察...")
+        _notify_progress("agent1_analyzing", 40, f"已捕获 {len(signals)} 条信号，Agent 1 正在进行 L1-L5 五层技术洞察...")
         agent1 = TechInsightAgent(llm)
         tech_insights, exec_summary, takeaways, engine_mode = await agent1.analyze(signals)
 
-        _notify_progress("agent2_evaluating", 72, "Agent 2 正在结合新解锁技术评估六大自动变现赛道 ROI 与 48h 闭环...")
+        _notify_progress("agent2_evaluating", 65, "Agent 2 正在结合新解锁技术与证伪避坑库评估六大变现赛道...")
         agent2 = MonetizationResearchAgent(llm)
-        opportunities = await agent2.research(tech_insights, signals, high_roi_threshold=threshold)
+        opportunities = await agent2.research(
+            tech_insights,
+            signals,
+            high_roi_threshold=threshold,
+            falsified_memory=falsified_memory,
+        )
+
+        _notify_progress("sandbox_verifying", 80, "正在同步机会市场并对高优候选执行沙箱自动冒烟实验 (Gate 1)...")
+        synced_market_items = market.sync_opportunities_from_report(opportunities)
+        if auto_smoke_sandbox and auto_smoke_limit > 0:
+            runner = SandboxExperimentRunner(allow_network=allow_sandbox_network)
+            candidates = [
+                it
+                for it in synced_market_items
+                if it.stage == MarketStage.L0_CANDIDATE and it.experiment_count == 0
+            ]
+            candidates.sort(key=lambda x: x.theoretical_roi_score, reverse=True)
+            for cand in candidates[:auto_smoke_limit]:
+                exp = await runner.run_probe(cand, execution_mode="auto_smoke")
+                market.record_experiment(cand.fingerprint, exp, auto_transition=True)
 
         now_bj = datetime.now(BEIJING_TZ)
         date_label = now_bj.strftime("%Y-%m-%d")
@@ -89,7 +140,7 @@ class DualAgentOrchestrator:
         )
 
         if send_notifications:
-            _notify_progress("notifying", 88, "正在检查高 ROI 告警阈值并投递邮件与即时通讯推送...")
+            _notify_progress("notifying", 90, "正在检查高 ROI 告警阈值并投递邮件与即时通讯推送...")
             dispatcher = NotificationDispatcher(settings)
             already_alerted = self.db.get_alerted_fingerprints()
             notif_results, newly_alerted = await dispatcher.dispatch_report(report, already_alerted)
@@ -97,7 +148,7 @@ class DualAgentOrchestrator:
             if newly_alerted:
                 self.db.record_alerts(newly_alerted)
 
-        _notify_progress("saving", 95, "正在持久化研报并同步移动端离线数据包...")
+        _notify_progress("saving", 96, "正在持久化研报、机会市场漏斗与移动端离线快照...")
         self.db.save_report(report)
         if export_static:
             self.db.export_static_snapshots()
@@ -108,7 +159,7 @@ class DualAgentOrchestrator:
                 status="completed",
                 stage="completed",
                 progress=100,
-                message="双 Agent 研报生成完毕！",
+                message="多 Agent 洞察与沙箱自动冒烟验证完毕！",
                 report_id=report.id,
                 finished=True,
             )

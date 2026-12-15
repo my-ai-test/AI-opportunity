@@ -8,3 +8,13 @@ data/*.db
 data/*.db-journal
 .pytest_cache/
 .DS_Store
+
+# opensdd:begin
+.sdd/state/
+.sdd/install-manifest.json
+.sdd/framework/
+.sdd/install.lock/
+.sdd/kimi-hooks.toml
+.claude/settings.json
+.codex/hooks.json
+# opensdd:end

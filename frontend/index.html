@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>AI 机会雷达 — 新技术分层洞察与自动变现 ROI 研报系统</title>
-  <meta name="description" content="双 Agent 驱动的 AI 新技术五层架构洞察（L1-L5）与自动变现机会 ROI、难度、48小时 MVP 评估移动端看板。" />
+  <title>AI 机会雷达 — 新技术洞察、真机实验沙箱与分层机会市场</title>
+  <meta name="description" content="openSDD 驱动的多 Agent AI 新技术五层洞察、参数化真机实验沙箱与四阶分层分级机会市场系统。" />
   <meta name="theme-color" content="#161615" />
 
   <!-- iOS & Android PWA Support -->
@@ -31,7 +31,7 @@
           <img src="./icons/icon-192.png" alt="AI 机会雷达图标" class="brand-icon" />
           <div class="brand-titles">
             <div style="font-size:16px;font-weight:700;letter-spacing:-0.02em;">AI 机会雷达</div>
-            <div class="brand-subtitle">Dual-Agent Radar</div>
+            <div class="brand-subtitle">openSDD · Multi-Agent</div>
           </div>
         </div>
 
@@ -45,19 +45,23 @@
             <span>技术分层 (Agent 1)</span>
           </button>
           <button type="button" class="sidebar-link" data-tab="opportunities" id="side-tab-opportunities">
-            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-            <span>变现机会 (Agent 2)</span>
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-3-3-4 4"/></svg>
+            <span>机会市场 (四阶漏斗)</span>
+          </button>
+          <button type="button" class="sidebar-link" data-tab="sandbox" id="side-tab-sandbox">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/></svg>
+            <span>实验沙箱 (调试台)</span>
           </button>
           <button type="button" class="sidebar-link" data-tab="settings" id="side-tab-settings">
             <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span>推送与运行设置</span>
+            <span>推送与 SDD 设置</span>
           </button>
         </nav>
       </div>
 
       <div style="font-size:12px;color:var(--ink-muted);line-height:1.5;padding:8px;">
         <div id="sidebar-mode-badge" class="mode-tag" style="margin-bottom:6px;">检测运行模式...</div>
-        <div>定期自动洞察底层模型突破与上层自动变现闭环</div>
+        <div>洞察发现 → 沙箱实验取证 → 可实现库 → 高价值 SDD 立项</div>
       </div>
     </aside>
 
@@ -68,7 +72,7 @@
           <img src="./icons/icon-192.png" alt="AI 机会雷达" class="brand-icon" />
           <div class="brand-titles">
             <h1>AI 机会雷达</h1>
-            <p class="brand-subtitle" id="header-subtitle">Agent 1 技术分层洞察 × Agent 2 自动变现评估</p>
+            <p class="brand-subtitle" id="header-subtitle">技术洞察 × 真机沙箱验证 × 分层机会市场（openSDD 治理）</p>
           </div>
         </div>
         <div class="header-actions">
@@ -98,9 +102,9 @@
       <div class="report-switcher-bar">
         <div class="report-meta-info">
           <span id="report-time-label">加载最新研报中...</span>
-          <span class="mode-tag" id="engine-mode-label">双 Agent 引擎</span>
+          <span class="mode-tag" id="engine-mode-label">多 Agent 引擎</span>
         </div>
-        <div style="min-width:210px;">
+        <div style="min-width:225px;">
           <select id="select-report-history" class="select-control" aria-label="切换历史报告期数" style="padding:6px 10px;font-size:12.5px;">
             <option value="latest">当前最新一期研报</option>
           </select>
@@ -113,35 +117,35 @@
           <div class="kpi-card">
             <div class="kpi-label">实时扫描一手信号</div>
             <div class="kpi-value metric-num" id="kpi-signals">--</div>
-            <div class="kpi-note" id="kpi-signals-note">论文 / GitHub / HN / 悬赏单</div>
+            <div class="kpi-note">论文 / GitHub / HN / 悬赏单</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">五层架构技术洞察</div>
             <div class="kpi-value metric-num" id="kpi-insights">--</div>
-            <div class="kpi-note" id="kpi-insights-note">覆盖 L1 算力至 L5 场景</div>
+            <div class="kpi-note">覆盖 L1 算力至 L5 场景</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">高 ROI 重点变现机会</div>
-            <div class="kpi-value metric-num amber" id="kpi-high-roi">--</div>
-            <div class="kpi-note">达到即时加急提醒阈值</div>
+            <div class="kpi-label">沙箱实测可行机会 (L2/L3)</div>
+            <div class="kpi-value metric-num emerald" id="kpi-verified-feasible">--</div>
+            <div class="kpi-note" id="kpi-verified-note">已通过真机探针与正毛利门禁</div>
           </div>
           <div class="kpi-card">
             <div class="kpi-label">平均全链路自动化率</div>
-            <div class="kpi-value metric-num emerald" id="kpi-automation">--</div>
+            <div class="kpi-value metric-num amber" id="kpi-automation">--</div>
             <div class="kpi-note">AI 主导执行 + 人工轻卡点</div>
           </div>
         </div>
 
         <article class="editorial-card">
-          <div class="eyebrow">EXECUTIVE SYNTHESIS · 本期双 AGENT 联合研判</div>
+          <div class="eyebrow">EXECUTIVE SYNTHESIS · 本期多 AGENT 联合研判</div>
           <h2 class="editorial-title" id="overview-report-title">加载中...</h2>
           <p class="editorial-summary" id="overview-exec-summary"></p>
           <ol class="takeaway-list" id="overview-takeaways"></ol>
         </article>
 
         <div class="section-heading-row">
-          <h2>高 ROI 自动变现机会榜 (Agent 2)</h2>
-          <button type="button" class="link-btn" id="jump-all-opps">查看全部赛道 →</button>
+          <h2>机会市场精选（优先展示沙箱已验证项目）</h2>
+          <button type="button" class="link-btn" id="jump-all-opps">进入机会市场漏斗 →</button>
         </div>
         <div class="cards-stack" id="overview-top-opps"></div>
 
@@ -202,17 +206,69 @@
         <div class="cards-stack" id="insights-list-container"></div>
       </section>
 
-      <!-- ==================== TAB 3: AGENT 2 MONETIZATION ==================== -->
+      <!-- ==================== TAB 3: OPPORTUNITY MARKETPLACE ==================== -->
       <section id="panel-opportunities" class="tab-panel" hidden>
-        <div class="filter-bar" id="track-filter-bar">
-          <button type="button" class="chip active" data-track="ALL" id="chip-track-all">全部赛道</button>
-          <button type="button" class="chip" data-track="social_content_matrix" id="chip-track-social">小红书/图文矩阵</button>
-          <button type="button" class="chip" data-track="auto_dev_delivery" id="chip-track-dev">自动接单开发</button>
-          <button type="button" class="chip" data-track="video_generation" id="chip-track-video">AI 视频变现</button>
-          <button type="button" class="chip" data-track="problem_diagnosis" id="chip-track-diag">问题诊断与验收</button>
-          <button type="button" class="chip" data-track="qa_revenue_share" id="chip-track-qa">问答答题分红</button>
-          <button type="button" class="chip" data-track="micro_saas_arbitrage" id="chip-track-saas">微SaaS/信息差</button>
-          <button type="button" class="chip" data-track="BOOKMARKED" id="chip-track-saved">★ 我的收藏</button>
+        <div class="editorial-card" style="padding:14px 16px;margin-bottom:14px;">
+          <div class="eyebrow">OPPORTUNITY MARKETPLACE · 四阶实证门禁流转漏斗</div>
+          <div style="font-size:13.5px;color:var(--ink-secondary);">
+            硬门禁机制：<strong>未经沙箱实测通过（样稿达标 + 单笔净毛利为正），一律不得进入「L2 可实现库」与「L3 高价值投入」</strong>；晋升 L3 自动生成 <code>openSDD</code> 立项规格书；实测走不通则归入「证伪淘汰库」反哺上游避坑。
+          </div>
+        </div>
+
+        <!-- 5-Stage Funnel Bar -->
+        <div class="funnel-grid" id="market-funnel-bar">
+          <button type="button" class="funnel-step-btn active" data-stage="ALL" id="funnel-stage-all">
+            <div class="funnel-step-top">
+              <span class="funnel-step-code">ALL</span>
+              <span class="funnel-step-count" id="count-stage-all">0</span>
+            </div>
+            <div class="funnel-step-name">全部机会池</div>
+          </button>
+          <button type="button" class="funnel-step-btn" data-stage="L0_CANDIDATE" id="funnel-stage-l0">
+            <div class="funnel-step-top">
+              <span class="funnel-step-code">L0</span>
+              <span class="funnel-step-count" id="count-stage-l0">0</span>
+            </div>
+            <div class="funnel-step-name">洞察候选池</div>
+          </button>
+          <button type="button" class="funnel-step-btn" data-stage="L1_SANDBOX" id="funnel-stage-l1">
+            <div class="funnel-step-top">
+              <span class="funnel-step-code">L1</span>
+              <span class="funnel-step-count" id="count-stage-l1">0</span>
+            </div>
+            <div class="funnel-step-name">沙箱调试中</div>
+          </button>
+          <button type="button" class="funnel-step-btn" data-stage="L2_FEASIBLE" id="funnel-stage-l2">
+            <div class="funnel-step-top">
+              <span class="funnel-step-code">L2 · 已验证</span>
+              <span class="funnel-step-count" id="count-stage-l2">0</span>
+            </div>
+            <div class="funnel-step-name">可实现机会库</div>
+          </button>
+          <button type="button" class="funnel-step-btn" data-stage="L3_HIGH_VALUE" id="funnel-stage-l3">
+            <div class="funnel-step-top">
+              <span class="funnel-step-code">L3 · 立项</span>
+              <span class="funnel-step-count" id="count-stage-l3">0</span>
+            </div>
+            <div class="funnel-step-name">高价值投入</div>
+          </button>
+          <button type="button" class="funnel-step-btn" data-stage="FALSIFIED" id="funnel-stage-out">
+            <div class="funnel-step-top">
+              <span class="funnel-step-code">OUT</span>
+              <span class="funnel-step-count" id="count-stage-out">0</span>
+            </div>
+            <div class="funnel-step-name">证伪淘汰库</div>
+          </button>
+        </div>
+
+        <!-- Value Tier & Track Filters -->
+        <div class="filter-bar" id="tier-filter-bar">
+          <button type="button" class="chip active" data-tier="ALL" id="chip-tier-all">全部价值等级</button>
+          <button type="button" class="chip" data-tier="S" id="chip-tier-s">Tier S · 战略级</button>
+          <button type="button" class="chip" data-tier="A" id="chip-tier-a">Tier A · 高优级</button>
+          <button type="button" class="chip" data-tier="B" id="chip-tier-b">Tier B · 稳健级</button>
+          <button type="button" class="chip" data-tier="C" id="chip-tier-c">Tier C · 观察级</button>
+          <button type="button" class="chip" data-tier="BOOKMARKED" id="chip-tier-saved">★ 我的收藏</button>
         </div>
 
         <div class="toolbar-row">
@@ -220,26 +276,86 @@
             type="search"
             id="input-opp-search"
             class="input-control"
-            placeholder="搜索平台（如小红书、GitHub、知乎、TikTok）或玩法..."
+            placeholder="搜索机会标题、平台（如小红书、GitHub、知乎、TikTok）..."
             style="flex:1;min-width:190px;padding:7px 11px;font-size:13px;"
           />
-          <select id="select-opp-sort" class="select-control" aria-label="机会排序方式" style="width:auto;padding:7px 11px;font-size:13px;">
-            <option value="roi_desc">按综合 ROI 从高到低</option>
-            <option value="diff_asc">按启动门槛从低到高</option>
-            <option value="auto_desc">按自动化率从高到低</option>
+          <select id="select-track-filter" class="select-control" aria-label="按变现赛道过滤" style="width:auto;padding:7px 11px;font-size:13px;">
+            <option value="ALL">全部六大变现赛道</option>
+            <option value="social_content_matrix">小红书/社媒图文矩阵</option>
+            <option value="auto_dev_delivery">自动承接开发任务交付</option>
+            <option value="video_generation">AI 视频与漫剧生成</option>
+            <option value="problem_diagnosis">问题诊断处理与验收</option>
+            <option value="qa_revenue_share">问答平台答题分红</option>
+            <option value="micro_saas_arbitrage">微SaaS与信息差服务</option>
           </select>
         </div>
 
         <div class="cards-stack" id="opportunities-list-container"></div>
       </section>
 
-      <!-- ==================== TAB 4: SETTINGS & PUSH ==================== -->
+      <!-- ==================== TAB 4: INTERACTIVE SANDBOX ==================== -->
+      <section id="panel-sandbox" class="tab-panel" hidden>
+        <div class="editorial-card" style="padding:14px 16px;margin-bottom:16px;">
+          <div class="eyebrow">EXPERIMENT & DEBUG SANDBOX · 机会真机调试与毛利压测台</div>
+          <div style="font-size:13.5px;color:var(--ink-secondary);">
+            拒绝纸上谈兵：选择任意候选机会，修改业务定价、转化率、目标网址、悬赏单链接或文案草稿并运行验证探针。系统将实时生成交付样稿、校验风控红线并核算单笔净毛利，<strong>通过即自动解锁 L2 可实现库晋升资格</strong>。
+          </div>
+        </div>
+
+        <div class="sandbox-layout">
+          <!-- Left Column: Parameter Workbench -->
+          <div class="settings-panel">
+            <label class="field-label" for="select-sandbox-opp">选择待实验调试的机会</label>
+            <select id="select-sandbox-opp" class="select-control" style="margin-bottom:12px;"></select>
+
+            <div style="font-size:12.5px;color:var(--cobalt-700);background:var(--cobalt-100);padding:8px 10px;border-radius:var(--radius-sm);font-weight:600;margin-bottom:14px;" id="sandbox-probe-name">
+              加载赛道验证探针中...
+            </div>
+
+            <div class="form-grid" id="sandbox-params-container" style="margin-bottom:16px;"></div>
+
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <button type="button" class="btn btn-emerald" id="btn-run-sandbox" style="width:100%;">
+                ▶ 运行沙箱实验探针（自动执行 Gate 1 判定）
+              </button>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-stress-fail-params" style="flex:1;">
+                  模拟逆境/违规压测
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-default-params" style="flex:1;">
+                  重置推荐基线
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Empirical Evidence & Sample Deliverable -->
+          <div id="sandbox-result-container">
+            <div class="editorial-card" style="text-align:center;color:var(--ink-muted);padding:36px 20px;">
+              请选择左侧机会并点击「运行沙箱实验探针」，查看实测断言、单笔经济账本与真实生成样稿。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: SETTINGS & SDD GOVERNANCE ==================== -->
       <section id="panel-settings" class="tab-panel" hidden>
         <div class="settings-grid">
+          <!-- openSDD Governance Status Card -->
+          <div class="settings-panel">
+            <h3>openSDD (V5) 规格驱动演进治理</h3>
+            <p class="settings-desc">本系统已植入 <code>vendor/openSDD</code> 框架，所有受管代码与 L3 高价值孵化机会均遵循「先规格与 AC → 任务证据绑定 → 自动化测试取证 → CI 门禁校验」持续受控演进。</p>
+            <div style="font-size:13px;color:var(--ink-secondary);background:var(--bg-elevated);padding:12px 14px;border-radius:var(--radius-md);line-height:1.65;">
+              <div><strong>权威规格目录：</strong><code>SDD/01-specs/</code>（含产品、数据、API、UI 及 <code>FD-001</code> 沙箱与机会市场规格书）</div>
+              <div><strong>任务证据与校验：</strong><code>.sdd/config.json</code> 绑定 <code>pytest -v</code>，GitHub Actions 每次提交自动执行 <code>openSDD validate</code></div>
+              <div><strong>业务到工程衔接：</strong>在「机会市场」将已验证机会晋升至 <strong>L3 高价值重点投入</strong>，即可一键导出标准 <code>L1-FEATURE_SPEC.md</code> 立项规格书。</div>
+            </div>
+          </div>
+
           <!-- PWA Install Card -->
           <div class="settings-panel">
             <h3>安装到手机主屏幕（像原生 App 一样使用）</h3>
-            <p class="settings-desc">本应用支持标准 PWA 离线缓存与独立全屏运行，无需应用商店审核即可一键固定至手机桌面。</p>
+            <p class="settings-desc">支持标准 PWA 离线缓存与独立全屏运行，无需应用商店审核即可一键固定至手机桌面。</p>
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px;">
               <button type="button" class="btn btn-primary" id="btn-install-pwa" hidden>一键安装到桌面</button>
               <span class="tag tag-emerald" id="pwa-installed-badge" hidden>当前已处于独立 App 模式</span>
@@ -257,8 +373,8 @@
 
             <div class="toggle-row">
               <div>
-                <div style="font-weight:600;font-size:14px;">启用常驻定时自动研报</div>
-                <div style="font-size:12px;color:var(--ink-muted);">按照下方 Cron 表达式定期运行双 Agent 并自动发报告</div>
+                <div style="font-weight:600;font-size:14px;">启用常驻定时自动研报与沙箱自动冒烟</div>
+                <div style="font-size:12px;color:var(--ink-muted);">按照下方 Cron 表达式定期运行多 Agent、自动冒烟验证并发送报告</div>
               </div>
               <input type="checkbox" id="cfg-enable-scheduler" checked style="width:18px;height:18px;" />
             </div>
@@ -292,7 +408,7 @@
           <!-- LLM Provider Configuration -->
           <div class="settings-panel">
             <h3>二、双 Agent 大模型驱动配置（可选）</h3>
-            <p class="settings-desc">默认内置实时多源信号研判引擎，开箱即用；填入 API Key 后自动切换为大模型深度推理研判（支持一切 OpenAI 兼容接口）。</p>
+            <p class="settings-desc">默认内置实时多源信号研判引擎，开箱即用；填入 API Key 后自动切换为大模型深度推理研判（支持 DeepSeek / 通义千问 / OpenAI / OpenRouter）。</p>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
               <button type="button" class="btn btn-secondary btn-sm llm-preset-btn" data-url="https://api.deepseek.com/v1" data-model="deepseek-chat">预设: DeepSeek</button>
               <button type="button" class="btn btn-secondary btn-sm llm-preset-btn" data-url="https://dashscope.aliyuncs.com/compatible-mode/v1" data-model="qwen-plus">预设: 通义千问</button>
@@ -391,7 +507,7 @@
       </section>
     </main>
 
-    <!-- Bottom Mobile Navigation Bar -->
+    <!-- Bottom Mobile 5-Tab Navigation Bar -->
     <nav class="mobile-bottom-nav" id="mobile-nav" aria-label="底部主导航">
       <button type="button" class="nav-tab-btn active" data-tab="overview" id="mob-tab-overview">
         <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
@@ -399,24 +515,28 @@
       </button>
       <button type="button" class="nav-tab-btn" data-tab="insights" id="mob-tab-insights">
         <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
-        <span>技术分层</span>
+        <span>技术层</span>
       </button>
       <button type="button" class="nav-tab-btn" data-tab="opportunities" id="mob-tab-opportunities">
-        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        <span>变现机会</span>
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 9l-5 5-3-3-4 4"/></svg>
+        <span>机会市场</span>
+      </button>
+      <button type="button" class="nav-tab-btn" data-tab="sandbox" id="mob-tab-sandbox">
+        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6"/><path d="M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/></svg>
+        <span>实验沙箱</span>
       </button>
       <button type="button" class="nav-tab-btn" data-tab="settings" id="mob-tab-settings">
         <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <span>推送/设置</span>
+        <span>设置</span>
       </button>
     </nav>
   </div>
 
-  <!-- Slide-Up / Right Drawer for Opportunity SOP Details & HTML Email Preview -->
+  <!-- Slide-Up / Right Drawer for Opportunity Lifecycle, SOP, SDD Draft & Email Preview -->
   <div class="drawer-backdrop" id="drawer-backdrop"></div>
   <aside class="detail-drawer" id="detail-drawer" aria-label="详情抽屉">
     <div class="drawer-header">
-      <div style="font-size:15px;font-weight:700;" id="drawer-header-title">变现方案 SOP 详情</div>
+      <div style="font-size:15px;font-weight:700;" id="drawer-header-title">机会市场与实操详情</div>
       <button type="button" class="btn btn-secondary btn-sm" id="drawer-close-btn">关闭</button>
     </div>
     <div class="drawer-body" id="drawer-body-content"></div>

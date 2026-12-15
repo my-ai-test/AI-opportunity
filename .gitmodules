@@ -1,0 +1,3 @@
+[submodule "vendor/openSDD"]
+	path = vendor/openSDD
+	url = https://github.com/my-ai-test/openSDD.git

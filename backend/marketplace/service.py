@@ -1,0 +1,400 @@
+from __future__ import annotations
+
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from typing import Any
+
+from backend.database import Database
+from backend.models import (
+    MARKET_STAGE_META,
+    MarketStage,
+    MarketplaceOpportunity,
+    MonetizationOpportunity,
+    SandboxExperimentResult,
+    StageTransitionRecord,
+    ValueTier,
+)
+
+BEIJING_TZ = timezone(timedelta(hours=8))
+
+
+class MarketplaceGateError(ValueError):
+    """Raised when an opportunity transition violates empirical sandbox verification gates."""
+
+
+def _now_bj() -> str:
+    return datetime.now(BEIJING_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+8)")
+
+
+def compute_composite_and_tier(
+    theoretical_roi: int,
+    empirical_score: int | None,
+    automation_rate: int,
+) -> tuple[int, ValueTier]:
+    if empirical_score is None:
+        # Unverified hypotheses are capped below S-tier until validated by sandbox execution
+        composite = min(77, round(0.75 * theoretical_roi + 0.15 * automation_rate))
+    else:
+        composite = round(0.40 * theoretical_roi + 0.40 * empirical_score + 0.20 * automation_rate)
+    composite = max(0, min(100, composite))
+
+    if composite >= 85 and empirical_score is not None:
+        tier = ValueTier.S
+    elif composite >= 78:
+        tier = ValueTier.A
+    elif composite >= 68:
+        tier = ValueTier.B
+    else:
+        tier = ValueTier.C
+    return composite, tier
+
+
+def generate_opensdd_feature_spec(item: MarketplaceOpportunity) -> str:
+    """Generates an openSDD V5 compliant L1-FEATURE_SPEC.md draft for an L3 High-Value opportunity."""
+    today = datetime.now(BEIJING_TZ).strftime("%Y-%m-%d")
+    slug = item.fingerprint.replace("opp_", "").upper()[:6]
+    exp = item.latest_experiment
+    margin_str = f"{exp.ledger.net_margin_pct}%" if exp else item.gross_margin
+    cost_str = f"¥{exp.ledger.api_compute_cost_yuan}" if exp else item.startup_cost
+    platforms = "、".join(item.target_platforms) or item.track_name
+
+    sop_lines = "\n".join(
+        f"- 阶段 {st.step}（{st.stage} · {st.automation_mode}）：{st.action}"
+        for st in item.workflow_steps
+    )
+    risk_lines = "\n".join(f"- {r}" for r in item.risk_warnings) or "- 遵守目标平台合规风控规则"
+
+    return f"""---
+title: "{item.title} 自动化变现专案"
+type: feature-spec
+id: "HV-{slug}"
+status: "draft"
+priority: "P0"
+created: "{today}"
+author: "AI Opportunity Marketplace"
+depends_on: ["001"]
+required_by: []
+layer: "B"
+mvp: true
+release: "v2.1"
+product_spec_ref: "SDD/01-specs/PRODUCT_SPEC.md v2.0"
+constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
+---
+
+# FD-HV-{slug}: {item.title}
+
+## 概述
+
+本规格书由「机会市场」在机会 `{item.fingerprint}` 通过沙箱实测并晋升 **L3 高价值重点投入阶段** 时自动生成。
+- **核心商业闭环**：{item.tagline}
+- **目标平台**：{platforms}
+- **沙箱实测经济指标**：综合价值分 `{item.composite_value_score}/100`（等级 `{item.value_tier.value}`）｜ 单单元算力成本 `{cost_str}` ｜ 实测净毛利率 `{margin_str}` ｜ 自动化率 `{item.automation_rate}%`
+
+**范围边界（Out of Scope）**:
+- 严禁绕过人工终审卡点（`{item.human_checkpoint}`）执行无监管违规群发。
+{risk_lines}
+
+---
+
+## 用户故事
+
+### US-001: 自动化生产与质检流水线
+作为 **独立变现运营者**，
+我想要 **一键运行从需求/选题捕获到交付物生成与合规自检的批处理管线**，
+以便 **以 `{margin_str}` 的高净毛利率在 {platforms} 持续规模化交付变现**。
+
+---
+
+## 核心 SOP 流程基线
+{sop_lines}
+
+---
+
+## 验收标准
+
+### AC-HV{slug}-001: 端到端交付物生成与Schema质检 [类型: 核心管线] [状态: TODO]
+WHEN 定时触发器或手动任务输入目标赛道信号
+THE SYSTEM SHALL 自动完成采集与交付物生成，输出符合平台格式规范的成品包并记录单次 Token 成本（目标单次成本 <= {cost_str}）。
+
+### AC-HV{slug}-002: 人工终审卡点与合规拦截 [类型: 风控护栏] [状态: TODO]
+WHEN 生成产物进入待发布队列
+THE SYSTEM SHALL 执行平台违禁词与质量断言自检，并在 `{item.human_checkpoint}` 环节推送预览摘要等待人工一键确认。
+
+### AC-HV{slug}-003: 单笔经济账本与停损熔断 [类型: 成本护栏] [状态: TODO]
+WHEN 单任务连续重试或累计 API 开销超过预设熔断阈值且未产出合格结果
+THE SYSTEM SHALL 自动中止当前任务并告警，确保实盘净毛利率稳定维持在正收益区间。
+"""
+
+
+class MarketplaceService:
+    """Manages Opportunity Marketplace lifecycle, Gate 1/2 transitions, and falsification memory."""
+
+    def __init__(self, db: Database) -> None:
+        self.db = db
+
+    def sync_opportunities_from_report(
+        self, opportunities: list[MonetizationOpportunity]
+    ) -> list[MarketplaceOpportunity]:
+        now = _now_bj()
+        synced: list[MarketplaceOpportunity] = []
+        state_map = self.db.get_opportunity_states_map()
+
+        for opp in opportunities:
+            existing = self.db.get_marketplace_item(opp.fingerprint)
+            st = state_map.get(opp.fingerprint, {})
+            if existing is None:
+                composite, tier = compute_composite_and_tier(opp.roi_score, None, opp.automation_rate)
+                init_tx = StageTransitionRecord(
+                    from_stage=MarketStage.L0_CANDIDATE,
+                    to_stage=MarketStage.L0_CANDIDATE,
+                    trigger="system_init",
+                    reason="由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+                    timestamp=now,
+                )
+                item = MarketplaceOpportunity(
+                    fingerprint=opp.fingerprint,
+                    track=opp.track,
+                    track_name=opp.track_name,
+                    title=opp.title,
+                    tagline=opp.tagline,
+                    target_platforms=opp.target_platforms,
+                    stage=MarketStage.L0_CANDIDATE,
+                    stage_label=MARKET_STAGE_META[MarketStage.L0_CANDIDATE.value]["name"],
+                    value_tier=tier,
+                    theoretical_roi_score=opp.roi_score,
+                    empirical_feasibility_score=None,
+                    composite_value_score=composite,
+                    expected_monthly_revenue=opp.expected_monthly_revenue,
+                    startup_cost=opp.startup_cost,
+                    payback_period=opp.payback_period,
+                    gross_margin=opp.gross_margin,
+                    difficulty_score=opp.difficulty_score,
+                    difficulty_level=opp.difficulty_level,
+                    automation_rate=opp.automation_rate,
+                    human_checkpoint=opp.human_checkpoint,
+                    tech_stack_required=opp.tech_stack_required,
+                    workflow_steps=opp.workflow_steps,
+                    mvp_48h_plan=opp.mvp_48h_plan,
+                    acceptance_and_settlement=opp.acceptance_and_settlement,
+                    risk_warnings=opp.risk_warnings,
+                    reference_links=opp.reference_links,
+                    first_seen_at=now,
+                    last_updated_at=now,
+                    report_occurrences=1,
+                    transition_history=[init_tx],
+                    bookmarked=bool(st.get("bookmarked", opp.bookmarked)),
+                    user_note=str(st.get("user_note", opp.user_note)),
+                )
+            else:
+                # Preserve verified stage, experiment proofs, falsified status, and SDD spec draft!
+                item = existing
+                item.theoretical_roi_score = opp.roi_score
+                item.reference_links = opp.reference_links or item.reference_links
+                item.last_updated_at = now
+                item.report_occurrences += 1
+                composite, tier = compute_composite_and_tier(
+                    item.theoretical_roi_score,
+                    item.empirical_feasibility_score,
+                    item.automation_rate,
+                )
+                item.composite_value_score = composite
+                item.value_tier = tier
+                if st:
+                    item.bookmarked = bool(st.get("bookmarked", item.bookmarked))
+                    item.user_note = str(st.get("user_note", item.user_note))
+
+            self.db.save_marketplace_item(item)
+            synced.append(item)
+
+        return synced
+
+    def record_experiment(
+        self,
+        fingerprint: str,
+        experiment: SandboxExperimentResult,
+        auto_transition: bool = True,
+    ) -> MarketplaceOpportunity:
+        item = self.db.get_marketplace_item(fingerprint)
+        if not item:
+            raise KeyError(f"未在机会市场中找到 {fingerprint}")
+
+        self.db.save_sandbox_experiment(experiment)
+
+        item.experiment_count += 1
+        if experiment.passed:
+            item.pass_count += 1
+        else:
+            item.fail_count += 1
+
+        item.latest_experiment = experiment
+        item.empirical_feasibility_score = experiment.feasibility_score
+        item.last_updated_at = experiment.executed_at
+
+        composite, tier = compute_composite_and_tier(
+            item.theoretical_roi_score,
+            item.empirical_feasibility_score,
+            item.automation_rate,
+        )
+        item.composite_value_score = composite
+        item.value_tier = tier
+
+        if auto_transition:
+            if (
+                experiment.passed
+                and experiment.feasibility_score >= 70
+                and experiment.ledger.net_margin_pct > 0
+                and item.stage in {MarketStage.L0_CANDIDATE, MarketStage.L1_SANDBOX}
+            ):
+                prev = item.stage
+                item.stage = MarketStage.L2_FEASIBLE
+                item.stage_label = MARKET_STAGE_META[MarketStage.L2_FEASIBLE.value]["name"]
+                item.transition_history.append(
+                    StageTransitionRecord(
+                        from_stage=prev,
+                        to_stage=MarketStage.L2_FEASIBLE,
+                        trigger="auto_gate1",
+                        reason=(
+                            f"通过沙箱探针实测硬门禁（可行性 {experiment.feasibility_score}/100，"
+                            f"单笔净利 ¥{experiment.ledger.net_profit_yuan} / 毛利率 {experiment.ledger.net_margin_pct}%），自动晋升 L2 可实现机会库"
+                        ),
+                        experiment_id=experiment.experiment_id,
+                        timestamp=experiment.executed_at,
+                    )
+                )
+            elif not experiment.passed and item.stage == MarketStage.L0_CANDIDATE:
+                item.stage = MarketStage.L1_SANDBOX
+                item.stage_label = MARKET_STAGE_META[MarketStage.L1_SANDBOX.value]["name"]
+                item.transition_history.append(
+                    StageTransitionRecord(
+                        from_stage=MarketStage.L0_CANDIDATE,
+                        to_stage=MarketStage.L1_SANDBOX,
+                        trigger="sandbox_retry",
+                        reason=experiment.failure_root_cause or "首次沙箱实验未达标，进入 L1 沙箱调试阶段待调参复测",
+                        experiment_id=experiment.experiment_id,
+                        timestamp=experiment.executed_at,
+                    )
+                )
+
+        self.db.save_marketplace_item(item)
+        return item
+
+    def transition_stage(
+        self,
+        fingerprint: str,
+        target_stage: MarketStage,
+        reason: str = "",
+    ) -> MarketplaceOpportunity:
+        item = self.db.get_marketplace_item(fingerprint)
+        if not item:
+            raise KeyError(f"未在机会市场中找到 {fingerprint}")
+
+        # Hard Gate Enforcement: Cannot enter L2_FEASIBLE or L3_HIGH_VALUE without passing sandbox proof
+        if target_stage in {MarketStage.L2_FEASIBLE, MarketStage.L3_HIGH_VALUE}:
+            has_passed_proof = item.pass_count > 0 or (
+                item.latest_experiment is not None and item.latest_experiment.passed
+            )
+            if not has_passed_proof:
+                raise MarketplaceGateError(
+                    "门禁拦截：该机会尚未通过任何沙箱真机实验验证（无 passed=true 实测证据），严禁越级导入「可实现」或「高价值投入」阶段！请先在沙箱中运行并调通实验。"
+                )
+
+        prev_stage = item.stage
+        now = _now_bj()
+        clean_reason = reason.strip()
+
+        item.stage = target_stage
+        item.stage_label = MARKET_STAGE_META[target_stage.value]["name"]
+        item.last_updated_at = now
+
+        trigger = "manual_review"
+        if target_stage == MarketStage.FALSIFIED:
+            trigger = "falsified_reject"
+            item.falsified_reason = clean_reason or (
+                item.latest_experiment.failure_root_cause
+                if item.latest_experiment and item.latest_experiment.failure_root_cause
+                else "经实测评估商业闭环或风控不可行，归入证伪淘汰库"
+            )
+            clean_reason = item.falsified_reason
+        elif target_stage == MarketStage.L3_HIGH_VALUE:
+            if not item.sdd_spec_draft:
+                item.sdd_spec_draft = generate_opensdd_feature_spec(item)
+            clean_reason = clean_reason or "实测可行且高价值复核通过，正式立项进入 L3 高价值重点投入并生成 openSDD 规格书"
+        else:
+            clean_reason = clean_reason or f"状态调整为 {item.stage_label}"
+
+        item.transition_history.append(
+            StageTransitionRecord(
+                from_stage=prev_stage,
+                to_stage=target_stage,
+                trigger=trigger,  # type: ignore[arg-type]
+                reason=clean_reason,
+                experiment_id=item.latest_experiment.experiment_id if item.latest_experiment else "",
+                timestamp=now,
+            )
+        )
+
+        self.db.save_marketplace_item(item)
+        return item
+
+    def list_marketplace(
+        self,
+        *,
+        stage: str = "ALL",
+        tier: str = "ALL",
+        track: str = "ALL",
+    ) -> dict[str, Any]:
+        all_items = self.db.list_marketplace_items()
+        state_map = self.db.get_opportunity_states_map()
+        for it in all_items:
+            st = state_map.get(it.fingerprint)
+            if st:
+                it.bookmarked = bool(st["bookmarked"])
+                it.user_note = str(st["user_note"])
+
+        stage_counter = Counter(i.stage.value for i in all_items)
+        tier_counter = Counter(i.value_tier.value for i in all_items if i.stage != MarketStage.FALSIFIED)
+
+        funnel_counts = {s.value: stage_counter.get(s.value, 0) for s in MarketStage}
+        tier_counts = {t.value: tier_counter.get(t.value, 0) for t in ValueTier}
+
+        filtered = all_items
+        if stage and stage != "ALL":
+            filtered = [i for i in filtered if i.stage.value == stage]
+        if tier and tier != "ALL":
+            filtered = [i for i in filtered if i.value_tier.value == tier]
+        if track and track != "ALL":
+            if track == "BOOKMARKED":
+                filtered = [i for i in filtered if i.bookmarked]
+            else:
+                filtered = [i for i in filtered if i.track.value == track]
+
+        # Sort: L3 -> L2 -> L1 -> L0 -> FALSIFIED, then composite_value_score DESC
+        stage_rank = {
+            MarketStage.L3_HIGH_VALUE: 0,
+            MarketStage.L2_FEASIBLE: 1,
+            MarketStage.L1_SANDBOX: 2,
+            MarketStage.L0_CANDIDATE: 3,
+            MarketStage.FALSIFIED: 4,
+        }
+        filtered.sort(key=lambda x: (stage_rank.get(x.stage, 9), -x.composite_value_score))
+
+        return {
+            "funnel_counts": funnel_counts,
+            "tier_counts": tier_counts,
+            "total_count": len(all_items),
+            "items": filtered,
+        }
+
+    def get_falsified_memory(self) -> list[dict[str, str]]:
+        """Returns disproven opportunities and their root causes to feed back into Agent 2."""
+        all_items = self.db.list_marketplace_items()
+        return [
+            {
+                "fingerprint": i.fingerprint,
+                "track": i.track.value,
+                "title": i.title,
+                "falsified_reason": i.falsified_reason or "沙箱实测证伪未通过",
+            }
+            for i in all_items
+            if i.stage == MarketStage.FALSIFIED
+        ]

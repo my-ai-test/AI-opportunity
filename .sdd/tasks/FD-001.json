@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-001",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-001-sandbox-and-marketplace/spec.md",
+      "acs": [
+        "AC-FD001-001",
+        "AC-FD001-002",
+        "AC-FD001-003",
+        "AC-FD001-004",
+        "AC-FD001-005",
+        "AC-FD001-006",
+        "AC-FD001-007",
+        "AC-FD001-008"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/agents/monetization_agent.py",
+    "backend/agents/orchestrator.py",
+    "backend/database.py",
+    "backend/main.py",
+    "backend/marketplace/__init__.py",
+    "backend/marketplace/service.py",
+    "backend/models.py",
+    "backend/sandbox/__init__.py",
+    "backend/sandbox/runner.py",
+    "frontend/css/index.css",
+    "frontend/index.html",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-001-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_sandbox_and_marketplace.py",
+      "acs": [
+        "AC-FD001-001",
+        "AC-FD001-002",
+        "AC-FD001-003",
+        "AC-FD001-004",
+        "AC-FD001-005",
+        "AC-FD001-006",
+        "AC-FD001-007",
+        "AC-FD001-008"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-001-sandbox-and-marketplace/spec.md": "22c45c94e1d17d4397960f3d7dbb490e403b475d34be349d5901a75affb660ec",
+      "SDD/02-plans/FD-001-test-design.md": "36848f5542719f13744026f50fce797ef558fffe63fb5fee5911ec45cc7a9228"
+    },
+    "digest": "42801d984f6397b95d478254c431074b6e1694c99c54c2b234145fce03d1f463",
+    "generation": "f7fc844a-264f-4885-bb9c-af4a27daff4d",
+    "at": "2026-12-15T08:54:22.115Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "2aebd67856c1a5eeedff66f6a602ca9b3ba771245df555cc41d6eb824a53c75d",
+    "at": "2026-12-15T08:54:30.361Z"
+  }
+}

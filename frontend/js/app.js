@@ -6,20 +6,24 @@ const state = {
   activeTab: "overview",
   report: null,
   reportsList: [],
+  marketplace: { funnel_counts: {}, tier_counts: {}, items: [] },
+  sandboxPresets: {},
   selectedLayer: "ALL",
   selectedGrade: "ALL",
+  selectedStage: "ALL",
+  selectedTier: "ALL",
   selectedTrack: "ALL",
-  oppSort: "roi_desc",
   oppSearch: "",
+  sandboxSelectedFp: "",
   deferredInstallPrompt: null,
 };
 
-const STATUS_LABELS = {
-  new: "待评估",
-  evaluating: "调研准备中",
-  running: "试跑验证中",
-  validated: "已跑通变现",
-  archived: "暂缓归档",
+const STAGE_BADGES = {
+  L0_CANDIDATE: { label: "L0 洞察候选池", cls: "tag-neutral" },
+  L1_SANDBOX: { label: "L1 沙箱调试中", cls: "tag-amber" },
+  L2_FEASIBLE: { label: "L2 可实现机会库", cls: "tag-emerald" },
+  L3_HIGH_VALUE: { label: "L3 高价值重点投入", cls: "tag-cobalt" },
+  FALSIFIED: { label: "已证伪淘汰", cls: "tag-crimson" },
 };
 
 function esc(str) {
@@ -35,7 +39,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("visible"), 3000);
+  toastTimer = setTimeout(() => el.classList.remove("visible"), 3400);
 }
 
 /* ==========================================================================
@@ -44,69 +48,85 @@ function showToast(msg) {
 
 function switchTab(tabName) {
   state.activeTab = tabName;
-  for (const name of ["overview", "insights", "opportunities", "settings"]) {
+  for (const name of ["overview", "insights", "opportunities", "sandbox", "settings"]) {
     const panel = document.getElementById(`panel-${name}`);
     if (panel) panel.hidden = name !== tabName;
   }
   document.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
+  if (tabName === "sandbox") {
+    renderSandboxTab();
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function jumpToSandboxWithOpp(fingerprint) {
+  state.sandboxSelectedFp = fingerprint;
+  switchTab("sandbox");
+}
+
 /* ==========================================================================
-   Rendering: Overview, Agent 1 Insights, Agent 2 Monetization
+   Rendering: Overview, Agent 1 Insights, Opportunity Marketplace
    ========================================================================== */
 
 function renderAll() {
   const rep = state.report;
-  if (!rep) return;
+  const marketItems = state.marketplace.items || [];
+  const counts = state.marketplace.funnel_counts || {};
 
-  document.getElementById("report-time-label").textContent = `发布于 ${rep.generated_at}`;
-  document.getElementById("engine-mode-label").textContent = rep.engine_mode;
+  if (rep) {
+    document.getElementById("report-time-label").textContent = `发布于 ${rep.generated_at}`;
+    document.getElementById("engine-mode-label").textContent = rep.engine_mode;
 
-  const totalSignals = Object.values(rep.source_stats || {}).reduce((a, b) => a + b, 0) || (rep.raw_signals || []).length;
-  document.getElementById("kpi-signals").textContent = totalSignals;
-  document.getElementById("kpi-insights").textContent = (rep.tech_insights || []).length;
-  document.getElementById("kpi-high-roi").textContent = rep.high_roi_count ?? 0;
-  document.getElementById("kpi-automation").textContent = `${rep.avg_automation_rate ?? 0}%`;
+    const totalSignals =
+      Object.values(rep.source_stats || {}).reduce((a, b) => a + b, 0) || (rep.raw_signals || []).length;
+    document.getElementById("kpi-signals").textContent = totalSignals;
+    document.getElementById("kpi-insights").textContent = (rep.tech_insights || []).length;
+    document.getElementById("kpi-automation").textContent = `${rep.avg_automation_rate ?? 0}%`;
 
-  document.getElementById("overview-report-title").textContent = rep.title;
-  document.getElementById("overview-exec-summary").textContent = rep.executive_summary;
+    document.getElementById("overview-report-title").textContent = rep.title;
+    document.getElementById("overview-exec-summary").textContent = rep.executive_summary;
+    document.getElementById("overview-takeaways").innerHTML = (rep.key_takeaways || [])
+      .map((item) => `<li>${esc(item)}</li>`)
+      .join("");
 
-  const takeawaysEl = document.getElementById("overview-takeaways");
-  takeawaysEl.innerHTML = (rep.key_takeaways || [])
-    .map((item) => `<li>${esc(item)}</li>`)
-    .join("");
+    const topInsights = (rep.tech_insights || []).filter((i) => i.grade === "S").slice(0, 3);
+    document.getElementById("overview-top-insights").innerHTML = topInsights.map(renderInsightCardHtml).join("");
 
-  // Overview Top 3 High-ROI Opportunities
-  const topOpps = [...(rep.opportunities || [])].sort((a, b) => b.roi_score - a.roi_score).slice(0, 3);
-  document.getElementById("overview-top-opps").innerHTML = topOpps.map(renderOpportunityCardHtml).join("");
+    const signals = (rep.raw_signals || []).slice(0, 8);
+    document.getElementById("raw-signal-count-label").textContent = `展示前 ${signals.length} 条实时抓取源`;
+    document.getElementById("overview-raw-signals").innerHTML = signals
+      .map(
+        (sig) => `
+        <div style="padding:9px 0;border-bottom:1px solid var(--border-hairline);display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
+          <div style="min-width:0;">
+            <span class="tag tag-neutral" style="margin-right:6px;">${esc(sig.source_label)}</span>
+            <a href="${esc(sig.url)}" target="_blank" rel="noopener noreferrer" class="source-link" style="font-size:13.5px;font-weight:600;white-space:normal;">
+              ${esc(sig.title)}
+            </a>
+          </div>
+          <span class="mono" style="font-size:11.5px;color:var(--ink-muted);flex-shrink:0;">${esc(sig.metrics)}</span>
+        </div>`
+      )
+      .join("");
+  }
 
-  // Overview S-grade Tech Insights
-  const topInsights = (rep.tech_insights || []).filter((i) => i.grade === "S").slice(0, 3);
-  document.getElementById("overview-top-insights").innerHTML = topInsights.map(renderInsightCardHtml).join("");
+  const verifiedCount = (counts.L2_FEASIBLE || 0) + (counts.L3_HIGH_VALUE || 0);
+  document.getElementById("kpi-verified-feasible").textContent = `${verifiedCount} / ${marketItems.length || 0}`;
+  document.getElementById("kpi-verified-note").textContent = `L2 可实现 ${counts.L2_FEASIBLE || 0} · L3 高价值立项 ${counts.L3_HIGH_VALUE || 0}`;
 
-  // Raw Signals sample
-  const signals = (rep.raw_signals || []).slice(0, 8);
-  document.getElementById("raw-signal-count-label").textContent = `展示前 ${signals.length} 条实时抓取源`;
-  document.getElementById("overview-raw-signals").innerHTML = signals
-    .map(
-      (sig) => `
-      <div style="padding:9px 0;border-bottom:1px solid var(--border-hairline);display:flex;justify-content:space-between;gap:10px;align-items:baseline;">
-        <div style="min-width:0;">
-          <span class="tag tag-neutral" style="margin-right:6px;">${esc(sig.source_label)}</span>
-          <a href="${esc(sig.url)}" target="_blank" rel="noopener noreferrer" class="source-link" style="font-size:13.5px;font-weight:600;white-space:normal;">
-            ${esc(sig.title)}
-          </a>
-        </div>
-        <span class="mono" style="font-size:11.5px;color:var(--ink-muted);flex-shrink:0;">${esc(sig.metrics)}</span>
-      </div>`
-    )
-    .join("");
+  // Overview Top Marketplace cards (excluding FALSIFIED)
+  const activeMarket = marketItems.filter((m) => m.stage !== "FALSIFIED").slice(0, 3);
+  document.getElementById("overview-top-opps").innerHTML = activeMarket.length
+    ? activeMarket.map(renderMarketplaceCardHtml).join("")
+    : (rep?.opportunities || []).slice(0, 3).map(renderFallbackReportOppHtml).join("");
 
   renderInsightsTab();
-  renderOpportunitiesTab();
+  renderMarketplaceTab();
+  if (state.activeTab === "sandbox") {
+    renderSandboxTab();
+  }
   bindDynamicCardEvents();
 }
 
@@ -151,87 +171,140 @@ function renderInsightCardHtml(ins) {
   `;
 }
 
-function renderOpportunityCardHtml(opp) {
-  const roiClass = opp.roi_score >= 85 ? "tag-amber" : "tag-emerald";
-  const statusText = STATUS_LABELS[opp.user_status] || "待评估";
-  const platformsHtml = (opp.target_platforms || [])
+function renderMarketplaceCardHtml(item) {
+  const stageMeta = STAGE_BADGES[item.stage] || STAGE_BADGES.L0_CANDIDATE;
+  const tierClass = item.value_tier === "S" ? "tag-amber" : item.value_tier === "A" ? "tag-emerald" : "tag-neutral";
+  const exp = item.latest_experiment;
+
+  let proofBarHtml = "";
+  if (item.stage === "FALSIFIED") {
+    proofBarHtml = `
+      <div class="sandbox-proof-bar falsified">
+        <span><strong>✕ 已证伪淘汰：</strong>${esc(item.falsified_reason || "实测商业或技术闭环不成立")}</span>
+      </div>`;
+  } else if (exp && exp.passed) {
+    proofBarHtml = `
+      <div class="sandbox-proof-bar verified">
+        <span><strong>✓ 沙箱实测通过：</strong>可行性 ${exp.feasibility_score}/100 · 单笔净利 ¥${exp.ledger.net_profit_yuan} (净毛利率 ${exp.ledger.net_margin_pct}%)</span>
+        <span class="mono">${item.stage === "L3_HIGH_VALUE" ? "已生成 openSDD 立项书" : "满足 L3 晋升条件"}</span>
+      </div>`;
+  } else if (exp && !exp.passed) {
+    proofBarHtml = `
+      <div class="sandbox-proof-bar failed">
+        <span><strong>⚠ 沙箱待调优：</strong>${esc(exp.failure_root_cause || "实测未过门禁，需调整定价或参数")}</span>
+      </div>`;
+  } else {
+    proofBarHtml = `
+      <div class="sandbox-proof-bar pending">
+        <span>○ 尚未沙箱实测（门禁锁定：需在实验沙箱跑通后方可导入 L2 可实现阶段）</span>
+      </div>`;
+  }
+
+  const platformsHtml = (item.target_platforms || [])
     .slice(0, 3)
     .map((p) => `<span class="platform-pill">${esc(p)}</span>`)
     .join("");
 
   return `
-    <article class="opp-card" data-opp-fp="${esc(opp.fingerprint)}">
+    <article class="opp-card" data-opp-fp="${esc(item.fingerprint)}">
       <div class="badge-row">
         <div class="badge-group">
-          <span class="tag tag-cobalt">${esc(opp.track_name)}</span>
-          <span class="tag ${roiClass} mono">综合 ROI ${opp.roi_score}</span>
-          ${opp.user_status && opp.user_status !== "new" ? `<span class="tag tag-neutral">${esc(statusText)}</span>` : ""}
+          <span class="tag ${stageMeta.cls}">${esc(stageMeta.label)}</span>
+          <span class="tag ${tierClass} mono">Tier ${esc(item.value_tier)} · 价值分 ${item.composite_value_score}</span>
+          <span class="tag tag-neutral">${esc(item.track_name)}</span>
         </div>
         <button
           type="button"
-          class="bookmark-btn ${opp.bookmarked ? "saved" : ""}"
-          data-bookmark-fp="${esc(opp.fingerprint)}"
-          aria-label="收藏该变现机会"
+          class="bookmark-btn ${item.bookmarked ? "saved" : ""}"
+          data-bookmark-fp="${esc(item.fingerprint)}"
+          aria-label="收藏该机会"
         >
-          <span>${opp.bookmarked ? "★ 已收藏" : "☆ 收藏"}</span>
+          <span>${item.bookmarked ? "★ 已收藏" : "☆ 收藏"}</span>
         </button>
       </div>
 
-      <h3 class="card-title">${esc(opp.title)}</h3>
-      <p class="card-body-text">${esc(opp.tagline)}</p>
+      <h3 class="card-title">${esc(item.title)}</h3>
+      <p class="card-body-text">${esc(item.tagline)}</p>
+
+      ${proofBarHtml}
 
       <div class="opp-metrics-grid">
         <div class="opp-metric-cell">
-          <span class="opp-metric-label">预估单管线月收益</span>
-          <span class="opp-metric-val highlight">${esc(opp.expected_monthly_revenue)}</span>
+          <span class="opp-metric-label">预估月收益</span>
+          <span class="opp-metric-val highlight">${esc(item.expected_monthly_revenue)}</span>
         </div>
         <div class="opp-metric-cell">
-          <span class="opp-metric-label">自动化率 / 难度</span>
-          <span class="opp-metric-val mono">${opp.automation_rate}% · ${opp.difficulty_score}/10 (${esc(opp.difficulty_level)})</span>
+          <span class="opp-metric-label">理论ROI / 自动化率</span>
+          <span class="opp-metric-val mono">ROI ${item.theoretical_roi_score} · ${item.automation_rate}%</span>
         </div>
         <div class="opp-metric-cell">
-          <span class="opp-metric-label">回本周期 / 启动成本</span>
-          <span class="opp-metric-val">${esc(opp.payback_period)} · ${esc(opp.startup_cost)}</span>
+          <span class="opp-metric-label">回本周期 / 难度</span>
+          <span class="opp-metric-val">${esc(item.payback_period)} · ${item.difficulty_score}/10</span>
         </div>
       </div>
 
       <div class="opp-card-footer">
         <div class="platform-pills">${platformsHtml}</div>
-        <span style="font-weight:600;color:var(--cobalt-700);flex-shrink:0;">查看 48h 闭环 SOP →</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <button type="button" class="btn btn-secondary btn-sm" data-debug-fp="${esc(item.fingerprint)}">
+            沙箱调试
+          </button>
+          <span style="font-weight:600;color:var(--cobalt-700);">阶段流转 / SOP →</span>
+        </div>
       </div>
     </article>
   `;
+}
+
+function renderFallbackReportOppHtml(opp) {
+  return renderMarketplaceCardHtml({
+    ...opp,
+    stage: "L0_CANDIDATE",
+    value_tier: "B",
+    theoretical_roi_score: opp.roi_score,
+    composite_value_score: Math.min(77, opp.roi_score),
+    latest_experiment: null,
+  });
 }
 
 function renderInsightsTab() {
   const rep = state.report;
   if (!rep) return;
   let list = [...(rep.tech_insights || [])];
-  if (state.selectedLayer !== "ALL") {
-    list = list.filter((i) => i.layer === state.selectedLayer);
-  }
-  if (state.selectedGrade !== "ALL") {
-    list = list.filter((i) => i.grade === state.selectedGrade);
-  }
+  if (state.selectedLayer !== "ALL") list = list.filter((i) => i.layer === state.selectedLayer);
+  if (state.selectedGrade !== "ALL") list = list.filter((i) => i.grade === state.selectedGrade);
+
   const container = document.getElementById("insights-list-container");
   if (!list.length) {
-    container.innerHTML = `<div class="editorial-card" style="text-align:center;color:var(--ink-muted);">当前筛选条件下暂无对应技术洞察，点击上方按钮可重置筛选。</div>`;
+    container.innerHTML = `<div class="editorial-card" style="text-align:center;color:var(--ink-muted);">当前筛选条件下暂无对应技术洞察。</div>`;
     return;
   }
   container.innerHTML = list.map(renderInsightCardHtml).join("");
 }
 
-function renderOpportunitiesTab() {
-  const rep = state.report;
-  if (!rep) return;
-  let list = [...(rep.opportunities || [])];
+function renderMarketplaceTab() {
+  const items = state.marketplace.items || [];
+  const counts = state.marketplace.funnel_counts || {};
 
-  if (state.selectedTrack === "BOOKMARKED") {
-    list = list.filter((o) => o.bookmarked);
-  } else if (state.selectedTrack !== "ALL") {
-    list = list.filter((o) => o.track === state.selectedTrack);
+  document.getElementById("count-stage-all").textContent = items.length;
+  document.getElementById("count-stage-l0").textContent = counts.L0_CANDIDATE || 0;
+  document.getElementById("count-stage-l1").textContent = counts.L1_SANDBOX || 0;
+  document.getElementById("count-stage-l2").textContent = counts.L2_FEASIBLE || 0;
+  document.getElementById("count-stage-l3").textContent = counts.L3_HIGH_VALUE || 0;
+  document.getElementById("count-stage-out").textContent = counts.FALSIFIED || 0;
+
+  let list = [...items];
+  if (state.selectedStage !== "ALL") {
+    list = list.filter((i) => i.stage === state.selectedStage);
   }
-
+  if (state.selectedTier === "BOOKMARKED") {
+    list = list.filter((i) => i.bookmarked);
+  } else if (state.selectedTier !== "ALL") {
+    list = list.filter((i) => i.value_tier === state.selectedTier);
+  }
+  if (state.selectedTrack !== "ALL") {
+    list = list.filter((i) => i.track === state.selectedTrack);
+  }
   if (state.oppSearch.trim()) {
     const q = state.oppSearch.trim().toLowerCase();
     list = list.filter(
@@ -242,32 +315,309 @@ function renderOpportunitiesTab() {
     );
   }
 
-  if (state.oppSort === "roi_desc") {
-    list.sort((a, b) => b.roi_score - a.roi_score);
-  } else if (state.oppSort === "diff_asc") {
-    list.sort((a, b) => a.difficulty_score - b.difficulty_score || b.roi_score - a.roi_score);
-  } else if (state.oppSort === "auto_desc") {
-    list.sort((a, b) => b.automation_rate - a.automation_rate);
-  }
-
   const container = document.getElementById("opportunities-list-container");
   if (!list.length) {
-    container.innerHTML = `<div class="editorial-card" style="text-align:center;color:var(--ink-muted);">没有匹配当前筛选条件的变现机会。</div>`;
+    container.innerHTML = `<div class="editorial-card" style="text-align:center;color:var(--ink-muted);">当前阶段或筛选条件下暂无机会条目。</div>`;
     return;
   }
-  container.innerHTML = list.map(renderOpportunityCardHtml).join("");
+  container.innerHTML = list.map(renderMarketplaceCardHtml).join("");
 }
 
+/* ==========================================================================
+   TAB 4: Interactive Experiment & Debug Sandbox Workbench
+   ========================================================================== */
+
+function renderSandboxTab() {
+  const items = state.marketplace.items || [];
+  const sel = document.getElementById("select-sandbox-opp");
+  if (!items.length) {
+    sel.innerHTML = `<option value="">暂无可调试机会</option>`;
+    return;
+  }
+
+  if (!state.sandboxSelectedFp || !items.some((i) => i.fingerprint === state.sandboxSelectedFp)) {
+    state.sandboxSelectedFp = items[0].fingerprint;
+  }
+
+  sel.innerHTML = items
+    .map((it) => {
+      const stLabel = (STAGE_BADGES[it.stage] || STAGE_BADGES.L0_CANDIDATE).label;
+      return `<option value="${esc(it.fingerprint)}" ${it.fingerprint === state.sandboxSelectedFp ? "selected" : ""}>[${esc(stLabel)}] ${esc(it.title)}</option>`;
+    })
+    .join("");
+
+  const currentItem = items.find((i) => i.fingerprint === state.sandboxSelectedFp);
+  if (!currentItem) return;
+
+  const preset = state.sandboxPresets[currentItem.track] || { probe_name: "通用商业可行性压测探针", fields: [] };
+  document.getElementById("sandbox-probe-name").textContent = `探针：${preset.probe_name}`;
+
+  const existingParams = currentItem.latest_experiment?.params || {};
+  document.getElementById("sandbox-params-container").innerHTML = (preset.fields || [])
+    .map((field) => {
+      const val = existingParams[field.key] !== undefined ? existingParams[field.key] : field.default;
+      return `
+        <div>
+          <label class="field-label" for="sb-param-${esc(field.key)}">${esc(field.label)}</label>
+          <input
+            type="${field.type === "number" ? "number" : "text"}"
+            step="any"
+            id="sb-param-${esc(field.key)}"
+            data-param-key="${esc(field.key)}"
+            data-param-type="${esc(field.type)}"
+            data-param-default="${esc(field.default)}"
+            class="input-control ${field.type === "number" ? "mono" : ""}"
+            value="${esc(val)}"
+          />
+        </div>
+      `;
+    })
+    .join("");
+
+  if (currentItem.latest_experiment) {
+    renderSandboxExperimentResult(currentItem, currentItem.latest_experiment);
+  } else {
+    document.getElementById("sandbox-result-container").innerHTML = `
+      <div class="editorial-card" style="padding:28px 20px;text-align:center;color:var(--ink-secondary);">
+        <div style="font-weight:700;font-size:15px;margin-bottom:6px;">该候选机会尚未执行过沙箱实验</div>
+        <div style="font-size:13.5px;color:var(--ink-muted);">调整左侧业务/成本参数后点击「运行沙箱实验探针」，验证真实交付样稿与单笔毛利账本。</div>
+      </div>
+    `;
+  }
+}
+
+function collectSandboxParams() {
+  const params = {};
+  document.querySelectorAll("#sandbox-params-container [data-param-key]").forEach((input) => {
+    const key = input.dataset.paramKey;
+    const type = input.dataset.paramType;
+    params[key] = type === "number" ? Number(input.value) : input.value;
+  });
+  return params;
+}
+
+function fillStressFailureParams() {
+  const items = state.marketplace.items || [];
+  const item = items.find((i) => i.fingerprint === state.sandboxSelectedFp);
+  if (!item) return;
+
+  const setVal = (key, val) => {
+    const el = document.getElementById(`sb-param-${key}`);
+    if (el) el.value = val;
+  };
+
+  if (item.track === "social_content_matrix") {
+    setVal("draft_copy_override", "这套模板稳赚不赔，评论区加微信号 vx:8888 免费领！");
+    setVal("product_price_yuan", 0.5);
+  } else if (item.track === "auto_dev_delivery") {
+    setVal("bounty_payout_usd", 15);
+    setVal("estimated_agent_rounds", 30);
+  } else if (item.track === "video_generation") {
+    setVal("shot_count", 35);
+    setVal("cost_per_shot_yuan", 0.9);
+    setVal("expected_cps_orders", 0.4);
+  } else if (item.track === "problem_diagnosis") {
+    setVal("service_price_yuan", 15);
+    setVal("api_audit_cost_yuan", 18);
+  } else if (item.track === "qa_revenue_share") {
+    setVal("draft_override", "总而言之，综上所述，不言而喻这款椅子非常好。");
+  } else {
+    setVal("paid_subscribers", 1);
+    setVal("monthly_infra_yuan", 260);
+  }
+  showToast("已填入极端逆境/违规测试参数，点击「运行沙箱实验探针」观察拦截效果");
+}
+
+function resetDefaultSandboxParams() {
+  document.querySelectorAll("#sandbox-params-container [data-param-key]").forEach((input) => {
+    input.value = input.dataset.paramDefault;
+  });
+  showToast("已重置为推荐基线参数");
+}
+
+async function handleRunSandbox() {
+  if (!state.sandboxSelectedFp) return;
+  const btn = document.getElementById("btn-run-sandbox");
+  btn.disabled = true;
+  btn.textContent = "正在执行真机沙箱探针与毛利核算...";
+  try {
+    const params = collectSandboxParams();
+    const res = await api.runSandboxProbe(state.sandboxSelectedFp, params, true);
+    state.marketplace = await api.getMarketplace();
+    renderAll();
+    renderSandboxExperimentResult(res.opportunity, res.experiment);
+    showToast(
+      res.experiment.passed
+        ? `实验通过 (可行性 ${res.experiment.feasibility_score}分)！已满足 L2 可实现库准入条件`
+        : "沙箱实验未通过门禁，请查看右侧阻塞根因与调参建议"
+    );
+  } catch (err) {
+    showToast(err.message || "沙箱执行异常");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "▶ 运行沙箱实验探针（自动执行 Gate 1 判定）";
+  }
+}
+
+function renderSandboxExperimentResult(item, exp) {
+  const container = document.getElementById("sandbox-result-container");
+  const ledger = exp.ledger;
+  const stageBadge = STAGE_BADGES[item.stage] || STAGE_BADGES.L0_CANDIDATE;
+
+  const bannerBg = exp.passed ? "var(--emerald-100)" : "var(--crimson-100)";
+  const bannerColor = exp.passed ? "var(--emerald-700)" : "var(--crimson-700)";
+
+  const assertionsHtml = (exp.assertions || [])
+    .map(
+      (a) => `
+      <div class="assertion-row">
+        <div>
+          <div style="font-weight:700;">[${esc(a.code)}] ${esc(a.name)}</div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">期望标准：${esc(a.expected)}</div>
+          <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">实测结果：<strong>${esc(a.actual)}</strong></div>
+        </div>
+        <span class="tag ${a.passed ? "tag-emerald" : "tag-crimson"} mono" style="flex-shrink:0;">
+          ${a.passed ? "PASS" : "FAIL"}
+        </span>
+      </div>`
+    )
+    .join("");
+
+  const artifactView =
+    exp.sample_artifact_type === "html_card"
+      ? exp.sample_artifact_content
+      : `<pre class="code-block-pre">${esc(exp.sample_artifact_content)}</pre>`;
+
+  const logsHtml = (exp.debug_logs || []).map((l) => `<div>${esc(l)}</div>`).join("");
+
+  container.innerHTML = `
+    <div class="settings-panel" style="margin-bottom:14px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:var(--radius-md);background:${bannerBg};color:${bannerColor};margin-bottom:14px;">
+        <div>
+          <div style="font-size:15px;font-weight:800;">
+            ${exp.passed ? "✓ 沙箱实测通过 (Gate 1 放行)" : "✕ 沙箱实测未通过 (Gate 1 拦截)"}
+            · 可行性 ${exp.feasibility_score}/100
+          </div>
+          <div style="font-size:12.5px;margin-top:3px;">
+            执行时间：${esc(exp.executed_at)} · 耗时 ${ledger.execution_latency_ms}ms · 当前阶段：<strong>${esc(stageBadge.label)}</strong>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${
+            exp.passed && item.stage !== "L3_HIGH_VALUE"
+              ? `<button type="button" class="btn btn-primary btn-sm" id="btn-sandbox-promote-l3">晋升 L3 高价值并生成 openSDD 规格书</button>`
+              : ""
+          }
+          ${
+            item.stage === "L3_HIGH_VALUE"
+              ? `<button type="button" class="btn btn-primary btn-sm" id="btn-sandbox-view-sdd">查看 openSDD 立项规格书</button>`
+              : ""
+          }
+          ${
+            item.stage !== "FALSIFIED"
+              ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-sandbox-falsify">归入证伪淘汰库</button>`
+              : ""
+          }
+        </div>
+      </div>
+
+      ${
+        !exp.passed && exp.failure_root_cause
+          ? `<div class="risk-box" style="margin-bottom:14px;">
+               <div><strong>阻塞根因诊断：</strong>${esc(exp.failure_root_cause)}</div>
+               <div style="margin-top:4px;"><strong>调参破局建议：</strong>${esc(exp.next_tuning_hint)}</div>
+             </div>`
+          : `<div class="breakthrough-callout" style="margin-bottom:14px;">
+               <strong>实操调优建议：</strong>${esc(exp.next_tuning_hint)}
+             </div>`
+      }
+
+      <h4 style="margin:0 0 8px;font-size:14px;">一、单笔实测经济账本 (${esc(ledger.unit_name)})</h4>
+      <div class="opp-metrics-grid" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px;">
+        <div class="opp-metric-cell">
+          <span class="opp-metric-label">单单元毛收入</span>
+          <span class="opp-metric-val mono">¥${ledger.gross_revenue_yuan}</span>
+        </div>
+        <div class="opp-metric-cell">
+          <span class="opp-metric-label">API 与算力成本</span>
+          <span class="opp-metric-val mono">¥${ledger.api_compute_cost_yuan}</span>
+        </div>
+        <div class="opp-metric-cell">
+          <span class="opp-metric-label">渠道抽佣/损耗</span>
+          <span class="opp-metric-val mono">¥${ledger.platform_fee_yuan}</span>
+        </div>
+        <div class="opp-metric-cell">
+          <span class="opp-metric-label">实测净利 (净毛利率)</span>
+          <span class="opp-metric-val mono ${ledger.net_profit_yuan > 0 ? "highlight" : ""}">
+            ¥${ledger.net_profit_yuan} (${ledger.net_margin_pct}%)
+          </span>
+        </div>
+      </div>
+
+      <h4 style="margin:0 0 8px;font-size:14px;">二、技术可行性与合规风控断言</h4>
+      <div class="assertion-list" style="margin-bottom:16px;">${assertionsHtml}</div>
+
+      <h4 style="margin:0 0 8px;font-size:14px;">三、真实生成交付物样稿预览 (${esc(exp.sample_artifact_title)})</h4>
+      <div class="artifact-preview-frame" style="margin-bottom:16px;">${artifactView}</div>
+
+      <h4 style="margin:0 0 8px;font-size:14px;">四、沙箱探针执行日志</h4>
+      <div class="debug-log-box">${logsHtml}</div>
+    </div>
+  `;
+
+  const promoteBtn = document.getElementById("btn-sandbox-promote-l3");
+  if (promoteBtn) {
+    promoteBtn.onclick = async () => {
+      try {
+        const res = await api.transitionMarketplaceStage(
+          item.fingerprint,
+          "L3_HIGH_VALUE",
+          "沙箱实测指标优异，确认晋升 L3 高价值重点投入阶段并生成 openSDD 立项规格书"
+        );
+        state.marketplace = await api.getMarketplace();
+        renderAll();
+        openMarketplaceDrawer(res.opportunity);
+        showToast("已晋升至 L3 高价值重点投入阶段，并生成 openSDD 规格书！");
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  }
+
+  const viewSddBtn = document.getElementById("btn-sandbox-view-sdd");
+  if (viewSddBtn) {
+    viewSddBtn.onclick = () => openMarketplaceDrawer(item);
+  }
+
+  const falsifyBtn = document.getElementById("btn-sandbox-falsify");
+  if (falsifyBtn) {
+    falsifyBtn.onclick = async () => {
+      const reason = exp.failure_root_cause || "经沙箱压测评估投入产出比不达预期，归入证伪淘汰库";
+      try {
+        await api.transitionMarketplaceStage(item.fingerprint, "FALSIFIED", reason);
+        state.marketplace = await api.getMarketplace();
+        renderAll();
+        showToast("已归入证伪淘汰库，后续 Agent 2 将自动规避同类伪机会");
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  }
+}
+
+/* ==========================================================================
+   Dynamic Card Events & Opportunity Lifecycle / SDD Drawer
+   ========================================================================== */
+
 function bindDynamicCardEvents() {
-  // Bookmark toggle buttons
   document.querySelectorAll("[data-bookmark-fp]").forEach((btn) => {
     btn.onclick = async (e) => {
       e.stopPropagation();
       const fp = btn.dataset.bookmarkFp;
-      const opp = (state.report?.opportunities || []).find((o) => o.fingerprint === fp);
-      if (!opp) return;
-      const nextVal = !opp.bookmarked;
-      opp.bookmarked = nextVal;
+      const item = (state.marketplace.items || []).find((o) => o.fingerprint === fp);
+      if (!item) return;
+      const nextVal = !item.bookmarked;
+      item.bookmarked = nextVal;
       renderAll();
       try {
         await api.updateOpportunityState(fp, { bookmarked: nextVal });
@@ -278,19 +628,23 @@ function bindDynamicCardEvents() {
     };
   });
 
-  // Opportunity cards -> open SOP detail drawer
+  document.querySelectorAll("[data-debug-fp]").forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      jumpToSandboxWithOpp(btn.dataset.debugFp);
+    };
+  });
+
   document.querySelectorAll("[data-opp-fp]").forEach((card) => {
     card.onclick = () => {
       const fp = card.dataset.oppFp;
-      const opp = (state.report?.opportunities || []).find((o) => o.fingerprint === fp);
-      if (opp) openOpportunityDrawer(opp);
+      const item =
+        (state.marketplace.items || []).find((o) => o.fingerprint === fp) ||
+        (state.report?.opportunities || []).find((o) => o.fingerprint === fp);
+      if (item) openMarketplaceDrawer(item);
     };
   });
 }
-
-/* ==========================================================================
-   Slide-Up / Right Drawer: Full Opportunity SOP & Email HTML Preview
-   ========================================================================== */
 
 function openDrawer(title, innerHtml) {
   document.getElementById("drawer-header-title").textContent = title;
@@ -304,12 +658,11 @@ function closeDrawer() {
   document.getElementById("detail-drawer").classList.remove("open");
 }
 
-function openOpportunityDrawer(opp) {
-  const linkedInsights = (state.report?.tech_insights || []).filter((ins) =>
-    (opp.linked_insight_ids || []).includes(ins.id)
-  );
+function openMarketplaceDrawer(item) {
+  const stageMeta = STAGE_BADGES[item.stage] || STAGE_BADGES.L0_CANDIDATE;
+  const hasPassProof = (item.pass_count || 0) > 0 || (item.latest_experiment && item.latest_experiment.passed);
 
-  const stepsHtml = (opp.workflow_steps || [])
+  const stepsHtml = (item.workflow_steps || [])
     .map((st) => {
       const modeTag =
         st.automation_mode === "全自动"
@@ -332,122 +685,182 @@ function openOpportunityDrawer(opp) {
     })
     .join("");
 
-  const mvpHtml = (opp.mvp_48h_plan || []).map((item) => `<li style="margin-bottom:7px;">${esc(item)}</li>`).join("");
-  const risksHtml = (opp.risk_warnings || []).map((item) => `<li>${esc(item)}</li>`).join("");
-  const techStackHtml = (opp.tech_stack_required || [])
-    .map((t) => `<span class="platform-pill">${esc(t)}</span>`)
-    .join("");
-  const refsHtml = (opp.reference_links || [])
-    .map((r) => `<a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer" class="source-link">↗ ${esc(r.title)}</a>`)
+  const mvpHtml = (item.mvp_48h_plan || []).map((x) => `<li style="margin-bottom:7px;">${esc(x)}</li>`).join("");
+  const risksHtml = (item.risk_warnings || []).map((x) => `<li>${esc(x)}</li>`).join("");
+  const historyHtml = (item.transition_history || [])
+    .slice()
+    .reverse()
+    .map(
+      (tx) => `
+      <div style="padding:7px 0;border-bottom:1px solid var(--border-hairline);font-size:12.5px;">
+        <div><strong>${esc((STAGE_BADGES[tx.to_stage] || {}).label || tx.to_stage)}</strong> · <span class="mono" style="color:var(--ink-muted);">${esc(tx.timestamp)}</span></div>
+        <div style="color:var(--ink-secondary);margin-top:2px;">${esc(tx.reason)}</div>
+      </div>`
+    )
     .join("");
 
-  const statusOptions = Object.entries(STATUS_LABELS)
-    .map(([val, label]) => `<option value="${val}" ${opp.user_status === val ? "selected" : ""}>${label}</option>`)
-    .join("");
+  const sddSectionHtml = item.sdd_spec_draft
+    ? `
+      <div class="detail-section">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <h4 style="margin:0;">openSDD 工程立项规格书草案 (L1-FEATURE_SPEC.md)</h4>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-sdd-spec">复制 Markdown</button>
+        </div>
+        <div class="artifact-preview-frame" style="max-height:260px;overflow-y:auto;">
+          <pre class="code-block-pre" id="drawer-sdd-spec-text">${esc(item.sdd_spec_draft)}</pre>
+        </div>
+      </div>`
+    : "";
 
   const html = `
     <div class="badge-group" style="margin-bottom:10px;">
-      <span class="tag tag-cobalt">${esc(opp.track_name)}</span>
-      <span class="tag tag-amber mono">综合 ROI ${opp.roi_score}/100</span>
-      <span class="tag tag-emerald mono">自动化率 ${opp.automation_rate}%</span>
+      <span class="tag ${stageMeta.cls}">${esc(stageMeta.label)}</span>
+      <span class="tag tag-cobalt">Tier ${esc(item.value_tier || "B")} · 综合价值 ${item.composite_value_score ?? item.roi_score}</span>
+      <span class="tag tag-neutral">${esc(item.track_name)}</span>
     </div>
 
-    <h3 style="margin:0 0 8px;font-size:19px;line-height:1.35;">${esc(opp.title)}</h3>
-    <p style="margin:0 0 14px;font-size:14px;color:var(--ink-secondary);">${esc(opp.tagline)}</p>
+    <h3 style="margin:0 0 8px;font-size:19px;line-height:1.35;">${esc(item.title)}</h3>
+    <p style="margin:0 0 14px;font-size:14px;color:var(--ink-secondary);">${esc(item.tagline)}</p>
 
-    <div class="opp-metrics-grid" style="grid-template-columns:repeat(2,1fr);gap:10px;">
-      <div class="opp-metric-cell">
-        <span class="opp-metric-label">预估单管线月收益</span>
-        <span class="opp-metric-val highlight" style="white-space:normal;">${esc(opp.expected_monthly_revenue)}</span>
+    <!-- Stage Funnel Action Controls -->
+    <div style="background:var(--bg-elevated);border:1px solid var(--border-hairline);border-radius:var(--radius-md);padding:12px 14px;margin-bottom:16px;">
+      <div style="font-size:12.5px;font-weight:700;margin-bottom:8px;">机会市场阶段门禁流转操作</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-emerald btn-sm" id="drawer-btn-open-sandbox">
+          进入沙箱实验调试台
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary btn-sm"
+          id="drawer-btn-promote-l3"
+          ${!hasPassProof ? 'title="需先通过沙箱实验方可解锁"' : ""}
+        >
+          晋升 L3 高价值投入 (生成 openSDD 规格)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="drawer-btn-falsify">
+          打入证伪淘汰库
+        </button>
       </div>
-      <div class="opp-metric-cell">
-        <span class="opp-metric-label">启动成本 & 毛利率</span>
-        <span class="opp-metric-val" style="white-space:normal;">${esc(opp.startup_cost)} · 毛利 ${esc(opp.gross_margin)}</span>
-      </div>
-      <div class="opp-metric-cell">
-        <span class="opp-metric-label">预估回本周期</span>
-        <span class="opp-metric-val" style="white-space:normal;">${esc(opp.payback_period)}</span>
-      </div>
-      <div class="opp-metric-cell">
-        <span class="opp-metric-label">综合落地难度</span>
-        <span class="opp-metric-val mono">${opp.difficulty_score}/10 · ${esc(opp.difficulty_level)}</span>
-      </div>
-    </div>
-
-    <div class="breakthrough-callout" style="margin-top:12px;">
-      <strong>唯一人工卡点：</strong>${esc(opp.human_checkpoint)}
-    </div>
-
-    <div class="detail-section">
-      <h4>一、目标变现平台与所需工具栈</h4>
-      <div class="platform-pills" style="margin-bottom:8px;">
-        ${(opp.target_platforms || []).map((p) => `<span class="tag tag-neutral">${esc(p)}</span>`).join("")}
-      </div>
-      <div class="platform-pills">${techStackHtml}</div>
       ${
-        linkedInsights.length
-          ? `<div style="margin-top:10px;font-size:12.5px;color:var(--emerald-700);">
-               <strong>支撑底层技术突破：</strong>${linkedInsights.map((i) => esc(`[${i.layer_code}] ${i.title.slice(0, 26)}...`)).join("；")}
+        !hasPassProof
+          ? `<div style="font-size:12px;color:var(--amber-700);margin-top:8px;">
+               🔒 门禁提示：当前机会尚无通过的沙箱实测记录，直接点击晋升将被门禁拦截（需先运行沙箱验证可行）。
              </div>`
           : ""
       }
     </div>
 
+    ${sddSectionHtml}
+
+    <div class="opp-metrics-grid" style="grid-template-columns:repeat(2,1fr);gap:10px;">
+      <div class="opp-metric-cell">
+        <span class="opp-metric-label">预估单管线月收益</span>
+        <span class="opp-metric-val highlight" style="white-space:normal;">${esc(item.expected_monthly_revenue)}</span>
+      </div>
+      <div class="opp-metric-cell">
+        <span class="opp-metric-label">启动成本 & 毛利率</span>
+        <span class="opp-metric-val" style="white-space:normal;">${esc(item.startup_cost)} · 毛利 ${esc(item.gross_margin)}</span>
+      </div>
+      <div class="opp-metric-cell">
+        <span class="opp-metric-label">预估回本周期</span>
+        <span class="opp-metric-val" style="white-space:normal;">${esc(item.payback_period)}</span>
+      </div>
+      <div class="opp-metric-cell">
+        <span class="opp-metric-label">自动化率 & 落地难度</span>
+        <span class="opp-metric-val mono">${item.automation_rate}% · ${item.difficulty_score}/10 (${esc(item.difficulty_level)})</span>
+      </div>
+    </div>
+
+    <div class="breakthrough-callout" style="margin-top:12px;">
+      <strong>唯一人工卡点：</strong>${esc(item.human_checkpoint)}
+    </div>
+
     <div class="detail-section">
-      <h4>二、自动化交付流水线拆解 (SOP)</h4>
+      <h4>一、自动化交付流水线拆解 (SOP)</h4>
       <div style="background:var(--bg-elevated);padding:4px 14px;border-radius:var(--radius-md);">${stepsHtml}</div>
     </div>
 
     <div class="detail-section">
-      <h4>三、48 小时最小闭环验证清单 (MVP)</h4>
+      <h4>二、48 小时最小闭环验证清单 (MVP)</h4>
       <ol style="margin:0;padding-left:20px;font-size:13.8px;color:var(--ink-secondary);line-height:1.65;">${mvpHtml}</ol>
     </div>
 
     <div class="detail-section">
-      <h4>四、验收标准与分红回款机制</h4>
-      <p style="margin:0;font-size:13.8px;color:var(--ink-secondary);">${esc(opp.acceptance_and_settlement)}</p>
-    </div>
-
-    <div class="detail-section">
-      <h4>五、平台风控与避坑红线</h4>
+      <h4>三、平台风控与避坑红线</h4>
       <div class="risk-box"><ul>${risksHtml}</ul></div>
     </div>
 
-    ${refsHtml ? `<div class="detail-section"><h4>参考平台与实时任务入口</h4><div class="source-links-row" style="border-top:none;padding-top:0;">${refsHtml}</div></div>` : ""}
+    ${
+      historyHtml
+        ? `<div class="detail-section">
+             <h4>四、机会市场流转审计记录</h4>
+             <div>${historyHtml}</div>
+           </div>`
+        : ""
+    }
 
     <div class="detail-section" style="padding-top:16px;border-top:1px solid var(--border-hairline);">
-      <h4>个人实操跟进与备忘</h4>
+      <h4>个人实操备忘</h4>
       <div class="form-grid" style="gap:10px;">
-        <div style="display:flex;gap:10px;align-items:center;">
-          <select id="drawer-opp-status" class="select-control" style="flex:1;">${statusOptions}</select>
-          <button type="button" class="btn btn-secondary" id="drawer-opp-bookmark">
-            ${opp.bookmarked ? "★ 已收藏" : "☆ 收藏方案"}
-          </button>
-        </div>
-        <textarea id="drawer-opp-note" class="textarea-control" rows="2" placeholder="记录你的测试账号、选品方向或实操反馈...">${esc(opp.user_note || "")}</textarea>
-        <button type="button" class="btn btn-primary" id="drawer-opp-save">保存跟进记录</button>
+        <textarea id="drawer-opp-note" class="textarea-control" rows="2" placeholder="记录实验调试心得、账号或渠道测试反馈...">${esc(item.user_note || "")}</textarea>
+        <button type="button" class="btn btn-primary" id="drawer-opp-save">保存备忘</button>
       </div>
     </div>
   `;
 
-  openDrawer("变现方案 ROI 与实操 SOP", html);
+  openDrawer("机会市场档案与 SDD 立项流转", html);
 
-  document.getElementById("drawer-opp-bookmark").onclick = async () => {
-    opp.bookmarked = !opp.bookmarked;
-    await api.updateOpportunityState(opp.fingerprint, { bookmarked: opp.bookmarked });
-    document.getElementById("drawer-opp-bookmark").textContent = opp.bookmarked ? "★ 已收藏" : "☆ 收藏方案";
-    renderAll();
-    showToast(opp.bookmarked ? "已收藏该方案" : "已取消收藏");
+  document.getElementById("drawer-btn-open-sandbox").onclick = () => {
+    closeDrawer();
+    jumpToSandboxWithOpp(item.fingerprint);
   };
 
+  document.getElementById("drawer-btn-promote-l3").onclick = async () => {
+    try {
+      const res = await api.transitionMarketplaceStage(
+        item.fingerprint,
+        "L3_HIGH_VALUE",
+        "实测验证可行且高价值复核通过，晋升 L3 高价值重点投入阶段"
+      );
+      state.marketplace = await api.getMarketplace();
+      renderAll();
+      openMarketplaceDrawer(res.opportunity);
+      showToast("成功晋升 L3 高价值重点投入阶段，已自动生成 openSDD 立项规格书！");
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
+
+  document.getElementById("drawer-btn-falsify").onclick = async () => {
+    const reasonInput = document.getElementById("drawer-opp-note").value.trim();
+    try {
+      const res = await api.transitionMarketplaceStage(
+        item.fingerprint,
+        "FALSIFIED",
+        reasonInput || "经评估投入产出比或风控条件不可行，归入证伪淘汰库"
+      );
+      state.marketplace = await api.getMarketplace();
+      renderAll();
+      openMarketplaceDrawer(res.opportunity);
+      showToast("已移入证伪淘汰库，后续 Agent 2 将自动规避该方向");
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
+
+  const copyBtn = document.getElementById("btn-copy-sdd-spec");
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      await navigator.clipboard.writeText(item.sdd_spec_draft);
+      showToast("openSDD 规格书 Markdown 已复制到剪贴板！");
+    };
+  }
+
   document.getElementById("drawer-opp-save").onclick = async () => {
-    const newStatus = document.getElementById("drawer-opp-status").value;
     const newNote = document.getElementById("drawer-opp-note").value;
-    opp.user_status = newStatus;
-    opp.user_note = newNote;
-    await api.updateOpportunityState(opp.fingerprint, { user_status: newStatus, user_note: newNote });
-    renderAll();
-    showToast("跟进状态与备忘已保存");
+    item.user_note = newNote;
+    await api.updateOpportunityState(item.fingerprint, { user_note: newNote });
+    showToast("实操备忘已保存");
   };
 }
 
@@ -465,18 +878,18 @@ function openEmailPreviewDrawer() {
   } else {
     openDrawer(
       "邮件推送说明（静态预览模式）",
-      `<p style="font-size:14px;color:var(--ink-secondary);">当前处于纯静态托管预览，在服务端或 GitHub Actions 中配置 <code>SMTP_*</code> 或 <code>RESEND_API_KEY</code> 后将自动投递完整结构化 HTML 邮件。</p>`
+      `<p style="font-size:14px;color:var(--ink-secondary);">当前处于纯静态托管预览，在服务端或 GitHub Actions Secrets 中配置 <code>SMTP_*</code> 或 <code>RESEND_API_KEY</code> 后将自动投递完整结构化 HTML 邮件。</p>`
     );
   }
 }
 
 /* ==========================================================================
-   Trigger Dual-Agent Live Execution & Settings Management
+   Pipeline Trigger & Settings Management
    ========================================================================== */
 
 async function handleTriggerRun() {
   if (!api.isServerMode) {
-    showToast("静态模式下请通过 GitHub Actions 触发定期更新");
+    showToast("静态模式下由 GitHub Actions 每日定时运行（也可在仓库 Actions 页手动 Run workflow）");
     return;
   }
   const btn = document.getElementById("btn-trigger-run");
@@ -487,7 +900,7 @@ async function handleTriggerRun() {
 
   btn.disabled = true;
   banner.hidden = false;
-  textEl.textContent = "正在启动双 Agent 实时扫描管线...";
+  textEl.textContent = "正在启动多 Agent 扫描与沙箱自动冒烟管线...";
   pctEl.textContent = "5%";
   barEl.style.width = "5%";
 
@@ -498,13 +911,13 @@ async function handleTriggerRun() {
     while (true) {
       await new Promise((r) => setTimeout(r, 900));
       const status = await api.pollRun(runId);
-      textEl.textContent = status.message || "双 Agent 协同分析中...";
+      textEl.textContent = status.message || "多 Agent 协同分析与沙箱验证中...";
       pctEl.textContent = `${status.progress || 20}%`;
       barEl.style.width = `${status.progress || 20}%`;
 
       if (status.status === "completed") {
         await refreshReportsAndLoad(status.report_id || "latest");
-        showToast("新一期双 Agent 洞察与变现评估报告已生成！");
+        showToast("新一期研报与机会市场沙箱自动冒烟验证已完成！");
         break;
       }
       if (status.status === "failed") {
@@ -525,13 +938,13 @@ async function handleTriggerRun() {
 async function populateSettingsForm() {
   const modeBadge = document.getElementById("sidebar-mode-badge");
   if (!api.isServerMode) {
-    modeBadge.textContent = "GitHub Pages 静态离线模式";
+    modeBadge.textContent = "GitHub Pages + 浏览器沙箱模式";
     document.getElementById("settings-mode-notice").textContent =
-      "当前为纯静态页面模式：收藏状态保存在手机本地浏览器，定时运行与邮件/微信推送由 GitHub Actions 自动执行（在仓库 Secrets 中配置参数）。";
+      "当前为 GitHub Pages 静态模式：支持浏览器端实时参数压测与门禁流转演练；定时跑批、云端真机冒烟与邮件/微信推送由 GitHub Actions 自动执行。";
     return;
   }
 
-  modeBadge.textContent = "全栈实时服务模式 (FastAPI)";
+  modeBadge.textContent = "全栈实时服务模式 (FastAPI v2)";
   const cfg = await api.getSettings();
   if (!cfg) return;
 
@@ -596,7 +1009,6 @@ async function handleSaveSettings() {
 
   try {
     await api.saveSettings(payload);
-    // Clear typed password fields after saving
     [
       "cfg-llm-api-key",
       "cfg-smtp-pass",
@@ -634,7 +1046,18 @@ async function handleTestNotification() {
    ========================================================================== */
 
 async function refreshReportsAndLoad(targetId = "latest") {
-  state.reportsList = await api.getReportsList();
+  const [reportsList, report, marketplace, presets] = await Promise.all([
+    api.getReportsList(),
+    api.getReport(targetId),
+    api.getMarketplace(),
+    api.getSandboxPresets(),
+  ]);
+
+  state.reportsList = reportsList;
+  state.report = report;
+  state.marketplace = marketplace;
+  state.sandboxPresets = presets;
+
   const sel = document.getElementById("select-report-history");
   if (state.reportsList.length) {
     sel.innerHTML = state.reportsList
@@ -646,7 +1069,6 @@ async function refreshReportsAndLoad(targetId = "latest") {
       })
       .join("");
   }
-  state.report = await api.getReport(targetId);
   if (state.report && sel.querySelector(`option[value="${state.report.id}"]`)) {
     sel.value = state.report.id;
   }
@@ -677,7 +1099,6 @@ function setupPwaInstall() {
 }
 
 function wireEvents() {
-  // Tab switching (mobile bottom bar + desktop sidebar)
   document.querySelectorAll("[data-tab]").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
@@ -685,11 +1106,9 @@ function wireEvents() {
   document.getElementById("jump-all-opps").onclick = () => switchTab("opportunities");
   document.getElementById("jump-all-insights").onclick = () => switchTab("insights");
 
-  // Header actions
   document.getElementById("btn-trigger-run").onclick = handleTriggerRun;
   document.getElementById("btn-email-preview").onclick = openEmailPreviewDrawer;
 
-  // Report selector
   document.getElementById("select-report-history").onchange = async (e) => {
     try {
       state.report = await api.getReport(e.target.value);
@@ -700,7 +1119,7 @@ function wireEvents() {
     }
   };
 
-  // Agent 1 Layer stepper
+  // Agent 1 Layer stepper & Grade chips
   document.querySelectorAll(".stack-step-btn").forEach((btn) => {
     btn.onclick = () => {
       const layer = btn.dataset.layer;
@@ -712,7 +1131,6 @@ function wireEvents() {
     };
   });
 
-  // Agent 1 Grade filter chips
   document.querySelectorAll("#grade-filter-bar .chip").forEach((chip) => {
     chip.onclick = () => {
       const grade = chip.dataset.grade;
@@ -728,29 +1146,50 @@ function wireEvents() {
     };
   });
 
-  // Agent 2 Track filter chips
-  document.querySelectorAll("#track-filter-bar .chip").forEach((chip) => {
-    chip.onclick = () => {
-      state.selectedTrack = chip.dataset.track;
-      document.querySelectorAll("#track-filter-bar .chip").forEach((c) =>
-        c.classList.toggle("active", c.dataset.track === state.selectedTrack)
+  // Marketplace 5-stage Funnel bar
+  document.querySelectorAll("#market-funnel-bar .funnel-step-btn").forEach((btn) => {
+    btn.onclick = () => {
+      state.selectedStage = btn.dataset.stage;
+      document.querySelectorAll("#market-funnel-bar .funnel-step-btn").forEach((b) =>
+        b.classList.toggle("active", b.dataset.stage === state.selectedStage)
       );
-      renderOpportunitiesTab();
+      renderMarketplaceTab();
       bindDynamicCardEvents();
     };
   });
 
-  document.getElementById("input-opp-search").oninput = (e) => {
-    state.oppSearch = e.target.value;
-    renderOpportunitiesTab();
+  // Marketplace Value Tier chips
+  document.querySelectorAll("#tier-filter-bar .chip").forEach((chip) => {
+    chip.onclick = () => {
+      state.selectedTier = chip.dataset.tier;
+      document.querySelectorAll("#tier-filter-bar .chip").forEach((c) =>
+        c.classList.toggle("active", c.dataset.tier === state.selectedTier)
+      );
+      renderMarketplaceTab();
+      bindDynamicCardEvents();
+    };
+  });
+
+  document.getElementById("select-track-filter").onchange = (e) => {
+    state.selectedTrack = e.target.value;
+    renderMarketplaceTab();
     bindDynamicCardEvents();
   };
 
-  document.getElementById("select-opp-sort").onchange = (e) => {
-    state.oppSort = e.target.value;
-    renderOpportunitiesTab();
+  document.getElementById("input-opp-search").oninput = (e) => {
+    state.oppSearch = e.target.value;
+    renderMarketplaceTab();
     bindDynamicCardEvents();
   };
+
+  // Sandbox Workbench controls
+  document.getElementById("select-sandbox-opp").onchange = (e) => {
+    state.sandboxSelectedFp = e.target.value;
+    renderSandboxTab();
+  };
+  document.getElementById("btn-run-sandbox").onclick = handleRunSandbox;
+  document.getElementById("btn-stress-fail-params").onclick = fillStressFailureParams;
+  document.getElementById("btn-reset-default-params").onclick = resetDefaultSandboxParams;
 
   // Drawer close
   document.getElementById("drawer-close-btn").onclick = closeDrawer;
@@ -759,7 +1198,7 @@ function wireEvents() {
     if (e.key === "Escape") closeDrawer();
   });
 
-  // Settings controls
+  // Settings
   document.getElementById("cfg-high-roi-threshold").oninput = (e) => {
     document.getElementById("lbl-roi-threshold").textContent = e.target.value;
   };
@@ -783,7 +1222,8 @@ async function bootstrap() {
     await refreshReportsAndLoad("latest");
   } catch (err) {
     document.getElementById("overview-report-title").textContent = "等待首次生成研报";
-    document.getElementById("overview-exec-summary").textContent = err.message || "请点击右上角「立即运行洞察」生成首份报告。";
+    document.getElementById("overview-exec-summary").textContent =
+      err.message || "请点击右上角「立即运行洞察」生成首份报告。";
   }
 }
 

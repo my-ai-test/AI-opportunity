@@ -87,7 +87,9 @@ class MonetizationResearchAgent:
         insights: list[TechInsightItem],
         signals: list[SourceSignal],
         high_roi_threshold: int = 82,
+        falsified_memory: list[dict[str, str]] | None = None,
     ) -> list[MonetizationOpportunity]:
+        falsified_fps = {item["fingerprint"] for item in (falsified_memory or []) if item.get("fingerprint")}
         if self.llm.is_configured:
             try:
                 insight_payload = [
@@ -111,21 +113,34 @@ class MonetizationResearchAgent:
                     for s in signals
                     if s.source_type in {"github_bounty", "hackernews", "github_repo"}
                 ][:15]
+                falsified_block = ""
+                if falsified_memory:
+                    falsified_block = (
+                        "\n\n【已证伪淘汰避坑记忆库（此前经沙箱实测不可行，请规避以下死路或设计替代破局方案）】：\n"
+                        f"{json.dumps(falsified_memory[:12], ensure_ascii=False, indent=2)}"
+                    )
                 user_prompt = (
                     "请结合以下 Agent 1 输出的最新 AI 技术分层能力解锁清单，以及实时抓取的悬赏/开源/产品信号，"
                     "设计并量化评估 7 个高可行性的 AI 自动变现机会：\n\n"
                     f"【Agent 1 解锁技术信号】：\n{json.dumps(insight_payload, ensure_ascii=False, indent=2)}\n\n"
                     f"【实时市场与悬赏信号】：\n{json.dumps(bounty_and_product_signals, ensure_ascii=False, indent=2)}"
+                    f"{falsified_block}"
                 )
                 raw = await self.llm.complete_json(AGENT2_SYSTEM_PROMPT, user_prompt)
                 parsed = self._parse_llm_opportunities(raw.get("opportunities", []), high_roi_threshold)
                 if parsed:
-                    parsed.sort(key=lambda x: x.roi_score, reverse=True)
-                    return parsed
+                    filtered = [o for o in parsed if o.fingerprint not in falsified_fps] or parsed
+                    filtered.sort(key=lambda x: x.roi_score, reverse=True)
+                    return filtered
             except Exception as exc:
                 logger.warning("Agent 2 LLM call failed, switching to structured ROI research engine: %s", exc)
 
-        return self._build_grounded_opportunities(insights, signals, high_roi_threshold)
+        grounded = self._build_grounded_opportunities(insights, signals, high_roi_threshold)
+        if falsified_fps:
+            remaining = [o for o in grounded if o.fingerprint not in falsified_fps]
+            if remaining:
+                return remaining
+        return grounded
 
     def _parse_llm_opportunities(
         self, items: list[dict[str, Any]], high_roi_threshold: int

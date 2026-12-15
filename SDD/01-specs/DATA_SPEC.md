@@ -1,0 +1,72 @@
+---
+title: "AI 机会雷达数据模型规格"
+type: spec
+scope: data-model
+version: "2.0"
+status: "approved"
+created: "2026-12-15"
+constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
+---
+
+# 数据模型规格（DATA_SPEC v2.0）
+
+## 1. 存储双轨机制
+
+- **服务端常驻持久化**：SQLite（`data/radar.db`），包含 `reports`、`opportunity_states`、`alert_history`、`settings_overrides`、`run_jobs` 以及新增的 `marketplace_items`、`sandbox_experiments`、`stage_transitions`。
+- **GitHub Pages 静态同步层**：`frontend/data/marketplace.json`（完整导出机会市场条目、最新实验快照、各阶段漏斗计数与证伪库摘要），并在无状态 CI 容器启动时自动反向导入合并至 SQLite（与 `reports_index.json` 一致，防止跨容器状态丢失）。
+
+## 2. 沙箱实验与机会市场核心实体
+
+### 2.1 `MarketStage`（市场流转阶段枚举）
+- `L0_CANDIDATE`：L0 洞察候选池
+- `L1_SANDBOX`：L1 沙箱调试中
+- `L2_FEASIBLE`：L2 可实现机会库（需通过沙箱实验硬门禁）
+- `L3_HIGH_VALUE`：L3 高价值重点投入（已生成 `openSDD` 立项规格草案）
+- `FALSIFIED`：证伪淘汰库（记录证伪根因反哺上游 Agent）
+
+### 2.2 `ValueTier`（机会价值分级枚举）
+- `S`：战略级（综合价值分 >= 86）
+- `A`：高优级（综合价值分 78 - 85）
+- `B`：稳健级（综合价值分 68 - 77）
+- `C`：观察级（综合价值分 < 68）
+
+### 2.3 `UnitEconomicsLedger`（单笔实测经济账本）
+- `unit_name`: 结算单元名称（如 `单篇虚拟资料转化`、`单个悬赏PR`、`单份诊断工单`、`单条60s漫剧`）
+- `gross_revenue_yuan`: 单笔预估毛收入（人民币折算）
+- `api_compute_cost_yuan`: 实测/核算单次 API 与算力成本
+- `platform_fee_yuan`: 平台抽成或渠道损耗
+- `net_profit_yuan`: 单笔净毛利
+- `net_margin_pct`: 实测净毛利率（%）
+- `execution_latency_ms`: 探针实测执行耗时（毫秒）
+
+### 2.4 `SandboxExperimentResult`（沙箱实验执行证据）
+- `experiment_id`: 唯一实验编号（`exp_...`）
+- `fingerprint`: 关联机会指纹（`opp_...`）
+- `track`: 所属变现赛道
+- `probe_name`: 执行的验证探针名称
+- `executed_at`: 执行时间（ISO / UTC+8）
+- `execution_mode`: `"auto_smoke"`（云端跑批自动冒烟）或 `"interactive_debug"`（手动调参调试）
+- `params`: 本次实验输入的可调调试参数字典
+- `passed`: 布尔值（全部关键断言通过且净毛利率 > 0 且 `feasibility_score >= 70`）
+- `feasibility_score`: 0-100 实测可行性总分
+- `assertions`: `list[SandboxAssertion]`（逐项断言：目标可达性、交付物质量/合规、成本毛利正收益等）
+- `ledger`: `UnitEconomicsLedger`
+- `sample_artifact_title`: 真实生成样稿标题
+- `sample_artifact_type`: `"html_card" | "markdown_report" | "code_plan" | "storyboard_json"`
+- `sample_artifact_content`: 真实生成的样稿内容（供看板调试台直接可视化预览）
+- `debug_logs`: 探针分步执行日志数组
+- `failure_root_cause`: 若未通过，明确输出阻塞根因
+- `next_tuning_hint`: 下一步调参或改进建议
+
+### 2.5 `MarketplaceOpportunity`（机会市场持久档案）
+- 聚合 `MonetizationOpportunity` 基础信息 + 市场流转态：
+- `stage`: `MarketStage`
+- `value_tier`: `ValueTier`
+- `theoretical_roi_score`: Agent 2 理论 ROI 评分（0-100）
+- `empirical_feasibility_score`: 沙箱最新实测可行性评分（未实验时为 `None`）
+- `composite_value_score`: 综合价值评分（未实验时按理论分折算上限；实验通过后 `round(0.4*theoretical + 0.4*empirical + 0.2*automation)`）
+- `experiment_count` / `pass_count` / `fail_count`
+- `latest_experiment`: `SandboxExperimentResult | None`
+- `falsified_reason`: 证伪淘汰原因
+- `sdd_spec_draft`: 晋升 `L3_HIGH_VALUE` 时自动生成的 `openSDD` Feature Spec Markdown 文本
+- `transition_history`: `list[StageTransitionRecord]`

@@ -240,3 +240,159 @@ class SettingsUpdateRequest(BaseModel):
     serverchan_sendkey: str | None = None
     pushplus_token: str | None = None
     public_app_url: str | None = None
+
+
+# ==============================================================================
+# FD-001: Opportunity Validation Sandbox & Tiered Opportunity Marketplace
+# ==============================================================================
+
+
+class MarketStage(str, Enum):
+    L0_CANDIDATE = "L0_CANDIDATE"
+    L1_SANDBOX = "L1_SANDBOX"
+    L2_FEASIBLE = "L2_FEASIBLE"
+    L3_HIGH_VALUE = "L3_HIGH_VALUE"
+    FALSIFIED = "FALSIFIED"
+
+
+MARKET_STAGE_META: dict[str, dict[str, str]] = {
+    MarketStage.L0_CANDIDATE.value: {
+        "code": "L0",
+        "name": "L0 洞察候选池",
+        "short": "洞察候选",
+        "desc": "Agent 初筛产出的原始机会假设，尚未经沙箱实测",
+    },
+    MarketStage.L1_SANDBOX.value: {
+        "code": "L1",
+        "name": "L1 沙箱调试中",
+        "short": "沙箱调试",
+        "desc": "正在实验沙箱中调整业务/技术参数并验证交付闭环",
+    },
+    MarketStage.L2_FEASIBLE.value: {
+        "code": "L2",
+        "name": "L2 可实现机会库",
+        "short": "可实现库",
+        "desc": "已通过沙箱真机探针断言且单笔实测净毛利为正的可行机会",
+    },
+    MarketStage.L3_HIGH_VALUE.value: {
+        "code": "L3",
+        "name": "L3 高价值重点投入",
+        "short": "高价值投入",
+        "desc": "从可实现库中优选出的高复利机会，已自动生成 openSDD 立项规格书",
+    },
+    MarketStage.FALSIFIED.value: {
+        "code": "OUT",
+        "name": "证伪淘汰库",
+        "short": "已证伪淘汰",
+        "desc": "实测发现成本倒挂、技术阻塞或风控不可行，沉淀根因反哺上游避坑",
+    },
+}
+
+
+class ValueTier(str, Enum):
+    S = "S"
+    A = "A"
+    B = "B"
+    C = "C"
+
+
+class SandboxAssertion(BaseModel):
+    code: str
+    name: str
+    passed: bool
+    expected: str
+    actual: str
+    detail: str = ""
+
+
+class UnitEconomicsLedger(BaseModel):
+    unit_name: str
+    gross_revenue_yuan: float
+    api_compute_cost_yuan: float
+    platform_fee_yuan: float
+    net_profit_yuan: float
+    net_margin_pct: float
+    break_even_hint: str = ""
+    execution_latency_ms: int = 0
+
+
+class SandboxExperimentResult(BaseModel):
+    experiment_id: str
+    fingerprint: str
+    track: MonetizationTrack
+    probe_name: str
+    executed_at: str
+    execution_mode: Literal["auto_smoke", "interactive_debug"] = "interactive_debug"
+    params: dict[str, Any] = Field(default_factory=dict)
+    passed: bool
+    feasibility_score: int = Field(ge=0, le=100)
+    assertions: list[SandboxAssertion] = Field(default_factory=list)
+    ledger: UnitEconomicsLedger
+    sample_artifact_title: str
+    sample_artifact_type: Literal["html_card", "markdown_report", "code_plan", "storyboard_json"]
+    sample_artifact_content: str
+    debug_logs: list[str] = Field(default_factory=list)
+    failure_root_cause: str = ""
+    next_tuning_hint: str = ""
+
+
+class StageTransitionRecord(BaseModel):
+    from_stage: MarketStage
+    to_stage: MarketStage
+    trigger: Literal["auto_gate1", "manual_review", "sandbox_retry", "falsified_reject", "system_init"]
+    reason: str
+    experiment_id: str = ""
+    timestamp: str
+
+
+class MarketplaceOpportunity(BaseModel):
+    fingerprint: str
+    track: MonetizationTrack
+    track_name: str
+    title: str
+    tagline: str
+    target_platforms: list[str] = Field(default_factory=list)
+    stage: MarketStage = MarketStage.L0_CANDIDATE
+    stage_label: str = "L0 洞察候选池"
+    value_tier: ValueTier = ValueTier.B
+    theoretical_roi_score: int = Field(ge=0, le=100)
+    empirical_feasibility_score: int | None = None
+    composite_value_score: int = Field(ge=0, le=100)
+    expected_monthly_revenue: str = ""
+    startup_cost: str = ""
+    payback_period: str = ""
+    gross_margin: str = ""
+    difficulty_score: int = 5
+    difficulty_level: str = "中等工程化"
+    automation_rate: int = 80
+    human_checkpoint: str = ""
+    tech_stack_required: list[str] = Field(default_factory=list)
+    workflow_steps: list[WorkflowStep] = Field(default_factory=list)
+    mvp_48h_plan: list[str] = Field(default_factory=list)
+    acceptance_and_settlement: str = ""
+    risk_warnings: list[str] = Field(default_factory=list)
+    reference_links: list[dict[str, str]] = Field(default_factory=list)
+    first_seen_at: str = ""
+    last_updated_at: str = ""
+    report_occurrences: int = 1
+    experiment_count: int = 0
+    pass_count: int = 0
+    fail_count: int = 0
+    latest_experiment: SandboxExperimentResult | None = None
+    falsified_reason: str = ""
+    sdd_spec_draft: str = ""
+    transition_history: list[StageTransitionRecord] = Field(default_factory=list)
+    bookmarked: bool = False
+    user_note: str = ""
+
+
+class SandboxRunRequest(BaseModel):
+    fingerprint: str
+    params: dict[str, Any] = Field(default_factory=dict)
+    auto_transition: bool = True
+
+
+class StageTransitionRequest(BaseModel):
+    target_stage: MarketStage
+    reason: str = ""
+

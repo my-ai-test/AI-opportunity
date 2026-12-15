@@ -1,0 +1,1252 @@
+{
+  "funnel_counts": {
+    "L0_CANDIDATE": 3,
+    "L1_SANDBOX": 0,
+    "L2_FEASIBLE": 4,
+    "L3_HIGH_VALUE": 0,
+    "FALSIFIED": 0
+  },
+  "tier_counts": {
+    "S": 1,
+    "A": 3,
+    "B": 1,
+    "C": 2
+  },
+  "total_count": 7,
+  "presets": {
+    "social_content_matrix": {
+      "probe_name": "小红书 3:4 杂志图卡渲染 + 违禁引流词风控 + 单帖转化毛利探针",
+      "fields": [
+        {
+          "key": "niche_topic",
+          "label": "细分痛点选题",
+          "type": "text",
+          "default": "外贸与跨境高频 AI 自动化提效指令卡"
+        },
+        {
+          "key": "product_price_yuan",
+          "label": "配套虚拟资料售价 (¥)",
+          "type": "number",
+          "default": 19.9
+        },
+        {
+          "key": "avg_views_per_post",
+          "label": "单篇预估精准阅读量",
+          "type": "number",
+          "default": 1200
+        },
+        {
+          "key": "conversion_rate_pct",
+          "label": "阅读转下单转化率 (%)",
+          "type": "number",
+          "default": 0.45
+        },
+        {
+          "key": "api_render_cost_yuan",
+          "label": "单套图文 API+渲染成本 (¥)",
+          "type": "number",
+          "default": 0.12
+        },
+        {
+          "key": "draft_copy_override",
+          "label": "自定义文案风控测试（留空自动生成）",
+          "type": "text",
+          "default": ""
+        }
+      ]
+    },
+    "auto_dev_delivery": {
+      "probe_name": "GitHub 开源悬赏单可测性探测 + 沙箱修复轮数成本期望探针",
+      "fields": [
+        {
+          "key": "bounty_issue_url",
+          "label": "目标 GitHub 悬赏 Issue/仓库链接",
+          "type": "text",
+          "default": "https://github.com/algora-io/algora"
+        },
+        {
+          "key": "bounty_payout_usd",
+          "label": "单笔悬赏金额 ($ USD)",
+          "type": "number",
+          "default": 150.0
+        },
+        {
+          "key": "estimated_agent_rounds",
+          "label": "预估 Agent 编码-单测迭代轮数",
+          "type": "number",
+          "default": 6
+        },
+        {
+          "key": "cost_per_round_yuan",
+          "label": "单轮仓库级推理 Token 成本 (¥)",
+          "type": "number",
+          "default": 1.85
+        },
+        {
+          "key": "expected_merge_win_rate_pct",
+          "label": "预估 PR 被采纳合入胜率 (%)",
+          "type": "number",
+          "default": 35.0
+        }
+      ]
+    },
+    "problem_diagnosis": {
+      "probe_name": "目标网站真实 HTTP/SEO/安全头非侵入巡检 + 可验收报告生成探针",
+      "fields": [
+        {
+          "key": "target_url",
+          "label": "待诊断目标站点 URL",
+          "type": "text",
+          "default": "https://example.com"
+        },
+        {
+          "key": "service_price_yuan",
+          "label": "单份诊断+修复包报价 (¥)",
+          "type": "number",
+          "default": 299.0
+        },
+        {
+          "key": "api_audit_cost_yuan",
+          "label": "全站巡检与归因推理成本 (¥)",
+          "type": "number",
+          "default": 2.4
+        },
+        {
+          "key": "platform_fee_pct",
+          "label": "交易平台抽佣比例 (%)",
+          "type": "number",
+          "default": 15.0
+        }
+      ]
+    },
+    "video_generation": {
+      "probe_name": "AI 漫剧黄金3秒钩子分镜生成 + FFmpeg 管线算力毛利压测探针",
+      "fields": [
+        {
+          "key": "story_hook_theme",
+          "label": "短剧/推文核心冲突题材",
+          "type": "text",
+          "default": "悬疑逆袭：凌晨收到未来自己发来的3条避险指令"
+        },
+        {
+          "key": "duration_sec",
+          "label": "单集目标时长 (秒)",
+          "type": "number",
+          "default": 60
+        },
+        {
+          "key": "shot_count",
+          "label": "分镜画面数量",
+          "type": "number",
+          "default": 14
+        },
+        {
+          "key": "cost_per_shot_yuan",
+          "label": "单分镜生图/微动效+配音算力成本 (¥)",
+          "type": "number",
+          "default": 0.28
+        },
+        {
+          "key": "expected_cps_orders",
+          "label": "单集预期有效拉新转化单数",
+          "type": "number",
+          "default": 1.6
+        },
+        {
+          "key": "cps_commission_yuan",
+          "label": "每单官方授权拉新佣金 (¥)",
+          "type": "number",
+          "default": 9.5
+        }
+      ]
+    },
+    "qa_revenue_share": {
+      "probe_name": "高商业意图问答参数横评表生成 + 去 AI 腔调护栏探针",
+      "fields": [
+        {
+          "key": "question_title",
+          "label": "目标长尾高购买意图问题",
+          "type": "text",
+          "default": "2000-3500元价位人体工学椅哪款久坐腰托最稳？附核心参数实测对比"
+        },
+        {
+          "key": "cps_commission_yuan",
+          "label": "单件联盟带货佣金 (¥)",
+          "type": "number",
+          "default": 85.0
+        },
+        {
+          "key": "monthly_tail_orders",
+          "label": "单篇回答月均搜索长尾成交件数",
+          "type": "number",
+          "default": 0.45
+        },
+        {
+          "key": "api_rag_cost_yuan",
+          "label": "参数检索与多轮润色成本 (¥)",
+          "type": "number",
+          "default": 0.25
+        },
+        {
+          "key": "draft_override",
+          "label": "自定义回答草稿去AI味检测（留空自动生成）",
+          "type": "text",
+          "default": ""
+        }
+      ]
+    },
+    "micro_saas_arbitrage": {
+      "probe_name": "公开情报源实时抓取结构化抽取 + 订阅 ARR 盈亏平衡探针",
+      "fields": [
+        {
+          "key": "source_feed_url",
+          "label": "目标公开情报源 API/网页 URL",
+          "type": "text",
+          "default": "https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=3"
+        },
+        {
+          "key": "annual_price_yuan",
+          "label": "个人/团队年费订阅定价 (¥/年)",
+          "type": "number",
+          "default": 299.0
+        },
+        {
+          "key": "paid_subscribers",
+          "label": "保守测试付费订阅客户数",
+          "type": "number",
+          "default": 12
+        },
+        {
+          "key": "monthly_infra_yuan",
+          "label": "每月云服务器+定时抽取 API 固定成本 (¥/月)",
+          "type": "number",
+          "default": 95.0
+        }
+      ]
+    }
+  },
+  "items": [
+    {
+      "fingerprint": "opp_0f180db43a15",
+      "track": "micro_saas_arbitrage",
+      "track_name": "微工具与信息差自动化服务",
+      "title": "飞书/Notion 行业自动化监控系统订阅（竞品/舆情/招聘/价格监控）",
+      "tagline": "长程常驻 Agent 巡检目标行业数据→自动写入飞书多维表格/Notion 数据库→按席位或月度订阅收费，边际复制成本近零，效率差来自无人化长程巡检",
+      "target_platforms": [
+        "飞书多维表格/机器人",
+        "Notion API",
+        "独立站订阅页（Stripe/Paddle）",
+        "知识星球/微信社群"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "S",
+      "theoretical_roi_score": 85,
+      "empirical_feasibility_score": 85,
+      "composite_value_score": 86,
+      "expected_monthly_revenue": "¥3,000 - ¥20,000 / 单系统（按订阅席位与客户数增长，前期验证期偏低）",
+      "startup_cost": "¥300 - ¥800/月（API + 定时调度 + 轻量服务器）",
+      "payback_period": "20 - 40 天（订阅留存是关键）",
+      "gross_margin": "80% - 90%",
+      "difficulty_score": 6,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 88,
+      "human_checkpoint": "首次交付前人工设定监控指标口径与异常告警阈值，月度复核数据准确性",
+      "tech_stack_required": [
+        "KV-Cheese/LoopServe 常驻Agent",
+        "飞书/Notion API",
+        "无头浏览器采集",
+        "Valen-Decision 路由判定",
+        "定时调度（cron/队列）"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "调研目标行业（如跨境电商/招聘/竞品）核心监控指标，确定数据源清单",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "常驻 Agent 定时抓取/清洗数据，异常检出后自动写入飞书多维表格并推送机器人告警",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "月度人工复核数据准确性与告警阈值，修正采集规则",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算复盘",
+          "action": "按订阅席位/月费收款，统计留存与采购率，迭代监控模板",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步（3h）：选定 1 个行业痛点（如竞品价格变价监控），搭建单数据源采集+清洗流水线",
+        "第2步（4h）：接入飞书多维表格/Notion，实现自动写入与异常告警机器人",
+        "第3步（6h）：找 3 个种子客户免费试用 1 周，收集真实监控指标需求",
+        "第4步（3h）：把验证有效的监控模板打包成订阅页，跑通首个付费席位结算"
+      ],
+      "acceptance_and_settlement": "以订阅席位/月费结算（Stripe/Paddle 或微信支付），验收标准为监控数据准确率、告警及时性与客户续费；早期可用免费试用换案例背书。",
+      "risk_warnings": [
+        "数据采集须遵守目标站 robots 与反爬规则，禁止抓取用户隐私或受保护数据",
+        "订阅留存依赖真实持续价值，需人工月度复核确保数据准确，否则退订率高",
+        "飞书/Notion API 有配额与调用限制，需做限流与降级设计"
+      ],
+      "reference_links": [
+        {
+          "title": "Vect AI 自动化营销/监控系统参考",
+          "url": "https://blog.vect.pro/ai-marketing-command-center-guide"
+        },
+        {
+          "title": "pinky：手机MCP自动化控制",
+          "url": "https://github.com/DIYgod/pinky"
+        },
+        {
+          "title": "clipy：AI原生录屏转上下文",
+          "url": "https://github.com/clipy-recorder/clipy"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-15 16:55:33 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261215_165533_78a81",
+        "fingerprint": "opp_0f180db43a15",
+        "track": "micro_saas_arbitrage",
+        "probe_name": "公开情报源实时抓取结构化抽取 + 订阅 ARR 盈亏平衡探针",
+        "executed_at": "2026-12-15 16:55:33 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "source_feed_url": "https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=3",
+          "annual_price_yuan": 299.0,
+          "paid_subscribers": 12,
+          "monthly_infra_yuan": 95.0
+        },
+        "passed": true,
+        "feasibility_score": 85,
+        "assertions": [
+          {
+            "code": "FEED_REACHABLE",
+            "name": "公开情报源稳定抓取与解析",
+            "passed": true,
+            "expected": "HTTP 200 且可抽取结构化增量字段",
+            "actual": "成功抽取 3 条记录",
+            "detail": ""
+          },
+          {
+            "code": "LOW_BREAKEVEN",
+            "name": "微型订阅冷启动回本门槛校验",
+            "passed": true,
+            "expected": "盈亏平衡订阅人数 <= 15 人",
+            "actual": "4 人即可全年回本",
+            "detail": ""
+          },
+          {
+            "code": "MRR_NET_MARGIN",
+            "name": "当前订阅规模月度净毛利校验",
+            "passed": true,
+            "expected": "月净利 > ¥50 且月度净毛利率 >= 55%",
+            "actual": "月收 ¥299.0 / 月净利 ¥198.02 (66.2%)",
+            "detail": ""
+          }
+        ],
+        "ledger": {
+          "unit_name": "月度订阅经常性收入 MRR（按 12 位年费会员折算）",
+          "gross_revenue_yuan": 299.0,
+          "api_compute_cost_yuan": 95.0,
+          "platform_fee_yuan": 5.98,
+          "net_profit_yuan": 198.02,
+          "net_margin_pct": 66.2,
+          "break_even_hint": "仅需 4 位年费客户即跨过全年盈亏平衡线",
+          "execution_latency_ms": 414
+        },
+        "sample_artifact_title": "飞书多维表格行业情报推送样刊与 ARR 账本",
+        "sample_artifact_type": "markdown_report",
+        "sample_artifact_content": "# 飞书多维表格 / 企微订阅自动推送样刊\n- **增量情报 1**：Automated Checking of GPU Megakernels with Task Decomposition · `匹配度 91/100`\n- **增量情报 2**：Ask HN: I'm tired of hearing about what AI will do. What have you done with it? · `匹配度 91/100`\n- **增量情报 3**：Code Proof for Everybody · `匹配度 91/100`\n\n> **SaaS 账本**：仅需 **4 位** ¥299.0/年 订阅用户即可覆盖整年云主机与推理 API 成本，超出部分毛利率 >92%。",
+        "debug_logs": [
+          "[STEP 1] 测试公开商机数据源定时采集可达性：https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=3",
+          "[STEP 2] 数据源在线抽取成功，提取 3 条实时增量记录",
+          "[DONE] 探针总耗时 414ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "先在小红书/知乎发布 7 天免费行业情报精选样刊吸纳精准 B 端种子群友，满 10 人意向即开年费群。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 16:55:32 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 85/100，单笔净利 ¥198.02 / 毛利率 66.2%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261215_165533_78a81",
+          "timestamp": "2026-12-15 16:55:33 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": ""
+    },
+    {
+      "fingerprint": "opp_3c332bfaa110",
+      "track": "social_content_matrix",
+      "track_name": "小红书等社媒图文发帖变现",
+      "title": "小红书垂直干货套图自动排版 + 虚拟资料自动发货变现",
+      "tagline": "Agent 生成高审美套图（封面+干货页）自动排版，引流私域/闲鱼自动发货虚拟资料，叠加蒲公英商单与买手佣金，效率差来自套图批量生产与素材复用",
+      "target_platforms": [
+        "小红书（蒲公英/买手/私域）",
+        "闲鱼虚拟资料",
+        "微信小店",
+        "淘宝虚拟店"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "A",
+      "theoretical_roi_score": 81,
+      "empirical_feasibility_score": 88,
+      "composite_value_score": 84,
+      "expected_monthly_revenue": "¥2,000 - ¥12,000 / 单矩阵（虚拟资料客单 + 商单佣金混合，波动较大）",
+      "startup_cost": "¥150 - ¥400/月（图像生成API + 排版模板 + 代理）",
+      "payback_period": "7 - 15 天",
+      "gross_margin": "82% - 90%",
+      "difficulty_score": 4,
+      "difficulty_level": "低门槛快启动",
+      "automation_rate": 82,
+      "human_checkpoint": "发布前人工确认封面审美、虚拟资料版权来源（不搬运他人付费资料）与平台敏感词",
+      "tech_stack_required": [
+        "图像生成/排版模板",
+        "sculta 场景渲染",
+        "unslop-anything",
+        "自动发货机器人",
+        "小红书发布 Agent（真人节奏）"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "抓取小红书/搜索热词与高赞笔记，按垂类选定套图主题与资料选题",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "自动排版封面+干货页套图，生成标题正文与话题标签，打包虚拟资料",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "人工确认审美、版权与敏感词后按真人节奏发布，私域/闲鱼同步上架",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算复盘",
+          "action": "自动发货并统计客单/商单/佣金，放大高转化套图模板",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步（3h）：选定 1 个干货垂类（如职场模板/考研资料），制作 1 套 9 宫格套图样片",
+        "第2步（4h）：搭建套图批量生成+专业排版流水线，产出 5 套笔记并人工筛选",
+        "第3步（4h）：注册小红书账号按日更 2-3 篇发布，同步挂私域/闲鱼虚拟资料发货",
+        "第4步（2h）：观察 3 天数据，验证首单成交并固化高转化封面模板"
+      ],
+      "acceptance_and_settlement": "虚拟资料按闲鱼/微信小店订单自动发货结算，商单按蒲公英验收结算，佣金按买手后台结算；验收标准为笔记互动率与首单成交。",
+      "risk_warnings": [
+        "小红书对高频自动发布与营销导流风控严格，需模拟真人节奏并控制外链引流",
+        "虚拟资料版权红线：仅售卖自制或已授权资料，禁止搬运他人付费内容",
+        "商单需真实体验与合规披露，虚假种草存在封号风险"
+      ],
+      "reference_links": [
+        {
+          "title": "sculta 轻量3D场景引擎",
+          "url": "https://github.com/wrong-nebula/sculta"
+        },
+        {
+          "title": "unslop-anything 去AI味",
+          "url": "https://github.com/erkamyaman/unslop-anything"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-15 16:55:33 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261215_165533_b0fd9",
+        "fingerprint": "opp_3c332bfaa110",
+        "track": "social_content_matrix",
+        "probe_name": "小红书 3:4 杂志图卡渲染 + 违禁引流词风控 + 单帖转化毛利探针",
+        "executed_at": "2026-12-15 16:55:33 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "niche_topic": "外贸与跨境高频 AI 自动化提效指令卡",
+          "product_price_yuan": 19.9,
+          "avg_views_per_post": 1200,
+          "conversion_rate_pct": 0.45,
+          "api_render_cost_yuan": 0.12,
+          "draft_copy_override": ""
+        },
+        "passed": true,
+        "feasibility_score": 88,
+        "assertions": [
+          {
+            "code": "LAYOUT_TITLE",
+            "name": "首图标题黄金字数校验",
+            "passed": true,
+            "expected": "6 ~ 22 字且无截断",
+            "actual": "18 字",
+            "detail": "控制首图视觉焦点不超过两行"
+          },
+          {
+            "code": "ANTI_BAN_GUARD",
+            "name": "平台违禁导流与夸大词风控扫描",
+            "passed": true,
+            "expected": "0 命中硬广导流/暴富敏感词",
+            "actual": "0 命中",
+            "detail": "严禁正文出现微信号导流或稳赚承诺"
+          },
+          {
+            "code": "UNIT_MARGIN",
+            "name": "单帖边际净毛利正收益校验",
+            "passed": true,
+            "expected": "单帖净利 > ¥1.0 且净毛利率 >= 60%",
+            "actual": "净利 ¥101.97 (94.9%)",
+            "detail": "仅需 1 次阅读即可覆盖 API 算力成本"
+          }
+        ],
+        "ledger": {
+          "unit_name": "单篇 8 图干货笔记自然流量周期",
+          "gross_revenue_yuan": 107.46,
+          "api_compute_cost_yuan": 0.12,
+          "platform_fee_yuan": 5.37,
+          "net_profit_yuan": 101.97,
+          "net_margin_pct": 94.9,
+          "break_even_hint": "单帖阅读量达 1 次即回本",
+          "execution_latency_ms": 1
+        },
+        "sample_artifact_title": "3:4 小红书高审美首图样稿渲染预览",
+        "sample_artifact_type": "html_card",
+        "sample_artifact_content": "<div style=\"max-width:340px;background:#FAF8F3;border:1px solid #DCD7CA;border-radius:12px;padding:18px;font-family:'PingFang SC',sans-serif;color:#161615;\">\n  <div style=\"font-size:11px;font-weight:700;letter-spacing:0.08em;color:#156646;margin-bottom:6px;\">SOP PLAYBOOK · 实测干货卡 01/06</div>\n  <div style=\"font-size:18px;font-weight:800;line-height:1.35;margin-bottom:10px;\">实测省3小时！外贸与跨境高频 A清单</div>\n  <div style=\"background:#FFFFFF;border:1px solid #E5E1D7;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:10px;\">\n    <div><strong>01 痛点拆解：</strong>告别低效重复手工排版与数据整理</div>\n    <div><strong>02 核心配置：</strong>结构化 JSON 提炼 + 固定 CSS 视觉模板</div>\n    <div><strong>03 交付标准：</strong>10秒批量出图 · 零错别字 · 风格统一</div>\n  </div>\n  <div style=\"font-size:12px;color:#4E4B44;line-height:1.55;\">整理了一套可直接复用的【外贸与跨境高频 AI 自动化提效指令卡】实战SOP，含触发场景、结构化Prompt模板与避坑核对表。不需要写代码，按卡片步骤配置即可跑通，配套完整可编辑模板已整理在店铺橱窗。</div>\n</div>",
+        "debug_logs": [
+          "[STEP 1] 生成 3:4 杂志级首图标题：『实测省3小时！外贸与跨境高频 A清单』（长度 18 字）",
+          "[STEP 2] 扫描社媒导流与夸大宣传违禁词库（共 7 类高危正则）...",
+          "[STEP 3] 单帖经济测算：预估曝光 1200 -> 预期成交 5.40 单 -> 毛收 ¥107.46 / 净利 ¥101.97 (净毛利率 94.9%)",
+          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "建议将虚拟资料包客单价定在 ¥14.9~¥29.9 并统一通过平台合规商品卡自动发货，严禁正文硬留私域联系方式。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 16:55:32 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 88/100，单笔净利 ¥101.97 / 毛利率 94.9%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261215_165533_b0fd9",
+          "timestamp": "2026-12-15 16:55:33 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": ""
+    },
+    {
+      "fingerprint": "opp_8497efaea0fa",
+      "track": "video_generation",
+      "track_name": "AI 视频与内容生成变现",
+      "title": "代码化 AI 无脸知识/小说推文视频工厂（多语种短剧连载）",
+      "tagline": "用 cinecode 代码化渲染替代逐帧剪辑，单条视频边际成本压到几毛钱，靠 YouTube Shorts/抖音播放分润 + 番茄小说推文 CPS 抽佣 + TikTok Creator Rewards 变现",
+      "target_platforms": [
+        "YouTube Shorts",
+        "TikTok",
+        "抖音",
+        "番茄小说推文计划",
+        "哔哩哔哩创作激励"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "A",
+      "theoretical_roi_score": 82,
+      "empirical_feasibility_score": 84,
+      "composite_value_score": 83,
+      "expected_monthly_revenue": "¥3,000 - ¥15,000 / 单管线（受播放量、账号权重与平台分润政策影响，非保底）",
+      "startup_cost": "¥200 - ¥500/月（视频生成API + 渲染云 + 代理IP）",
+      "payback_period": "10 - 20 天",
+      "gross_margin": "75% - 85%",
+      "difficulty_score": 4,
+      "difficulty_level": "低门槛快启动",
+      "automation_rate": 85,
+      "human_checkpoint": "发布前人工 30 秒浏览：确认封面、标题党程度、平台违禁词与素材版权来源",
+      "tech_stack_required": [
+        "cinecode",
+        "opengame",
+        "BiSeek 时序定位",
+        "Valen-Decision-1.5 轻量审核",
+        "FFmpeg/Remotion",
+        "TTS 多语种配音"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "Agent 抓取番茄小说推文榜单/YouTube 热门话题榜，按题材匹配高抽佣书目与选题库",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "剧本生成",
+          "action": "LLM 按 60 秒+悬念钩子结构生成分镜脚本与旁白文案，自动多语种翻译",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "生产执行",
+          "action": "cinecode 模板渲染 + TTS 配音 + 自动字幕，BiSeek 定位高能片段自动裁剪高亮",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 4,
+          "stage": "质检发布",
+          "action": "Valen-Decision 检查违禁词/暴力血腥谓词，人工浏览封面与标题后批量发布",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 5,
+          "stage": "结算复盘",
+          "action": "拉取各平台播放/推文 CPS 结算数据，自动淘汰低效选题并放大爆款模板",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步（2h）：选定 1 个书目/1 个垂类知识主题，用 cinecode 跑通 1 条 60 秒样片，验证渲染流水线",
+        "第2步（4h）：搭建单条脚本→配音→字幕→渲染的一键脚本，跑通 5 条同模板视频",
+        "第3步（6h）：注册 1 个抖音+1 个 YouTube Shorts 账号，按日更 2-3 条节奏发布 3 天，观察完播与点击",
+        "第4步（2h）：按数据留 1-2 个高点击模板，接入推文 CPS 链接验证首笔返佣到账"
+      ],
+      "acceptance_and_settlement": "平台侧以播放分润（YouTube Shorts 千次播放收益、抖音中视频/激励计划）+ 小说推文 CPS 后台返佣结算；验收标准为单条视频完播率>30%、CPS 链接点击转化可追踪。以平台结算周期（T+1~T+30）为准。",
+      "risk_warnings": [
+        "平台反 AI 低质内容识别：必须注入脚本钩子、真实音色与差异化模板，避免批量同质化被判搬运",
+        "小说推文存在版权授权要求：仅接官方推文计划书目，禁止直接搬运原文整段",
+        "YouTube/TikTok 对纯 AI 生成内容有标注要求，需人工确认合规标签"
+      ],
+      "reference_links": [
+        {
+          "title": "cinecode：代码化影视生成",
+          "url": "https://github.com/sarpstar/cinecode"
+        },
+        {
+          "title": "opengame：Agent 驱动游戏内容工厂",
+          "url": "https://github.com/nexu-io/opengame"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-15 16:55:33 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261215_165533_8bdf8",
+        "fingerprint": "opp_8497efaea0fa",
+        "track": "video_generation",
+        "probe_name": "AI 漫剧黄金3秒钩子分镜生成 + FFmpeg 管线算力毛利压测探针",
+        "executed_at": "2026-12-15 16:55:33 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "story_hook_theme": "悬疑逆袭：凌晨收到未来自己发来的3条避险指令",
+          "duration_sec": 60,
+          "shot_count": 14,
+          "cost_per_shot_yuan": 0.28,
+          "expected_cps_orders": 1.6,
+          "cps_commission_yuan": 9.5
+        },
+        "passed": true,
+        "feasibility_score": 84,
+        "assertions": [
+          {
+            "code": "HOOK_PACING",
+            "name": "短视频完播视觉切换密度校验",
+            "passed": true,
+            "expected": "平均每镜 2.5s ~ 6.0s（保障前5秒留存率）",
+            "actual": "4.29s / 镜（共 14 镜）",
+            "detail": ""
+          },
+          {
+            "code": "VIDEO_COMPUTE_CAP",
+            "name": "单集多模态算力成本警戒线",
+            "passed": true,
+            "expected": "单集算力成本 <= ¥8.0",
+            "actual": "¥3.92 / 集",
+            "detail": ""
+          },
+          {
+            "code": "VIDEO_CPS_MARGIN",
+            "name": "单集推文 CPS 净毛利率校验",
+            "passed": true,
+            "expected": "单集净利 > ¥3.0 且净毛利率 >= 45%",
+            "actual": "净利 ¥10.37 (68.2%)",
+            "detail": ""
+          }
+        ],
+        "ledger": {
+          "unit_name": "单集 60 秒连载 AI 漫剧成片",
+          "gross_revenue_yuan": 15.2,
+          "api_compute_cost_yuan": 3.92,
+          "platform_fee_yuan": 0.91,
+          "net_profit_yuan": 10.37,
+          "net_margin_pct": 68.2,
+          "break_even_hint": "单集仅需带来 0.41 单官方小说拉新即可覆盖算力成本",
+          "execution_latency_ms": 1
+        },
+        "sample_artifact_title": "黄金3秒分镜一致性脚本与 FFmpeg 合成指令样稿",
+        "sample_artifact_type": "storyboard_json",
+        "sample_artifact_content": "{\n  \"character_anchor\": \"主角固定 Seed #40912 · 冷色调都市霓虹赛博漫画风 · 高对比边缘光\",\n  \"hook_0_3s\": \"【特写震动手机+急促音效】屏幕弹出红色倒计时警告：悬疑逆袭：凌晨收到未来自己发来的3条避险指令\",\n  \"avg_shot_duration_sec\": 4.29,\n  \"shots_preview\": [\n    {\n      \"shot\": 1,\n      \"time\": \"00:00-00:03\",\n      \"visual\": \"主角瞳孔骤缩特写，手机屏幕蓝光映亮侧脸\",\n      \"tts_emotion\": \"紧张压低声音\"\n    },\n    {\n      \"shot\": 2,\n      \"time\": \"00:03-00:07\",\n      \"visual\": \"俯拍街道转角黑车急刹，字幕高亮关键词卡点弹出\",\n      \"tts_emotion\": \"悬念加快语速\"\n    },\n    {\n      \"shot\": 3,\n      \"time\": \"00:07-00:12\",\n      \"visual\": \"双人同框保持服装发型锚点一致，对话冲突升级\",\n      \"tts_emotion\": \"质问语气\"\n    }\n  ],\n  \"ffmpeg_pipeline_cmd\": \"ffmpeg -y -f concat -safe 0 -i shots.txt -i voice.mp3 -vf 'subtitles=hook.ass:force_style=...' -c:v libx264 -pix_fmt yuv420p out_60s.mp4\"\n}",
+        "debug_logs": [
+          "[STEP 1] 生成固定角色一致性锚点与黄金前3秒冲突分镜：『悬疑逆袭：凌晨收到未来自己发来的3条避险指令』",
+          "[STEP 2] 视觉节奏校验：总长 60s / 14 镜 = 平均 4.29s/镜",
+          "[STEP 3] 单集算力压测：合成成本 ¥3.92 vs 预期推文 CPS 毛收 ¥15.2 -> 净利 ¥10.37 (68.2%)",
+          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "控制关键动态镜头仅用于前 3 秒钩子，其余分镜采用『高清静态角色一致图 + FFmpeg Ken Burns 平移缩放运镜』可将成本再降 60%。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 16:55:32 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 84/100，单笔净利 ¥10.37 / 毛利率 68.2%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261215_165533_8bdf8",
+          "timestamp": "2026-12-15 16:55:33 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": ""
+    },
+    {
+      "fingerprint": "opp_90e165b66873",
+      "track": "auto_dev_delivery",
+      "track_name": "自动承接开发任务并交付",
+      "title": "GitHub 开源悬赏单自动接单 + 标准化脚本/落地页/测试交付",
+      "tagline": "抓取 MisakaNet/Algora 等开放悬赏单，Agent 长程定位改动→本地跑测试→提交 PR 赚开放赏金；同时承接标准化爬虫/脚本/落地页外包，用真机并行测试替代人工测试",
+      "target_platforms": [
+        "GitHub Issues（MisakaNet Bounty）",
+        "Algora 悬赏平台",
+        "Upwork/Fiverr",
+        "猪八戒/程序员客栈"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "A",
+      "theoretical_roi_score": 79,
+      "empirical_feasibility_score": 86,
+      "composite_value_score": 80,
+      "expected_monthly_revenue": "¥2,000 - ¥10,000 / 单管线（悬赏单价波动大，需靠接单命中率）",
+      "startup_cost": "¥150 - ¥400/月（API + 云沙箱 + 真机测试分钟数）",
+      "payback_period": "10 - 20 天",
+      "gross_margin": "85% - 92%",
+      "difficulty_score": 6,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 72,
+      "human_checkpoint": "PR 提交前人工复核补丁逻辑与测试通过率，确认不破坏原仓库语义与不引入安全后门",
+      "tech_stack_required": [
+        "KV-Cheese/LoopServe 常驻Agent",
+        "PreMortem 改动收益预判",
+        "mobile-agent-testers 真机测试",
+        "unslop-anything UI修复",
+        "GitHub Actions 沙箱"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "爬取悬赏 issue 列表，按赏金/难度/历史中单率过滤，自动建任务队列",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "Agent 克隆仓库、定位改动点、生成补丁并在沙箱跑单测",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "PreMortem 评估改动风险，人工复核补丁与测试报告后提交 PR 认领",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算复盘",
+          "action": "跟踪 PR 合并与赏金到账，沉淀高命中率的问题模板与测试用例",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步（2h）：拉取 20 个开放悬赏单，用规则筛出 2-3 个可独立复现的小任务",
+        "第2步（4h）：Agent 跑通首个仓库的本地复现+单测，确认能定位改动点",
+        "第3步（6h）：提交第一个 PR 并附测试报告，观察维护者反馈与合并率",
+        "第4步（2h）：把成功路径封装成可复用的 '认领→修复→测试→提PR' 半自动脚本，扩展接单量"
+      ],
+      "acceptance_and_settlement": "以 PR 被合并+测试通过为核心验收标准，赏金经 Algora/GitHub 托管或仓库方确认后结算；外包单按平台里程碑验收结算。",
+      "risk_warnings": [
+        "GitHub 悬赏单同质化严重、竞争激烈，需靠'测试报告+清晰复现'提高合并率",
+        "禁止用 Agent 刷低质 PR 或引入漏洞后门，否则会被仓库封禁",
+        "外包单存在恶意验收风险，需平台托管资金后再开工"
+      ],
+      "reference_links": [
+        {
+          "title": "MisakaNet 开放悬赏示例",
+          "url": "https://github.com/Ikalus1988/MisakaNet/issues/6716"
+        },
+        {
+          "title": "mobile-agent-testers 真机并行测试",
+          "url": "https://github.com/pierridotite/mobile-agent-testers"
+        },
+        {
+          "title": "unslop-anything UI 去AI味修复",
+          "url": "https://github.com/erkamyaman/unslop-anything"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-15 16:55:33 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261215_165533_745e3",
+        "fingerprint": "opp_90e165b66873",
+        "track": "auto_dev_delivery",
+        "probe_name": "GitHub 开源悬赏单可测性探测 + 沙箱修复轮数成本期望探针",
+        "executed_at": "2026-12-15 16:55:33 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "bounty_issue_url": "https://github.com/Ikalus1988/MisakaNet/issues/6716",
+          "bounty_payout_usd": 150.0,
+          "estimated_agent_rounds": 6,
+          "cost_per_round_yuan": 1.85,
+          "expected_merge_win_rate_pct": 35.0
+        },
+        "passed": true,
+        "feasibility_score": 86,
+        "assertions": [
+          {
+            "code": "REPO_REACHABLE",
+            "name": "目标悬赏仓库可访问性探测",
+            "passed": true,
+            "expected": "公开可克隆 GitHub 仓库 (HTTP 200)",
+            "actual": "Ikalus1988/MisakaNet (语言: Python · ★546 · Open Issues: 499)",
+            "detail": ""
+          },
+          {
+            "code": "ROUND_COMPLEXITY",
+            "name": "单任务自修复收敛轮数边界",
+            "passed": true,
+            "expected": "<= 18 轮测试迭代（小步快跑可收敛任务）",
+            "actual": "6 轮",
+            "detail": "超过 18 轮通常意味着需求边界模糊或缺少本地单测支撑"
+          },
+          {
+            "code": "EXPECTED_EV_POSITIVE",
+            "name": "单次接单概率期望净毛利校验",
+            "passed": true,
+            "expected": "期望净收益 > ¥20 且期望毛利率 >= 50%",
+            "actual": "期望净收益 ¥348.0 (92.1%)",
+            "detail": ""
+          }
+        ],
+        "ledger": {
+          "unit_name": "单次悬赏 PR 提交（含合入胜率折算期望）",
+          "gross_revenue_yuan": 378.0,
+          "api_compute_cost_yuan": 11.1,
+          "platform_fee_yuan": 18.9,
+          "net_profit_yuan": 348.0,
+          "net_margin_pct": 92.1,
+          "break_even_hint": "设置 6 轮推理硬熔断（单次试错最大损耗仅 ¥11.1）",
+          "execution_latency_ms": 325
+        },
+        "sample_artifact_title": "悬赏任务沙箱复现与熔断执行方案",
+        "sample_artifact_type": "code_plan",
+        "sample_artifact_content": "# 开源悬赏沙箱自动交付执行单\n- 目标地址：https://github.com/Ikalus1988/MisakaNet/issues/6716\n- 仓库画像：Ikalus1988/MisakaNet (语言: Python · ★546 · Open Issues: 499)\n- 预算护栏：最多迭代 6 轮（熔断上限 ¥11.1），单笔赏金 $150.0\n\n## 自动化沙箱 4 步验证协议\n1. `git clone --depth=20` 拉起隔离容器并定位现有测试套件（pytest / vitest / cargo test）\n2. 先根据 Issue 描述生成 **Fail-to-Pass 复现测试**（若无法写出客观失败单测则立即中止，防止盲改）\n3. Coding Agent 最小化修改业务文件，跑通全量测试与 Linter\n4. 生成变更摘要与本地测试通过日志，人工 Review 5 分钟后发起 PR",
+        "debug_logs": [
+          "[STEP 1] 解析目标悬赏入口：https://github.com/Ikalus1988/MisakaNet/issues/6716",
+          "[STEP 2] 实时连接 GitHub API 成功：Ikalus1988/MisakaNet (语言: Python · ★546 · Open Issues: 499)",
+          "[STEP 3] 概率期望收益核算：赏金 $150.0 × 采纳胜率 35.0% = 期望毛收 ¥378.0，6 轮 Agent 修复算力成本 ¥11.1",
+          "[DONE] 探针总耗时 325ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "优先挑选赏金 >= $100、仓库自带现成 CI 测试且修改范围 <= 4 个文件的连接器/Bug修复单。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 16:55:32 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 86/100，单笔净利 ¥348.0 / 毛利率 92.1%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261215_165533_745e3",
+          "timestamp": "2026-12-15 16:55:33 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": ""
+    },
+    {
+      "fingerprint": "opp_2430cd704a45",
+      "track": "video_generation",
+      "track_name": "AI 视频与内容生成变现",
+      "title": "跨境多语种商品混剪带货视频矩阵（TikTok Shop / Amazon 站外引流）",
+      "tagline": "抓取商品主图/评论/竞品素材，Agent 自动混剪成多语种视频批量铺货，赚 TikTok Shop 达人佣金与独立站站外引流转化，效率差来自素材复用+多语种一键本地化",
+      "target_platforms": [
+        "TikTok Shop",
+        "Amazon 站外引流",
+        "Shopify 独立站",
+        "YouTube Shorts",
+        "Temu"
+      ],
+      "stage": "L0_CANDIDATE",
+      "stage_label": "L0 洞察候选池",
+      "value_tier": "B",
+      "theoretical_roi_score": 76,
+      "empirical_feasibility_score": null,
+      "composite_value_score": 69,
+      "expected_monthly_revenue": "¥2,500 - ¥12,000 / 单管线（高度依赖达人佣金率与账号权重）",
+      "startup_cost": "¥300 - ¥700/月（视频API + 代理 + 多店铺工具）",
+      "payback_period": "14 - 25 天",
+      "gross_margin": "68% - 80%",
+      "difficulty_score": 5,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 78,
+      "human_checkpoint": "上架前人工核对商品卖点真实性、广告合规词与落地页匹配度（虚假宣传是主要封禁诱因）",
+      "tech_stack_required": [
+        "cinecode 混合剪辑",
+        "Valen-Decision 广告合规判定",
+        "TTS 多语种",
+        "无头浏览器商品采集",
+        "TikTok Shop 达人后台"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "按佣金率+销量筛选高潜力商品，抓取主图/详情图/用户好评素材入库",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "按 15 秒钩子+卖点+促单结构自动混剪，多语种字幕配音，批量生成 10 个变体",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "合规判定失败项自动剔除，人工抽查 3 条确认卖点与落地页一致后发布到 TikTok Shop/独立站",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算复盘",
+          "action": "汇总各SKU佣金与转化数据，自动复制爆款模板并淘汰低转化SKU",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步（2h）：选定 1 个高佣金垂类（如家居/宠物），采集 10 个商品素材跑通混剪模板",
+        "第2步（4h）：生成 5 条多语种视频并挂 TikTok Shop 达人链接，验证链接可追踪",
+        "第3步（4h）：用 Valen-Decision 加一层广告词合规预检，人工抽查修正",
+        "第4步（2h）：发布到 1 个新账号 3 天，观察点击与加购，选 1 个变体放大投放"
+      ],
+      "acceptance_and_settlement": "达人后台按 CPS 佣金月度结算，独立站按转化归因结算；验收标准为视频完播率与商品点击率达标、无虚假宣传投诉。",
+      "risk_warnings": [
+        "TikTok Shop 对虚假宣传/夸大功效审核极严，必须人工核对卖点与详情页一致",
+        "商品素材版权与肖像权风险：优先用官方素材或获得授权，避免搬运他人视频",
+        "多账号矩阵易触发风控，需控制发布频率并保持设备/网络隔离"
+      ],
+      "reference_links": [
+        {
+          "title": "cinecode 代码化视频生成",
+          "url": "https://github.com/sarpstar/cinecode"
+        },
+        {
+          "title": "Vect AI 自主营销系统参考",
+          "url": "https://blog.vect.pro/ai-marketing-command-center-guide"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-15 16:55:32 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 0,
+      "pass_count": 0,
+      "fail_count": 0,
+      "latest_experiment": null,
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 16:55:32 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": ""
+    },
+    {
+      "fingerprint": "opp_3227018c788d",
+      "track": "problem_diagnosis",
+      "track_name": "问题诊断分析处理与验收",
+      "title": "独立站 SEO/性能/安全自动体检 + 服务器日志根因排查工单结算",
+      "tagline": "序贯诊断 Benchmark 驱动自动体检+根因定位报告，按次收费或月度托管订阅，替代人工运维排障首轮，效率差来自无人化初筛与自动修复补丁生成",
+      "target_platforms": [
+        "独立站主社群（Shopify/WordPress）",
+        "Upwork/Fiverr 运维工单",
+        "程序员客栈/猪八戒",
+        "SaaS 监控订阅"
+      ],
+      "stage": "L0_CANDIDATE",
+      "stage_label": "L0 洞察候选池",
+      "value_tier": "C",
+      "theoretical_roi_score": 74,
+      "empirical_feasibility_score": null,
+      "composite_value_score": 66,
+      "expected_monthly_revenue": "¥2,000 - ¥9,000 / 单管线（按报告单量与订阅数结算）",
+      "startup_cost": "¥200 - ¥600/月（API + 日志托管 + 轻量云）",
+      "payback_period": "15 - 30 天",
+      "gross_margin": "80% - 88%",
+      "difficulty_score": 5,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 70,
+      "human_checkpoint": "交付诊断报告前人工确认根因结论与修复补丁，避免误判造成客户生产数据风险",
+      "tech_stack_required": [
+        "PreMortem 变更预判",
+        "序贯诊断Agent",
+        "Lighthouse/爬虫体检脚本",
+        "日志分析管道（ELK精简版）",
+        "LLM 报错摘要"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "从社群/工单平台抓取'网站变慢/排名掉/被黑'需求，自动生成体检任务",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "Agent 跑 SEO/性能/安全扫描 + 日志取样，序贯诊断定位根因候选",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "生成体检报告与修复补丁，人工核对根因与影响范围后交付客户",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算复盘",
+          "action": "按报告单量/订阅结算，跟踪客户复购与根因命中率",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步（3h）：搭建独立站体检流水线（Lighthouse+SEO 检查+安全头部扫描）输出标准化报告",
+        "第2步（4h）：接入 1 个真实的日志/故障样例，跑通序贯诊断定位根因候选",
+        "第3步（4h）：在社群发布 1 份免费体检样例报告换 3 个真实客户工单验证需求",
+        "第4步（2h）：对首个工单交付并收费，沉淀报告模板与修复补丁"
+      ],
+      "acceptance_and_settlement": "按体检报告/工单交付验收，客户确认问题定位与修复有效后付款；订阅制按月交付持续监控报告结算。",
+      "risk_warnings": [
+        "需要客户生产环境访问权限，存在数据隐私与授权边界，必须签免责说明",
+        "根因误判风险：交付前必须人工复核结论，避免造成客户数据/线上事故",
+        "合规：不得对客户系统做未授权渗透测试，仅做被动体检"
+      ],
+      "reference_links": [
+        {
+          "title": "mobile-agent-testers 真机测试参考",
+          "url": "https://github.com/pierridotite/mobile-agent-testers"
+        },
+        {
+          "title": "Vect AI 自动化运维营销参考",
+          "url": "https://blog.vect.pro/ai-marketing-command-center-guide"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-15 16:55:32 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 0,
+      "pass_count": 0,
+      "fail_count": 0,
+      "latest_experiment": null,
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 16:55:32 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": ""
+    },
+    {
+      "fingerprint": "opp_f7a8bf865579",
+      "track": "qa_revenue_share",
+      "track_name": "问答平台答题与分红激励",
+      "title": "知乎/百度知道合伙人/Quora 高价值问答分润矩阵",
+      "tagline": "Agent 抓取高搜索量长尾问题→检索增强生成深度回答→发布到知乎盐选/好物/百度知道合伙人/Quora 赚分润与带货返佣，效率差来自选题命中率与长尾内容规模化",
+      "target_platforms": [
+        "知乎（盐选/好物/赞赏）",
+        "百度知道合伙人",
+        "百家号问答",
+        "Quora + 联盟",
+        "掘金/CSDN 垂直社区"
+      ],
+      "stage": "L0_CANDIDATE",
+      "stage_label": "L0 洞察候选池",
+      "value_tier": "C",
+      "theoretical_roi_score": 70,
+      "empirical_feasibility_score": null,
+      "composite_value_score": 64,
+      "expected_monthly_revenue": "¥800 - ¥6,000 / 单账号（分润单价低，靠长尾+多账号累积）",
+      "startup_cost": "¥100 - ¥300/月（API + 语料检索）",
+      "payback_period": "20 - 35 天",
+      "gross_margin": "75% - 85%",
+      "difficulty_score": 4,
+      "difficulty_level": "低门槛快启动",
+      "automation_rate": 80,
+      "human_checkpoint": "发布前人工审阅观点真实性、引用来源与平台防低质AI内容规则，注入个人经验细节",
+      "tech_stack_required": [
+        "RAG 检索增强",
+        "SENS 垂直领域自进化",
+        "Valen-Decision 低质检测",
+        "平台发布 Agent（真人节奏）"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "抓取各问答平台高搜索量/高悬赏/高带货佣金问题，按垂类建选题池",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "RAG 检索权威来源生成结构化深度回答，注入真实案例与数据",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "低质/违规判定+人工审阅引用来源与经验细节后按真人节奏发布",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算复盘",
+          "action": "统计各平台分润/赞赏/带货返佣，淘汰低分润选题",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步（2h）：选定 1 个高带货佣金垂类（如数码/母婴），抓取 20 个高搜索长尾问题",
+        "第2步（4h）：搭建 RAG 检索+回答生成流水线，产出 5 条带来源引用的深度回答",
+        "第3步（4h）：人工审阅并发布到知乎/百度知道，观察展现与分润开通状态",
+        "第4步（2h）：统计首周展现/点赞/带货点击，复制有效题型扩大产出"
+      ],
+      "acceptance_and_settlement": "平台按分润（盐选会员内容收益、百度知道合伙人现金分润）、赞赏或带货返佣结算，周期通常月结；验收标准为展现量、优质内容标记与分润到账。",
+      "risk_warnings": [
+        "平台对纯AI低质内容有强反制，必须注入真实经验与可靠来源，避免模板化",
+        "分润单价偏低且账号权重积累慢，需多长尾问题累积而非单篇爆款",
+        "引用来源需可查证，禁止编造数据或虚假推荐"
+      ],
+      "reference_links": [
+        {
+          "title": "Vect AI 自动化内容参考",
+          "url": "https://blog.vect.pro/ai-marketing-command-center-guide"
+        },
+        {
+          "title": "unslop-anything 去AI味工具",
+          "url": "https://github.com/erkamyaman/unslop-anything"
+        }
+      ],
+      "first_seen_at": "2026-12-15 16:55:32 (UTC+8)",
+      "last_updated_at": "2026-12-15 16:55:32 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 0,
+      "pass_count": 0,
+      "fail_count": 0,
+      "latest_experiment": null,
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-15 16:55:32 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": ""
+    }
+  ]
+}

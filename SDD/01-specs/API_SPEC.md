@@ -1,0 +1,88 @@
+---
+title: "AI 机会雷达 API 接口规格"
+type: spec
+scope: api
+version: "2.0"
+status: "approved"
+created: "2026-12-15"
+constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
+data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
+---
+
+# API 接口规格（API_SPEC v2.0）
+
+## 1. 既有核心端点（v1 保持向后兼容）
+- `GET /api/health`：健康与运行模式检测
+- `GET /api/meta`：五层技术栈、六大变现赛道与机会市场阶段元数据定义
+- `GET /api/reports` / `GET /api/reports/latest` / `GET /api/reports/{report_id}`：周期研报查询
+- `GET /api/reports/{report_id}/email-preview`：响应式 HTML 邮件预览
+- `PATCH /api/opportunities/{fingerprint}/state`：收藏、个人备注更新
+- `POST /api/runs/trigger` & `GET /api/runs/{run_id}`：触发多 Agent 管线（现包含自动入库机会市场与高优候选沙箱自动冒烟实验）
+- `GET /api/settings` / `PUT /api/settings` / `POST /api/notifications/test`：系统配置与推送测试
+
+## 2. 新增：机会市场与沙箱调试端点契约（FD-001）
+
+### 2.1 `GET /api/marketplace`
+- **功能**：查询分层分级机会市场全景列表与漏斗统计计数
+- **查询参数**：
+  - `stage`（可选）：`ALL | L0_CANDIDATE | L1_SANDBOX | L2_FEASIBLE | L3_HIGH_VALUE | FALSIFIED`
+  - `tier`（可选）：`ALL | S | A | B | C`
+  - `track`（可选）：六大变现赛道枚举值
+- **响应 `200 OK`**：
+  ```json
+  {
+    "funnel_counts": {
+      "L0_CANDIDATE": 2,
+      "L1_SANDBOX": 1,
+      "L2_FEASIBLE": 3,
+      "L3_HIGH_VALUE": 1,
+      "FALSIFIED": 0
+    },
+    "tier_counts": { "S": 2, "A": 4, "B": 1, "C": 0 },
+    "items": [ /* MarketplaceOpportunity[] */ ]
+  }
+  ```
+
+### 2.2 `GET /api/marketplace/{fingerprint}`
+- **功能**：获取单个市场机会详情、完整历史沙箱实验记录（`experiments`）与阶段流转审计轨迹
+- **错误码**：`404 Not Found`（未找到对应 `fingerprint`）
+
+### 2.3 `GET /api/sandbox/presets`
+- **功能**：返回六大变现赛道对应的沙箱验证探针元数据及可调调试参数模板（字段名、标签、默认值、说明）
+- **响应 `200 OK`**：`{ "presets": { "<track>": { "probe_name": "...", "fields": [...] } } }`
+
+### 2.4 `POST /api/sandbox/run`
+- **功能**：对指定机会执行参数化真机沙箱实验与调试探针
+- **请求 Schema**：
+  ```json
+  {
+    "fingerprint": "opp_xxxxxxxxxxxx",
+    "params": { "target_url": "https://example.com", "price_yuan": 199 },
+    "auto_transition": true
+  }
+  ```
+- **行为与状态流转**：
+  - 执行对应赛道的真机验证探针，记录 `SandboxExperimentResult`。
+  - 若 `auto_transition=true`：
+    - 当 `result.passed == true` 且当前处于 `L0_CANDIDATE` 或 `L1_SANDBOX` 时，自动通过 Gate 1 晋升至 `L2_FEASIBLE`；
+    - 当 `result.passed == false` 且当前处于 `L0_CANDIDATE` 时，流转至 `L1_SANDBOX` 等待用户调参复测。
+  - 同步刷新 `frontend/data/marketplace.json` 静态快照。
+- **响应 `200 OK`**：`{ "experiment": SandboxExperimentResult, "opportunity": MarketplaceOpportunity }`
+
+### 2.5 `POST /api/marketplace/{fingerprint}/transition`
+- **功能**：对机会执行受门禁约束的阶段晋升、降级或证伪淘汰
+- **请求 Schema**：
+  ```json
+  {
+    "target_stage": "L2_FEASIBLE | L3_HIGH_VALUE | L1_SANDBOX | FALSIFIED",
+    "reason": "流转依据或证伪原因说明"
+  }
+  ```
+- **门禁拦截规则**：
+  - 目标为 `L2_FEASIBLE` 或 `L3_HIGH_VALUE` 时，若该机会没有任何 `passed == true` 的沙箱实验记录，**必须拒绝并返回 `HTTP 422 Unprocessable Entity`**（严格执行「未经实验验证可行，严禁进入可实现与高价值阶段」）。
+  - 目标为 `L3_HIGH_VALUE` 且校验通过时，自动生成符合 `openSDD` 格式的 `sdd_spec_draft`（`L1-FEATURE_SPEC.md` 草案）。
+  - 目标为 `FALSIFIED` 时，必须记录 `falsified_reason`，供后续 Agent 2 生成变现方案时作为负向避坑约束。
+
+### 2.6 `GET /api/marketplace/{fingerprint}/sdd-spec`
+- **功能**：获取或实时生成该高价值机会的 `openSDD` Feature Spec 立项规格 Markdown 文本
+- **响应 `200 OK`**：`{ "fingerprint": "...", "spec_markdown": "...", "suggested_path": "SDD/01-specs/features/FD-..." }`

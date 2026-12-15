@@ -954,7 +954,7 @@ body {
   -webkit-backdrop-filter: blur(12px);
   border-top: 1px solid var(--border-hairline);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   z-index: 80;
 }
 
@@ -981,6 +981,157 @@ body {
 .nav-tab-btn .icon-svg {
   width: 20px;
   height: 20px;
+}
+
+/* ==========================================================================
+   FD-001: Tiered Opportunity Marketplace Funnel & Sandbox Workbench
+   ========================================================================== */
+
+.tag-crimson {
+  background-color: var(--crimson-100);
+  color: var(--crimson-700);
+}
+
+.funnel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.funnel-step-btn {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 10px 11px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.funnel-step-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.funnel-step-btn.active {
+  background-color: var(--bg-inverse);
+  color: var(--ink-inverse);
+  border-color: var(--bg-inverse);
+}
+
+.funnel-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.funnel-step-code {
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.78;
+}
+
+.funnel-step-count {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.funnel-step-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sandbox-proof-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  font-size: 12.5px;
+  margin-bottom: 11px;
+}
+
+.sandbox-proof-bar.verified {
+  background-color: var(--emerald-100);
+  color: var(--emerald-700);
+}
+
+.sandbox-proof-bar.pending {
+  background-color: var(--bg-subtle);
+  color: var(--ink-secondary);
+}
+
+.sandbox-proof-bar.failed {
+  background-color: var(--amber-100);
+  color: var(--amber-700);
+}
+
+.sandbox-proof-bar.falsified {
+  background-color: var(--crimson-100);
+  color: var(--crimson-700);
+}
+
+.sandbox-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.assertion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.assertion-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: var(--bg-elevated);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+.artifact-preview-frame {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  overflow-x: auto;
+}
+
+.code-block-pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.58;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--ink-primary);
+}
+
+.debug-log-box {
+  background-color: #161615;
+  color: #E7E5DF;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-x: auto;
 }
 
 /* Toast Notification */
@@ -1077,13 +1228,22 @@ body {
 
   .main-workspace {
     margin-left: var(--sidebar-width);
-    max-width: 1060px;
+    max-width: 1080px;
     padding: 28px 36px 56px;
   }
 
   .kpi-strip {
     grid-template-columns: repeat(4, 1fr);
     gap: 14px;
+  }
+
+  .funnel-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .sandbox-layout {
+    grid-template-columns: 370px 1fr;
+    align-items: start;
   }
 
   .form-grid.two-col {
@@ -1095,7 +1255,7 @@ body {
     left: auto;
     right: 0;
     bottom: 0;
-    width: 560px;
+    width: 600px;
     max-height: 100dvh;
     border-radius: 0;
     border-left: 1px solid var(--border-hairline);

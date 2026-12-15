@@ -8,7 +8,15 @@ from pathlib import Path
 from typing import Any, Iterator
 
 from backend.config import DATA_DIR, DB_PATH, STATIC_DATA_DIR, get_default_raw_settings, mask_secret
-from backend.models import AppSettings, IntelligenceReport, MonetizationOpportunity
+from backend.models import (
+    AppSettings,
+    IntelligenceReport,
+    MarketStage,
+    MarketplaceOpportunity,
+    MonetizationOpportunity,
+    SandboxExperimentResult,
+    ValueTier,
+)
 
 
 def utc_now_iso() -> str:
@@ -16,12 +24,15 @@ def utc_now_iso() -> str:
 
 
 class Database:
-    def __init__(self, db_path: Path = DB_PATH) -> None:
+    def __init__(self, db_path: Path = DB_PATH, static_dir: Path | None = None) -> None:
         self.db_path = db_path
+        self.static_dir = static_dir or (
+            STATIC_DATA_DIR if self.db_path == DB_PATH else self.db_path.parent / "static_export"
+        )
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
         if self.db_path == DB_PATH:
-            self.sync_from_static_dir(STATIC_DATA_DIR)
+            self.sync_from_static_dir(self.static_dir)
 
     @contextmanager
     def connect(self) -> Iterator[sqlite3.Connection]:
@@ -81,6 +92,27 @@ class Database:
                     started_at TEXT NOT NULL,
                     finished_at TEXT
                 );
+
+                CREATE TABLE IF NOT EXISTS marketplace_items (
+                    fingerprint TEXT PRIMARY KEY,
+                    stage TEXT NOT NULL,
+                    value_tier TEXT NOT NULL,
+                    composite_score INTEGER NOT NULL DEFAULT 0,
+                    payload_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                );
+
+                CREATE TABLE IF NOT EXISTS sandbox_experiments (
+                    experiment_id TEXT PRIMARY KEY,
+                    fingerprint TEXT NOT NULL,
+                    passed INTEGER NOT NULL DEFAULT 0,
+                    feasibility_score INTEGER NOT NULL DEFAULT 0,
+                    executed_at TEXT NOT NULL,
+                    payload_json TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_sandbox_exp_fp
+                ON sandbox_experiments (fingerprint, executed_at DESC);
                 """
             )
 
@@ -360,9 +392,85 @@ class Database:
             row = conn.execute("SELECT * FROM run_jobs WHERE run_id = ?", (run_id,)).fetchone()
         return dict(row) if row else None
 
+    # ------------------------- Marketplace & Sandbox Experiments -------------------------
+    def save_marketplace_item(self, item: MarketplaceOpportunity) -> None:
+        now = utc_now_iso()
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO marketplace_items (fingerprint, stage, value_tier, composite_score, payload_json, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(fingerprint) DO UPDATE SET
+                    stage = excluded.stage,
+                    value_tier = excluded.value_tier,
+                    composite_score = excluded.composite_score,
+                    payload_json = excluded.payload_json,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    item.fingerprint,
+                    item.stage.value,
+                    item.value_tier.value,
+                    item.composite_value_score,
+                    item.model_dump_json(),
+                    now,
+                ),
+            )
+
+    def get_marketplace_item(self, fingerprint: str) -> MarketplaceOpportunity | None:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT payload_json FROM marketplace_items WHERE fingerprint = ?", (fingerprint,)
+            ).fetchone()
+        if not row:
+            return None
+        return MarketplaceOpportunity.model_validate_json(row["payload_json"])
+
+    def list_marketplace_items(self) -> list[MarketplaceOpportunity]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT payload_json FROM marketplace_items ORDER BY composite_score DESC, updated_at DESC"
+            ).fetchall()
+        return [MarketplaceOpportunity.model_validate_json(r["payload_json"]) for r in rows]
+
+    def save_sandbox_experiment(self, exp: SandboxExperimentResult) -> None:
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO sandbox_experiments (experiment_id, fingerprint, passed, feasibility_score, executed_at, payload_json)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(experiment_id) DO UPDATE SET
+                    passed = excluded.passed,
+                    feasibility_score = excluded.feasibility_score,
+                    payload_json = excluded.payload_json
+                """,
+                (
+                    exp.experiment_id,
+                    exp.fingerprint,
+                    int(exp.passed),
+                    exp.feasibility_score,
+                    exp.executed_at,
+                    exp.model_dump_json(),
+                ),
+            )
+
+    def list_sandbox_experiments(self, fingerprint: str, limit: int = 20) -> list[SandboxExperimentResult]:
+        with self.connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT payload_json FROM sandbox_experiments
+                WHERE fingerprint = ?
+                ORDER BY executed_at DESC, experiment_id DESC
+                LIMIT ?
+                """,
+                (fingerprint, limit),
+            ).fetchall()
+        return [SandboxExperimentResult.model_validate_json(r["payload_json"]) for r in rows]
+
     # ------------------------- Static Export & Sync for GitHub Pages -------------------------
     def sync_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
-        """Imports historical report JSON files from frontend/data/reports into SQLite (critical for ephemeral CI runners)."""
+        """Imports historical report JSON files and marketplace state from frontend/data into SQLite."""
+        self.sync_marketplace_from_static_dir(source_dir)
         reports_dir = source_dir / "reports"
         if not reports_dir.exists():
             return 0
@@ -400,12 +508,72 @@ class Database:
                     continue
         return imported
 
-    def export_static_snapshots(self, target_dir: Path = STATIC_DATA_DIR) -> None:
+    def sync_marketplace_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
+        market_file = source_dir / "marketplace.json"
+        if not market_file.exists():
+            return 0
+        imported = 0
+        try:
+            payload = json.loads(market_file.read_text(encoding="utf-8"))
+            raw_items = payload.get("items") if isinstance(payload, dict) else []
+            if not isinstance(raw_items, list):
+                return 0
+            now = utc_now_iso()
+            with self.connect() as conn:
+                existing_fps = {
+                    row["fingerprint"] for row in conn.execute("SELECT fingerprint FROM marketplace_items").fetchall()
+                }
+                for raw in raw_items:
+                    item = MarketplaceOpportunity.model_validate(raw)
+                    if item.fingerprint not in existing_fps:
+                        conn.execute(
+                            """
+                            INSERT OR IGNORE INTO marketplace_items (
+                                fingerprint, stage, value_tier, composite_score, payload_json, updated_at
+                            ) VALUES (?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                item.fingerprint,
+                                item.stage.value,
+                                item.value_tier.value,
+                                item.composite_value_score,
+                                item.model_dump_json(),
+                                now,
+                            ),
+                        )
+                        existing_fps.add(item.fingerprint)
+                        imported += 1
+                    if item.latest_experiment:
+                        exp = item.latest_experiment
+                        conn.execute(
+                            """
+                            INSERT OR IGNORE INTO sandbox_experiments (
+                                experiment_id, fingerprint, passed, feasibility_score, executed_at, payload_json
+                            ) VALUES (?, ?, ?, ?, ?, ?)
+                            """,
+                            (
+                                exp.experiment_id,
+                                exp.fingerprint,
+                                int(exp.passed),
+                                exp.feasibility_score,
+                                exp.executed_at,
+                                exp.model_dump_json(),
+                            ),
+                        )
+        except Exception:
+            return imported
+        return imported
+
+    def export_static_snapshots(self, target_dir: Path | None = None) -> None:
+        from collections import Counter
+        from backend.sandbox.runner import SANDBOX_TRACK_PRESETS
+
+        target_dir = target_dir or self.static_dir
         target_dir.mkdir(parents=True, exist_ok=True)
         reports_dir = target_dir / "reports"
         reports_dir.mkdir(parents=True, exist_ok=True)
 
-        # Merge any pre-existing git-tracked static report archives before building the index
+        # Merge any pre-existing git-tracked static report archives & marketplace state before building snapshots
         self.sync_from_static_dir(target_dir)
 
         latest = self.get_latest_report()
@@ -432,5 +600,28 @@ class Database:
         alerted = sorted(self.get_alerted_fingerprints())
         (target_dir / "alert_history.json").write_text(
             json.dumps(alerted, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
+
+        all_market = self.list_marketplace_items()
+        stage_rank = {
+            MarketStage.L3_HIGH_VALUE: 0,
+            MarketStage.L2_FEASIBLE: 1,
+            MarketStage.L1_SANDBOX: 2,
+            MarketStage.L0_CANDIDATE: 3,
+            MarketStage.FALSIFIED: 4,
+        }
+        all_market.sort(key=lambda x: (stage_rank.get(x.stage, 9), -x.composite_value_score))
+        stage_counter = Counter(i.stage.value for i in all_market)
+        tier_counter = Counter(i.value_tier.value for i in all_market if i.stage != MarketStage.FALSIFIED)
+        market_snapshot = {
+            "funnel_counts": {s.value: stage_counter.get(s.value, 0) for s in MarketStage},
+            "tier_counts": {t.value: tier_counter.get(t.value, 0) for t in ValueTier},
+            "total_count": len(all_market),
+            "presets": SANDBOX_TRACK_PRESETS,
+            "items": [i.model_dump() for i in all_market],
+        }
+        (target_dir / "marketplace.json").write_text(
+            json.dumps(market_snapshot, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )

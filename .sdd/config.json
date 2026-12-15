@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "frameworkDir": ".sdd/framework",
+  "codeDirs": [
+    "backend",
+    "frontend/js",
+    "frontend/css",
+    "frontend/index.html",
+    "frontend/sw.js",
+    "frontend/manifest.webmanifest"
+  ],
+  "specDirs": [
+    "SDD/01-specs"
+  ],
+  "testPatterns": [
+    "(^|/)(tests?|__tests__)/",
+    "\\.(test|spec)\\.[^/]+$",
+    "(^|/)test_[^/]+\\.py$",
+    "_test\\.go$"
+  ],
+  "profiles": [],
+  "testCommand": {
+    "command": "python3",
+    "args": [
+      "-B",
+      "-m",
+      "pytest",
+      "-v"
+    ]
+  },
+  "unknownTools": "audit"
+}

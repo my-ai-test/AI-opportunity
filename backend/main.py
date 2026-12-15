@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 from contextlib import asynccontextmanager
 import logging
 import mimetypes
@@ -16,13 +15,22 @@ from pydantic import BaseModel
 from backend.agents.orchestrator import DualAgentOrchestrator
 from backend.config import FRONTEND_DIR
 from backend.database import Database
+from backend.marketplace.service import (
+    MarketplaceGateError,
+    MarketplaceService,
+    generate_opensdd_feature_spec,
+)
 from backend.models import (
+    MARKET_STAGE_META,
     MONETIZATION_TRACK_META,
+    SandboxRunRequest,
     SettingsUpdateRequest,
+    StageTransitionRequest,
     TECH_LAYER_META,
 )
 from backend.notifiers.dispatcher import NotificationDispatcher
 from backend.notifiers.email_renderer import render_report_email_html
+from backend.sandbox.runner import SANDBOX_TRACK_PRESETS, SandboxExperimentRunner
 from backend.scheduler import ReportScheduler
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -36,15 +44,17 @@ scheduler = ReportScheduler(db)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # Seed initial report automatically if database is empty
+    orchestrator = DualAgentOrchestrator(db)
     if db.get_latest_report() is None:
         logger.info("No existing report found in SQLite; generating initial Dual-Agent report...")
-        orchestrator = DualAgentOrchestrator(db)
         await orchestrator.execute_pipeline(
             period_type="daily",
             send_notifications=False,
             export_static=True,
         )
+    elif not db.list_marketplace_items():
+        logger.info("Backfilling Opportunity Marketplace and initial Auto-Smoke Sandbox proofs...")
+        await orchestrator.backfill_marketplace_from_latest(export_static=True)
     scheduler.start_or_reload()
     try:
         yield
@@ -54,8 +64,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="AI 机会雷达 (AI Opportunity Radar)",
-    description="双 Agent 新技术分层洞察与自动变现 ROI 评估系统",
-    version="1.0.0",
+    description="多 Agent 新技术分层洞察、真机沙箱实验与分层分级机会市场系统（openSDD 驱动）",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -84,6 +94,7 @@ async def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "mode": "server",
+        "version": "2.0.0",
         "latest_report_id": latest.id if latest else None,
         "latest_generated_at": latest.generated_at if latest else None,
     }
@@ -94,11 +105,12 @@ async def get_meta() -> dict[str, Any]:
     return {
         "layers": TECH_LAYER_META,
         "tracks": MONETIZATION_TRACK_META,
+        "stages": MARKET_STAGE_META,
     }
 
 
 @app.get("/api/reports")
-async def list_reports(limit: int = 30) -> dict[str, Any]:
+async def list_reports(limit: int = 50) -> dict[str, Any]:
     return {"reports": db.list_reports_summary(limit=limit)}
 
 
@@ -136,8 +148,116 @@ async def patch_opportunity_state(fingerprint: str, body: OpportunityStatePatch)
         user_status=body.user_status,
         user_note=body.user_note,
     )
+    m_item = db.get_marketplace_item(fingerprint)
+    if m_item:
+        if body.bookmarked is not None:
+            m_item.bookmarked = body.bookmarked
+        if body.user_note is not None:
+            m_item.user_note = body.user_note
+        db.save_marketplace_item(m_item)
     db.export_static_snapshots()
     return updated
+
+
+# ==============================================================================
+# FD-001: Tiered Opportunity Marketplace & Interactive Sandbox Endpoints
+# ==============================================================================
+
+
+@app.get("/api/marketplace")
+async def get_marketplace(
+    stage: str = "ALL",
+    tier: str = "ALL",
+    track: str = "ALL",
+) -> dict[str, Any]:
+    market = MarketplaceService(db)
+    data = market.list_marketplace(stage=stage, tier=tier, track=track)
+    return {
+        "funnel_counts": data["funnel_counts"],
+        "tier_counts": data["tier_counts"],
+        "total_count": data["total_count"],
+        "items": [i.model_dump() for i in data["items"]],
+    }
+
+
+@app.get("/api/marketplace/{fingerprint}")
+async def get_marketplace_item_detail(fingerprint: str) -> dict[str, Any]:
+    item = db.get_marketplace_item(fingerprint)
+    if not item:
+        raise HTTPException(status_code=404, detail="未在机会市场中找到该条目")
+    exps = db.list_sandbox_experiments(fingerprint, limit=20)
+    return {
+        "opportunity": item.model_dump(),
+        "experiments": [e.model_dump() for e in exps],
+    }
+
+
+@app.get("/api/sandbox/presets")
+async def get_sandbox_presets() -> dict[str, Any]:
+    return {"presets": SANDBOX_TRACK_PRESETS}
+
+
+@app.post("/api/sandbox/run")
+async def run_sandbox_experiment(req: SandboxRunRequest) -> dict[str, Any]:
+    item = db.get_marketplace_item(req.fingerprint)
+    if not item:
+        raise HTTPException(status_code=404, detail="未在机会市场中找到待实验机会")
+
+    runner = SandboxExperimentRunner(allow_network=True)
+    exp = await runner.run_probe(
+        item,
+        custom_params=req.params,
+        execution_mode="interactive_debug",
+    )
+    market = MarketplaceService(db)
+    updated_item = market.record_experiment(
+        req.fingerprint,
+        exp,
+        auto_transition=req.auto_transition,
+    )
+    db.export_static_snapshots()
+    return {
+        "experiment": exp.model_dump(),
+        "opportunity": updated_item.model_dump(),
+    }
+
+
+@app.post("/api/marketplace/{fingerprint}/transition")
+async def transition_marketplace_stage(fingerprint: str, req: StageTransitionRequest) -> dict[str, Any]:
+    market = MarketplaceService(db)
+    try:
+        updated = market.transition_stage(
+            fingerprint=fingerprint,
+            target_stage=req.target_stage,
+            reason=req.reason,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except MarketplaceGateError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    db.export_static_snapshots()
+    return {"opportunity": updated.model_dump()}
+
+
+@app.get("/api/marketplace/{fingerprint}/sdd-spec")
+async def get_opportunity_sdd_spec(fingerprint: str) -> dict[str, Any]:
+    item = db.get_marketplace_item(fingerprint)
+    if not item:
+        raise HTTPException(status_code=404, detail="未在机会市场中找到该条目")
+    spec_md = item.sdd_spec_draft or generate_opensdd_feature_spec(item)
+    slug = item.fingerprint.replace("opp_", "").lower()[:6]
+    return {
+        "fingerprint": item.fingerprint,
+        "stage": item.stage.value,
+        "suggested_path": f"SDD/01-specs/features/FD-HV-{slug}/spec.md",
+        "spec_markdown": spec_md,
+    }
+
+
+# ==============================================================================
+# Pipeline Run Trigger & Settings Endpoints
+# ==============================================================================
 
 
 async def _background_pipeline_runner(run_id: str, req: TriggerRunRequest) -> None:
@@ -164,7 +284,7 @@ async def _background_pipeline_runner(run_id: str, req: TriggerRunRequest) -> No
 @app.post("/api/runs/trigger")
 async def trigger_pipeline_run(req: TriggerRunRequest, bg: BackgroundTasks) -> dict[str, Any]:
     run_id = f"run_{uuid.uuid4().hex[:10]}"
-    job = db.create_run_job(run_id, message="已启动双 Agent 实时扫描与变现评估任务...")
+    job = db.create_run_job(run_id, message="已启动多 Agent 实时扫描与沙箱冒烟评估任务...")
     bg.add_task(_background_pipeline_runner, run_id, req)
     return job
 
@@ -185,7 +305,6 @@ async def get_settings() -> dict[str, Any]:
 @app.put("/api/settings")
 async def update_settings(req: SettingsUpdateRequest) -> dict[str, Any]:
     updates = {k: v for k, v in req.model_dump().items() if v is not None}
-    # Ignore empty string secret fields when user didn't touch masked password inputs
     for secret_key in (
         "llm_api_key",
         "smtp_password",

@@ -71,34 +71,39 @@ async def test_dual_agent_pipeline_and_static_export(tmp_path: Path) -> None:
     assert newly_alerted == []
 
 
-def test_fastapi_endpoints() -> None:
-    from backend.main import app
+def test_fastapi_endpoints(tmp_path: Path) -> None:
+    from backend import main as main_mod
 
-    with TestClient(app) as client:
-        health = client.get("/api/health")
-        assert health.status_code == 200
-        assert health.json()["status"] == "ok"
+    orig_db = main_mod.db
+    main_mod.db = Database(db_path=tmp_path / "fastapi_test.db")
+    try:
+        with TestClient(main_mod.app) as client:
+            health = client.get("/api/health")
+            assert health.status_code == 200
+            assert health.json()["status"] == "ok"
 
-        latest = client.get("/api/reports/latest")
-        assert latest.status_code == 200
-        data = latest.json()
-        assert len(data["tech_insights"]) >= 5
-        assert len(data["opportunities"]) >= 6
+            latest = client.get("/api/reports/latest")
+            assert latest.status_code == 200
+            data = latest.json()
+            assert len(data["tech_insights"]) >= 5
+            assert len(data["opportunities"]) >= 6
 
-        first_fp = data["opportunities"][0]["fingerprint"]
-        patch_resp = client.patch(
-            f"/api/opportunities/{first_fp}/state",
-            json={"bookmarked": True, "user_status": "evaluating", "user_note": "周末优先跑通MVP"},
-        )
-        assert patch_resp.status_code == 200
-        assert patch_resp.json()["bookmarked"] is True
+            first_fp = data["opportunities"][0]["fingerprint"]
+            patch_resp = client.patch(
+                f"/api/opportunities/{first_fp}/state",
+                json={"bookmarked": True, "user_status": "evaluating", "user_note": "周末优先跑通MVP"},
+            )
+            assert patch_resp.status_code == 200
+            assert patch_resp.json()["bookmarked"] is True
 
-        preview_resp = client.get("/api/reports/latest/email-preview")
-        assert preview_resp.status_code == 200
-        assert "text/html" in preview_resp.headers["content-type"]
+            preview_resp = client.get("/api/reports/latest/email-preview")
+            assert preview_resp.status_code == 200
+            assert "text/html" in preview_resp.headers["content-type"]
 
-        pwa_resp = client.get("/manifest.webmanifest")
-        assert pwa_resp.status_code == 200
+            pwa_resp = client.get("/manifest.webmanifest")
+            assert pwa_resp.status_code == 200
+    finally:
+        main_mod.db = orig_db
 
 
 @pytest.mark.asyncio
