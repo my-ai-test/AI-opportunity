@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261215_193611_705c",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-15)",
+    "period_type": "daily",
+    "generated_at": "2026-12-15 19:36 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 3,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号指向同一主线：Agent 正从「对话助手」下移到「可交付的执行体」。底层以 BigRabbit 的本地 MoE 动态批处理压低并发推理成本；模型层以 ArtRL 在线任务改写解决长程训练信号枯竭，并以 LiveSpace 补齐流式空间记忆；工具链层 MCP 已把 3D 引擎与真机 iOS/Android 纳入统一调用面，并行真机测试让 Agent 首次具备可接入 CI 的自我验收能力；能力层代码化影视渲染与量化工程 Agent 达到可交付质量；场景层小游戏一键上架并直连平台分成，形成生成—上架—变现闭环。当期最大机会是「可自测的 Agent」接到「有直接分成的渠道」上。"
+  },
+  {
     "id": "rep_20261215_151847_c7f9",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-15)",
     "period_type": "daily",
