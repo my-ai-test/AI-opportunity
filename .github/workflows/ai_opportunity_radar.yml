@@ -78,6 +78,7 @@ jobs:
         run: |
           PERIOD="${{ github.event.inputs.period || 'daily' }}"
           python -m backend.cli run --period "$PERIOD" --export-static
+          python -m backend.cli audit --strict
 
       - name: Commit latest static intelligence snapshots
         run: |

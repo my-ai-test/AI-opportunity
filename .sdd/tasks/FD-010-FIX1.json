@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-010-FIX1",
+  "status": "closed",
+  "mode": "existing-spec",
+  "reason": "Align payable-lead stem[:36] deduplication in ensure_six_track_lead_coverage with auditor CHK_6TRACK_LEADS and block bounty-plaza / bounty-bot mirror spam repos.",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-010-zero-gap-convergence-and-cloud-delivery/spec.md",
+      "acs": [
+        "AC-FD010-001",
+        "AC-FD010-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/collectors/multi_source.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-010-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_zero_gap_convergence_and_cloud_delivery.py",
+      "acs": [
+        "AC-FD010-001",
+        "AC-FD010-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-010-zero-gap-convergence-and-cloud-delivery/spec.md": "ab5be8b725a41ffb6cbccb0183b9e5813e8cd5ca7cf684c42fff5dfe00f2dcd7",
+      "SDD/02-plans/FD-010-test-design.md": "ad8f27763454981eb00e224a82347fcda0602971d04a738fde0775830508cf89"
+    },
+    "digest": "aa2f081074669f3a8c8bb68c1ad621c638c2e7f619c20c985fc844cbce56fa26",
+    "generation": "d27db509-59fb-40e5-9591-16021ad97731",
+    "at": "2026-12-16T01:28:24.396Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "579547278466b7ad3b14571e97d9c7df51b37a2198e5e8c185da6f9a4e4723ff",
+    "at": "2026-12-16T01:32:00.170Z"
+  }
+}

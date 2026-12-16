@@ -1480,7 +1480,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1504,7 +1506,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1528,7 +1532,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1552,7 +1558,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1576,7 +1584,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "problem_diagnosis"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1600,7 +1610,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "video_generation"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1624,7 +1636,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "video_generation"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1648,7 +1662,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "social_content_matrix"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1672,7 +1688,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "problem_diagnosis"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1696,7 +1714,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "social_content_matrix"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1720,7 +1740,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1744,7 +1766,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "social_content_matrix"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1768,7 +1792,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1792,7 +1818,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1816,7 +1844,10 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "micro_saas_arbitrage",
+        "video_generation"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1840,7 +1871,9 @@
       ],
       "signal_intent": "tech_supply",
       "estimated_payout": "",
-      "monetization_tracks": [],
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
@@ -1863,16 +1896,18 @@
         "monetization",
         "auto-dev"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "开放悬赏/按单报价",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
       "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
+      "readiness_score": 72,
+      "competition_level": "low",
+      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
     },
     {
       "id": "bounty_f6ad61e2d1",
@@ -1888,16 +1923,18 @@
         "monetization",
         "auto-dev"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "开放悬赏/按单报价",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
       "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
+      "readiness_score": 75,
+      "competition_level": "low",
+      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
     },
     {
       "id": "bounty_88a7fce09a",
@@ -1913,16 +1950,18 @@
         "monetization",
         "auto-dev"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "开放悬赏/按单报价",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
       "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
+      "readiness_score": 72,
+      "competition_level": "low",
+      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
     },
     {
       "id": "bounty_c0f7643c1f",
@@ -1938,16 +1977,18 @@
         "monetization",
         "auto-dev"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "开放悬赏/按单报价",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
       "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
+      "readiness_score": 75,
+      "competition_level": "low",
+      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
     },
     {
       "id": "bounty_566a506087",
@@ -1963,41 +2004,148 @@
         "monetization",
         "auto-dev"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "开放悬赏/按单报价",
+      "monetization_tracks": [
+        "auto_dev_delivery"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
       "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
+      "readiness_score": 72,
+      "competition_level": "low",
+      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
     },
     {
-      "id": "bounty_4845cdda5a",
-      "source_type": "github_bounty",
-      "source_label": "GitHub 实时开源悬赏单",
-      "title": "🪙 [Web3] BOUNTY: End-to-end wrapper for one paid gateway to",
-      "url": "https://github.com/alfrexo95/bounty-bot/issues/137",
-      "summary": "🤖 **Bounty Encontrado en Web3**  - **Título:** BOUNTY: End-to-end wrapper for one paid gateway tool (contract analysis / NFT intel / law lookup) - **Monto:** $0 - **Plataforma:** Web3 - **Enlace:** [https://github.com/bshelby88/raen-bountie",
-      "metrics": "Open Bounty · 💬 0",
-      "published_at": "2026-12-13",
+      "id": "demand_pool_problem_diag",
+      "source_type": "hn_demand",
+      "source_label": "独立站与 SaaS 买方急迫痛点",
+      "title": "Ask HN: What lightweight SEO, security header & AI-search (llms.txt) audit service works for indie SaaS?",
+      "url": "https://news.ycombinator.com/ask",
+      "summary": "独立站与出海 SaaS 站长急需非侵入式安全响应头加固、Schema.org JSON-LD 富卡片与 AI 搜索引用优化一次性补丁包。",
+      "metrics": "痛点线索 · ▲ 24 · 💬 2",
+      "published_at": "2026-12-16",
       "tags": [
-        "bounty",
-        "monetization",
-        "auto-dev"
+        "demand-lead",
+        "seo-audit"
       ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "¥299-¥399/站",
+      "monetization_tracks": [
+        "problem_diagnosis"
+      ],
       "crm_status": "new",
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
       "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
+      "readiness_score": 88,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "demand_pool_micro_saas",
+      "source_type": "hn_demand",
+      "source_label": "B端行业情报订阅买方需求",
+      "title": "Ask HN: Best automated competitor pricing & RFP change monitor that pushes directly to Notion/Feishu?",
+      "url": "https://news.ycombinator.com/ask?id=monitor-saas",
+      "summary": "跨境电商选品与 B2B 销售团队愿意按 ¥299-¥499/年 订阅零噪音增量去重的竞品变价与招标异动多维表格推送。",
+      "metrics": "痛点线索 · ▲ 19 · 💬 1",
+      "published_at": "2026-12-16",
+      "tags": [
+        "demand-lead",
+        "micro-saas"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "¥299/年订阅",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 88,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "demand_pool_video_gen",
+      "source_type": "hn_demand",
+      "source_label": "跨境短视频测款素材商单池",
+      "title": "TikTok Creative Center & 跨境卖家多语种黄金3秒 A/B 测品短视频素材外包需求池",
+      "url": "https://ads.tiktok.com/business/creativecenter/inspiration/popular/pc/en",
+      "summary": "跨境铺货卖家与短剧推文分销方持续采购英/西双语前3秒强钩子混剪成片，适合先发2条带水印样片切入 ¥199-¥999 素材包。",
+      "metrics": "商单需求 · 💬 2",
+      "published_at": "2026-12-16",
+      "tags": [
+        "demand-lead",
+        "video-gen"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "¥199-¥999/包",
+      "monetization_tracks": [
+        "video_generation"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 88,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "demand_pool_social_matrix",
+      "source_type": "hn_demand",
+      "source_label": "小红书蒲公英 & 闲鱼自动发货热榜",
+      "title": "小红书垂直效率 SOP 3:4 杂志套卡定制商单 & 闲鱼虚拟资料 24h 自动秒发高需求选品池",
+      "url": "https://pgy.xiaohongshu.com/",
+      "summary": "职场/外贸/AI提效多维表格模板在闲鱼与小红书店铺具备高搜索转化（¥19.9-¥99自动秒发），同时可承接 AI 工具品牌种草套图定制。",
+      "metrics": "高转化选品 · 💬 1",
+      "published_at": "2026-12-16",
+      "tags": [
+        "demand-lead",
+        "social-matrix"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "¥19.9秒发 / ¥800商单",
+      "monetization_tracks": [
+        "social_content_matrix"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 82,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "demand_pool_qa_revenue",
+      "source_type": "hn_demand",
+      "source_label": "PartnerStack & 知乎好物高佣横评池",
+      "title": "PartnerStack 出海 SaaS「Alternatives / Pricing 对比」20%-40% 循环分佣 & 高客单硬件参数横评需求池",
+      "url": "https://partnerstack.com/marketplace",
+      "summary": "围绕成交前高意图词（如 DreamHost/Notion/CRM 替代品与人体工学硬件参数横评）产出无AI腔决策树长文，赚取循环联盟佣金或品牌代写费。",
+      "metrics": "循环分佣 · 💬 1",
+      "published_at": "2026-12-16",
+      "tags": [
+        "demand-lead",
+        "qa-affiliate"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "$50-$180/单分佣",
+      "monetization_tracks": [
+        "qa_revenue_share"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 88,
+      "competition_level": "low",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
     }
   ],
   "notification_results": []

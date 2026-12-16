@@ -127,6 +127,39 @@ def test_ac_fd010_001_clean_six_track_leads_and_gate2_auto_l3_promotion(tmp_path
             published_at="2026-12-15",
             signal_intent="payable_lead",
         ),
+        SourceSignal(
+            id="mirror_spam_bounty",
+            source_type="github_bounty",
+            source_label="GitHub 实时开源悬赏单",
+            title="[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4433 — [Bounty] Bounty W1-1",
+            url="https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4433",
+            summary="Aggregator mirror spam",
+            metrics="$925 · 💬 0",
+            published_at="2026-12-16",
+            signal_intent="payable_lead",
+        ),
+        SourceSignal(
+            id="long_stem_bounty_1",
+            source_type="github_bounty",
+            source_label="GitHub 实时开源悬赏单",
+            title="[BOUNTY $400] org-alpha/connector-sdk-engine#4431 — Fix retry backoff handler",
+            url="https://github.com/org-alpha/connector-sdk-engine/issues/4431",
+            summary="Clean bounty 1",
+            metrics="$400 · 💬 1",
+            published_at="2026-12-16",
+            signal_intent="payable_lead",
+        ),
+        SourceSignal(
+            id="long_stem_bounty_2",
+            source_type="github_bounty",
+            source_label="GitHub 实时开源悬赏单",
+            title="[BOUNTY $400] org-alpha/connector-sdk-engine#4432 — Fix retry backoff handler",
+            url="https://github.com/org-alpha/connector-sdk-engine/issues/4432",
+            summary="Near-identical stem[:36] duplicate",
+            metrics="$400 · 💬 0",
+            published_at="2026-12-16",
+            signal_intent="payable_lead",
+        ),
     ]
 
     covered = ensure_six_track_lead_coverage(dirty_signals)
@@ -134,7 +167,9 @@ def test_ac_fd010_001_clean_six_track_leads_and_gate2_auto_l3_promotion(tmp_path
     titles = [s.title for s in payable]
     assert not any("Tell HN:" in t for t in titles)
     assert not any("echelongraph" in t.lower() for t in titles)
+    assert not any("bounty-plaza" in (s.url or "").lower() for s in payable)
     assert sum(1 for s in payable if s.id in {"clean_ask_1", "dup_ask_1"}) == 1
+    assert sum(1 for s in payable if s.id in {"long_stem_bounty_1", "long_stem_bounty_2"}) == 1
 
     covered_tracks = {tr for s in payable for tr in s.monetization_tracks}
     expected_tracks = {t.value for t in MonetizationTrack}

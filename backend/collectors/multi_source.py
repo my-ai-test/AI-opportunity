@@ -32,6 +32,8 @@ _PAYOUT_PATTERNS: list[tuple[re.Pattern[str], str, str]] = [
 _NOISE_BOUNTY_REPO_PATTERNS = (
     "securebananalabs/bug-bounty",
     "splurt-station/",
+    "/bounty-plaza/",
+    "/bounty-bot/",
 )
 
 
@@ -377,6 +379,8 @@ def ensure_six_track_lead_coverage(signals: list[SourceSignal]) -> list[SourceSi
         if sig.url in seen_urls:
             continue
         if sig.signal_intent == "payable_lead":
+            if any(pat in (sig.url or "").lower() for pat in _NOISE_BOUNTY_REPO_PATTERNS):
+                continue
             if (
                 sig.source_type == "hn_demand"
                 and not sig.id.startswith("demand_pool_")
@@ -384,10 +388,11 @@ def ensure_six_track_lead_coverage(signals: list[SourceSignal]) -> list[SourceSi
             ):
                 continue
             stem = normalize_lead_title_fingerprint(sig.title)
-            if stem and stem in seen_lead_stems:
+            stem_key = stem[:36] if len(stem) >= 10 else stem
+            if stem_key and stem_key in seen_lead_stems:
                 continue
-            if stem:
-                seen_lead_stems.add(stem)
+            if stem_key:
+                seen_lead_stems.add(stem_key)
         seen_urls.add(sig.url)
         cleaned.append(sig)
 

@@ -2122,33 +2122,6 @@
       "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
     },
     {
-      "id": "bounty_8d2f0d0bd0",
-      "source_type": "github_bounty",
-      "source_label": "GitHub 实时开源悬赏单",
-      "title": "[BOUNTY $925] zhangjiayang6835-cyber/bounty-plaza#4432 — [Bounty] Bounty W1-2 (10 USDC): Autonomous agent demo (post, assign, submit, acc",
-      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/2",
-      "summary": "**Prime :** $925 **Langage :** Python **Score :** 925.0 **Lien :** https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4432  --- Réclamer : commente `/claim` sur cette issue. Commission courtier : 10 %.",
-      "metrics": "$925 · 💬 0",
-      "published_at": "2026-12-16",
-      "tags": [
-        "bounty",
-        "monetization",
-        "auto-dev"
-      ],
-      "signal_intent": "payable_lead",
-      "estimated_payout": "$925",
-      "monetization_tracks": [
-        "auto_dev_delivery"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 97,
-      "competition_level": "low",
-      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
-    },
-    {
       "id": "bounty_3f0b83a177",
       "source_type": "github_bounty",
       "source_label": "GitHub 实时开源悬赏单",
@@ -2182,33 +2155,6 @@
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4426 — [Bounty] [Bounty $3000] Fix ttnn.linear fused-bias reads for DRAM width-sharded",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/6",
       "summary": "**Prime :** $3000 **Langage :** Python **Score :** 1500.0 **Lien :** https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4426  --- Réclamer : commente `/claim` sur cette issue. Commission courtier : 10 %.",
-      "metrics": "$3,000 · 💬 1",
-      "published_at": "2026-12-16",
-      "tags": [
-        "bounty",
-        "monetization",
-        "auto-dev"
-      ],
-      "signal_intent": "payable_lead",
-      "estimated_payout": "$3,000",
-      "monetization_tracks": [
-        "auto_dev_delivery"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 94,
-      "competition_level": "low",
-      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
-    },
-    {
-      "id": "bounty_23b44e3414",
-      "source_type": "github_bounty",
-      "source_label": "GitHub 实时开源悬赏单",
-      "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4428 — [Bounty] 🪙 [Web3] [Bounty $3000] Fix ttnn.linear fused-bias reads fo",
-      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/4",
-      "summary": "**Prime :** $3000 **Langage :** Python **Score :** 1000.0 **Lien :** https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4428  --- Réclamer : commente `/claim` sur cette issue. Commission courtier : 10 %.",
       "metrics": "$3,000 · 💬 1",
       "published_at": "2026-12-16",
       "tags": [
