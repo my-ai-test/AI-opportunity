@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-012",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-012-commercial-valuation-methodology-and-wedge-analysis/spec.md",
+      "acs": [
+        "AC-FD012-001",
+        "AC-FD012-002",
+        "AC-FD012-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/valuation/__init__.py",
+    "backend/valuation/service.py",
+    "backend/agents/monetization_agent.py",
+    "backend/database.py",
+    "backend/marketplace/service.py",
+    "backend/studio/packager.py",
+    "backend/auditor.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-012-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_commercial_valuation_methodology.py",
+      "acs": [
+        "AC-FD012-001",
+        "AC-FD012-002",
+        "AC-FD012-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-012-commercial-valuation-methodology-and-wedge-analysis/spec.md": "fa4ca7ef38ded4ce1131b8c76aa8c8a8f1ac4b8bb52f77a5b41b5e78da0bd6bd",
+      "SDD/02-plans/FD-012-test-design.md": "06b43d651b5514f1f68bfc7cc92cbee257515be807801ab75f17257c0b50be1f"
+    },
+    "digest": "0086a4709bf7c5977eca2a8c9532f906ec78501aaee96a0f1dd249c12d043f28",
+    "generation": "16adfe6e-1a3c-4572-9dd1-d338ccf80300",
+    "at": "2026-12-16T01:53:52.239Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "73944fdd2b896ca7c99e98a8d0a75e6289c753e0e72bd04f490de6c6c8f0ec03",
+    "at": "2026-12-16T02:34:17.893Z"
+  }
+}

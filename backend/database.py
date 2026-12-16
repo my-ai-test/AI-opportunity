@@ -234,10 +234,12 @@ class Database:
 
     def hydrate_report(self, report: IntelligenceReport) -> IntelligenceReport:
         from backend.journey.service import ensure_opportunity_user_journey
+        from backend.valuation.service import ensure_opportunity_commercial_valuation
 
         states = self.get_opportunity_states_map()
         for opp in report.opportunities:
             ensure_opportunity_user_journey(opp)
+            ensure_opportunity_commercial_valuation(opp)
             st = states.get(opp.fingerprint)
             if st:
                 opp.bookmarked = st["bookmarked"]
@@ -465,6 +467,7 @@ class Database:
 
     def get_marketplace_item(self, fingerprint: str) -> MarketplaceOpportunity | None:
         from backend.journey.service import ensure_opportunity_user_journey
+        from backend.valuation.service import ensure_opportunity_commercial_valuation
 
         with self.connect() as conn:
             row = conn.execute(
@@ -474,10 +477,12 @@ class Database:
             return None
         item = MarketplaceOpportunity.model_validate_json(row["payload_json"])
         ensure_opportunity_user_journey(item)
+        ensure_opportunity_commercial_valuation(item)
         return item
 
     def list_marketplace_items(self) -> list[MarketplaceOpportunity]:
         from backend.journey.service import ensure_opportunity_user_journey
+        from backend.valuation.service import ensure_opportunity_commercial_valuation
 
         with self.connect() as conn:
             rows = conn.execute(
@@ -486,6 +491,7 @@ class Database:
         items = [MarketplaceOpportunity.model_validate_json(r["payload_json"]) for r in rows]
         for it in items:
             ensure_opportunity_user_journey(it)
+            ensure_opportunity_commercial_valuation(it)
         return items
 
     def delete_marketplace_item(self, fingerprint: str) -> None:
@@ -1059,6 +1065,7 @@ class Database:
         from backend.ledger.service import RevenueLedgerService
         from backend.marketplace.service import MarketplaceService, generate_opensdd_feature_spec
         from backend.sandbox.runner import SANDBOX_TRACK_PRESETS
+        from backend.valuation.service import ensure_opportunity_commercial_valuation
 
         target_dir = target_dir or self.static_dir
         target_dir.mkdir(parents=True, exist_ok=True)
@@ -1073,6 +1080,7 @@ class Database:
         if latest:
             for opp in latest.opportunities:
                 ensure_opportunity_user_journey(opp)
+                ensure_opportunity_commercial_valuation(opp)
             (target_dir / "latest.json").write_text(
                 json.dumps(latest.model_dump(), ensure_ascii=False, indent=2),
                 encoding="utf-8",
@@ -1089,6 +1097,7 @@ class Database:
             if rep:
                 for opp in rep.opportunities:
                     ensure_opportunity_user_journey(opp)
+                    ensure_opportunity_commercial_valuation(opp)
                 (reports_dir / f"{rep.id}.json").write_text(
                     json.dumps(rep.model_dump(), ensure_ascii=False, indent=2),
                     encoding="utf-8",
@@ -1103,7 +1112,11 @@ class Database:
         all_market = self.list_marketplace_items()
         for m_item in all_market:
             ensure_opportunity_user_journey(m_item)
-            if m_item.stage == MarketStage.L3_HIGH_VALUE and "端到端七阶商业用户旅程" not in (m_item.sdd_spec_draft or ""):
+            ensure_opportunity_commercial_valuation(m_item)
+            if m_item.stage == MarketStage.L3_HIGH_VALUE and (
+                "端到端七阶商业用户旅程" not in (m_item.sdd_spec_draft or "")
+                or "五维权威商业价值研判与黄金垂域切口" not in (m_item.sdd_spec_draft or "")
+            ):
                 m_item.sdd_spec_draft = generate_opensdd_feature_spec(m_item)
                 self.save_marketplace_item(m_item)
         stage_rank = {

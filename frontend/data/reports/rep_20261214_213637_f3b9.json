@@ -406,6 +406,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "拒绝泛流量娱乐图文，围绕「小红书高审美垂直知识图卡矩阵 + 虚拟资料库/商单自」锁定高收藏刚需细分人群（特定职业提效 SOP / 海外家庭教具 / 精密创客数字资产）+ 24h 静默自动发货",
+        "why_this_wedge_wins": "图文矩阵高利润核心在于「高审美结构化视觉卡片博取算法长尾搜索流量 + 零边际成本数字资产自动发卡」，彻底免除售前客服拉扯。",
+        "success_case_archetype": "【成功案例】深耕单一刚需人群（如教培备课模板、海外蒙氏可打印安静书 Bundle），靠 60-100 篇高收藏视觉套卡持续带来每日被动自动发货订单。",
+        "failure_anti_pattern": "【失败反例】铺发人人皆知的通用 AI 资讯或粗糙低价同质化资料，只有围观没有购买转化，甚至因违规导流被封号。",
+        "target_buyer_persona": "在 小红书 / 闲鱼自动发货 / 小红书蒲公英/买手橱窗 带着明确问题搜索现成可用模板、教具或数字资产的职场白领、家长与垂直爱好者。",
+        "odi_importance_score": 8.1,
+        "odi_satisfaction_score": 4.4,
+        "odi_opportunity_score": 11.8,
+        "sam_user_volume": "目标平台对应垂直刚需标签下习惯购买百元内数字资料/模板的活跃受众 SAM 约 100万-300万人",
+        "som_12m_target": "12 个月沉淀精品数字资产并累计静默自动成交 1,200-2,800 单 → 年净收益 ¥5万-¥13万",
+        "channel_persona_fit": "【高度匹配 · 83/100】小红书 / 闲鱼自动发货 / 小红书蒲公英/买手橱窗 的图文搜索与收藏推荐机制极度利好结构化清单与对比套卡。",
+        "channel_fit_score": 83,
+        "reach_and_conversion_funnel": "垂直长尾词图文搜索+推荐自然曝光 → 封面点击率 6%-10% → 商详页访问率 4% → 静默下单转化率 8%-12%（每 10,000 次精准曝光约自动成交 3 ~ 6 单）",
+        "willingness_to_pay_analysis": "利用一杯奶茶钱（¥19.9-¥49.9 / $7-$16）换取立即可用的专业成品、节省数小时自己摸索制作的时间，冲动购买阻力极小。",
+        "wtp_value_anchor": "自行搜集排版耗时 5 小时（隐性成本 ¥200+）vs 即买即用高颜值数字资产包 ¥19.9-$12.9（价值价格比 5x-8x）",
+        "wtp_score": 79,
+        "cvi_score": 78,
+        "strategic_verdict": "精准小切口试单"
       }
     },
     {
@@ -592,6 +619,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "锁定边界清晰、验收可自动化的确定性工程小单：围绕「GitHub 开源悬赏单 (Algora/Opire」专攻已托管赏金连接器/测试补齐或标准工程文件 24h 交付",
+        "why_this_wedge_wins": "避开需求发散的大型定制泥潭，只切输入输出高度标准化的单点技术交付，利用 Agent + 自动化测试把交付工时压缩 80% 赚取高确定性剪刀差。",
+        "success_case_archetype": "【成功案例】独立工程师聚焦标准化 SDK 适配、自动化回归单测与参数化工程件按单交付，先给最小复现/验证证据再锁单，月均稳健交付 12-25 单。",
+        "failure_anti_pattern": "【失败反例】盲目承接需求模糊的整包大型定制外包，或未经本地测试审核直接提交粗糙 AI 生成产物导致退单封号。",
+        "target_buyer_persona": "活跃在 GitHub Open Bounties / Algora.io / Opire.dev、研发排期紧张或急需外部专项技术补位的项目维护者、外包 PM 与硬件创客。",
+        "odi_importance_score": 8.3,
+        "odi_satisfaction_score": 4.3,
+        "odi_opportunity_score": 12.3,
+        "sam_user_volume": "全球开源托管悬赏池与 Upwork/Fiverr 标准化微工程工单年活跃需求超 5 万单",
+        "som_12m_target": "12 个月精选高确定性工单交付 80-160 单（均价 ¥450-¥1,200）→ 年净营收 ¥6万-¥15万",
+        "channel_persona_fit": "【高度匹配 · 84/100】GitHub Open Bounties / Algora.io / Opire.dev 买方自带明确任务预算与验收标准，属于零冷启动广告费的买方市场入口。",
+        "channel_fit_score": 84,
+        "reach_and_conversion_funnel": "带前置复现单测/预览草案竞标认领获指派率 ~38% → 通过自动化验收合并收款率 ~65%（每 10 次精选认领约成交结算 2.5 单）",
+        "willingness_to_pay_analysis": "买方资金多为平台预托管（Escrow）或企业外包专项经费，只要按时通过客观工程验收即刻放款。",
+        "wtp_value_anchor": "企业内部排期延误成本 ¥3,000+ vs 24-48h 标准化工程按单交付 ¥350-¥1,200（价值价格比 5x-8x）",
+        "wtp_score": 82,
+        "cvi_score": 80,
+        "strategic_verdict": "精准小切口试单"
       }
     },
     {
@@ -768,6 +822,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "避开纯平台播放量微薄补贴，围绕「固定 IP 连载型 AI 漫剧 / 小说推文短视频自」聚焦 B2B 卖家/本地门店/专家 IP 的高转化商业短视频素材包月代产",
+        "why_this_wedge_wins": "遵循 Simon-Kucher 价值变现原则：C 端播放量补贴不稳定，而有商品/团购/高客单咨询要卖的商家永远缺低成本、多版本 A/B 获客短视频素材。",
+        "success_case_archetype": "【成功案例】用代码化混剪管线为跨境卖家、同城团购门店或高客单讲师提供「月付 ¥1,980-¥2,980 包 20-30 条高完播挂车/切片视频」，服务 6-10 家老客即可稳健盈利。",
+        "failure_anti_pattern": "【失败反例】批量生成无商业挂载锚点的泛娱乐/百科无脸视频博取平台流量补贴，陷入限流与低 RPM 亏损。",
+        "target_buyer_persona": "在 抖音短剧/星图推文 / 微信视频号创作分成 / 快手磁力聚星 依赖高频短视频挂车引流或获客但养不起专职编导剪辑团队的中小商家与专业 IP。",
+        "odi_importance_score": 8.6,
+        "odi_satisfaction_score": 4.1,
+        "odi_opportunity_score": 13.1,
+        "sam_user_volume": "有持续短视频带货/团购/获客需求但缺专职剪辑团队的中小商家与创作者 SAM 超 30 万家",
+        "som_12m_target": "12 个月通过带定制样片破冰签约 6-12 家包月常驻客户 → 年净营收 ¥10万-¥22万",
+        "channel_persona_fit": "【良好匹配 · 81/100】直接用目标商家公开商品图/长视频免费制作 1-2 条前 3 秒强钩子样片在 抖音短剧/星图推文 / 微信视频号创作分成 / 快手磁力聚星 或微信触达，直观展示降本效果。",
+        "channel_fit_score": 81,
+        "reach_and_conversion_funnel": "带专属定制样片定向触达商家查看率 ~26% → 小额体验包下单率 18% → 包月续约转化率 40%（每 100 次精准样片触达约签下 1.8 个长期包月客户）",
+        "willingness_to_pay_analysis": "直接替代月薪 ¥7,000-¥10,000 的专职剪辑人力并放大投流/团购成交，商家算账极其清晰。",
+        "wtp_value_anchor": "专职剪辑师人力 ¥8,000/月 vs 代码化批量素材包月托管 ¥1,980-¥2,980/月（成本直降 65%+，价值锚点 4x-8x）",
+        "wtp_score": 83,
+        "cvi_score": 81,
+        "strategic_verdict": "精准小切口试单"
       }
     },
     {
@@ -945,6 +1026,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "面向准上线/投流转化受阻的出海独立站与 SaaS 团队，围绕「跨境独立站 / 中小企业网站 SEO、性能与安全隐患」交付可直接合并验收的代码补丁包（而非纯诊断报告）",
+        "why_this_wedge_wins": "遵循 Geoffrey Moore Whole Product 原则：技术与电商买方缺的不是发现问题的报错列表，而是 24-48h 内替他把问题彻底修好并通过指标复测的交钥匙补丁。",
+        "success_case_archetype": "【成功案例】Productized Service 独立专家通过免费输出目标客户首屏/前 2 项真实缺陷修复预览破冰，按 ¥499-¥2,499/单交付完整修复 PR，月稳接 10-20 单。",
+        "failure_anti_pattern": "【失败反例】群发无实测证据的模板推销信，或只卖几十元 PDF 体检报告不包落地修复，导致买方感知价值极低。",
+        "target_buyer_persona": "在 Fiverr / Upwork 技术服务 / Shopify 商家社群 / 淘宝/闲鱼企业技术服务店 有明确商业营收但缺少专职专项优化工程师的独立站主与中小 SaaS 创始人（核心 JTBD：花小钱一次性修好阻碍流量转化的技术/体验短板）。",
+        "odi_importance_score": 8.8,
+        "odi_satisfaction_score": 3.9,
+        "odi_opportunity_score": 13.7,
+        "sam_user_volume": "全球及中国出海活跃独立站与中小商业软件团队 SAM 约 8万-16万家",
+        "som_12m_target": "12 个月定向发送 1,500 份带实测前置证据的破冰诊断 → 成交 70-130 单（均价 ¥699-¥1,599）→ 年净营收 ¥7万-¥16万",
+        "channel_persona_fit": "【高度匹配 · 86/100】Fiverr / Upwork 技术服务 / Shopify 商家社群 / 淘宝/闲鱼企业技术服务店 聚集了正在主动寻找专项修复外包或公开曝出产品链接的真实买方决策人。",
+        "channel_fit_score": 86,
+        "reach_and_conversion_funnel": "附带客户真实站点 2 项实测修复预览的定向私信/竞标打开率 ~55% → 回复沟通率 20% → 一次性修复包成交率 22%（每 100 次精准触达成交约 2.4 单）",
+        "willingness_to_pay_analysis": "直接挂钩访客付费转化率提升与高昂外包人力替代，达标验收后结算消除买方顾虑，付费意愿强劲。",
+        "wtp_value_anchor": "传统外包顾问单次服务 ¥3,500+ vs 24h 可复测验收的标准化修复补丁包 ¥499-¥1,599（价值价格比 6x-10x）",
+        "wtp_score": 85,
+        "cvi_score": 85,
+        "strategic_verdict": "主力抢滩直投"
       }
     },
     {
@@ -1119,6 +1227,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "避开纯平台播放量微薄补贴，围绕「跨境 TikTok Shop / YouTube S」聚焦 B2B 卖家/本地门店/专家 IP 的高转化商业短视频素材包月代产",
+        "why_this_wedge_wins": "遵循 Simon-Kucher 价值变现原则：C 端播放量补贴不稳定，而有商品/团购/高客单咨询要卖的商家永远缺低成本、多版本 A/B 获客短视频素材。",
+        "success_case_archetype": "【成功案例】用代码化混剪管线为跨境卖家、同城团购门店或高客单讲师提供「月付 ¥1,980-¥2,980 包 20-30 条高完播挂车/切片视频」，服务 6-10 家老客即可稳健盈利。",
+        "failure_anti_pattern": "【失败反例】批量生成无商业挂载锚点的泛娱乐/百科无脸视频博取平台流量补贴，陷入限流与低 RPM 亏损。",
+        "target_buyer_persona": "在 TikTok Shop 达人带货 (美区/东南亚/拉美) / YouTube Partner Program / Amazon Influencer 视频分佣 依赖高频短视频挂车引流或获客但养不起专职编导剪辑团队的中小商家与专业 IP。",
+        "odi_importance_score": 8.6,
+        "odi_satisfaction_score": 4.1,
+        "odi_opportunity_score": 13.1,
+        "sam_user_volume": "有持续短视频带货/团购/获客需求但缺专职剪辑团队的中小商家与创作者 SAM 超 30 万家",
+        "som_12m_target": "12 个月通过带定制样片破冰签约 6-12 家包月常驻客户 → 年净营收 ¥10万-¥22万",
+        "channel_persona_fit": "【良好匹配 · 81/100】直接用目标商家公开商品图/长视频免费制作 1-2 条前 3 秒强钩子样片在 TikTok Shop 达人带货 (美区/东南亚/拉美) / YouTube Partner Program / Amazon Influencer 视频分佣 或微信触达，直观展示降本效果。",
+        "channel_fit_score": 81,
+        "reach_and_conversion_funnel": "带专属定制样片定向触达商家查看率 ~26% → 小额体验包下单率 18% → 包月续约转化率 40%（每 100 次精准样片触达约签下 1.8 个长期包月客户）",
+        "willingness_to_pay_analysis": "直接替代月薪 ¥7,000-¥10,000 的专职剪辑人力并放大投流/团购成交，商家算账极其清晰。",
+        "wtp_value_anchor": "专职剪辑师人力 ¥8,000/月 vs 代码化批量素材包月托管 ¥1,980-¥2,980/月（成本直降 65%+，价值锚点 4x-8x）",
+        "wtp_score": 83,
+        "cvi_score": 81,
+        "strategic_verdict": "精准小切口试单"
       }
     },
     {
@@ -1292,6 +1427,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "双黄金抢滩切口：① 医疗器械/高校科研采购「招投标挂网、废标流标重招与竞品中标单价」飞书多维表日更雷达（主切口）；② 年销 $1M-$20M 亚马逊/独立站精品卖家「核心竞品调价、断货窗口与 1-2 星差评痛点」飞书监控（保龄球瓶次切口）",
+        "why_this_wedge_wins": "依据 MIT 抢滩八准则：1) 客户现金流充沛且单标/单爆款毛利数万至数十万，漏看 1 条重招公告或竞品断货窗口即直接少赚数万元；2) 跨境精品团队与新锐 B2B 销售团队是国内飞书渗透率最高的两大原生群体（天然工作台直达）；3) 巨头（如千里马/剑鱼或 JungleScout）卖的是臃肿通用检索库，缺少「只筛本省本品类废标重招 + AI 提炼预算参数 + 直写团队飞书多维表分配跟单人」的 Whole Product 闭环；4) 拿下单省医疗耗材代理商后可零成本复制到高校仪器、安防集成等相邻保龄球瓶。",
+        "success_case_archetype": "【成功案例】某独立开发者聚焦「江浙沪三甲医院检验耗材废标重招 + 竞品中标价飞书多维表订阅」，不做网页后台，直接把清洗后的结构化标书推入代理商老板的飞书多维表并触发群机器人 @销售跟进，定价 ¥1,280/年（企业专享源 ¥3,980/年），靠 65 家区域代理商实现年经常性净利 ¥11万+，次年续费率 78%。",
+        "failure_anti_pattern": "【失败反例】大量参与者做「全网 AI 科技早报 / 泛行业热点舆情飞书推送」或「泛职场招聘信息聚合」——目标人群是看热闹的C端打工人（无采购预算），免费公众号/RSS 替代品极度过剩（ODI < 8.5 过度服务陷阱），试阅期过后付费转化率不足 0.3%，30 天全部停更。",
+        "target_buyer_persona": "① 年营收 500万-8,000万的医疗器械/科研设备区域代理商老板或投标商务主管（核心 JTBD：比对手早 12 小时发现废标重招与控标参数变化）；② 5-30 人规模跨境电商精品卖家运营总监（核心 JTBD：在竞品断货或涨价 2 小时内抢占广告位提价吃单）。",
+        "odi_importance_score": 9.4,
+        "odi_satisfaction_score": 3.6,
+        "odi_opportunity_score": 15.2,
+        "sam_user_volume": "全国活跃医疗器械/政采高校设备代理商约 18 万家 + 使用飞书/Notion 的跨境精品卖家约 8.5 万家（合计可服务目标客群 SAM 约 26.5 万个高付费 B2B 团队）",
+        "som_12m_target": "超级个体 12 个月单渠道精准触达 4,500 个精准团队 → 转化 80-150 家年付订阅客户（客单 ¥499-¥1,980/年）→ 首年可实现净营收 ¥7.5万-¥18万",
+        "channel_persona_fit": "【高度匹配 · 88/100】跨境卖家社群、知乎/小红书「招投标实战/跨境运营SOP」搜索流量、闲鱼企业服务区与目标买单人高度重合；且飞书本身就是其日常办公底座，Product-Channel Fit 天然闭环。",
+        "channel_fit_score": 88,
+        "reach_and_conversion_funnel": "精准社群/搜索帖曝光或带「贵司所在省最新 4 条废标实单样刊」私信送达率 ~65% → 决策人点开样刊核验率 26%-32% → ¥9.9 七天飞书群试阅转化率 18% → 试阅转包年正式订阅转化率 25%（每 100 次精准带样刊触达预计成交 1.2 ~ 1.5 单年费）",
+        "willingness_to_pay_analysis": "符合 Simon-Kucher「直接增收抢单 + 替代专职标书巡检员（月薪 ¥5,000）」双硬预算锚点：客户现有方案是每天花 1.5 小时手动刷十几个省采购网仍经常漏标。只要一年帮客户多抢到 1 个小标或少漏 1 次竞品断货调价，回报即超年费 30 倍以上，付费阻力极低。",
+        "wtp_value_anchor": "替代人工巡检成本 ¥18,000+/年 或挽回漏标毛利 ¥30,000+ vs 订阅定价 ¥499-¥1,980/年（价值价格比 25x-36x）",
+        "wtp_score": 91,
+        "cvi_score": 90,
+        "strategic_verdict": "主力抢滩直投"
       }
     },
     {
@@ -1461,6 +1623,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "锁定刷卡前一刻的高意图选型对比词：围绕「问答平台（知乎好物/百家号问答/Quora）高商业意」专攻高客单 SaaS 循环分佣或千元级耐用硬件客观参数决策树导购",
+        "why_this_wedge_wins": "问答变现的铁律是「流量单价决定生死」：1,000 个搜泛百科的吃瓜流量不如 10 个搜『A vs B 哪个值得买 / 平替』的高购买意图买家。",
+        "success_case_archetype": "【成功案例】围绕高客单 SaaS（20%-30% 循环佣金）或 ¥2,000+ 硬件参数横评布局 50 篇无 AI 套话的选购决策树，靠单单 ¥100-¥300 佣金实现长尾复利。",
+        "failure_anti_pattern": "【失败反例】批量生成泛生活/泛技术 AI 水答铺满问答社区指望赚阅读分红，遭平台 AIGC 折叠限流且单万次阅读收益不足 ¥10。",
+        "target_buyer_persona": "在 知乎好物推荐/致知计划/赞赏 / 百家号/百度知道合伙人 / 今日头条优质问答分成 及搜索引擎对比具体品牌价格、参数优缺点、正处于下单临门一脚的高意图买方。",
+        "odi_importance_score": 8.3,
+        "odi_satisfaction_score": 4.4,
+        "odi_opportunity_score": 12.2,
+        "sam_user_volume": "对应高客单品类每年线上成交前型号对比精准搜索需求超 1,000 万人次",
+        "som_12m_target": "深耕 50-80 篇高排名选购决策横评，年累计促成高佣 CPS / 联盟成交 300-700 单 → 年净收益 ¥4万-¥12万",
+        "channel_persona_fit": "【高度匹配 · 80/100】长尾对比搜索词天然筛出高购买力人群，但必须提供真实参数表与避坑结论杜绝 AI 八股腔。",
+        "channel_fit_score": 80,
+        "reach_and_conversion_funnel": "型号对比长尾搜索曝光 → 深度阅读率 35% → 联盟/商品卡点击率 7%-12% → 下单结算转化率 3%-8%（每 1,000 次精准选型阅读约产出 8 ~ 15 单高佣转化）",
+        "willingness_to_pay_analysis": "买方点击导购链接不增加购买成本，佣金由高毛利品牌方/SaaS 厂商获客预算支付；必须严选单笔佣金 >=¥80/$20 的高客单标的。",
+        "wtp_value_anchor": "为买方节省数千元选错试错成本 + 厂商支付单单 ¥80-$250 导购佣金",
+        "wtp_score": 79,
+        "cvi_score": 78,
+        "strategic_verdict": "精准小切口试单"
       }
     }
   ],

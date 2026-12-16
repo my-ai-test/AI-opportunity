@@ -24,6 +24,7 @@ from backend.models import (
 from backend.notifiers.email_renderer import render_markdown_digest, render_report_email_html
 from backend.studio.live_executor import ScenarioLiveExecutor
 from backend.studio.packager import ExecutionStudioService
+from backend.valuation.service import compute_odi_score, is_commercial_valuation_complete
 
 
 ALL_SIX_TRACKS: tuple[MonetizationTrack, ...] = (
@@ -54,12 +55,13 @@ class MonetizationReadinessAuditor:
     1) Live static data snapshots (6-track clean buyer leads, zero noise/dupes)
     2) Opportunity marketplace L3 flagship progression & SDD spec generation
     3) Server-side 6-track live commercial deliverable execution
-    4) Pure-static GitHub Pages 6-track client execution & user journey parity
-    5) 6-track turnkey .zip package 8-file AST, user journey playbook & Feishu Bitable completeness
+    4) Pure-static GitHub Pages 6-track client execution, valuation & user journey parity
+    5) 6-track turnkey .zip package 9-file AST, valuation whitepaper, journey playbook & Feishu Bitable completeness
     6) Serverless GitHub Actions cloud workflows (Pages v4, Cloud DeepSeek delivery, CRM & Feedback sync)
     7) Daily email/IM survival digest rendering & public snapshot privacy masking
     8) Cloud delivery archive integrity (deliveries/index.json & referenced artifacts)
     9) System USER_JOURNEY_SPEC.md, 100% 7-stage E2E user journey coverage & feedbacks.json readiness
+    10) 100% 5-Framework Commercial Valuation (MIT Beachhead × Ulwick ODI × SAM/SOM × Reforge × Simon-Kucher WTP)
     """
 
     def __init__(
@@ -84,6 +86,7 @@ class MonetizationReadinessAuditor:
             self._check_digest_and_privacy(),
             self._check_delivery_archive(),
             self._check_end_to_end_user_journey(),
+            self._check_commercial_valuation(),
         ]
         gaps = [f"[{c.code}] {c.detail}" for c in checks if not c.passed]
         passed_count = sum(1 for c in checks if c.passed)
@@ -294,8 +297,10 @@ class MonetizationReadinessAuditor:
             "async getCloudDeliveries",
             "async exportLeadsCrmJsonPayload",
             "export function ensureClientUserJourney",
+            "export function ensureClientCommercialValuation",
             "async addFeedbackEntry",
             "user_journey_playbook.md",
+            "commercial_wedge_valuation.md",
         ):
             if method_marker not in src:
                 return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"api.js 缺少 {method_marker}")
@@ -304,12 +309,12 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="纯静态端完整覆盖 6 大赛道独立交付、七阶端到端用户旅程构建与客户 Feedback 闭环",
+            detail="纯静态端完整覆盖 6 大赛道独立交付、五维商业价值研判、七阶端到端用户旅程构建与客户 Feedback 闭环",
         )
 
     def _check_six_track_zip_ast(self) -> ReadinessCheckItem:
         code = "CHK_6TRACK_ZIP_AST"
-        name = "六大赛道投产工程包 (.zip) 8 文件契约、端到端旅程手册与 Python AST 语法校验"
+        name = "六大赛道投产工程包 (.zip) 9 文件契约、商业切口白皮书、端到端旅程手册与 Python AST 语法校验"
         items = self.db.list_marketplace_items()
         by_track: dict[MonetizationTrack, str] = {}
         for it in items:
@@ -325,6 +330,7 @@ class MonetizationReadinessAuditor:
             paths = {f.path for f in pkg.files}
             for must_have in (
                 "pipeline_runner.py",
+                "commercial_wedge_valuation.md",
                 "user_journey_playbook.md",
                 "storefront_and_outreach.md",
                 "settlement_and_delivery.md",
@@ -337,12 +343,12 @@ class MonetizationReadinessAuditor:
                         passed=False,
                         detail=f"赛道 {track.value} 投产包缺少核心文件 {must_have}",
                     )
-            if len(pkg.files) < 8:
+            if len(pkg.files) < 9:
                 return ReadinessCheckItem(
                     code=code,
                     name=name,
                     passed=False,
-                    detail=f"赛道 {track.value} 投产包文件数为 {len(pkg.files)}，未达到 8 文件端到端标准",
+                    detail=f"赛道 {track.value} 投产包文件数为 {len(pkg.files)}，未达到 9 文件端到端标准",
                 )
             runner_file = next(f for f in pkg.files if f.path == "pipeline_runner.py")
             try:
@@ -367,7 +373,7 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="全部 6 大赛道 .zip 投产包均包含 8 项端到端交付文件（含旅程手册与飞书多维表直连同步）且 AST 100% 编译通过",
+            detail="全部 6 大赛道 .zip 投产包均包含 9 项端到端交付文件（含商业切口白皮书、旅程手册与飞书多维表直连同步）且 AST 100% 编译通过",
         )
 
     def _check_cloud_workflows(self) -> ReadinessCheckItem:
@@ -546,5 +552,89 @@ class MonetizationReadinessAuditor:
             name=name,
             passed=True,
             detail=f"USER_JOURNEY_SPEC.md、latest.json ({len(rep.opportunities)} 项) 与 marketplace.json ({len(raw_items)} 项) 100% 完备覆盖七阶端到端用户旅程与 Feedback 快照",
+        )
+
+    def _check_commercial_valuation(self) -> ReadinessCheckItem:
+        code = "CHK_COMMERCIAL_VALUATION"
+        name = "全量机会五维权威商业价值方法论研判、黄金垂域切口与成败案例完备度核验"
+
+        latest_path = self.static_dir / "latest.json"
+        mkt_path = self.static_dir / "marketplace.json"
+        if not latest_path.exists() or not mkt_path.exists():
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="缺少 latest.json 或 marketplace.json 快照")
+
+        try:
+            rep = IntelligenceReport.model_validate_json(latest_path.read_text(encoding="utf-8"))
+            mkt_raw = json.loads(mkt_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"静态快照 JSON 解析失败: {exc}")
+
+        if not rep.opportunities:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="latest.json 中无任何机会条目")
+
+        for opp in rep.opportunities:
+            if not is_commercial_valuation_complete(opp.commercial_valuation):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"latest.json 中机会 {opp.fingerprint} ({opp.title}) 缺少完整五维商业价值研判 commercial_valuation",
+                )
+
+        raw_items = mkt_raw.get("items") if isinstance(mkt_raw, dict) else []
+        if not raw_items:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="marketplace.json 中无任何机会条目")
+
+        unique_wedges: set[str] = set()
+        verdict_counts: dict[str, int] = {}
+        for raw_it in raw_items:
+            try:
+                it = MarketplaceOpportunity.model_validate(raw_it)
+            except Exception as exc:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"marketplace 条目校验失败: {exc}")
+            cv = it.commercial_valuation
+            if not is_commercial_valuation_complete(cv):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"marketplace.json 中专案 {it.fingerprint} ({it.title}) 的五维商业价值研判不完整或 ODI 公式失真",
+                )
+            assert cv is not None
+            expected_odi = compute_odi_score(cv.odi_importance_score, cv.odi_satisfaction_score)
+            if abs(cv.odi_opportunity_score - expected_odi) > 0.11:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"专案 {it.fingerprint} ODI 分值 ({cv.odi_opportunity_score}) 与 Ulwick 公式 ({expected_odi}) 不一致",
+                )
+            unique_wedges.add(cv.winning_vertical_wedge.strip())
+            verdict_counts[cv.strategic_verdict] = verdict_counts.get(cv.strategic_verdict, 0) + 1
+            if it.stage == MarketStage.L3_HIGH_VALUE and "五维权威商业价值研判与黄金垂域切口" not in (it.sdd_spec_draft or ""):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"L3_HIGH_VALUE 专案 {it.fingerprint} 的 sdd_spec_draft 未内嵌五维权威商业价值研判章节",
+                )
+
+        if len(raw_items) >= 3 and len(unique_wedges) < max(3, int(len(raw_items) * 0.85)):
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"黄金垂域切口同质化过高：{len(raw_items)} 个机会仅 {len(unique_wedges)} 种不同切口",
+            )
+
+        verdict_summary = " / ".join(f"{k}:{v}" for k, v in sorted(verdict_counts.items()))
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=(
+                f"latest.json ({len(rep.opportunities)} 项) 与 marketplace.json ({len(raw_items)} 项，{len(unique_wedges)} 个差异化垂域切口，"
+                f"战略分层 {verdict_summary}) 100% 完备覆盖 MIT×ODI×SAM/SOM×Reforge×Simon-Kucher 五维商业价值研判"
+            ),
         )
 

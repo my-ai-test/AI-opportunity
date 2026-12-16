@@ -83,6 +83,7 @@ function buildClientSddSpec(item) {
   const marginStr = exp ? `${exp.ledger.net_margin_pct}%` : item.gross_margin;
   const costStr = exp ? `¥${exp.ledger.api_compute_cost_yuan}` : item.startup_cost;
   const platforms = (item.target_platforms || []).join("、") || item.track_name;
+  const cv = ensureClientCommercialValuation(item);
   return `---
 title: "${item.title} 自动化变现专案"
 type: feature-spec
@@ -91,10 +92,10 @@ status: "draft"
 priority: "P0"
 created: "${today}"
 author: "AI Opportunity Marketplace"
-depends_on: ["001"]
+depends_on: ["001", "011", "012"]
 layer: "B"
 mvp: true
-release: "v2.1"
+release: "v2.7"
 product_spec_ref: "SDD/01-specs/PRODUCT_SPEC.md v2.0"
 constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 ---
@@ -105,6 +106,16 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - 核心商业闭环：${item.tagline}
 - 目标平台：${platforms}
 - 实测经济账本：综合价值分 ${item.composite_value_score}/100 (${item.value_tier}) ｜ 单次成本 ${costStr} ｜ 实测净毛利率 ${marginStr}
+
+## 五维权威商业价值研判与黄金垂域切口（MIT Beachhead × Ulwick ODI × Reforge × Simon-Kucher）
+- **综合商业可行性指数 (CVI)**：\`${cv.cvi_score}/100\`（战略裁决：**${cv.strategic_verdict}**）｜ **Ulwick ODI 刚需分**：\`${cv.odi_opportunity_score}/20\`
+- **黄金抢滩垂域切口 (MIT Beachhead Wedge)**：${cv.winning_vertical_wedge}
+- **垂域致胜逻辑**：${cv.why_this_wedge_wins}
+- **同向成功标杆案例**：${cv.success_case_archetype}
+- **同向失败反面教材**：${cv.failure_anti_pattern}
+- **目标买单画像与容量 (SAM / SOM)**：${cv.target_buyer_persona} ｜ 容量：${cv.sam_user_volume}（12个月目标：${cv.som_12m_target}）
+- **平台触达与转化漏斗 (Reforge Fit \`${cv.channel_fit_score}/100\`)**：${cv.reach_and_conversion_funnel}
+- **付费意愿锚点 (Simon-Kucher WTP \`${cv.wtp_score}/100\`)**：${cv.wtp_value_anchor}（${cv.willingness_to_pay_analysis}）
 
 ## 验收标准
 
@@ -1826,6 +1837,40 @@ python3 pipeline_runner.py --dry-run
       : "";
   const userJourneyPlaybookMd = `# 《${item.title}》七阶端到端商业用户旅程与收款/反馈全闭环手册\n\n## 一、端到端七大核心维度速览\n1. **账号注册与空间开通**：${uj.account_and_registration}\n2. **资质认证与冷启动绕行**：${uj.kyc_and_certification}\n3. **交付载体初始化建置**：${uj.workspace_and_asset_provisioning}\n4. **收款配置、触发与到账周期（T+N）**：${uj.payment_and_settlement}\n5. **获客破冰与防扯皮验收**：${uj.delivery_and_acceptance_journey}\n6. **售中售后客户 Feedback 回收**：${uj.feedback_collection_mechanism}\n7. **产品改进优化与续费扩品**：${uj.iteration_and_expansion_loop}\n${feishuTableMd}\n## 三、分阶段端到端执行核对清单\n\n${journeyStagesMd}`;
 
+  const cv = ensureClientCommercialValuation(item);
+  const commercialWedgeValuationMd = `# 《${item.title}》五维权威商业价值研判与黄金垂域切口白皮书
+
+- **机会指纹**：\`${item.fingerprint}\` ｜ **所属赛道**：${item.track_name}
+- **综合商业可行性指数 (CVI)**：\`${cv.cvi_score} / 100\` ｜ **战略级投产裁决**：**${cv.strategic_verdict}**
+- **采用方法论底座**：${(cv.methodology_stack || []).map((m) => `\`${m}\``).join(" · ")}
+
+## 一、MIT 抢滩市场切口选择（Beachhead Wedge）与同向成败案例对标
+- **🎯 锁定黄金垂域切口**：${cv.winning_vertical_wedge}
+- **为什么选择该垂域（致胜逻辑）**：${cv.why_this_wedge_wins}
+- **✅ 同方向真实成功标杆案例**：${cv.success_case_archetype}
+- **❌ 同方向典型失败反面教材（严禁踩坑）**：${cv.failure_anti_pattern}
+
+## 二、Ulwick ODI 刚需度量化与目标买单决策人画像
+- **目标用户与买单决策人 (JTBD Persona)**：${cv.target_buyer_persona}
+- **痛点重要度 (Importance)**：\`${cv.odi_importance_score} / 10\`
+- **现有方案满意度 (Satisfaction)**：\`${cv.odi_satisfaction_score} / 10\`
+- **ODI 刚需机会分**：\`${cv.odi_opportunity_score} / 20\`（公式：\`Importance + max(Importance - Satisfaction, 0)\`，\`>12\` 为高欠服务蓝海，\`<10\` 为过度服务红海）
+
+## 三、自下而上目标用户量测算（Bottom-Up SAM & 12 个月 SOM）
+- **可服务目标市场总用户量 (SAM)**：${cv.sam_user_volume}
+- **超级个体 12 个月可触达成交容量 (SOM)**：${cv.som_12m_target}
+
+## 四、平台画像匹配度与信息触达转化几率（Reforge Four Fits）
+- **渠道-画像契合评分**：\`${cv.channel_fit_score} / 100\`
+- **平台受众匹配分析**：${cv.channel_persona_fit}
+- **信息触达与付费转化漏斗测算**：${cv.reach_and_conversion_funnel}
+
+## 五、付费意愿（WTP）与价值价格比锚点（Simon-Kucher Monetizing Innovation）
+- **付费意愿评分 (WTP Score)**：\`${cv.wtp_score} / 100\`
+- **硬性价值锚点 (10x Value-to-Price Anchor)**：${cv.wtp_value_anchor}
+- **买方预算归属与成交阻力拆解**：${cv.willingness_to_pay_analysis}
+`;
+
   return {
     fingerprint: item.fingerprint,
     project_slug: slug,
@@ -1835,10 +1880,11 @@ python3 pipeline_runner.py --dry-run
     stage: item.stage,
     max_unit_cost_yuan: budgetCap,
     recommended_pricing_tiers: tiers,
-    cold_outreach_script: `你好！看到你正在寻找【${item.title}】相关解决方案，我已跑出前置预览样稿（见 deliverables/），无需定金可先核验效果。`,
+    cold_outreach_script: `你好！看到你正在寻找【${item.title}】相关解决方案，我已针对「${cv.winning_vertical_wedge.slice(0, 28)}」切口跑出前置预览样稿（见 deliverables/），无需定金可先核验效果。`,
     matched_leads: leads.slice(0, 5),
     files: [
       { path: "README.md", language: "markdown", description: "1小时冷启动投产与首单收款作战手册", content: readmeMd },
+      { path: "commercial_wedge_valuation.md", language: "markdown", description: "五维权威商业价值研判书：MIT抢滩垂域选型、同向成败案例对标、ODI、SAM/SOM、触达漏斗与WTP锚点", content: commercialWedgeValuationMd },
       { path: "user_journey_playbook.md", language: "markdown", description: "七阶端到端用户旅程：开户、认证绕行、飞书建表Schema、收款T+N账期与售后Feedback手册", content: userJourneyPlaybookMd },
       { path: "pipeline_runner.py", language: "python", description: "v4 商用投产脚本（算力熔断 + 飞书多维表格同步 + 增量 Webhook 直推）", content: runnerPy },
       { path: "storefront_and_outreach.md", language: "markdown", description: "商品上架详情文案、三层定价表与买方私信破冰话术", content: storefrontMd },
@@ -1848,6 +1894,170 @@ python3 pipeline_runner.py --dry-run
       { path: "SDD/spec.md", language: "markdown", description: "openSDD 持续迭代权威特性规格书", content: sddSpec },
     ],
   };
+}
+
+export function ensureClientCommercialValuation(item) {
+  const existing = item && item.commercial_valuation;
+  if (
+    existing &&
+    existing.winning_vertical_wedge &&
+    existing.success_case_archetype &&
+    existing.failure_anti_pattern &&
+    typeof existing.cvi_score === "number" &&
+    existing.strategic_verdict
+  ) {
+    const imp = Number(existing.odi_importance_score ?? 8.4);
+    const sat = Number(existing.odi_satisfaction_score ?? 3.6);
+    existing.odi_opportunity_score = +(imp + Math.max(imp - sat, 0)).toFixed(1);
+    return existing;
+  }
+
+  const title = String(item?.title || "AI 自动变现专案");
+  const track = String(item?.track || "micro_saas_arbitrage");
+  const platforms = (item?.target_platforms || []).join(" / ") || item?.track_name || "目标平台";
+  const methodologyStack = [
+    "MIT 抢滩市场八准则 (Bill Aulet Beachhead)",
+    "摩尔跨越鸿沟整套产品与保龄球道 (Geoffrey Moore)",
+    "JTBD 刚需机会算法 (Tony Ulwick ODI)",
+    "自下而上 TAM/SAM/SOM 容量测算",
+    "Reforge 渠道-画像四重匹配 (Brian Balfour)",
+    "Simon-Kucher 10倍价值锚点付费意愿 (Madhavan Ramanujam)",
+  ];
+
+  const trackDefaults = {
+    micro_saas_arbitrage: {
+      wedge: "医疗器械/高校科研政采招投标废标补遗监控 & 跨境亚马逊精品卖家竞品断货调价飞书监控（避开泛资讯早报）",
+      why: "符合 MIT 抢滩八准则：漏看 1 条招标或竞品调价直接损失数万订单，客户集中且飞书/多维表格原生协同渗透率高。",
+      succ: "Visualping（年营收超 $1,000 万网页异动监控）及国内垂直政采标讯订阅工具，聚焦单一高价值商业字段异动实现 >80% 续费率。",
+      fail: "泛 AI 科技新闻日报/全网舆情大杂烩机器人：免费公众号严重过度供给，试阅后包年续费率普遍 <3%。",
+      persona: "年营收 500 万-5,000 万的政采投标商务总监 & 跨境亚马逊精品运营负责人（业务负责人可直接签批 ¥299-¥2,980/年）。",
+      imp: 9.1,
+      sat: 3.0,
+      sam: "全国活跃政采供应商与跨境精品卖家共约 18 万-24 万家目标团队（SAM ≈ ¥1.1 亿/年）",
+      som: "12 个月聚焦 1 个细分品类沉淀 120-260 个包年团队订阅（SOM ≈ ¥5.8 万-¥14.5 万/年）",
+      fit: "小红书/知乎政采与跨境运营搜索词意图精准，配合闲鱼自动发样刊可低成本直达业务负责人。",
+      fitScore: 86,
+      funnel: "精准帖/私信触达率 16%-22% → 样刊点击率 14% → ¥9.9 试阅转化率 25% → 包年转正率 35%（每 1,000 次精准触达预计成交 8-11 单）",
+      wtp: "属于『直接增收防漏单 + 替代每日 1.5 小时人工巡检（年省 ¥1.8 万人工）』硬预算，包年 ¥299-¥599 决策阻力极低。",
+      anchor: "¥399/年订阅费 vs 挽回 1 单漏标/断货调价收益 ¥10,000+（价值价格比 > 25x）",
+      wtpScore: 89,
+    },
+    auto_dev_delivery: {
+      wedge: "Algora / Polar 托管的 $100-$500 独立 SDK 连接器、MCP Server 插件与带复现栈的确定性 Bug 修复悬赏",
+      why: "赏金预先托管于平台且验收标准为客观 CI 单测全绿，避免国内低价外包需求蔓延与尾款拖欠。",
+      succ: "Algora 榜单高频独立贡献者专注 Next.js/Rust/Python 工具链插件与确定性 Bug，凭 Fail-to-Pass 单测月均稳定结算 $1,500-$4,000。",
+      fail: "盲目争抢 >$1,500 跨模块重构大单或用未跑通测试的 LLM 伪代码海投 PR，导致被 Maintainer 拉黑且算力倒挂。",
+      persona: "海外融资期开源基础设施与 AI SaaS 仓库 Core Maintainer / CTO（单笔 $150-$500 已在悬赏池锁定预算）。",
+      imp: 8.8,
+      sat: 3.5,
+      sam: "全球 GitHub 活跃托管悬赏与中小 AI SaaS 急迫连接器外包需求约 1.8 万-2.5 万单/年",
+      som: "12 个月精选无人认领低竞争工单交付 45-85 单（SOM ≈ ¥6.5 万-¥15 万/年）",
+      fit: "GitHub Issue + `/attempt` 机制 100% 触达发单维护者，关键在于前 4 小时附复现单测抢占指派。",
+      fitScore: 85,
+      funnel: "无人认领工单 `/attempt` 锁定率 60% → 附单测 PR 审核率 85% → Merge 结算率 42%（每认领 10 单预计结算 3-4 单）",
+      wtp: "赏金已由买方预充值托管，无议价与坏账摩擦，合并后 3-7 工作日自动打款。",
+      anchor: "$200 悬赏金 vs 节省核心工程师 1.5 天全职研发工时成本 $900+（价值价格比 4.5x-8x）",
+      wtpScore: 88,
+    },
+    problem_diagnosis: {
+      wedge: "出海独立站/AI SaaS 技术 SEO + 安全响应头 + GEO (`/llms.txt` & JSON-LD) 一次性代码补丁包交付",
+      why: "买方有上线转化与合规死线，直接交付填好真实域名的可粘贴代码补丁而非空泛诊断报告，验收客观秒过。",
+      succ: "海外 Productized Audit & Fix 微咨询工作室凭前置免费体检截图破冰、卖 $49-$149 修复补丁包实现高复购与 85%+ 毛利。",
+      fail: "只卖 ChatGPT 生成的泛泛建议 PDF 却不给可粘贴代码补丁，或面向无付费习惯的个人免费博客推销。",
+      persona: "月营收 $2k-$50k 的出海 AI SaaS 独立开发者、Shopify 独立站站长（本人即站长，当天拍板付款）。",
+      imp: 8.7,
+      sat: 3.4,
+      sam: "全球活跃出海独立站与中长尾商业 SaaS 站点超 35 万个",
+      som: "12 个月通过前置体检实证破冰成交 110-220 站（SOM ≈ ¥4.5 万-¥11 万/年）",
+      fit: "IndieHackers / HN / V2EX / 出海社群可直接定位刚上线新站长，前置真实体检截图打开率极高。",
+      fitScore: 83,
+      funnel: "带目标域名体检实证私信打开率 38% → 回复咨询率 15% → 补丁包成交率 28%（每 100 封定制破冰预计成交 4-5 单）",
+      wtp: "直接关联自然搜索获客与网站信任度，¥299-¥499 仅相当于请前端外包 1 小时费用。",
+      anchor: "¥349 补丁包 vs 外包工程师排期修复 ¥2,000+ 及自然流量增益（价值价格比 > 8x）",
+      wtpScore: 85,
+    },
+    video_generation: {
+      wedge: "TikTok Shop / 跨境功能性小家电与本地实体门店团购 30 秒 9:16 竖屏强钩子测款混剪包月服务（避开纯 C 端短剧流量赌博）",
+      why: "B 端跨境卖家与实体店主每周有刚性测品投流素材缺口，为确定的素材产能买单而非赌平台千次播放补贴。",
+      succ: "深圳/义乌跨境测款短视频代做工作室：聚焦功能性硬件前 3 秒痛点视觉钩子 + 多语种配音，单客月复购 ¥1,500-¥3,980。",
+      fail: "无版权网文洗稿 AI 漫剧纯靠平台流量分成：单集算力成本高且完播率爆款率 <3%，极易陷入算力倒挂。",
+      persona: "TikTok Shop / 亚马逊跨境铺货与精品卖家、同城高客单美业/餐饮连锁店主。",
+      imp: 8.6,
+      sat: 3.6,
+      sam: "活跃跨境短视频带货卖家与本地生活高频投流门店超 40 万家",
+      som: "12 个月锁定 15-30 家包月测款商户（SOM ≈ ¥5.5 万-¥13 万/年）",
+      fit: "小红书跨境卖家社群与闲鱼代剪商品卡搜索意图明确，发 15 秒同行同品类样片极易破冰。",
+      fitScore: 81,
+      funnel: "带同品类样片触达回复率 14% → 首单 ¥199 单条试拍转化率 30% → 包月复购率 40%（每 100 次精准触达预计沉淀 1.6-2 个包月客户）",
+      wtp: "计入广告投放素材硬成本，单条 ¥150-¥299 相比自聘剪辑师（¥7,000/月）立省 75%。",
+      anchor: "¥1,680/月（12条测款成片） vs 专职剪辑师月薪 ¥7,500+（价值价格比 > 4.5x）",
+      wtpScore: 83,
+    },
+    social_content_matrix: {
+      wedge: "小红书高焦虑刚需窄垂域（教培备课/外贸开发信/财税人事 SOP）6 页 3:4 杂志级干货套卡 + 店铺虚拟资料自动发卡 & B 端代更",
+      why: "用确定性虚拟资料成交与 B 端工作室包月代更替代慢热千粉商单，首篇爆文即可通过商品卡闭环回款。",
+      succ: "小红书垂直外贸/教培 SOP 矩阵号：靠高收藏 3:4 清单套卡挂载 ¥19.9-¥49.9 飞书模板包，单号千粉前即月入 ¥3,000-¥8,000。",
+      fail: "泛职场鸡汤/泛 AI 工具合集号：同质化严重收藏率低，私信发微信号导流 3 天即被限流封禁。",
+      persona: "C 端急需现成模板省时的教培老师/外贸业务员 + B 端缺审美排版的垂直咨询工作室老板。",
+      imp: 8.2,
+      sat: 4.1,
+      sam: "小红书知识效率与垂直职业进修活跃付费受众超 1,200 万人，垂直小型工作室约 15 万家",
+      som: "12 个月虚拟资料自动发卡 1,200-2,500 单 + 5-10 家工作室包月代制（SOM ≈ ¥4.2 万-¥9.6 万/年）",
+      fit: "小红书图文搜索即决策入口，3:4 结构化清单图平均收藏率是普通纯文字图的 2.8 倍。",
+      fitScore: 82,
+      funnel: "单篇垂直干货帖均曝光 1,500-3,500 → 商品卡点击率 3.2% → 虚拟资料下单转化率 7%-11%（单篇优质帖预期出单 3-10 单）",
+      wtp: "C 端 ¥19.9-¥39.9 属免审批冲动型省时消费；B 端 ¥980/月代制比雇美工省 80%。",
+      anchor: "¥29.9 全套可编辑 SOP 模板 vs 手工熬夜整理 6 小时（价值价格比 > 10x）",
+      wtpScore: 79,
+    },
+    qa_revenue_share: {
+      wedge: "放弃泛问答平台流量补贴，转型『高客单价生产力硬件（人体工学椅/NAS/显示器）选购决策树 CPS 导购 + 出海 SaaS PartnerStack 高佣长尾评测』",
+      why: "泛问答平台 AI 水文泛滥且官方流量补贴骤降（ODI < 9），唯有锁定客单价 >¥2,000 硬件或 30% 循环订阅联盟佣金才能跑正单篇 ROI。",
+      succ: "知乎好物/什么值得买垂直硬件横评博主 & 海外 SaaS Alternative 对比站：靠真实参数决策表拿每单 ¥120-¥450 CPS 佣金。",
+      fail: "用大模型日更百篇泛百科/情感问答博平台阅读量分成：单万次阅读收益不足 ¥3 且极易触发批量 AI 清退封号。",
+      persona: "处于下单临门一脚的高客单硬件消费者 & 寻找工具替代方案的中小企业 SaaS 采购人。",
+      imp: 7.4,
+      sat: 5.2,
+      sam: "国内高客单数码办公硬件年度线上选购人群约 2,800 万人；海外 SaaS 替代词月搜索量超 400 万次",
+      som: "12 个月深耕 60-100 篇高意图横评长尾贴，月均带动 25-60 单高佣 CPS 转化（SOM ≈ ¥2.8 万-¥7.2 万/年）",
+      fit: "仅『型号 A vs 型号 B 怎么选』长尾词具备高转化率，泛话题曝光高但带货转化近乎为零。",
+      fitScore: 71,
+      funnel: "精准选购词单篇月均长尾阅读 800-2,500 → 商品卡/联盟链接点击率 4.5% → 下单转化率 2.2%（单篇优质横评月均贡献 1-2.5 单高佣）",
+      wtp: "读者无需直接付费（由品牌方支付 6%-30% CPS/联盟获客佣金），但对真实避坑参数对比极度挑剔。",
+      anchor: "读者零成本省去 3 小时对比防踩坑 vs 品牌方按成交实效支付 ¥100-¥400/单 CPS 佣金",
+      wtpScore: 72,
+    },
+  };
+
+  const d = trackDefaults[track] || trackDefaults.micro_saas_arbitrage;
+  const odi = +(d.imp + Math.max(d.imp - d.sat, 0)).toFixed(1);
+  const odiNorm = Math.min(100, Math.round((odi / 17.0) * 100));
+  const cvi = Math.max(35, Math.min(96, Math.round(0.32 * odiNorm + 0.34 * d.wtpScore + 0.34 * d.fitScore)));
+  const verdict = cvi >= 82 && odi >= 12.0 ? "主力抢滩直投" : cvi >= 70 && odi >= 10.0 ? "精准小切口试单" : "需收缩换道转型";
+
+  const built = {
+    methodology_stack: methodologyStack,
+    winning_vertical_wedge: d.wedge,
+    why_this_wedge_wins: `针对《${title}》（${platforms}）：${d.why}`,
+    success_case_archetype: d.succ,
+    failure_anti_pattern: d.fail,
+    target_buyer_persona: d.persona,
+    odi_importance_score: d.imp,
+    odi_satisfaction_score: d.sat,
+    odi_opportunity_score: odi,
+    sam_user_volume: d.sam,
+    som_12m_target: d.som,
+    channel_persona_fit: d.fit,
+    channel_fit_score: d.fitScore,
+    reach_and_conversion_funnel: d.funnel,
+    willingness_to_pay_analysis: d.wtp,
+    wtp_value_anchor: d.anchor,
+    wtp_score: d.wtpScore,
+    cvi_score: cvi,
+    strategic_verdict: verdict,
+  };
+  if (item) item.commercial_valuation = built;
+  return built;
 }
 
 export function ensureClientUserJourney(item) {

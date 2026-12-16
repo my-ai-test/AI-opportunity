@@ -1,4 +1,4 @@
-import { RadarApiClient, ensureClientUserJourney } from "./api.js";
+import { RadarApiClient, ensureClientUserJourney, ensureClientCommercialValuation } from "./api.js";
 
 const api = new RadarApiClient();
 
@@ -52,6 +52,12 @@ const FEEDBACK_TYPE_META = {
   bug_or_noise: { label: "⚠️ 误报噪音 / 交付卡点", cls: "tag-amber" },
   positive: { label: "👍 客户认可 / 续费信号", cls: "tag-emerald" },
   churn_risk: { label: "🚨 退订 / 差评风险预警", cls: "tag-crimson" },
+};
+
+const VERDICT_BADGES = {
+  主力抢滩直投: { label: "主力抢滩直投", cls: "tag-emerald" },
+  精准小切口试单: { label: "精准小切口试单", cls: "tag-cobalt" },
+  需收缩换道转型: { label: "需收缩换道转型", cls: "tag-amber" },
 };
 
 function esc(str) {
@@ -341,6 +347,10 @@ function renderMarketplaceCardHtml(item) {
     liveHealthBadgeHtml = `<span class="tag tag-cobalt mono">${esc(healthMeta.label)} · ${item.realized_attempt_count}次</span>`;
   }
 
+  const cv = ensureClientCommercialValuation(item);
+  const verdictMeta = VERDICT_BADGES[cv.strategic_verdict] || VERDICT_BADGES["精准小切口试单"];
+  const isPivotWarning = cv.strategic_verdict === "需收缩换道转型";
+
   const platformsHtml = (item.target_platforms || [])
     .slice(0, 3)
     .map((p) => `<span class="platform-pill">${esc(p)}</span>`)
@@ -352,6 +362,7 @@ function renderMarketplaceCardHtml(item) {
         <div class="badge-group">
           <span class="tag ${stageMeta.cls}">${esc(stageMeta.label)}</span>
           <span class="tag ${tierClass} mono">Tier ${esc(item.value_tier)} · 价值分 ${item.composite_value_score}</span>
+          <span class="tag ${verdictMeta.cls} mono">CVI ${cv.cvi_score} · ${esc(cv.strategic_verdict)}</span>
           <span class="tag tag-neutral">${esc(item.track_name)}</span>
           ${liveHealthBadgeHtml}
           ${
@@ -373,6 +384,10 @@ function renderMarketplaceCardHtml(item) {
       <h3 class="card-title">${esc(item.title)}</h3>
       <p class="card-body-text">${esc(item.tagline)}</p>
 
+      <div class="opp-wedge-banner ${isPivotWarning ? "pivot-warning" : ""}">
+        <strong>${isPivotWarning ? "⚠ 红海换道建议：" : "🎯 黄金抢滩垂域："}</strong>${esc(cv.winning_vertical_wedge)}
+      </div>
+
       ${proofBarHtml}
 
       <div class="opp-metrics-grid">
@@ -381,8 +396,8 @@ function renderMarketplaceCardHtml(item) {
           <span class="opp-metric-val highlight">${esc(item.expected_monthly_revenue)}</span>
         </div>
         <div class="opp-metric-cell">
-          <span class="opp-metric-label">理论ROI / 自动化率</span>
-          <span class="opp-metric-val mono">ROI ${item.theoretical_roi_score} · ${item.automation_rate}%</span>
+          <span class="opp-metric-label">ODI刚需 / 付费WTP</span>
+          <span class="opp-metric-val mono">ODI ${cv.odi_opportunity_score}/20 · WTP ${cv.wtp_score}</span>
         </div>
         <div class="opp-metric-cell">
           <span class="opp-metric-label">回本周期 / 难度</span>
@@ -456,12 +471,16 @@ function renderMarketplaceTab() {
   }
   if (state.oppSearch.trim()) {
     const q = state.oppSearch.trim().toLowerCase();
-    list = list.filter(
-      (o) =>
+    list = list.filter((o) => {
+      const cv = ensureClientCommercialValuation(o);
+      return (
         o.title.toLowerCase().includes(q) ||
         o.tagline.toLowerCase().includes(q) ||
+        (cv.winning_vertical_wedge || "").toLowerCase().includes(q) ||
+        (cv.strategic_verdict || "").toLowerCase().includes(q) ||
         (o.target_platforms || []).some((p) => p.toLowerCase().includes(q))
-    );
+      );
+    });
   }
 
   const container = document.getElementById("opportunities-list-container");
@@ -793,6 +812,7 @@ async function renderStudioSubpanel() {
   if (!currentItem) return;
 
   renderStudioLedgerStatusBox(currentItem);
+  renderStudioValuationPanel(currentItem);
   renderStudioJourneyPanel(currentItem);
 
   const token = ++studioRenderToken;
@@ -812,6 +832,108 @@ async function renderStudioSubpanel() {
   } catch (err) {
     document.getElementById("studio-file-viewer").textContent = err.message || "加载投产包失败";
   }
+}
+
+function renderCommercialValuationHtml(item) {
+  const cv = ensureClientCommercialValuation(item);
+  const isPivot = cv.strategic_verdict === "需收缩换道转型";
+  const cviCls = cv.cvi_score >= 82 ? "emerald" : cv.cvi_score < 70 ? "amber" : "";
+  const odiCls = cv.odi_opportunity_score >= 12 ? "emerald" : cv.odi_opportunity_score < 10 ? "amber" : "";
+  const odiZoneLabel =
+    cv.odi_opportunity_score >= 12
+      ? "欠服务高刚需蓝海 (>12)"
+      : cv.odi_opportunity_score >= 10
+      ? "中等机会区 (10-12)"
+      : "过度服务红海 (<10)";
+
+  const pillsHtml = (cv.methodology_stack || [])
+    .map((m) => `<span class="methodology-pill">${esc(m)}</span>`)
+    .join("");
+
+  return `
+    ${pillsHtml ? `<div class="methodology-pills">${pillsHtml}</div>` : ""}
+
+    <div class="valuation-kpi-grid">
+      <div class="valuation-kpi-card">
+        <span class="valuation-kpi-label">商业可行性指数 (CVI)</span>
+        <span class="valuation-kpi-val ${cviCls}">${cv.cvi_score}/100</span>
+        <span class="valuation-kpi-sub">${esc(cv.strategic_verdict)}</span>
+      </div>
+      <div class="valuation-kpi-card">
+        <span class="valuation-kpi-label">Ulwick ODI 刚需分</span>
+        <span class="valuation-kpi-val ${odiCls}">${cv.odi_opportunity_score}/20</span>
+        <span class="valuation-kpi-sub">重要 ${cv.odi_importance_score} · 满意 ${cv.odi_satisfaction_score} (${odiZoneLabel})</span>
+      </div>
+      <div class="valuation-kpi-card">
+        <span class="valuation-kpi-label">平台画像契合度</span>
+        <span class="valuation-kpi-val">${cv.channel_fit_score}/100</span>
+        <span class="valuation-kpi-sub">Reforge 四重匹配</span>
+      </div>
+      <div class="valuation-kpi-card">
+        <span class="valuation-kpi-label">付费意愿 WTP 评分</span>
+        <span class="valuation-kpi-val ${cv.wtp_score >= 82 ? "emerald" : ""}">${cv.wtp_score}/100</span>
+        <span class="valuation-kpi-sub">Simon-Kucher 价值锚点</span>
+      </div>
+    </div>
+
+    <div class="wedge-callout-box ${isPivot ? "pivot-warning" : ""}">
+      <div style="font-size:13px;font-weight:800;color:var(--ink-primary);margin-bottom:4px;">
+        ${isPivot ? "⚠ 红海预警与高胜率换道切口 (MIT Beachhead Pivot)：" : "🎯 锁定黄金抢滩垂域切口 (MIT Beachhead Wedge)："}
+      </div>
+      <div style="font-size:13px;font-weight:700;color:${isPivot ? "var(--amber-700, #B45309)" : "var(--emerald-700, #156646)"};line-height:1.48;margin-bottom:6px;">
+        ${esc(cv.winning_vertical_wedge)}
+      </div>
+      <div style="font-size:12.2px;color:var(--ink-secondary);line-height:1.52;">
+        <strong>为什么选该垂域（致胜逻辑）：</strong>${esc(cv.why_this_wedge_wins)}
+      </div>
+    </div>
+
+    <div class="contrast-cases-grid">
+      <div class="case-card success">
+        <div style="font-weight:800;color:var(--emerald-700, #156646);margin-bottom:3px;">✅ 同方向真实成功标杆案例</div>
+        <div style="color:var(--ink-secondary);">${esc(cv.success_case_archetype)}</div>
+      </div>
+      <div class="case-card failure">
+        <div style="font-weight:800;color:var(--crimson-700, #B91C1C);margin-bottom:3px;">❌ 同方向典型失败反例（严禁踩坑）</div>
+        <div style="color:var(--ink-secondary);">${esc(cv.failure_anti_pattern)}</div>
+      </div>
+    </div>
+
+    <div class="valuation-detail-list">
+      <div class="valuation-detail-row">
+        <div class="valuation-detail-title">👤 目标用户是谁 &amp; 买单决策人画像 (JTBD Buyer Persona)</div>
+        <div>${esc(cv.target_buyer_persona)}</div>
+      </div>
+      <div class="valuation-detail-row">
+        <div class="valuation-detail-title">📊 目标用户量多大 (Bottom-Up SAM 总量 &amp; 12 个月可拿份额 SOM)</div>
+        <div><strong>目标市场总用户量 (SAM)：</strong>${esc(cv.sam_user_volume)}</div>
+        <div style="margin-top:3px;"><strong>超级个体 12 个月可触达成交池 (SOM)：</strong>${esc(cv.som_12m_target)}</div>
+      </div>
+      <div class="valuation-detail-row">
+        <div class="valuation-detail-title">📡 平台用户画像是否匹配 &amp; 接触信息到下单转化几率 (Reforge Funnel)</div>
+        <div><strong>平台画像匹配度：</strong>${esc(cv.channel_persona_fit)}</div>
+        <div style="margin-top:3px;color:var(--ink-primary);font-weight:600;"><strong>触达转化漏斗概率：</strong>${esc(cv.reach_and_conversion_funnel)}</div>
+      </div>
+      <div class="valuation-detail-row">
+        <div class="valuation-detail-title">💰 用户是否愿意付费购买 &amp; 10x 价值价格比锚点 (Simon-Kucher WTP)</div>
+        <div style="color:var(--emerald-700, #156646);font-weight:700;margin-bottom:3px;">价值锚点：${esc(cv.wtp_value_anchor)}</div>
+        <div>${esc(cv.willingness_to_pay_analysis)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderStudioValuationPanel(item) {
+  const container = document.getElementById("studio-valuation-container");
+  const badge = document.getElementById("studio-valuation-verdict-badge");
+  if (!container || !item) return;
+  const cv = ensureClientCommercialValuation(item);
+  const verdictMeta = VERDICT_BADGES[cv.strategic_verdict] || VERDICT_BADGES["精准小切口试单"];
+  if (badge) {
+    badge.className = `tag ${verdictMeta.cls} mono`;
+    badge.textContent = `CVI ${cv.cvi_score}/100 · ${cv.strategic_verdict}`;
+  }
+  container.innerHTML = renderCommercialValuationHtml(item);
 }
 
 function renderUserJourneyStagesHtml(item, idPrefix = "uj") {
@@ -1947,10 +2069,14 @@ function openMarketplaceDrawer(item) {
          </div>`
       : "";
 
+  const cv = ensureClientCommercialValuation(item);
+  const verdictMeta = VERDICT_BADGES[cv.strategic_verdict] || VERDICT_BADGES["精准小切口试单"];
+
   const html = `
     <div class="badge-group" style="margin-bottom:10px;">
       <span class="tag ${stageMeta.cls}">${esc(stageMeta.label)}</span>
       <span class="tag tag-cobalt">Tier ${esc(item.value_tier || "B")} · 综合价值 ${item.composite_value_score ?? item.roi_score}</span>
+      <span class="tag ${verdictMeta.cls} mono">CVI ${cv.cvi_score} · ${esc(cv.strategic_verdict)}</span>
       <span class="tag tag-neutral">${esc(item.track_name)}</span>
       ${
         (item.report_occurrences || 1) > 1
@@ -2017,6 +2143,11 @@ function openMarketplaceDrawer(item) {
 
     <div class="breakthrough-callout" style="margin-top:12px;">
       <strong>唯一人工卡点：</strong>${esc(item.human_checkpoint)}
+    </div>
+
+    <div class="detail-section">
+      <h4>战略层、五维权威商业价值研判与黄金垂域切口（MIT × ODI × Reforge × Simon-Kucher）</h4>
+      ${renderCommercialValuationHtml(item)}
     </div>
 
     <div class="detail-section">

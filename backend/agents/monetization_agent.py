@@ -80,6 +80,23 @@ AGENT2_SYSTEM_PROMPT = """你是「Agent 2：AI 自动变现与商业套利研�
         "feedback_collection_mechanism": "交付后如何采集买方Feedback（如误报噪音/新增源申请/好评追评）与指标",
         "iteration_and_expansion_loop": "基于客户反馈如何优化规则/Prompt并推进包年续费或高客单定制扩品"
       },
+      "commercial_valuation": {
+        "winning_vertical_wedge": "基于MIT抢滩市场八准则锁定的唯一黄金细分垂域切口（拒绝泛行业大空话）",
+        "why_this_wedge_wins": "为什么选该垂域（预算充足度、痛点紧迫度、完整产品闭环与低巨头盘踞论证）",
+        "success_case_archetype": "同方向真实有效成功标杆案例拆解（切了什么具体场景、怎么收费、为什么成）",
+        "failure_anti_pattern": "同方向典型失败反面教材拆解（为什么泛化或错配会失败）",
+        "target_buyer_persona": "核心买单决策人画像与核心待办任务（JTBD）",
+        "odi_importance_score": 9.0,
+        "odi_satisfaction_score": 3.8,
+        "sam_user_volume": "自下而上可计数的目标垂域用户总量（Bottom-Up SAM）",
+        "som_12m_target": "超级个体12个月单渠道可触达成交客户数与年净营收盘（Actionable SOM）",
+        "channel_persona_fit": "Reforge画像与平台契合度诊断",
+        "channel_fit_score": 85,
+        "reach_and_conversion_funnel": "平台信息接触率与转化漏斗概率（曝光/触达率 -> 点击/回复率 -> 付费转化率 -> 每百次触达成单数）",
+        "willingness_to_pay_analysis": "Simon-Kucher付费意愿与硬预算（增收/替人/合规止损）归属分析",
+        "wtp_value_anchor": "替代方案成本 vs 建议定价及价值价格比倍数（如 15x）",
+        "wtp_score": 86
+      },
       "risk_warnings": ["风险与规避手段1", "风险与规避手段2"],
       "reference_links": [{"title": "平台或参考项目", "url": "https://..."}]
     }
@@ -259,6 +276,13 @@ class MonetizationResearchAgent:
             ]
 
             from backend.journey.service import build_end_to_end_user_journey
+            from backend.models import CommercialValuationAnalysis
+            from backend.valuation.service import (
+                AUTHORITATIVE_METHODOLOGY_STACK,
+                compute_cvi_and_verdict,
+                compute_odi_score,
+                ensure_opportunity_commercial_valuation,
+            )
 
             platforms_clean = [str(p) for p in (item.get("target_platforms") or [])][:5]
             cp_clean = str(item.get("human_checkpoint") or "交付/发布前人工终审")
@@ -273,38 +297,73 @@ class MonetizationResearchAgent:
                 raw_llm_journey=raw_uj,
             )
 
-            out.append(
-                MonetizationOpportunity(
-                    id=f"{fp}_{idx + 1}",
-                    fingerprint=fp,
-                    track=track,
-                    track_name=track_meta["name"],
-                    title=title,
-                    tagline=str(item.get("tagline") or ""),
-                    target_platforms=platforms_clean,
-                    linked_insight_ids=[str(i) for i in (item.get("linked_insight_ids") or [])],
-                    linked_tech_summary=str(item.get("linked_tech_summary") or ""),
-                    roi_score=roi_score,
-                    expected_monthly_revenue=str(item.get("expected_monthly_revenue") or "¥3,000 - ¥10,000"),
-                    startup_cost=str(item.get("startup_cost") or "¥200/月"),
-                    payback_period=str(item.get("payback_period") or "14 天"),
-                    gross_margin=str(item.get("gross_margin") or "80%"),
-                    difficulty_score=diff_score,
-                    difficulty_level=diff_level,  # type: ignore[arg-type]
-                    automation_rate=max(20, min(98, int(item.get("automation_rate") or 80))),
-                    human_checkpoint=cp_clean,
-                    tech_stack_required=[str(t) for t in (item.get("tech_stack_required") or [])],
-                    workflow_steps=steps,
-                    mvp_48h_plan=[str(p) for p in (item.get("mvp_48h_plan") or [])],
-                    acceptance_and_settlement=settle_clean,
-                    risk_warnings=[str(w) for w in (item.get("risk_warnings") or [])],
-                    reference_links=refs,
-                    is_high_roi_alert=roi_score >= high_roi_threshold,
-                    matched_fingerprint=matched_fp,
-                    sandbox_params_hint=sandbox_hint,
-                    user_journey=uj_obj,
-                )
+            raw_cv = item.get("commercial_valuation") if isinstance(item.get("commercial_valuation"), dict) else None
+            cv_init: CommercialValuationAnalysis | None = None
+            if raw_cv:
+                try:
+                    imp_v = float(raw_cv.get("odi_importance_score") or 8.5)
+                    sat_v = float(raw_cv.get("odi_satisfaction_score") or 4.2)
+                    odi_v = compute_odi_score(imp_v, sat_v)
+                    cfit_v = int(raw_cv.get("channel_fit_score") or 82)
+                    wtp_v = int(raw_cv.get("wtp_score") or 82)
+                    cvi_v, verd_v = compute_cvi_and_verdict(odi_v, cfit_v, wtp_v)
+                    cv_init = CommercialValuationAnalysis(
+                        methodology_stack=list(AUTHORITATIVE_METHODOLOGY_STACK),
+                        winning_vertical_wedge=str(raw_cv.get("winning_vertical_wedge") or ""),
+                        why_this_wedge_wins=str(raw_cv.get("why_this_wedge_wins") or ""),
+                        success_case_archetype=str(raw_cv.get("success_case_archetype") or ""),
+                        failure_anti_pattern=str(raw_cv.get("failure_anti_pattern") or ""),
+                        target_buyer_persona=str(raw_cv.get("target_buyer_persona") or ""),
+                        odi_importance_score=imp_v,
+                        odi_satisfaction_score=sat_v,
+                        odi_opportunity_score=odi_v,
+                        sam_user_volume=str(raw_cv.get("sam_user_volume") or ""),
+                        som_12m_target=str(raw_cv.get("som_12m_target") or ""),
+                        channel_persona_fit=str(raw_cv.get("channel_persona_fit") or ""),
+                        channel_fit_score=cfit_v,
+                        reach_and_conversion_funnel=str(raw_cv.get("reach_and_conversion_funnel") or ""),
+                        willingness_to_pay_analysis=str(raw_cv.get("willingness_to_pay_analysis") or ""),
+                        wtp_value_anchor=str(raw_cv.get("wtp_value_anchor") or ""),
+                        wtp_score=wtp_v,
+                        cvi_score=cvi_v,
+                        strategic_verdict=verd_v,
+                    )
+                except Exception:
+                    cv_init = None
+
+            opp_obj = MonetizationOpportunity(
+                id=f"{fp}_{idx + 1}",
+                fingerprint=fp,
+                track=track,
+                track_name=track_meta["name"],
+                title=title,
+                tagline=str(item.get("tagline") or ""),
+                target_platforms=platforms_clean,
+                linked_insight_ids=[str(i) for i in (item.get("linked_insight_ids") or [])],
+                linked_tech_summary=str(item.get("linked_tech_summary") or ""),
+                roi_score=roi_score,
+                expected_monthly_revenue=str(item.get("expected_monthly_revenue") or "¥3,000 - ¥10,000"),
+                startup_cost=str(item.get("startup_cost") or "¥200/月"),
+                payback_period=str(item.get("payback_period") or "14 天"),
+                gross_margin=str(item.get("gross_margin") or "80%"),
+                difficulty_score=diff_score,
+                difficulty_level=diff_level,  # type: ignore[arg-type]
+                automation_rate=max(20, min(98, int(item.get("automation_rate") or 80))),
+                human_checkpoint=cp_clean,
+                tech_stack_required=[str(t) for t in (item.get("tech_stack_required") or [])],
+                workflow_steps=steps,
+                mvp_48h_plan=[str(p) for p in (item.get("mvp_48h_plan") or [])],
+                acceptance_and_settlement=settle_clean,
+                risk_warnings=[str(w) for w in (item.get("risk_warnings") or [])],
+                reference_links=refs,
+                is_high_roi_alert=roi_score >= high_roi_threshold,
+                matched_fingerprint=matched_fp,
+                sandbox_params_hint=sandbox_hint,
+                user_journey=uj_obj,
+                commercial_valuation=cv_init,
             )
+            ensure_opportunity_commercial_valuation(opp_obj)
+            out.append(opp_obj)
         return out
 
     def _build_grounded_opportunities(
@@ -632,9 +691,11 @@ class MonetizationResearchAgent:
             )
 
         from backend.journey.service import ensure_opportunity_user_journey
+        from backend.valuation.service import ensure_opportunity_commercial_valuation
 
         for opp in opportunities:
             ensure_opportunity_user_journey(opp)
+            ensure_opportunity_commercial_valuation(opp)
 
         opportunities.sort(key=lambda x: x.roi_score, reverse=True)
         return opportunities

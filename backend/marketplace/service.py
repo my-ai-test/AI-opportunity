@@ -53,8 +53,10 @@ def compute_composite_and_tier(
 def generate_opensdd_feature_spec(item: MarketplaceOpportunity) -> str:
     """Generates an openSDD V5 compliant L1-FEATURE_SPEC.md draft for an L3 High-Value opportunity."""
     from backend.journey.service import ensure_opportunity_user_journey
+    from backend.valuation.service import ensure_opportunity_commercial_valuation
 
     uj = ensure_opportunity_user_journey(item)
+    cv = ensure_opportunity_commercial_valuation(item)
     today = datetime.now(BEIJING_TZ).strftime("%Y-%m-%d")
     slug = item.fingerprint.replace("opp_", "").upper()[:6]
     exp = item.latest_experiment
@@ -67,6 +69,16 @@ def generate_opensdd_feature_spec(item: MarketplaceOpportunity) -> str:
         for st in item.workflow_steps
     )
     risk_lines = "\n".join(f"- {r}" for r in item.risk_warnings) or "- 遵守目标平台合规风控规则"
+    valuation_lines = (
+        f"- **综合商业可行性指数 (CVI)**：`{cv.cvi_score}/100`（战略裁决：**{cv.strategic_verdict}**）｜ **Ulwick ODI 刚需分**：`{cv.odi_opportunity_score}/20`\n"
+        f"- **黄金抢滩垂域切口 (MIT Beachhead Wedge)**：{cv.winning_vertical_wedge}\n"
+        f"- **垂域致胜逻辑**：{cv.why_this_wedge_wins}\n"
+        f"- **同向成功标杆案例**：{cv.success_case_archetype}\n"
+        f"- **同向失败反面教材**：{cv.failure_anti_pattern}\n"
+        f"- **目标买单画像与容量 (SAM / SOM)**：{cv.target_buyer_persona} ｜ 容量：{cv.sam_user_volume}（12个月目标：{cv.som_12m_target}）\n"
+        f"- **平台触达与转化漏斗 (Reforge Fit `{cv.channel_fit_score}/100`)**：{cv.reach_and_conversion_funnel}\n"
+        f"- **付费意愿锚点 (Simon-Kucher WTP `{cv.wtp_score}/100`)**：{cv.wtp_value_anchor}（{cv.willingness_to_pay_analysis}）"
+    )
     journey_lines = (
         f"1. **账号注册与空间开通**：{uj.account_and_registration}\n"
         f"2. **资质认证与零执照冷启动绕行**：{uj.kyc_and_certification}\n"
@@ -85,11 +97,11 @@ status: "draft"
 priority: "P0"
 created: "{today}"
 author: "AI Opportunity Marketplace"
-depends_on: ["001", "011"]
+depends_on: ["001", "011", "012"]
 required_by: []
 layer: "B"
 mvp: true
-release: "v2.6"
+release: "v2.7"
 product_spec_ref: "SDD/01-specs/PRODUCT_SPEC.md v2.0"
 user_journey_ref: "SDD/01-specs/USER_JOURNEY_SPEC.md v1.0"
 constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
@@ -110,11 +122,16 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 
 ---
 
+## 五维权威商业价值研判与黄金垂域切口（MIT Beachhead × Ulwick ODI × Reforge × Simon-Kucher）
+{valuation_lines}
+
+---
+
 ## 用户故事
 
 ### US-001: 端到端准入、生产、收款与客户反馈迭代闭环
 作为 **独立变现运营者**，
-我想要 **按七阶端到端用户旅程完成账号认证与收款配置，一键运行从需求捕获到交付物生成与售后 Feedback 优化的闭环管线**，
+我想要 **在锁定的黄金垂域切口上按七阶端到端用户旅程完成账号认证与收款配置，一键运行从需求捕获到交付物生成与售后 Feedback 优化的闭环管线**，
 以便 **以 `{margin_str}` 的高净毛利率在 {platforms} 持续规模化交付并靠客户反馈复利续费**。
 
 ---
@@ -161,6 +178,7 @@ class MarketplaceService:
             merge_reference_links,
             merge_unique_strings,
         )
+        from backend.valuation.service import ensure_opportunity_commercial_valuation
 
         now = _now_bj()
         synced_map: dict[str, MarketplaceOpportunity] = {}
@@ -169,6 +187,7 @@ class MarketplaceService:
 
         for opp in opportunities:
             ensure_opportunity_user_journey(opp)
+            ensure_opportunity_commercial_valuation(opp)
             existing = find_best_matching_marketplace_item(opp, active_pool)
             if existing is None:
                 st = state_map.get(opp.fingerprint, {})
@@ -217,8 +236,10 @@ class MarketplaceService:
                     merged_titles=[],
                     sandbox_params_hint=dict(opp.sandbox_params_hint or {}),
                     user_journey=opp.user_journey,
+                    commercial_valuation=opp.commercial_valuation,
                 )
                 ensure_opportunity_user_journey(item)
+                ensure_opportunity_commercial_valuation(item)
                 active_pool.append(item)
             else:
                 # Rewrite report opportunity fingerprint to canonical record so UI & High-ROI alert dedup align
@@ -244,6 +265,9 @@ class MarketplaceService:
                     )
                 else:
                     ensure_opportunity_user_journey(item)
+                if opp.commercial_valuation is not None and item.commercial_valuation is None:
+                    item.commercial_valuation = opp.commercial_valuation
+                ensure_opportunity_commercial_valuation(item)
                 if not item.canonical_key:
                     item.canonical_key = build_canonical_key(item.track.value, item.title)
                 incoming_title = opp.title.strip()

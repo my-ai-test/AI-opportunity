@@ -167,6 +167,28 @@ class EndToEndUserJourney(BaseModel):
     stages: list[UserJourneyStage] = Field(default_factory=list)
 
 
+class CommercialValuationAnalysis(BaseModel):
+    methodology_stack: list[str] = Field(default_factory=list)
+    winning_vertical_wedge: str
+    why_this_wedge_wins: str
+    success_case_archetype: str
+    failure_anti_pattern: str
+    target_buyer_persona: str
+    odi_importance_score: float = Field(ge=0.0, le=10.0)
+    odi_satisfaction_score: float = Field(ge=0.0, le=10.0)
+    odi_opportunity_score: float = Field(ge=0.0, le=20.0)
+    sam_user_volume: str
+    som_12m_target: str
+    channel_persona_fit: str
+    channel_fit_score: int = Field(ge=0, le=100)
+    reach_and_conversion_funnel: str
+    willingness_to_pay_analysis: str
+    wtp_value_anchor: str
+    wtp_score: int = Field(ge=0, le=100)
+    cvi_score: int = Field(ge=0, le=100)
+    strategic_verdict: Literal["主力抢滩直投", "精准小切口试单", "需收缩换道转型"]
+
+
 class MonetizationOpportunity(BaseModel):
     id: str
     fingerprint: str
@@ -207,6 +229,7 @@ class MonetizationOpportunity(BaseModel):
     matched_fingerprint: str = ""
     sandbox_params_hint: dict[str, Any] = Field(default_factory=dict)
     user_journey: EndToEndUserJourney | None = None
+    commercial_valuation: CommercialValuationAnalysis | None = None
 
 
 class IntelligenceReport(BaseModel):
@@ -431,6 +454,7 @@ class MarketplaceOpportunity(BaseModel):
     realized_attempt_count: int = 0
     realized_health_status: Literal["untested_live", "in_trial", "proven_winner", "stop_loss_warning"] = "untested_live"
     user_journey: EndToEndUserJourney | None = None
+    commercial_valuation: CommercialValuationAnalysis | None = None
 
 
 class SandboxRunRequest(BaseModel):

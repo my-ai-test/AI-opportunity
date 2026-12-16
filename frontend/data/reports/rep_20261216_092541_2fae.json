@@ -452,6 +452,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "出海独立开发者 / Product Hunt 准上线 AI SaaS 团队「去 AI 塑料感（De-Slop）高转化落地页重构 + Tailwind/React 可直接 Merge 的样式 PR 交付」",
+        "why_this_wedge_wins": "2026 年大量后端/算法出身创始人用 Cursor/v0 快速搭出功能可用的 AI SaaS，但全都是千篇一律的紫蓝渐变、混乱留白与无障碍缺陷（「一眼 AI 套壳感」导致海外买家不敢绑信用卡付费，转化率腰斩）。传统 UI 设计师只给 Figma 图不写代码且报价 $2,000+，而直接提交可合并的 Tailwind/CSS 代码 PR + 前后录屏对比，正好击中上线前 7 天的燃眉之急。",
+        "success_case_archetype": "【成功案例】独立前端/设计工程师在 X / IndieHackers / V2EX 专门锁定「即将发 Product Hunt 但落地页充满紫蓝渐变 AI 感」的 SaaS 创始人，先免费发一张首屏改造前后对比图破冰，收 $199-$499（¥1,400-¥3,500）48h 交付全站样式 PR，月接 8-12 单净入 ¥1.8万+。",
+        "failure_anti_pattern": "【失败反例】只卖「¥49 一份的 PDF 自动化 UI 评分报告」不包代码修复，或去推销给国内传统线下餐饮小店老板——前者开发者看完报告还是不会调审美细节，后者根本不在乎 UI 细节，付费意愿为零。",
+        "target_buyer_persona": "准备出海收美金（Stripe 已接通）但团队无专职设计师的 AI SaaS 独立开发者与 2-10 人技术创业团队创始人（核心 JTBD：在正式投流/发榜前消除廉价套壳感，提升落地页注册付费转化率）。",
+        "odi_importance_score": 9.0,
+        "odi_satisfaction_score": 3.5,
+        "odi_opportunity_score": 14.5,
+        "sam_user_volume": "全球每月在 Product Hunt / Hacker News / IndieHackers / V2EX 新发布的独立 AI SaaS 与微工具每年超 6 万款，有付费美化刚需的已营收/准上线团队 SAM 约 2.5 万个",
+        "som_12m_target": "12 个月定向挑选 1,200 个准发榜项目发送首屏改造预览 → 成交 60-110 单（客单 ¥699-¥2,499）→ 年净营收 ¥8万-¥20万",
+        "channel_persona_fit": "【极高匹配 · 90/100】Product Hunt Upcoming 列表、Show HN、X (#buildinpublic) 与 V2EX 酷工作/分享创造节点每天公开暴露目标客户的真实网址与创始人联系方式，无需大海捞针。",
+        "channel_fit_score": 90,
+        "reach_and_conversion_funnel": "定向抓取准发榜项目并附「贵站首屏去 AI 塑料感 Before/After 实测对比图」DM/邮件送达率 ~75% → 创始人查看回复率 22%-30% → 下单全站代码补丁 PR 转化率 16%（每 100 次带实测首屏对比的精准私信成交 3.5 ~ 4.5 单！）",
+        "willingness_to_pay_analysis": "直接绑定 SaaS 首月付费转化率（Revenue Gain）与外包设计师成本替代（Roast My Landing Page 鼻祖 Olly 靠单点落地页改造年入百万美金即验证该市场极强 WTP）：几百美金一次性投入即可长期提升 20%-50% 访客注册率。",
+        "wtp_value_anchor": "雇海外 UI 设计师重构落地页 $1,500-$3,000 vs 48h 可直接合并的代码 PR 包 ¥699-¥2,499（成本直降 75%，价值锚点 6x-10x）",
+        "wtp_score": 87,
+        "cvi_score": 88,
+        "strategic_verdict": "主力抢滩直投"
       }
     },
     {
@@ -650,6 +677,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "无专职 QA 的中小型软件外包商与出海移动/Web 应用团队「发版前 48h 核心支付/登录链路真机冒烟回归报告 + 阻塞 Bug 修复 PR 按次包」",
+        "why_this_wedge_wins": "5-25 人规模的外包交付团队与快速迭代 SaaS 养不起全职测试工程师（月薪 ¥12k+），但每次向甲方交付验收或周五发版前最怕低级崩溃导致甲方拒付尾款或线上事故；按次（¥399-¥1,299/次）在 24-48h 内交付「带录屏复现证据 + Playwright 自动化回归脚本 + 最小修复补丁」刚好卡在甲方验收放款节点上。",
+        "success_case_archetype": "【成功案例】某测试开发个体专门对接 6 家微信小程序/政企外包软件工作室，包揽其向甲方交工前的全链路真机验收测试与兼容性排雷（¥799/次，月均 18 次），客户将其费用直接计入项目交付成本，长期稳定复购。",
+        "failure_anti_pattern": "【失败反例】在 Fiverr/猪八戒泛泛挂牌「软件测试 $10/小时」与印度/东南亚低价手工点点点卖家拼价格，没有自动化复现脚本和修复补丁闭环，陷入低单价扯皮泥潭。",
+        "target_buyer_persona": "10-40 人规模的软件定制外包公司项目经理（PM）及无专职 QA 的出海 SaaS 技术负责人（核心 JTBD：在交工/发版前零人力负担拦住致命 Bug，顺利拿到甲方验收尾款）。",
+        "odi_importance_score": 8.6,
+        "odi_satisfaction_score": 4.3,
+        "odi_opportunity_score": 12.9,
+        "sam_user_volume": "国内中小型软件/小程序外包工作室与无专职 QA 软件团队约 9 万家 + Upwork/Fiverr 活跃 QA 采购雇主约 3 万家（SAM 约 12 万家）",
+        "som_12m_target": "深耕 8-15 家高频发版外包商/SaaS 老客户复购（年均 120-180 单）→ 年净营收 ¥8万-¥18万",
+        "channel_persona_fit": "【良好匹配 · 80/100】Upwork QA Automation 订单池、GitHub 悬赏仓、V2EX/电鸭社区外包合作板块可直接触达缺 QA 的技术负责人。",
+        "channel_fit_score": 80,
+        "reach_and_conversion_funnel": "Upwork/社区精准竞标附「贵产品公开注册流 1 个真实边缘 Bug 录屏证据」开信率 ~55% → 技术负责人沟通率 20% → 首单试测转化率 25% → 老客按月复购率 60%（每 100 次带实测 Bug 证据触达成交约 2.7 单）",
+        "willingness_to_pay_analysis": "属于「规避甲方拒付尾款 + 替代专职 QA 固定薪资」的弹性成本预算：外包老板极乐意在项目交工前花 ¥699 买一份安心与专业测试验收报告呈交甲方。",
+        "wtp_value_anchor": "全职 QA 工程师 ¥12,000/月 或线上故障损失 ¥10,000+ vs 发版前按次回归包 ¥399-¥1,299（价值锚点 8x-15x）",
+        "wtp_score": 83,
+        "cvi_score": 80,
+        "strategic_verdict": "精准小切口试单"
       }
     },
     {
@@ -843,6 +897,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "北美/澳新 Homeschool（在家教育）家长与特教（ADHD/语言启蒙）老师「分龄成套可打印蒙氏互动安静书（Busy Book）与双语视觉闪卡 Bundle（Etsy + Pinterest 长尾引流）」",
+        "why_this_wedge_wins": "欧美通用涂色页/普通字母表在 Etsy 已超百万件极度内卷；但针对「3-6 岁 ADHD 专注力训练 / 蒙台梭利感官配对安静书 / 双语自然拼读成套教学周历（50-120 页高审美统一插画风格 PDF Bundle，$9.9-$19.9）」既有美国超 370 万 Homeschool 家庭刚性年度教具经费支撑，又能靠 Pinterest 视觉搜索产生长达 12-24 个月的长尾免费自然流量。",
+        "success_case_archetype": "【成功案例】多位 Etsy Star Seller 聚焦「Toddler Busy Book & Preschool Homeschool Curriculum Bundle」，靠 80 套成体系高颜值可打印 PDF + 每日 15 张 Pinterest 竖版实拍风 Mockup 引流，实现纯被动自动发货月营收 $2,500-$6,000（净利率 >90%）。",
+        "failure_anti_pattern": "【失败反例】用生硬 AI 批量铺几千张 $0.99 的粗糙黑白填色画或盗版迪士尼 IP 图案——不仅因画风杂乱无人下单，还会因侵权或低质批量铺货被 Etsy 直接封店。",
+        "target_buyer_persona": "美加英澳 28-42 岁在家教育（Homeschooling）妈妈、幼儿园学前班教师（Pre-K Teacher）与儿童言语治疗师（核心 JTBD：即买即打印一套体系化、高颜值、能让孩子安静专注 45 分钟的动手教具）。",
+        "odi_importance_score": 8.4,
+        "odi_satisfaction_score": 4.4,
+        "odi_opportunity_score": 12.4,
+        "sam_user_volume": "美加英澳活跃 Homeschool 家庭约 420 万户 + 欧美习惯自购数字教具的幼教老师约 180 万人（SAM 约 600 万高频购买者）",
+        "som_12m_target": "精细打磨 60-100 套成体系特教/蒙氏 Bundle，12 个月累计自然订单 1,200-2,400 单（均价 $11）→ 年净利 ¥7万-¥15万",
+        "channel_persona_fit": "【高度匹配 · 86/100】Pinterest + Etsy 搜索是欧美幼教妈妈与老师搜寻 Printable 教具的绝对主场（用户带着明确打印购买意图搜索，Product-Channel Fit 极强）。",
+        "channel_fit_score": 86,
+        "reach_and_conversion_funnel": "Pinterest 竖图 Pin 矩阵 + Etsy 长尾 SEO 关键词月均自然搜索曝光 15万-40万次 → 商品页点击率 CTR 2.2%-3.5% → Etsy 数字下载页静默购买转化率 2.5%-4.0%（每 10,000 次精准搜索曝光自动成交 6 ~ 12 单，零客服成本）",
+        "willingness_to_pay_analysis": "美国实体蒙氏安静书在亚马逊售价 $28-$45 且需等物流，而 $9.9-$16.9 的全套高清可打印 PDF Bundle 可立即打印并给家里多个孩子反复使用（部分州还有 Homeschool 教育津贴报销），付费转化顺滑。",
+        "wtp_value_anchor": "亚马逊实体蒙氏教具套装 $35-$50 vs 即买即打无限复用高清 Bundle $9.9-$16.9（节省 65%+，价值锚点 4x-6x）",
+        "wtp_score": 82,
+        "cvi_score": 81,
+        "strategic_verdict": "精准小切口试单"
       }
     },
     {
@@ -1036,6 +1117,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "同城新开店/团购滞销的「高客单美业（皮肤管理/美甲美睫）/ 精品特色餐饮 / 周末亲子乐园」抖音团购挂车短视频日更代运营（基础月费 + 团购核销 CPS 抽佣）",
+        "why_this_wedge_wins": "本地实体店老板深知抖音同城团购有客流，但请全职探店编导月薪 ¥7,000+ 根本承受不起，找传统代运营动辄一签半年 ¥3万大多被割韭菜；店主手机拍 20 段门头菜品/项目原片发进群，你用代码化混剪管线每天给门店矩阵号日更 3 条同城定位挂车视频（不同团购套餐钩子），收 **¥1,580/月保底服务费 + 5% 核销提成**，老板算得清账极易签单。",
+        "success_case_archetype": "【成功案例】二线城市个人服务商深耕本地 7 家连锁皮肤管理与烤肉店，店主只需每周上传手机随手拍素材，AI 管线自动配同城热榜文案、卡点配音与团购锚点日更，单店月费 ¥1,980，一人轻松维护 7 店月纯利 ¥1.3万+。",
+        "failure_anti_pattern": "【失败反例】纯用假 AI 生成虚假菜品/虚假门店环境图——不仅顾客到店货不对板立刻差评退单，还会触发抖音本地生活「虚假宣传」违规扣除门店带货信用分。",
+        "target_buyer_persona": "一二三线城市年流水 80万-600万的单店或 2-5 家小连锁餐饮/美业/教培亲子实体店老板（核心 JTBD：不养剪辑团队也能保持抖音/视频号同城团购每天有新视频挂车引流到店）。",
+        "odi_importance_score": 8.8,
+        "odi_satisfaction_score": 3.8,
+        "odi_opportunity_score": 13.8,
+        "sam_user_volume": "全国已开通抖音来客/美团团购但月更新视频不足 3 条的活跃腰部餐饮、美业与亲子门店 SAM 超过 120 万家（仅单个二线城市核心商圈即有 8,000+ 家）",
+        "som_12m_target": "无需全国铺开，仅深耕本城/同城转介绍拿下 5-10 家长期包月门店（¥1,680-¥2,980/店/月）→ 年稳定净营收 ¥10万-¥24万",
+        "channel_persona_fit": "【良好匹配 · 79/100】同城抖音来客新上榜但缺视频的门店列表完全公开（可直接查看到店长电话），配合小红书同城「实体店获客」笔记或带着给该店免费剪好的 2 条同城挂车样片上门/加微信演示，信任度远超网销。",
+        "channel_fit_score": 79,
+        "reach_and_conversion_funnel": "筛选抖音已开团购但断更门店，带「用贵店大众点评公开实拍图为您剪好的 2 条挂车样片」微信/到店触达率 ~70% → 老板看样片沟通率 30% → 首月 ¥699 试运营转化率 22% → 次月转 ¥1,980 包月留存率 55%（每 100 家同城精准门店触达可签下 4.5 家试运营、2.5 家长期包月店）",
+        "willingness_to_pay_analysis": "实体店老板对「低保底（不到招半个人工资的 1/4）+ 挂车真能看到同城曝光与团购核销单」的方案接受度极高；只要每月多帮门店核销 15-20 单高毛利套餐即全额回本。",
+        "wtp_value_anchor": "雇专职门店新媒体运营 ¥6,500/月 或探店达人单次车马费 ¥500/人 vs 日更 90 条挂车素材托管 ¥1,980/月（成本直降 70%，价值锚点 5x+）",
+        "wtp_score": 85,
+        "cvi_score": 83,
+        "strategic_verdict": "主力抢滩直投"
       }
     },
     {
@@ -1231,6 +1339,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "高客单商业顾问 / 律师 / 财税专家 / 付费知识博主「60 分钟直播或播客长音频 → 20 条金句观点竖屏切片 + 双语动态高亮字幕 + 全平台代发」月度托管",
+        "why_this_wedge_wins": "律师、商业咨询师、高客单训练营讲师有极强的专业表达能力（随便录一场直播或播客就有大量干货），且他们靠短视频引流 1 个高客单咨询客户就能赚 ¥5,000-¥50,000；但他们时间极贵，绝不可能自己坐电脑前剪切片加花字。",
+        "success_case_archetype": "【成功案例】海外 OpusClip 引爆的 Productized Agency 模式（如 Vidpros / 独立播客切片工作室）：专注服务商业播客主与律师/B2B 创始人，收 $399-$799/月（国内 ¥1,500-¥2,980/月），每月处理 4 期长录屏产出 24 条精修竖屏金句切片，客户续约周期普遍超 8 个月。",
+        "failure_anti_pattern": "【失败反例】去给娱乐游戏主播或想靠播放量赚钱的素人做廉价切片——对方自己都没赚到钱，付完首月 ¥299 发现没涨十万粉立刻断约。",
+        "target_buyer_persona": "有明确高客单后端变现产品（法律咨询、财税筹划、企业培训、高价私教课、B2B Founder IP）但缺时间剪辑的专家型创作者（核心 JTBD：每次只花 1 小时录长访谈，其余全网短视频日更切片全自动搞定）。",
+        "odi_importance_score": 8.5,
+        "odi_satisfaction_score": 4.3,
+        "odi_opportunity_score": 12.7,
+        "sam_user_volume": "小宇宙/Apple Podcasts 中文商业职场播客主 + 视频号/知识星球活跃高客单专家讲师约 6.5 万人，海外同类型商业播客与 Coach 超 25 万人",
+        "som_12m_target": "服务 6-12 位高净值专家常驻包月（¥1,580-¥2,980/月）→ 年净营收 ¥11万-¥25万",
+        "channel_persona_fit": "【高度匹配 · 84/100】在小宇宙商业榜、YouTube 访谈频道、知识星球头部星主列表中，谁在更新长音频却断更短视频一目了然！直接拿对方最新一期播客剪出 2 条惊艳金句竖屏样片发邮件/私信，命中率极高。",
+        "channel_fit_score": 84,
+        "reach_and_conversion_funnel": "挑选长内容不断更但短视频断更的专家博主，直接附「用您昨晚最新一期节目剪出的 2 条 45 秒高能竖屏成片」私信/邮件送达率 ~65% → 博主点开惊喜回复率 28% → 包月签约转化率 18%（每 100 位精准博主带成片私信可签下 3 ~ 3.5 位高留存月付客户）",
+        "willingness_to_pay_analysis": "专家型 IP 小时咨询费即达 ¥1,000-¥5,000，用 ¥1,980/月买回自己每月 20 小时的剪辑发布时间并扩大高净值潜客触达面，属于典型高 ROI 个人杠杆支出。",
+        "wtp_value_anchor": "专家自身 20 小时时间机会成本 ¥10,000+ 或专职助理 ¥6,000/月 vs 全自动切片精修托管 ¥1,580-¥2,980/月（价值锚点 5x-8x）",
+        "wtp_score": 84,
+        "cvi_score": 82,
+        "strategic_verdict": "主力抢滩直投"
       }
     },
     {
@@ -1427,6 +1562,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "出口欧盟/美国的母婴玩具、带电小家电与美妆跨境卖家「欧盟 GPSR / EPR 环保包装法 / 亚马逊产品安全新规变更 → 在售 SKU 标签说明书合规自检清单」订阅服务",
+        "why_this_wedge_wins": "合规封店与链接下架是跨境卖家的生死线（一条月销 $30k 的链接因漏贴欧代/GPSR 警告语被下架，3 天损失数万美金）。多数卖家看不懂几十页德语/英语法规原文，真正值钱的不是转发政策新闻，而是「把新规直接翻译成你店铺类目哪几个 SKU 需要补哪句标签文案/哪项检测」的可执行整改单。",
+        "success_case_archetype": "【成功案例】聚焦「欧洲站带电家居与儿童用品亚马逊卖家 GPSR/EPR 标签合规预审 + 政策异动飞书预警」的垂直服务，年费 ¥999/店 + 单次标签合规排版整改包 ¥399，靠跨境合规社群与货代渠道分销月稳定营收 ¥2.5万+。",
+        "failure_anti_pattern": "【失败反例】泛泛搬运跨境新闻公众号都发过的「宏观关税大新闻摘要」——没有精确到具体类目属性与标签整改动作，卖家看完毫无可执行价值，绝对不会付费续订。",
+        "target_buyer_persona": "向欧美出口带电产品/玩具/接触皮肤类商品的中小亚马逊与 Temu 半托管卖家老板、合规运营专员（核心 JTBD：在新规生效前低成本完成在售 SKU 合规排雷，杜绝链接突发下架与资金冻结）。",
+        "odi_importance_score": 9.3,
+        "odi_satisfaction_score": 3.8,
+        "odi_opportunity_score": 14.8,
+        "sam_user_volume": "中国出口欧美涉及强监管类目（带电/玩具/美妆/家居）活跃跨境卖家 SAM 约 11 万家",
+        "som_12m_target": "联合 3-5 家中小欧代/货代机构与跨境社群触达 3,000 家卖家 → 转化 100-180 家年费/整改包客户 → 年净营收 ¥10万-¥20万",
+        "channel_persona_fit": "【高度匹配 · 83/100】每次平台群发合规警告邮件时，小红书/知无不言/微信卖家群都会爆发集中焦虑搜索，此时用「免费测 1 个 ASIN 合规缺口清单」钩子切入转化极快。",
+        "channel_fit_score": 83,
+        "reach_and_conversion_funnel": "平台新规窗口期社群/搜索帖触达率 ~55% → 卖家提交 ASIN 免费预检率 18% → 付费购买 ¥399 整改包或 ¥999/年监控订阅转化率 22%（每 100 次精准卖家触达约成交 2.0 ~ 2.4 单）",
+        "willingness_to_pay_analysis": "典型 Simon-Kucher「重大合规罚金与封店止损（Risk Avoidance）」最高优先级硬预算：相比律所/传统合规顾问动辄 ¥5,000-¥15,000 的咨询费与链接下架一天亏几千元的风险，¥399-¥999 几乎无需犹豫。",
+        "wtp_value_anchor": "传统欧盟合规咨询 ¥6,000+ 或主力链接下架断销损失 ¥20,000+ vs 自动化 SKU 整改清单订阅 ¥399-¥999（价值价格比 20x+）",
+        "wtp_score": 89,
+        "cvi_score": 87,
+        "strategic_verdict": "主力抢滩直投"
       }
     },
     {
@@ -1621,6 +1783,33 @@
             "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
           }
         ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "高客单非处方孝心健康硬件（¥2,500-¥8,000 双水平呼吸机 / 5L 医用级制氧机 / 老年数字助听器）「客观参数避坑横评与噪音血氧选购决策树」+ 京东联盟高客单 CPS",
+        "why_this_wedge_wins": "普通百元小商品 CPS 佣金仅几块钱完全算不过账；但子女给父母买制氧机（¥3,200+）、睡眠呼吸机（¥4,500+）或助听器（¥3,000+）时决策极其谨慎（怕买到不达标的保健级玩具机耽误老人病情），必然在知乎/小红书/百度深度搜索「5升医用制氧机分子筛哪款噪音小能连续开24小时」，单台成交京东联盟/品牌专享佣金可达 ¥120-¥450！",
+        "success_case_archetype": "【成功案例】垂直家电/健康硬件测评号只深耕「呼吸机与制氧机选购参数对比表」，不写看病诊断（严守医疗合规红线，只讲国标注册证号、出氧浓度、分贝实测数据与售后保修），靠 40 篇高排名知乎长文与静态对比表月均促成 45-80 台大件下单，月佣金 ¥1.1万+。",
+        "failure_anti_pattern": "【失败反例】触碰疾病疗效承诺或处方药推荐——直接触发知乎/百度/小红书医疗广告红线封号禁言！或者去推 ¥59 的廉价血压计/血糖试纸，单笔佣金 ¥1.8 根本不够养号成本。",
+        "target_buyer_persona": "30-50 岁为慢阻肺/打鼾呼吸暂停/听力下降父母选购大件家用康复器械的一二三线城市孝心子女（核心 JTBD：在 15 分钟内看懂分子筛/压力参数真伪，避开贴牌智商税买到合规耐用款）。",
+        "odi_importance_score": 8.4,
+        "odi_satisfaction_score": 4.6,
+        "odi_opportunity_score": 12.2,
+        "sam_user_volume": "中国家用制氧机、无创呼吸机与中高端助听器线上年零售额超 220 亿元（年线上销量逾 600 万台，且每年新增大量刚需家庭检索）",
+        "som_12m_target": "严守「纯硬件国标参数对比、零疗效宣称」边界，布局 60 篇知乎好物/搜索长尾对比稿，月促成 25-60 台高客单器械 CPS（均佣 ¥180）→ 年净收益 ¥5万-¥12万",
+        "channel_persona_fit": "【中等偏高 · 74/100】知乎与小红书搜索确实是孝心子女买万元内健康大件的第一查资料阵地，但注意知乎开通好物带货卡需先养到 Lv4 盐值，且平台对医疗健康关联词审核极其严格，账号合规门槛高于普通数码。",
+        "channel_fit_score": 74,
+        "reach_and_conversion_funnel": "高购买意图型号对比词搜索曝光 → 深度参数表阅读完读率 ~38% → 京东自营旗舰店卡片点击率 6.5% → 15 天跨店/本品大件下单结算率 2.8%（每 10,000 次精准型号对比搜索阅读约成交 15 ~ 18 台大件，佣金约 ¥2,700-¥3,200）",
+        "willingness_to_pay_analysis": "消费者走你的京东自营旗舰店好物卡购买价格与自己去京东搜完全一致（甚至能领隐藏大额券），佣金由医疗器械品牌方高毛利电商投放预算支付；但因医疗类目平台风控严，战略上属于需控风险的精准小切口试单。",
+        "wtp_value_anchor": "帮助子女避开 ¥3,000 劣质贴牌机陷阱 + 品牌方支付 4%-10% CPS 导购佣金（单单佣金 ¥120-¥450，需严守零疗效宣称红线）",
+        "wtp_score": 75,
+        "cvi_score": 74,
+        "strategic_verdict": "精准小切口试单"
       }
     }
   ],

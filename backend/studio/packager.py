@@ -253,8 +253,10 @@ class ExecutionStudioService:
         storefront_md = self._render_storefront_markdown(item, tiers, outreach, matched_leads)
         settlement_md = self._render_settlement_markdown(item, tiers)
         from backend.journey.service import render_user_journey_playbook_markdown
+        from backend.valuation.service import render_commercial_valuation_markdown
 
         journey_md = render_user_journey_playbook_markdown(item)
+        valuation_md = render_commercial_valuation_markdown(item)
         sample_path, sample_lang, sample_content = self._render_sample_deliverable(item)
         readme_md = self._render_readme_markdown(item, slug, max_unit_cost, sample_path)
 
@@ -264,6 +266,12 @@ class ExecutionStudioService:
                 description="1小时冷启动投产与首单收款作战手册",
                 language="markdown",
                 content=readme_md,
+            ),
+            StudioArtifactFile(
+                path="commercial_wedge_valuation.md",
+                description="五维权威商业价值研判书：MIT抢滩垂域选型、同向成败案例对标、Ulwick ODI、SAM/SOM用户量、触达漏斗与WTP锚点",
+                language="markdown",
+                content=valuation_md,
             ),
             StudioArtifactFile(
                 path="user_journey_playbook.md",

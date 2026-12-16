@@ -1,4 +1,4 @@
-const CACHE_NAME = "ai-opportunity-radar-v12";
+const CACHE_NAME = "ai-opportunity-radar-v13";
 const STATIC_ASSETS = [
   "./",
   "./index.html",

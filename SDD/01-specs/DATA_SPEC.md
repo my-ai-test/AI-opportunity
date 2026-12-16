@@ -123,8 +123,18 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
   - `stages`：长度为 `7` 的 `list[UserJourneyStage]`
 - SQLite `opportunity_feedbacks` 表与静态快照 `frontend/data/feedbacks.json`：
   - `OpportunityFeedbackEntry`：`feedback_id`、`fingerprint`、`opportunity_title`、`track`、`customer_source`、`feedback_type`（`"positive" | "bug_or_noise" | "feature_request" | "churn_risk"`）、`content`、`action_item`（派生的产品改进优化点）、`status`（`"open" | "applied"`）、`created_at`、`resolved_at`
-- `StudioPackage.files` 扩展至 8 份核心文件：新增 `user_journey_playbook.md`，且 `pipeline_runner.py` v4 内置飞书多维表格字段定义与 `--sync-feishu-bitable` OpenAPI 自动建记录/增量更新能力。
+- `StudioPackage.files` 扩展至 9 份核心文件：在 `FD-011` `user_journey_playbook.md` 基础上新增 `commercial_wedge_valuation.md`（五维权威商业价值研判与黄金垂域切口作战报告）。
 
-
-
-
+## 8. 五维权威商业价值与抢滩切口研判数据契约（FD-012）
+- `MonetizationOpportunity.commercial_valuation` 与 `MarketplaceOpportunity.commercial_valuation`（`CommercialValuationAnalysis`）：
+  - `methodology_stack`：采纳的五大权威商业方法论标识列表（`MIT Beachhead & Crossing the Chasm`、`JTBD & Ulwick ODI`、`Bottom-Up TAM/SAM/SOM`、`Reforge Four Fits`、`Simon-Kucher WTP`）
+  - `winning_vertical_wedge`：锁定的黄金细分抢滩垂域切口
+  - `why_this_wedge_wins`：为什么选该垂域（预算、痛点紧迫度、完整产品闭环、低巨头盘踞与相邻保龄球瓶延展性）
+  - `success_case_archetype` / `failure_anti_pattern`：同方向真实有效成功标杆案例拆解 vs 典型泛化/错配失败反例拆解
+  - `target_buyer_persona`：核心买单决策人画像（职位、业务体量与核心 JTBD 待办任务）
+  - `odi_importance_score`（0-10）、`odi_satisfaction_score`（0-10）、`odi_opportunity_score`（0-20，`Importance + max(Importance - Satisfaction, 0)`）
+  - `sam_user_volume` / `som_12m_target`：自下而上可计数目标用户总量（SAM）与超级个体 12 个月可触达成交盘（SOM）
+  - `channel_persona_fit` / `channel_fit_score`（0-100）：Reforge 画像与平台匹配度分析
+  - `reach_and_conversion_funnel`：平台信息接触几率与转化漏斗（曝光/触达率 → 点击/回复率 → 试阅/付费率 → 每百次触达成单期望）
+  - `willingness_to_pay_analysis` / `wtp_value_anchor` / `wtp_score`（0-100）：Simon-Kucher 硬预算锚点与价值价格比倍数分析
+  - `cvi_score`（0-100）与 `strategic_verdict`（`"主力抢滩直投" | "精准小切口试单" | "需收缩换道转型"`）

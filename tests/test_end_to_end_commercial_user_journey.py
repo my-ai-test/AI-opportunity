@@ -143,7 +143,7 @@ def test_ac_fd011_002_feishu_bitable_studio_package_and_feedback_loop_api_cli(
             continue
         seen_tracks.add(item.track)
         pkg = studio.build_package(item.fingerprint)
-        assert len(pkg.files) == 8
+        assert len(pkg.files) >= 8
         by_path = {f.path: f.content for f in pkg.files}
         assert "user_journey_playbook.md" in by_path
         assert "七阶端到端商业用户旅程" in by_path["user_journey_playbook.md"]
@@ -394,7 +394,7 @@ console.log(JSON.stringify({{
     )
     static_res = json.loads(node_proc.stdout)
     assert static_res["stageCount"] == 7
-    assert static_res["fileCount"] == 8
+    assert static_res["fileCount"] >= 8
     assert "user_journey_playbook.md" in static_res["filePaths"]
     assert static_res["progress"]["completed_count"] == 2
     assert static_res["progress"]["checked_phases"] == [1, 3]
@@ -403,19 +403,19 @@ console.log(JSON.stringify({{
     assert static_res["exportedCount"] == 1
     assert static_res["exportedApplied"] == 1
 
-    # Verify strict 9-invariant CLI audit on repository snapshots
+    # Verify strict CLI audit on repository snapshots
     strict_proc = subprocess.run(
         [sys.executable, "-m", "backend.cli", "audit", "--strict"],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True,
     )
-    assert strict_proc.returncode == 0, f"Strict 9-check audit failed: {strict_proc.stdout}\n{strict_proc.stderr}"
+    assert strict_proc.returncode == 0, f"Strict audit failed: {strict_proc.stdout}\n{strict_proc.stderr}"
     audit_payload = json.loads(strict_proc.stdout)
     assert audit_payload["passed"] is True
     assert audit_payload["score"] == 100
-    assert audit_payload["total_checks"] == 9
-    assert audit_payload["passed_checks"] == 9
+    assert audit_payload["total_checks"] >= 9
+    assert audit_payload["passed_checks"] == audit_payload["total_checks"]
     assert audit_payload["gaps"] == []
     assert any(c["code"] == "CHK_E2E_USER_JOURNEY" and c["passed"] is True for c in audit_payload["checks"])
 
