@@ -146,4 +146,16 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
   - `BeachheadWedgeSnapshot`：`wedge_id`、`wedge_title`、`pricing_anchor`、`target_buyer`、`patrol_cadence_policy`（分赛道巡检频率策略）、`delta_changed_count`、`has_material_delta`（是否发生实质跨期库存/价格/新品变化）、`records`（`list[BeachheadAlertRecord]`）、`bitable_records`、`bitable_csv`（`cross_border_ecom` 为 18 列数值透视级总监 CSV）、`feishu_interactive_card`、`idlefish_listing_copy`、`day5_renewal_pitch`、`cold_dm_pitch`
   - `BeachheadPatrolReport`：`fingerprint`（默认 `"opp_0f180db43a15"`）、`generated_at`、`wedges`（`dict[str, BeachheadWedgeSnapshot]`）
 
+## 10. 飞书活文档双向交互、闲鱼双模与小红书 L1+L2 全渠道分发数据契约（FD-015）
+- 双向交互动态信源与屏蔽配置 `frontend/data/beachhead_sources.json`（`BeachheadSourceRegistry`）：
+  - `custom_cross_border_domains`: 客户通过飞书交互追加的跨境竞品域名列表
+  - `custom_med_tender_keywords`: 客户通过飞书交互追加的政采省市/科室关键词列表
+  - `muted_skus_or_terms`: 客户点击「⚠️误报屏蔽」后写入的过滤黑名单列表
+  - `living_docx_urls`: 各切口绑定的永久飞书在线云文档只读链接映射
+- 全渠道自动化分发快照 `frontend/data/omnichannel_packages.json`（`OmnichannelDistributionReport`）：
+  - `feishu`: 包含双模回调配置、模式 A `cloudflare_worker_js` 源码、模式 B `ws_client_command`、带交互动作按钮的 `interactive_card_v2` 及在线云文档防复制策略说明
+  - `idlefish`: 包含 Stage A `cover_svg_1080`（`1080×1080` 今日实盘首图）、`sanitized_title`、`sanitized_body`、`auto_delivery_card_msg` 与 Stage B 闲管家 `goofish_create_payload`
+  - `xiaohongshu`: 包含 `shop_opened` 状态、未开店安全群聊/置顶评论钩子、预置千帆 `ark_spu_payload`、L1 6 页 `1080×1440` `cards_3x4_svgs` + 0 违禁词 `note_title` / `note_body` / `hashtags` 以及 L2 `l2_cdp_drafter_py` 本机住宅 IP 创作者草稿箱脚本源码
+
+
 

@@ -652,6 +652,94 @@ export class RadarApiClient {
     return await this.getBeachheadPatrol();
   }
 
+  async getOmnichannelPackages() {
+    if (this.isServerMode) {
+      const resp = await fetch("./api/omnichannel/packages", { cache: "no-store" }).catch(() => null);
+      if (resp && resp.ok) {
+        this.cachedOmnichannel = await resp.json();
+        return this.cachedOmnichannel;
+      }
+    }
+    if (!this.cachedOmnichannel) {
+      try {
+        const resp = await fetch("./data/omnichannel_packages.json", { cache: "no-store" });
+        if (resp.ok) {
+          this.cachedOmnichannel = await resp.json();
+        }
+      } catch {
+        this.cachedOmnichannel = null;
+      }
+    }
+    const base = this.cachedOmnichannel || { fingerprint: "opp_0f180db43a15", source_registry: {}, wedges: {} };
+    try {
+      const localReg = JSON.parse(localStorage.getItem("ai_radar_feishu_registry_v1") || "null");
+      if (localReg && typeof localReg === "object") {
+        base.source_registry = {
+          ...(base.source_registry || {}),
+          custom_cross_border_domains: Array.from(
+            new Set([...(base.source_registry?.custom_cross_border_domains || []), ...(localReg.custom_cross_border_domains || [])])
+          ),
+          custom_med_tender_keywords: Array.from(
+            new Set([...(base.source_registry?.custom_med_tender_keywords || []), ...(localReg.custom_med_tender_keywords || [])])
+          ),
+          muted_skus_or_terms: Array.from(
+            new Set([...(base.source_registry?.muted_skus_or_terms || []), ...(localReg.muted_skus_or_terms || [])])
+          ),
+        };
+      }
+    } catch {
+      /* ignore storage errors */
+    }
+    return base;
+  }
+
+  async simulateFeishuCallback(payload) {
+    if (this.isServerMode) {
+      const resp = await fetch("./api/omnichannel/feishu/callback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "飞书双向交互回调处理失败");
+      }
+      this.cachedOmnichannel = null;
+      return await resp.json();
+    }
+    const cur = await this.getOmnichannelPackages();
+    const reg = cur.source_registry || {};
+    const domains = [...(reg.custom_cross_border_domains || [])];
+    const keywords = [...(reg.custom_med_tender_keywords || [])];
+    const muted = [...(reg.muted_skus_or_terms || [])];
+    const cmd = String(payload?.cmd || "status_check");
+    const target = String(payload?.target || "").trim();
+
+    let toastMsg = "📡 飞书双向交互指令已在本地沙盒生效（部署 Worker 后自动同步 GitHub 云端）";
+    if (cmd === "add_source" && target) {
+      if (target.includes(".") && !target.includes(" ")) {
+        if (!domains.includes(target)) domains.push(target);
+        toastMsg = `🚀 已将跨境竞品站『${target}』写入动态监控池！`;
+      } else {
+        if (!keywords.includes(target)) keywords.push(target);
+        toastMsg = `🚀 已将政采定制词『${target}』写入动态监控池！`;
+      }
+    } else if (cmd === "mute_item" && target) {
+      if (!muted.includes(target)) muted.push(target);
+      toastMsg = `🛡️ 已将『${target}』写入屏蔽黑名单，下一班巡检自动剔除！`;
+    }
+    const saved = {
+      custom_cross_border_domains: domains,
+      custom_med_tender_keywords: keywords,
+      muted_skus_or_terms: muted,
+    };
+    localStorage.setItem("ai_radar_feishu_registry_v1", JSON.stringify(saved));
+    if (this.cachedOmnichannel) {
+      this.cachedOmnichannel.source_registry = { ...(this.cachedOmnichannel.source_registry || {}), ...saved };
+    }
+    return { toast: { type: "success", content: toastMsg }, registry_summary: saved };
+  }
+
   async getPayableLeads(track = "ALL") {
     if (this.isServerMode) {
       const resp = await fetch(`./api/leads?track=${encodeURIComponent(track)}`, { cache: "no-store" });

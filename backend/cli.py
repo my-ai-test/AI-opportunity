@@ -155,6 +155,35 @@ def build_parser() -> argparse.ArgumentParser:
     bh_pat.add_argument("--push-webhook", default="", help="Optional Feishu/WeCom webhook URL (falls back to FEISHU_WEBHOOK_URL)")
     bh_pat.add_argument("--archive-deliveries", action="store_true", help="Archive dual-wedge VIP sample editions to deliveries/")
 
+    # FD-015: Omnichannel Automation CLI (Feishu Living Docx/Bot × IdleFish × Xiaohongshu)
+    omni_p = sub.add_parser("omnichannel", help="Manage Feishu Living Docx/Bot, IdleFish Stage A+B, and Xiaohongshu L1+L2 automation")
+    omni_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+    omni_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
+    omni_sub = omni_p.add_subparsers(dest="omni_action", required=True)
+
+    om_gen = omni_sub.add_parser("generate", help="Build & export frontend/data/omnichannel_packages.json")
+    om_gen.add_argument("--shop-opened", action="store_true", help="Mark Xiaohongshu Qianfan shop as opened")
+
+    om_evt = omni_sub.add_parser("feishu-event", help="Apply incoming Feishu two-way card/bot interactive event")
+    om_evt.add_argument("--cmd", default="", help="Action command (add_source | mute_item | mark_valuable | trigger_patrol)")
+    om_evt.add_argument("--target", default="", help="Target domain/keyword/SKU")
+    om_evt.add_argument("--wedge", default="cross_border_ecom", help="Target wedge ID")
+    om_evt.add_argument("--json-str", default="", help="Raw Feishu callback JSON payload")
+
+    om_doc = omni_sub.add_parser("feishu-sync-docx", help="Create or update permanent-URL Feishu Living Docx in place")
+    om_doc.add_argument("--wedge", choices=["all", "med_gov_tender", "cross_border_ecom"], default="all")
+    om_doc.add_argument("--docx-id", default="", help="Existing Feishu Docx document_id (optional)")
+
+    omni_sub.add_parser("feishu-ws-bot", help="Start Mode B Feishu lark-oapi WebSocket long-connection bot daemon")
+
+    om_gf = omni_sub.add_parser("goofish-sync", help="Create or daily-refresh IdleFish product via Goofish Pro OpenAPI")
+    om_gf.add_argument("--wedge", choices=["med_gov_tender", "cross_border_ecom"], default="cross_border_ecom")
+    om_gf.add_argument("--product-id", default="", help="Existing Goofish product_id for daily live-case copy refresh")
+
+    om_xhs = omni_sub.add_parser("xhs-ark-sync", help="Create dual-tier SPU in Xiaohongshu Qianfan OpenAPI")
+    om_xhs.add_argument("--wedge", choices=["med_gov_tender", "cross_border_ecom"], default="cross_border_ecom")
+    om_xhs.add_argument("--image-url", required=True, help="750~1242px compliant main product image URL")
+
     return parser
 
 
@@ -747,6 +776,12 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
         merged = new_delivery_entries + cleaned_existing
         index_path.write_text(json.dumps(merged[:30], ensure_ascii=False, indent=2), encoding="utf-8")
 
+    from backend.omnichannel.service import OmnichannelDistributionService
+
+    await OmnichannelDistributionService(static_dir=static_dir).build_and_export(
+        allow_network=False, export_snapshot=True
+    )
+
     print(
         json.dumps(
             {
@@ -768,6 +803,108 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
     return 0
 
 
+async def _async_run_omnichannel_cli(args: argparse.Namespace) -> int:
+    import os
+    from backend.omnichannel.feishu_suite import FeishuLongConnBotRunner, process_feishu_interactive_event
+    from backend.omnichannel.idlefish_suite import GoofishOpenApiClient
+    from backend.omnichannel.service import OmnichannelDistributionService
+    from backend.omnichannel.xhs_suite import XiaohongshuArkClient
+
+    static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    db: Database | None = None
+    if getattr(args, "db_path", ""):
+        db = Database(db_path=Path(args.db_path), static_dir=static_dir)
+        db.sync_from_static_dir(static_dir)
+    svc = OmnichannelDistributionService(static_dir=static_dir)
+
+    if args.omni_action == "generate":
+        rep = await svc.build_and_export(
+            allow_network=False,
+            xhs_shop_opened=True if args.shop_opened else None,
+            export_snapshot=True,
+        )
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "snapshot_path": str(svc.snapshot_path),
+                    "wedges": list(rep.wedges.keys()),
+                    "generated_at": rep.generated_at,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if args.omni_action == "feishu-event":
+        if args.json_str.strip():
+            payload = json.loads(args.json_str)
+        else:
+            payload = {"cmd": args.cmd, "target": args.target, "wedge_id": args.wedge}
+        res = process_feishu_interactive_event(payload, static_dir=static_dir, db=db)
+        if db is not None:
+            db.export_static_snapshots(static_dir)
+        await svc.build_and_export(allow_network=False, export_snapshot=True)
+        print(json.dumps({"ok": True, **res}, ensure_ascii=False))
+        return 0
+
+    if args.omni_action == "feishu-sync-docx":
+        app_id = os.getenv("FEISHU_APP_ID", "").strip()
+        app_secret = os.getenv("FEISHU_APP_SECRET", "").strip()
+        if not app_id or not app_secret:
+            raise SystemExit("缺少 FEISHU_APP_ID 或 FEISHU_APP_SECRET 环境变量")
+        targets = ["med_gov_tender", "cross_border_ecom"] if args.wedge == "all" else [args.wedge]
+        results = []
+        for wid in targets:
+            out = await svc.sync_living_docx_for_wedge(
+                wid, app_id, app_secret, existing_docx_id=args.docx_id.strip()
+            )
+            results.append(out)
+        print(json.dumps({"ok": True, "synced": results}, ensure_ascii=False))
+        return 0
+
+    if args.omni_action == "feishu-ws-bot":
+        app_id = os.getenv("FEISHU_APP_ID", "").strip()
+        app_secret = os.getenv("FEISHU_APP_SECRET", "").strip()
+        if not app_id or not app_secret:
+            raise SystemExit("缺少 FEISHU_APP_ID 或 FEISHU_APP_SECRET 环境变量")
+        runner = FeishuLongConnBotRunner(app_id, app_secret, static_dir=static_dir, db=db)
+        runner.start_blocking()
+        return 0
+
+    if args.omni_action == "goofish-sync":
+        gf_key = os.getenv("GOOFISH_APP_KEY", "").strip()
+        gf_sec = os.getenv("GOOFISH_APP_SECRET", "").strip()
+        gf_user = os.getenv("GOOFISH_USER_NAME", "").strip()
+        if not gf_key or not gf_sec:
+            raise SystemExit("缺少 GOOFISH_APP_KEY 或 GOOFISH_APP_SECRET 环境变量")
+        rep = await svc.load_or_build(allow_network=False)
+        pack = rep.wedges[args.wedge].idlefish
+        client = GoofishOpenApiClient(gf_key, gf_sec, user_name=gf_user)
+        pid = (args.product_id or os.getenv("GOOFISH_PRODUCT_ID") or "").strip()
+        if pid:
+            out = await client.refresh_daily_live_case_copy(pid, pack)
+        else:
+            out = await client.create_and_publish_product(pack)
+        print(json.dumps(out, ensure_ascii=False))
+        return 0
+
+    if args.omni_action == "xhs-ark-sync":
+        x_id = os.getenv("XHS_ARK_APP_ID", "").strip()
+        x_sec = os.getenv("XHS_ARK_APP_SECRET", "").strip()
+        x_tok = os.getenv("XHS_ARK_ACCESS_TOKEN", "").strip()
+        if not x_id or not x_sec or not x_tok:
+            raise SystemExit("缺少 XHS_ARK_APP_ID / XHS_ARK_APP_SECRET / XHS_ARK_ACCESS_TOKEN 环境变量")
+        rep = await svc.load_or_build(allow_network=False)
+        bundle = rep.wedges[args.wedge]
+        ark = XiaohongshuArkClient(x_id, x_sec, x_tok)
+        out = await ark.create_dual_tier_spu(args.wedge, bundle.wedge_title, [args.image_url])
+        print(json.dumps(out, ensure_ascii=False))
+        return 0
+
+    return 1
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -787,6 +924,8 @@ def main() -> None:
         sys.exit(_run_feedback_cli(args))
     if args.command == "beachhead":
         sys.exit(asyncio.run(_async_run_beachhead_cli(args)))
+    if args.command == "omnichannel":
+        sys.exit(asyncio.run(_async_run_omnichannel_cli(args)))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+# FD-015 测试设计计划：飞书活文档双向交互 × 闲鱼双模上架秒发 × 小红书 L1+L2 合规种草全自动打通引擎
+
+## 1. 测试设计原则
+严格依据 `FD-015` 的 `AC-FD015-001` ~ `AC-FD015-004` 构建端到端自动化验收测试，采用 `httpx.MockTransport` 完整验证飞书 `docx/v1` / `drive/v2`、闲管家 `open.goofish.pro` MD5 签名 API 与小红书千帆 `ark.xiaohongshu.com` API 的真实协议报文，结合 Python `ast.parse`、Node.js Worker JS 语法/逻辑执行以及 12 维 `cli audit --strict` 正负向红蓝对抗测试，确保零空壳、零违禁词、零占位。
+
+## 2. AC 到测试用例映射矩阵
+
+| 测试用例函数 | 绑定 AC | 核心业务断言 |
+|---|---|---|
+| `test_ac_fd015_001_feishu_living_docx_dual_mode_worker_ws_and_source_feedback_loop` | `AC-FD015-001` | 1) 使用 `httpx.MockTransport` 验证 `FeishuLivingDocxPublisher` 自动建文档、设置 `copy_entity == "only_full_access"` 防白嫖锁，并在二次刷新时先 `batch_delete` 旧块再调用 `blocks/convert` + `descendant` 原地更新；<br>2) 使用 Node.js 直接加载并执行生成的模式 A `feishu_cf_worker_gateway.js`，验证 `url_verification` `challenge` 响应、卡片点击 `<3s` Toast 响应与 GitHub `repository_dispatch` 调用；同时验证模式 B `FeishuLongConnBotRunner` 事件分发；<br>3) 验证 `mute_item` 与 `add_source` 事件持久化写入 `beachhead_sources.json` 与 `feedbacks.json`，且再次运行 `BeachheadSubscriptionService` 时真实屏蔽指定 SKU 并纳入新增监控源。 |
+| `test_ac_fd015_002_idlefish_stage_a_cover_sanitizer_and_stage_b_goofish_openapi_autoship` | `AC-FD015-002` | 1) 验证 Stage A 生成 `width="1080" height="1080"` 的今日日期戳实盘首图 SVG，且 `sanitize_idlefish_copy` 100% 清除 `微信号 / VX / 加V / http外链` 等闲鱼高危违禁词；<br>2) 使用 `httpx.MockTransport` 验证 `GoofishOpenApiClient` 的 MD5 签名算法、`create_and_publish_product`、`refresh_daily_live_case_copy`（热更新今日抓获案例）及 `handle_order_paid_and_autoship`（3 秒自动发卡并向 `RevenueLedgerService` 幂等记入 `+¥9.90` 营收与平台费）。 |
+| `test_ac_fd015_003_xhs_coldstart_ark_spu_client_l1_3x4_kit_and_l2_cdp_drafter_ast` | `AC-FD015-003` | 1) 验证未开店模式输出「官方粉丝群/置顶评论」合规钩子；使用 `httpx.MockTransport` 验证 `XiaohongshuArkClient` 拒绝 `<750px` 不合规图片并成功创建 `¥9.9 / 包年` 双规格 SPU 返回 `item_id`；<br>2) 验证 L1 套件生成 6 张 `1080×1440`（`3:4`）套卡、`≤20字` 标题且 100% 通过零违禁词校验；<br>3) 验证 L2 `xhs_creator_cdp_drafter.py` 通过 `ast.parse` 编译，且在检测到 `GITHUB_ACTIONS=true` 云机房环境或超每日 2 篇限额时立即触发防封号熔断保护。 |
+| `test_ac_fd015_004_omnichannel_api_cli_static_ui_and_twelve_check_strict_audit` | `AC-FD015-004` | 1) 验证 FastAPI `/api/omnichannel/packages`、`/api/omnichannel/feishu/callback`、`/api/omnichannel/goofish/webhook` 及 CLI `backend.cli omnichannel generate` / `feishu-event`；<br>2) 使用 Node.js 验证纯静态 `frontend/js/api.js` `getOmnichannelPackages()`，核验前端 `#studio-omnichannel-panel`、Canvas PNG 导出、`sw.js` (`v16`) 及 `feishu_beachhead_patrol.yml` `repository_dispatch` 契约；<br>3) 验证 `python3 -B -m backend.cli audit --strict` 通过全部 **12** 项不变量（`score == 100, passed_checks == 12, gaps == []`），且向 `omnichannel_packages.json` 副本注入违禁导流词 `"加微信号 vx123"` 时立即以 `returncode == 1` 拦截并报告 `[CHK_OMNICHANNEL_AUTOMATION]`。 |

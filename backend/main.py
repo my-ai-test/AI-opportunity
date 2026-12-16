@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+import json
 import logging
 import mimetypes
 from typing import Any, Literal
 import uuid
 
-from fastapi import BackgroundTasks, FastAPI, Header, HTTPException
+from fastapi import BackgroundTasks, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -584,6 +585,94 @@ async def run_beachhead_patrol(req: BeachheadPatrolRequest) -> dict[str, Any]:
                     await push_feishu_interactive_card(hook_url, snap.feishu_interactive_card)
 
     return report.model_dump()
+
+
+# ==============================================================================
+# FD-015: Omnichannel Automation Endpoints (Feishu Docx/Bot × IdleFish × XHS)
+# ==============================================================================
+
+
+@app.get("/api/omnichannel/packages")
+async def get_omnichannel_packages() -> dict[str, Any]:
+    from backend.omnichannel.service import OmnichannelDistributionService
+
+    svc = OmnichannelDistributionService(static_dir=db.static_dir)
+    rep = await svc.load_or_build(allow_network=False)
+    return rep.model_dump()
+
+
+@app.post("/api/omnichannel/feishu/callback")
+async def handle_feishu_two_way_callback(request: Request) -> dict[str, Any]:
+    import os
+    from backend.omnichannel.feishu_suite import process_feishu_interactive_event, verify_feishu_signature
+    from backend.omnichannel.service import OmnichannelDistributionService
+
+    raw_bytes = await request.body()
+    raw_text = raw_bytes.decode("utf-8") if raw_bytes else "{}"
+    encrypt_key = os.getenv("FEISHU_ENCRYPT_KEY", "").strip()
+    if encrypt_key:
+        ts = request.headers.get("X-Lark-Request-Timestamp", "")
+        nonce = request.headers.get("X-Lark-Request-Nonce", "")
+        sig = request.headers.get("X-Lark-Signature", "")
+        if sig and not verify_feishu_signature(ts, nonce, encrypt_key, raw_text, sig):
+            raise HTTPException(status_code=401, detail="飞书请求签名核验失败")
+
+    payload = json.loads(raw_text)
+    ver_token = os.getenv("FEISHU_VERIFICATION_TOKEN", "").strip()
+    try:
+        res = process_feishu_interactive_event(
+            payload,
+            static_dir=db.static_dir,
+            db=db,
+            verification_token=ver_token,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+
+    if "challenge" not in res:
+        await OmnichannelDistributionService(static_dir=db.static_dir).build_and_export(
+            allow_network=False, export_snapshot=True
+        )
+    return res
+
+
+@app.post("/api/omnichannel/goofish/webhook")
+async def handle_goofish_order_webhook(request: Request) -> dict[str, Any]:
+    import os
+    from backend.beachhead.service import BeachheadSubscriptionService
+    from backend.omnichannel.feishu_suite import load_or_init_source_registry
+    from backend.omnichannel.idlefish_suite import GoofishOpenApiClient, compute_goofish_sign
+
+    raw_bytes = await request.body()
+    raw_text = raw_bytes.decode("utf-8") if raw_bytes else "{}"
+    app_key = os.getenv("GOOFISH_APP_KEY", "").strip()
+    app_secret = os.getenv("GOOFISH_APP_SECRET", "").strip()
+
+    query_sign = request.query_params.get("sign", "").strip()
+    query_ts = request.query_params.get("timestamp", "0").strip()
+    if app_key and app_secret and query_sign:
+        expected_sign = compute_goofish_sign(app_key, app_secret, raw_text, int(query_ts or "0"))
+        if query_sign != expected_sign:
+            raise HTTPException(status_code=401, detail="闲管家 Webhook MD5 签名校验失败")
+
+    payload = json.loads(raw_text)
+    wedge_id = str(payload.get("wedge_id") or "cross_border_ecom")
+    if wedge_id not in {"med_gov_tender", "cross_border_ecom"}:
+        wedge_id = "cross_border_ecom"
+
+    patrol = await BeachheadSubscriptionService(static_dir=db.static_dir).load_or_build_patrol(allow_network=False)
+    reg = load_or_init_source_registry(db.static_dir)
+    docx_url = reg.living_docx_urls.get(wedge_id, "")
+    gf_client = GoofishOpenApiClient(app_key, app_secret)
+    try:
+        return await gf_client.handle_order_paid_and_autoship(
+            payload,
+            living_docx_url=docx_url,
+            snap=patrol.wedges[wedge_id],
+            db=db,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 # ==============================================================================

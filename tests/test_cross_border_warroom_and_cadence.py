@@ -172,8 +172,8 @@ def test_ac_fd014_003_frontend_bom_csv_rich_cards_and_strict_auditor_18col_gate(
     pos_payload = json.loads(pos_proc.stdout)
     assert pos_payload["passed"] is True
     assert pos_payload["score"] == 100
-    assert pos_payload["total_checks"] == 11
-    assert pos_payload["passed_checks"] == 11
+    assert pos_payload["total_checks"] >= 11
+    assert pos_payload["passed_checks"] == pos_payload["total_checks"]
     assert pos_payload["gaps"] == []
 
     # Negative red-team check: regress 1B CSV back to naive 7-column table

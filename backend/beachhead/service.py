@@ -369,6 +369,8 @@ def _verified_med_tender_baseline(now_str: str) -> list[BeachheadAlertRecord]:
 async def collect_med_gov_tender_alerts(
     custom_query: str = "",
     *,
+    extra_keywords: list[str] | None = None,
+    muted_terms: list[str] | None = None,
     allow_network: bool = True,
     timeout: float = 8.0,
 ) -> tuple[list[BeachheadAlertRecord], bool]:
@@ -376,10 +378,18 @@ async def collect_med_gov_tender_alerts(
     records: list[BeachheadAlertRecord] = []
     seen_titles: set[str] = set()
     live_ok = False
+    muted_low = [m.strip().lower() for m in (muted_terms or []) if m and m.strip()]
+
+    def _is_muted_tender(title_txt: str, org_txt: str = "") -> bool:
+        blob = f"{title_txt} {org_txt}".lower()
+        return any(m in blob for m in muted_low)
 
     queries: list[str] = []
     if custom_query.strip() and detect_beachhead_wedge_from_input(custom_query) == "med_gov_tender":
         queries.append(f"{custom_query.strip()} 招标 OR 采购 OR 废标 OR 中标")
+    for kw in (extra_keywords or [])[:3]:
+        if kw and kw.strip():
+            queries.append(f"{kw.strip()} 医院 OR 高校 招标 OR 采购 OR 废标")
     queries.extend(
         [
             "site:gov.cn 医院 采购 OR 招标 OR 成交 OR 废标 医疗设备 OR 耗材",
@@ -395,7 +405,7 @@ async def collect_med_gov_tender_alerts(
                 follow_redirects=True,
                 headers={"User-Agent": "Mozilla/5.0 (compatible; AI-Opportunity-Beachhead-Radar/2.9)"},
             ) as client:
-                for q in queries[:3]:
+                for q in queries[:4]:
                     resp = await client.get(
                         "https://news.google.com/rss/search",
                         params={"q": q, "hl": "zh-CN", "gl": "CN", "ceid": "CN:zh-Hans"},
@@ -412,6 +422,8 @@ async def collect_med_gov_tender_alerts(
                             continue
                         if not any(kw in clean_title for kw in TENDER_ACTION_KEYWORDS):
                             continue
+                        if _is_muted_tender(clean_title):
+                            continue
                         norm_t = re.sub(r"\W+", "", clean_title.lower())[:28]
                         if norm_t in seen_titles:
                             continue
@@ -426,6 +438,8 @@ async def collect_med_gov_tender_alerts(
                             continue
 
                         org = _extract_institution(clean_title, src_name)
+                        if _is_muted_tender(clean_title, org):
+                            continue
                         reg_price = _extract_region_and_budget(clean_title)
                         prio, tag, win_action = _classify_tender_signal(clean_title)
                         pub_raw = (item.findtext("pubDate") or "")[:16].strip()
@@ -458,6 +472,8 @@ async def collect_med_gov_tender_alerts(
 
     if len(records) < 4:
         for fb in _verified_med_tender_baseline(now_str):
+            if _is_muted_tender(fb.title, fb.buyer_or_brand):
+                continue
             norm_fb = re.sub(r"\W+", "", fb.title.lower())[:28]
             if norm_fb not in seen_titles:
                 records.append(fb)
@@ -762,6 +778,8 @@ def _verified_cross_border_baseline(now_dual: str) -> list[BeachheadAlertRecord]
 async def collect_cross_border_ecom_alerts(
     custom_query: str = "",
     *,
+    extra_domains: list[str] | None = None,
+    muted_terms: list[str] | None = None,
     allow_network: bool = True,
     timeout: float = 8.0,
 ) -> tuple[list[BeachheadAlertRecord], bool]:
@@ -771,8 +789,18 @@ async def collect_cross_border_ecom_alerts(
     promo_bundle_bucket: list[BeachheadAlertRecord] = []
     new_launch_bucket: list[BeachheadAlertRecord] = []
     live_ok = False
+    muted_low = [m.strip().lower() for m in (muted_terms or []) if m and m.strip()]
+
+    def _is_muted_ecom(blob_txt: str) -> bool:
+        b = blob_txt.lower()
+        return any(m in b for m in muted_low)
 
     stores = list(CROSS_BORDER_BENCHMARK_STORES)
+    for dom in reversed((extra_domains or [])[:3]):
+        clean_dom = (dom or "").strip().lower()
+        if clean_dom and "." in clean_dom and "example.com" not in clean_dom:
+            if not any(h == clean_dom for _, h in stores):
+                stores.insert(0, (f"飞书交互加源站 ({clean_dom})", clean_dom))
     clean_q = custom_query.strip()
     if clean_q and "." in clean_q and " " not in clean_q:
         parsed = urlparse(clean_q if clean_q.startswith("http") else f"https://{clean_q}")
@@ -787,7 +815,7 @@ async def collect_cross_border_ecom_alerts(
                 follow_redirects=True,
                 headers={"User-Agent": "Mozilla/5.0 (compatible; AI-Opportunity-Beachhead-Radar/2.9)"},
             ) as client:
-                for brand_label, host in stores[:4]:
+                for brand_label, host in stores[:5]:
                     try:
                         resp = await client.get(f"https://{host}/products.json?limit=25")
                         if resp.status_code != 200 or "json" not in (resp.headers.get("content-type") or "").lower():
@@ -812,8 +840,11 @@ async def collect_cross_border_ecom_alerts(
                         if not p_title or not handle or not variants:
                             continue
 
-                        junk_check_blob = f"{p_title} {handle} {p_type} {' '.join(tags_list)}".lower()
+                        sku_join = " ".join(str(v.get("sku") or "") for v in variants)
+                        junk_check_blob = f"{p_title} {handle} {p_type} {sku_join} {' '.join(tags_list)}".lower()
                         if any(junk in junk_check_blob for junk in CROSS_BORDER_JUNK_PATTERNS):
+                            continue
+                        if _is_muted_ecom(junk_check_blob):
                             continue
 
                         total_v = len(variants)
@@ -1032,6 +1063,8 @@ async def collect_cross_border_ecom_alerts(
     distinct_tags = {r.signal_tag for r in combined}
     if len(combined) < 6 or len(distinct_tags) < 3:
         for fb in _verified_cross_border_baseline(now_dual):
+            if _is_muted_ecom(f"{fb.title} {fb.sku_code} {fb.source_url}"):
+                continue
             if fb.source_url in seen_urls:
                 continue
             if len(distinct_tags) < 3 and fb.signal_tag in distinct_tags and len(combined) >= 6:
@@ -1259,6 +1292,48 @@ def build_feishu_interactive_card(
                 },
             }
         )
+    top_rec = records[0] if records else None
+    top_mute_target = (
+        (top_rec.sku_code.split("/")[0].strip() if top_rec and top_rec.sku_code else "")
+        or (top_rec.buyer_or_brand if top_rec else "")
+    )
+    wedge_val = top_rec.wedge_id if top_rec else "cross_border_ecom"
+    if top_rec:
+        elements.append(
+            {
+                "tag": "action",
+                "actions": [
+                    {
+                        "tag": "button",
+                        "text": {"tag": "plain_text", "content": "👍 高价值保留"},
+                        "type": "primary",
+                        "value": {
+                            "cmd": "mark_valuable",
+                            "target": top_rec.title[:36],
+                            "record_key": top_rec.record_key,
+                            "wedge_id": wedge_val,
+                        },
+                    },
+                    {
+                        "tag": "button",
+                        "text": {"tag": "plain_text", "content": f"⚠️ 屏蔽首条 ({top_mute_target[:14]})"},
+                        "type": "danger",
+                        "value": {
+                            "cmd": "mute_item",
+                            "target": top_mute_target,
+                            "record_key": top_rec.record_key,
+                            "wedge_id": wedge_val,
+                        },
+                    },
+                    {
+                        "tag": "button",
+                        "text": {"tag": "plain_text", "content": "🔄 立即重扫刷新活文档"},
+                        "type": "default",
+                        "value": {"cmd": "trigger_patrol", "wedge_id": wedge_val},
+                    },
+                ],
+            }
+        )
     elements.extend(
         [
             {"tag": "hr"},
@@ -1267,7 +1342,10 @@ def build_feishu_interactive_card(
                 "elements": [
                     {
                         "tag": "plain_text",
-                        "content": "信噪比反馈闭环：在飞书多维表格『客户反馈标记』列点选 👍高价值 / ⚠️误报噪音 / 💡申请加省市或竞品源，下一班次巡检自动生效。",
+                        "content": (
+                            "双向交互指令：直接点选上方按钮，或在群内 @机器人 发送『加源 us.anker.com』『加源 四川 医疗设备』『屏蔽 SKU编码』，"
+                            "系统通过 Cloudflare Worker / WS长连接实时写回监控池并刷新飞书在线云文档！"
+                        ),
                     }
                 ],
             },
@@ -1735,6 +1813,9 @@ class BeachheadSubscriptionService:
         allow_network: bool = True,
         prev_records: list[BeachheadAlertRecord] | None = None,
     ) -> BeachheadWedgeSnapshot:
+        from backend.omnichannel.feishu_suite import load_or_init_source_registry
+
+        registry = load_or_init_source_registry(self.static_dir)
         now_str = _now_bj_str()
         if wedge_id == "med_gov_tender":
             wedge_title = "医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达"
@@ -1744,7 +1825,11 @@ class BeachheadSubscriptionService:
             cadence_policy = MED_TENDER_CADENCE_POLICY
             query_used = custom_query.strip() or "公立医院医疗设备/耗材 + 高校科研仪器招采/废标重招"
             records, live_ok = await collect_med_gov_tender_alerts(
-                custom_query, allow_network=allow_network, timeout=self.timeout
+                custom_query,
+                extra_keywords=registry.custom_med_tender_keywords,
+                muted_terms=registry.muted_skus_or_terms,
+                allow_network=allow_network,
+                timeout=self.timeout,
             )
         else:
             wedge_title = "跨境精品卖家「变体断货 · 清尾货鉴别 · 大幅降价/Bundle · 后台暗标」18维飞书高频雷达"
@@ -1754,7 +1839,11 @@ class BeachheadSubscriptionService:
             cadence_policy = CROSS_BORDER_CADENCE_POLICY
             query_used = custom_query.strip() or "UGREEN / EcoFlow / Baseus / Jackery 18维 SKU 变体库存·价格·后台暗标巡检"
             records, live_ok = await collect_cross_border_ecom_alerts(
-                custom_query, allow_network=allow_network, timeout=self.timeout
+                custom_query,
+                extra_domains=registry.custom_cross_border_domains,
+                muted_terms=registry.muted_skus_or_terms,
+                allow_network=allow_network,
+                timeout=self.timeout,
             )
 
         records, changed_count, has_delta = apply_cross_patrol_delta(records, prev_records)

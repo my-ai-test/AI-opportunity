@@ -19,10 +19,13 @@ from backend.models import (
     MarketplaceOpportunity,
     MonetizationReadinessReport,
     MonetizationTrack,
+    OmnichannelDistributionReport,
     ReadinessCheckItem,
     StudioLiveExecuteRequest,
 )
 from backend.notifiers.email_renderer import render_markdown_digest, render_report_email_html
+from backend.omnichannel.idlefish_suite import IDLEFISH_VIOLATION_RULES
+from backend.omnichannel.xhs_suite import check_xhs_anti_ban
 from backend.studio.live_executor import ScenarioLiveExecutor
 from backend.studio.packager import ExecutionStudioService
 from backend.valuation.service import compute_odi_score, is_commercial_valuation_complete
@@ -64,6 +67,7 @@ class MonetizationReadinessAuditor:
     9) System USER_JOURNEY_SPEC.md, 100% 7-stage E2E user journey coverage & feedbacks.json readiness
     10) 100% 5-Framework Commercial Valuation (MIT Beachhead × Ulwick ODI × SAM/SOM × Reforge × Simon-Kucher WTP)
     11) Scenario 1 (CVI 90) Dual-Wedge Feishu Subscription Beachhead Live Snapshot, Zero-Example-URL & Conversion Kit
+    12) Omnichannel Automation (Feishu Living Docx/Dual-Mode Bot × IdleFish Stage A+B × Xiaohongshu L1+L2 Zero-Ban)
     """
 
     def __init__(
@@ -90,6 +94,7 @@ class MonetizationReadinessAuditor:
             self._check_end_to_end_user_journey(),
             self._check_commercial_valuation(),
             self._check_scenario1_beachhead(),
+            self._check_omnichannel_automation(),
         ]
         gaps = [f"[{c.code}] {c.detail}" for c in checks if not c.passed]
         passed_count = sum(1 for c in checks if c.passed)
@@ -299,6 +304,7 @@ class MonetizationReadinessAuditor:
         for method_marker in (
             "async getCloudDeliveries",
             "async getBeachheadPatrol",
+            "async getOmnichannelPackages",
             "async exportLeadsCrmJsonPayload",
             "export function ensureClientUserJourney",
             "export function ensureClientCommercialValuation",
@@ -313,7 +319,7 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="纯静态端完整覆盖 6 大赛道独立交付、场景 1 双切口快照、五维商业价值研判、七阶端到端用户旅程与 Feedback 闭环",
+            detail="纯静态端完整覆盖 6 大赛道独立交付、场景 1 双切口快照、全渠道三端分发包、五维商业价值研判、七阶端到端用户旅程与 Feedback 闭环",
         )
 
     def _check_six_track_zip_ast(self) -> ReadinessCheckItem:
@@ -412,13 +418,20 @@ class MonetizationReadinessAuditor:
             return ReadinessCheckItem(code=code, name=name, passed=False, detail="execute_delivery.yml 未正确绑定 backend.cli deliver 或 LLM_API_KEY")
 
         bh_txt = (wf_dir / "feishu_beachhead_patrol.yml").read_text(encoding="utf-8")
-        for bh_marker in ("backend.cli beachhead patrol", "deploy-pages@v4", "47 3,7,11,15,19,23 * * *", "--only-on-change"):
+        for bh_marker in (
+            "backend.cli beachhead patrol",
+            "deploy-pages@v4",
+            "47 3,7,11,15,19,23 * * *",
+            "--only-on-change",
+            "feishu_interactive_action",
+            "omnichannel feishu-event",
+        ):
             if bh_marker not in bh_txt:
                 return ReadinessCheckItem(
                     code=code,
                     name=name,
                     passed=False,
-                    detail=f"feishu_beachhead_patrol.yml 缺少欧美4小时分频或差分门禁配置: {bh_marker}",
+                    detail=f"feishu_beachhead_patrol.yml 缺少欧美4小时分频、差分门禁或飞书双向回调配置: {bh_marker}",
                 )
 
         led_txt = (wf_dir / "record_ledger.yml").read_text(encoding="utf-8")
@@ -790,6 +803,162 @@ class MonetizationReadinessAuditor:
                 "，零赠品脏 SKU、零 example.com 占位"
             ),
         )
+
+    def _check_omnichannel_automation(self) -> ReadinessCheckItem:
+        code = "CHK_OMNICHANNEL_AUTOMATION"
+        name = "飞书活文档双向交互 × 闲鱼双模上架秒发 × 小红书 L1+L2 零违禁全渠道打通核验"
+
+        omni_path = self.static_dir / "omnichannel_packages.json"
+        sources_path = self.static_dir / "beachhead_sources.json"
+        if not omni_path.exists():
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"缺少三平台全渠道自动化分发快照 {omni_path}",
+            )
+        if not sources_path.exists():
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"缺少飞书双向动态监控源注册表快照 {sources_path}",
+            )
+
+        try:
+            report = OmnichannelDistributionReport.model_validate_json(omni_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"omnichannel_packages.json 解析失败: {exc}")
+
+        for wid in ("med_gov_tender", "cross_border_ecom"):
+            bundle = report.wedges.get(wid)
+            if bundle is None:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"omnichannel_packages.json 缺少切口 {wid}")
+
+            # 1. Feishu Living Docx + Dual-Mode Callback (Cloudflare Worker + WS Long-Connection)
+            fs = bundle.feishu
+            if fs.anti_copy_permission_policy.get("copy_entity") != "only_full_access":
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 飞书试阅活文档未启用 copy_entity=only_full_access 防白嫖锁",
+                )
+            if "feishu_interactive_action" not in fs.cloudflare_worker_js:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 缺少模式 A Cloudflare Worker 飞书毫秒级网关代码",
+                )
+            try:
+                ast.parse(fs.ws_longconn_python_script)
+            except SyntaxError as exc:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 模式 B 飞书 WS 长连接脚本 AST 编译失败: {exc}",
+                )
+            card_dump = json.dumps(fs.interactive_card_v2, ensure_ascii=False)
+            if "mark_valuable" not in card_dump or "mute_item" not in card_dump:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 飞书富交互卡片未挂载双向反馈回调按钮 (mark_valuable / mute_item)",
+                )
+
+            # 2. IdleFish Stage A (1080x1080 SVG + Violation Sanitizer + Auto-Delivery) & Stage B (Goofish OpenAPI)
+            idf = bundle.idlefish
+            if 'width="1080" height="1080"' not in idf.cover_svg_1080:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 闲鱼首图 SVG 尺寸不满足 1080x1080 1:1 规范",
+                )
+            for pattern, _, rule_label in IDLEFISH_VIOLATION_RULES:
+                for field_name, txt in (("闲鱼标题", idf.sanitized_title), ("闲鱼正文", idf.sanitized_body)):
+                    m = pattern.search(txt or "")
+                    if m:
+                        return ReadinessCheckItem(
+                            code=code,
+                            name=name,
+                            passed=False,
+                            detail=f"切口 {wid} {field_name}残留违规导流敏感词 [{rule_label}]: {m.group(0)}",
+                        )
+            if len(idf.auto_delivery_card_msg.strip()) < 40 or not idf.goofish_create_payload:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 闲鱼缺少 3 秒自动发卡话术或 Stage B 闲管家 OpenAPI 上架负载",
+                )
+
+            # 3. Xiaohongshu Unopened-Shop Safe CTA + Ark Pre-built Payload + L1 6x(1080x1440) + L2 CDP Drafter
+            xhs = bundle.xiaohongshu
+            if len(xhs.cards_3x4_svgs) != 6 or any('width="1080" height="1440"' not in c for c in xhs.cards_3x4_svgs):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 小红书 L1 视觉套卡未满足 6 张 1080x1440 (3:4) 规格",
+                )
+            if not (0 < len(xhs.note_title.strip()) <= 20):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 小红书标题字数不满足 1~20 字约束（当前 {len(xhs.note_title.strip())} 字）",
+                )
+            for field_name, txt in (
+                ("小红书标题", xhs.note_title),
+                ("小红书正文", xhs.note_body),
+                ("小红书未开店群钩子", xhs.unopened_shop_safe_cta),
+            ):
+                if not check_xhs_anti_ban(txt):
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"切口 {wid} {field_name}命中限流/私域导流违禁词: {txt[:48]}",
+                    )
+            try:
+                ast.parse(xhs.l2_cdp_drafter_py)
+            except SyntaxError as exc:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 小红书 L2 Chrome CDP 草稿脚本 AST 编译失败: {exc}",
+                )
+            for cdp_marker in ("assert_not_cloud_datacenter_env", "enforce_daily_publish_rate_limit", "connect_over_cdp"):
+                if cdp_marker not in xhs.l2_cdp_drafter_py:
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"切口 {wid} 小红书 L2 CDP 脚本缺少风控护栏 {cdp_marker}",
+                    )
+            if not xhs.ark_spu_create_payload:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 缺少预置小红书千帆个人店 Ark OpenAPI 双规格上架负载",
+                )
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=(
+                "双黄金切口 100% 就绪：飞书防复制活文档 + Worker/WS双模双向交互、闲鱼 1080×1080 实盘图 + 闲管家 OpenAPI、"
+                "小红书未开店零限流钩子 + L1 六宫格 3:4 套卡 + L2 住宅 CDP 草稿脚本均零违禁词且 AST 编译通过"
+            ),
+        )
+
 
 
 

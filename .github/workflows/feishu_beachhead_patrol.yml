@@ -6,6 +6,10 @@ on:
     # - 23:47 UTC (07:47 CST) & 07:47 UTC (15:47 CST): Dual-wedge patrol (1A Med/Gov Tender 2x/day + 1B Cross-Border)
     # - 03:47, 11:47, 15:47, 19:47 UTC (11:47, 19:47, 23:47, 03:47 CST): 1B Cross-Border US/EU Deal & Stockout Peak shifts (--only-on-change)
     - cron: "47 3,7,11,15,19,23 * * *"
+  repository_dispatch:
+    # FD-015 Mode A Serverless Two-Way Callback from Cloudflare Worker (Card Button / @Bot Command)
+    types:
+      - feishu_interactive_action
   workflow_dispatch:
     inputs:
       wedge:
@@ -28,7 +32,7 @@ on:
         default: true
         type: boolean
       sync_feishu_bitable:
-        description: "自动补齐字段Schema并增量同步至飞书多维表格 (需配置 FEISHU_APP_ID/SECRET & BITABLE_APP_TOKEN/TABLE_ID)"
+        description: "自动补齐字段Schema并增量同步至飞书多维表格与在线云文档 (需配置 FEISHU_APP_ID/SECRET)"
         required: false
         default: true
         type: boolean
@@ -58,9 +62,13 @@ jobs:
       FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
       FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
       WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+      GOOFISH_APP_KEY: ${{ secrets.GOOFISH_APP_KEY }}
+      GOOFISH_APP_SECRET: ${{ secrets.GOOFISH_APP_SECRET }}
       # Tier 2: Repository Variables (easy to view & update)
       FEISHU_BITABLE_APP_TOKEN: ${{ vars.FEISHU_BITABLE_APP_TOKEN || secrets.FEISHU_BITABLE_APP_TOKEN }}
       FEISHU_BITABLE_TABLE_ID: ${{ vars.FEISHU_BITABLE_TABLE_ID || secrets.FEISHU_BITABLE_TABLE_ID }}
+      FEISHU_DOCX_ID: ${{ vars.FEISHU_DOCX_ID }}
+      GOOFISH_PRODUCT_ID: ${{ vars.GOOFISH_PRODUCT_ID }}
       BEACHHEAD_CUSTOM_QUERY: ${{ vars.BEACHHEAD_CUSTOM_QUERY }}
 
     steps:
@@ -76,10 +84,23 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Execute Multi-Cadence Patrol, State-Delta Check & Feishu Sync
+      - name: Apply Feishu Two-Way Interactive Event (if triggered via Cloudflare Worker repository_dispatch)
+        if: github.event_name == 'repository_dispatch'
+        env:
+          DISPATCH_CMD: ${{ github.event.client_payload.cmd || '' }}
+          DISPATCH_TARGET: ${{ github.event.client_payload.target || '' }}
+          DISPATCH_WEDGE: ${{ github.event.client_payload.wedge_id || 'cross_border_ecom' }}
+        run: |
+          python3 -m backend.cli omnichannel feishu-event \
+            --cmd "$DISPATCH_CMD" \
+            --target "$DISPATCH_TARGET" \
+            --wedge "$DISPATCH_WEDGE"
+
+      - name: Execute Multi-Cadence Patrol, Omnichannel Asset Refresh, Feishu Living Docx & Goofish Sync
         id: patrol_exec
         env:
           EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_WEDGE: ${{ github.event.client_payload.wedge_id || '' }}
           IN_WEDGE: ${{ github.event.inputs.wedge || '' }}
           IN_QUERY: ${{ github.event.inputs.custom_query || env.BEACHHEAD_CUSTOM_QUERY || '' }}
           IN_ONLY_ON_CHANGE: ${{ github.event.inputs.only_on_change || 'true' }}
@@ -88,19 +109,22 @@ jobs:
         run: |
           UTC_HOUR=$(date -u +%H)
           if [ "$EVENT_NAME" = "schedule" ]; then
-            # 23 UTC (07:47 CST) & 07 UTC (15:47 CST) run both 1A + 1B; other 4 shifts focus on 1B cross-border stockouts & price drops
             if [ "$UTC_HOUR" = "23" ] || [ "$UTC_HOUR" = "07" ]; then
               TARGET_WEDGE="all"
             else
               TARGET_WEDGE="cross_border_ecom"
             fi
+          elif [ "$EVENT_NAME" = "repository_dispatch" ] && [ -n "$DISPATCH_WEDGE" ]; then
+            TARGET_WEDGE="$DISPATCH_WEDGE"
           else
             TARGET_WEDGE="${IN_WEDGE:-all}"
           fi
 
           FLAGS=("--wedge" "$TARGET_WEDGE" "--archive-deliveries")
-          if [ "$IN_ONLY_ON_CHANGE" = "true" ] || [ "$EVENT_NAME" = "schedule" ]; then
-            FLAGS+=("--only-on-change")
+          if [ "$EVENT_NAME" = "schedule" ] || [ "$IN_ONLY_ON_CHANGE" = "true" ]; then
+            if [ "$EVENT_NAME" != "repository_dispatch" ]; then
+              FLAGS+=("--only-on-change")
+            fi
           fi
           if [ -n "$IN_QUERY" ]; then
             FLAGS+=("--query" "$IN_QUERY")
@@ -116,10 +140,25 @@ jobs:
           fi
           python3 -m backend.cli beachhead patrol "${FLAGS[@]}" | tee /tmp/patrol_out.json
           HAS_DELTA=$(python3 -c 'import json; d=json.load(open("/tmp/patrol_out.json")); print("true" if any(d.get("has_material_delta", {}).values()) else "false")')
+
+          # Auto-refresh Feishu Living Online Docx when FEISHU_APP_ID & FEISHU_APP_SECRET are configured
+          if [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_APP_SECRET" ] && { [ "$HAS_DELTA" = "true" ] || [ "$EVENT_NAME" != "schedule" ]; }; then
+            DOC_FLAGS=("--wedge" "$TARGET_WEDGE")
+            if [ -n "$FEISHU_DOCX_ID" ] && [ "$TARGET_WEDGE" != "all" ]; then
+              DOC_FLAGS+=("--docx-id" "$FEISHU_DOCX_ID")
+            fi
+            python3 -m backend.cli omnichannel feishu-sync-docx "${DOC_FLAGS[@]}" || echo "[WARN] Feishu Living Docx sync skipped/failed"
+          fi
+
+          # Auto-refresh IdleFish daily live-case copy when Stage B Goofish Pro credentials are configured
+          if [ -n "$GOOFISH_APP_KEY" ] && [ -n "$GOOFISH_APP_SECRET" ] && [ -n "$GOOFISH_PRODUCT_ID" ] && [ "$UTC_HOUR" = "23" ]; then
+            python3 -m backend.cli omnichannel goofish-sync --wedge cross_border_ecom --product-id "$GOOFISH_PRODUCT_ID" || echo "[WARN] Goofish daily refresh skipped"
+          fi
+
           echo "has_delta=$HAS_DELTA" >> "$GITHUB_OUTPUT"
           echo "target_wedge=$TARGET_WEDGE" >> "$GITHUB_OUTPUT"
 
-      - name: Commit updated beachhead snapshot on material delta or manual dispatch
+      - name: Commit updated beachhead, omnichannel & feedback snapshots
         id: commit_step
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -133,9 +172,9 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/data/beachhead_patrol.json frontend/data/deliveries/
+          git add frontend/data/beachhead_patrol.json frontend/data/omnichannel_packages.json frontend/data/beachhead_sources.json frontend/data/feedbacks.json frontend/data/deliveries/
           if ! git diff --staged --quiet; then
-            git commit -m "chore(beachhead): update ${TARGET_WEDGE} patrol snapshot ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore(omnichannel): update ${TARGET_WEDGE} patrol & storefront assets ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git pull --rebase origin main
             git push
             echo "pushed=true" >> "$GITHUB_OUTPUT"

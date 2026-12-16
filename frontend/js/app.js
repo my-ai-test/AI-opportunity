@@ -23,6 +23,9 @@ const state = {
   lastLiveExecResult: null,
   selectedBeachheadWedge: "med_gov_tender",
   beachheadPatrol: null,
+  omnichannelReport: null,
+  selectedOmniPlatform: "feishu",
+  selectedXhsCardIdx: 0,
   deferredInstallPrompt: null,
 };
 
@@ -816,6 +819,7 @@ async function renderStudioSubpanel() {
   renderStudioLedgerStatusBox(currentItem);
   renderStudioValuationPanel(currentItem);
   renderStudioBeachheadPanel(currentItem);
+  renderStudioOmnichannelPanel(currentItem);
   renderStudioJourneyPanel(currentItem);
 
   const token = ++studioRenderToken;
@@ -984,6 +988,7 @@ async function renderStudioBeachheadPanel(item) {
     btn.onclick = () => {
       state.selectedBeachheadWedge = btn.dataset.bhWedge;
       renderStudioBeachheadPanel(item);
+      renderStudioOmnichannelPanel(item);
     };
   });
 
@@ -1055,6 +1060,479 @@ async function renderStudioBeachheadPanel(item) {
     copyDay5Btn.onclick = async () => {
       await safeCopyText(snap.day5_renewal_pitch || "");
       showToast("试阅第 5 天转包年 ¥699-¥1,980 逼单战报话术已复制！");
+    };
+  }
+}
+
+function downloadTextBlob(content, filename, mimeType = "text/plain;charset=utf-8") {
+  const blob = new Blob([content || ""], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exportSvgStringAsPng(svgText, width, height, filename) {
+  return new Promise((resolve) => {
+    if (!svgText) {
+      showToast("当前未找到可导出的视觉 SVG 数据");
+      resolve(false);
+      return;
+    }
+    const svgBlob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    const svgUrl = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+        canvas.toBlob(
+          (pngBlob) => {
+            URL.revokeObjectURL(svgUrl);
+            if (!pngBlob) {
+              downloadTextBlob(svgText, filename.replace(/\.png$/i, ".svg"), "image/svg+xml;charset=utf-8");
+              showToast(`已导出矢量原图 ${filename.replace(/\.png$/i, ".svg")}`);
+              resolve(true);
+              return;
+            }
+            const pngUrl = URL.createObjectURL(pngBlob);
+            const a = document.createElement("a");
+            a.href = pngUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(pngUrl), 1800);
+            showToast(`✅ 已导出 ${width}×${height} 高清实盘图 ${filename}`);
+            resolve(true);
+          },
+          "image/png",
+          0.96
+        );
+      } catch {
+        URL.revokeObjectURL(svgUrl);
+        downloadTextBlob(svgText, filename.replace(/\.png$/i, ".svg"), "image/svg+xml;charset=utf-8");
+        showToast(`已导出矢量原图 ${filename.replace(/\.png$/i, ".svg")}`);
+        resolve(true);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(svgUrl);
+      downloadTextBlob(svgText, filename.replace(/\.png$/i, ".svg"), "image/svg+xml;charset=utf-8");
+      showToast(`已导出矢量原图 ${filename.replace(/\.png$/i, ".svg")}`);
+      resolve(true);
+    };
+    img.src = svgUrl;
+  });
+}
+
+async function renderStudioOmnichannelPanel(item) {
+  const panel = document.getElementById("studio-omnichannel-panel");
+  const container = document.getElementById("studio-omnichannel-container");
+  const badge = document.getElementById("studio-omnichannel-badge");
+  if (!panel || !container || !item) return;
+
+  const isScenario1 = item.fingerprint === "opp_0f180db43a15" || item.track === "micro_saas_arbitrage";
+  panel.hidden = !isScenario1;
+  if (!isScenario1) return;
+
+  let report = state.omnichannelReport;
+  if (!report || !report.wedges || !Object.keys(report.wedges).length) {
+    report = await api.getOmnichannelPackages().catch(() => null);
+    if (report) state.omnichannelReport = report;
+  }
+  const wedges = report?.wedges || {};
+  const activeWedgeId = wedges[state.selectedBeachheadWedge] ? state.selectedBeachheadWedge : "med_gov_tender";
+  const bundle = wedges[activeWedgeId];
+
+  if (badge) {
+    badge.textContent = activeWedgeId === "cross_border_ecom" ? "1B 跨境三端联动" : "1A 政采三端联动";
+  }
+
+  if (!bundle) {
+    container.innerHTML = `<div style="font-size:12.5px;color:var(--ink-muted);">正在加载飞书 × 闲鱼 × 小红书全渠道分发包...</div>`;
+    return;
+  }
+
+  const activeTab = ["feishu", "idlefish", "xiaohongshu"].includes(state.selectedOmniPlatform)
+    ? state.selectedOmniPlatform
+    : "feishu";
+  state.selectedOmniPlatform = activeTab;
+
+  const reg = report?.source_registry || {};
+  const customDomains = reg.custom_cross_border_domains || [];
+  const customKeywords = reg.custom_med_tender_keywords || [];
+  const mutedTerms = reg.muted_skus_or_terms || [];
+
+  let bodyHtml = "";
+
+  if (activeTab === "feishu") {
+    const fs = bundle.feishu || {};
+    const permPolicy = fs.anti_copy_permission_policy || {};
+    const docUrl = fs.living_docx_url || "https://feishu.cn/docx/pending_provision";
+    const simPlaceholder =
+      activeWedgeId === "cross_border_ecom"
+        ? "输入跨境独立站域名（如 us.anker.com）或需屏蔽 SKU"
+        : "输入政采省市/科室词（如 浙江 三甲 彩超）或屏蔽词";
+
+    bodyHtml = `
+      <div class="omni-section-box">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <span class="tag tag-cobalt mono">模式A Cloudflare Worker &lt;150ms</span>
+          <span class="tag tag-emerald mono">模式B lark-oapi WS长连接 零公网IP</span>
+          <span class="tag tag-amber mono">防白嫖锁 ${esc(permPolicy.copy_entity || "only_full_access")}</span>
+        </div>
+        <div style="font-size:12.2px;color:var(--ink-secondary);line-height:1.55;">
+          <div><strong>📄 飞书在线活文档永久链接：</strong><span class="mono" style="color:var(--cobalt-700);">${esc(docUrl)}</span></div>
+          <div><strong>🔄 原地热更新协议：</strong>每班差分巡检自动执行 <code>children/batch_delete</code> 清空旧块 → <code>blocks/convert</code> + <code>descendant</code> 注入最新异动，买方点开同一链接永远是最新战报。</div>
+          <div style="margin-top:4px;">
+            <strong>📡 当前动态源注册表：</strong>
+            跨境加源 <strong>${customDomains.length}</strong> 个${customDomains.length ? ` (${esc(customDomains.join(", "))})` : ""} ｜
+            政采加词 <strong>${customKeywords.length}</strong> 个${customKeywords.length ? ` (${esc(customKeywords.join(", "))})` : ""} ｜
+            已屏蔽噪音 <strong>${mutedTerms.length}</strong> 项${mutedTerms.length ? ` (${esc(mutedTerms.join(", "))})` : ""}
+          </div>
+        </div>
+      </div>
+
+      <div class="omni-section-box">
+        <div style="font-size:12.4px;font-weight:700;margin-bottom:6px;">⚡ 飞书群 @机器人 / 卡片按钮 双向交互沙盒联调</div>
+        <div class="form-grid" style="gap:8px;">
+          <input
+            type="text"
+            id="input-feishu-sim-target"
+            class="input-control"
+            placeholder="${esc(simPlaceholder)}"
+            value="${activeWedgeId === "cross_border_ecom" ? "us.anker.com" : "广东省三甲医院内窥镜"}"
+          />
+          <div class="beachhead-kit-grid">
+            <button type="button" class="btn btn-emerald btn-sm" id="btn-feishu-sim-add">
+              ➕ 模拟飞书群 @机器人 自助加源
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-feishu-sim-mute">
+              🛡️ 模拟飞书卡片点选「误报屏蔽」
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="beachhead-kit-grid">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-dl-cf-worker">
+          ⬇ 下载模式 A Cloudflare Worker 边缘回调网关 (.js)
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-dl-ws-bot">
+          ⬇ 下载模式 B 飞书官方 WS 长连接守护脚本 (.py)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-feishu-v2-card" style="grid-column:1 / -1;">
+          📋 复制带「👍高价值 / ⚠️屏蔽该SKU / 🚀立即巡检」双向回调按钮的飞书卡片 JSON
+        </button>
+      </div>
+    `;
+  } else if (activeTab === "idlefish") {
+    const idf = bundle.idlefish || {};
+    const priceYuan = ((Number(idf.price_fen) || 990) / 100).toFixed(2);
+    const origYuan = ((Number(idf.original_price_fen) || 6990) / 100).toFixed(2);
+    const removedCount = (idf.removed_violation_terms || []).length;
+
+    bodyHtml = `
+      <div class="omni-section-box">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <span class="tag tag-emerald mono">Stage A 零成本 1:1 实盘图 + 秒发话术</span>
+          <span class="tag tag-cobalt mono">Stage B 闲管家 Goofish OpenAPI 已就绪</span>
+          <span class="tag tag-neutral mono">违禁导流词净化通过 (拦截 ${removedCount} 处)</span>
+        </div>
+        <div style="font-size:12.2px;color:var(--ink-secondary);line-height:1.5;">
+          <div><strong>🏷️ 净化后高搜索权重标题：</strong><span style="color:var(--ink-primary);font-weight:700;">${esc(idf.sanitized_title)}</span></div>
+          <div><strong>💰 阶梯引流价：</strong><strong style="color:var(--emerald-700);">¥${priceYuan}</strong> <span style="text-decoration:line-through;opacity:0.75;">¥${origYuan}</span>（拍下 3 秒自动发飞书活文档试阅口令 + 自动记入实盘账本）</div>
+        </div>
+      </div>
+
+      <div class="omni-svg-preview-wrap" id="omni-idlefish-svg-box">
+        ${idf.cover_svg_1080 || ""}
+      </div>
+
+      <div class="omni-section-box" style="font-size:11.8px;color:var(--ink-secondary);line-height:1.5;">
+        <strong>📦 拍下 3 秒自动发货卡密预览：</strong>
+        <div style="margin-top:4px;white-space:pre-wrap;">${esc(idf.auto_delivery_card_msg || "")}</div>
+      </div>
+
+      <div class="beachhead-kit-grid">
+        <button type="button" class="btn btn-emerald btn-sm" id="btn-dl-idlefish-png">
+          🖼 Stage A 导出 1080×1080 今日实盘首图 (.png)
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-copy-idlefish-clean">
+          📋 Stage A 复制违禁词净化版标题 + 商品正文
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-idlefish-autoship">
+          ⚡ Stage A 复制拍下 3 秒自动发卡话术（含飞书活文档）
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-goofish-json">
+          🔧 Stage B 复制闲管家 OpenAPI 自动上架与日更负载
+        </button>
+      </div>
+    `;
+  } else {
+    const xhs = bundle.xiaohongshu || {};
+    const cards = Array.isArray(xhs.cards_3x4_svgs) ? xhs.cards_3x4_svgs : [];
+    const safeIdx = cards.length ? Math.min(Math.max(0, state.selectedXhsCardIdx), cards.length - 1) : 0;
+    state.selectedXhsCardIdx = safeIdx;
+    const pillsHtml = cards
+      .map(
+        (_, idx) => `
+          <button
+            type="button"
+            class="omni-card-idx-btn ${idx === safeIdx ? "active" : ""}"
+            data-xhs-card-idx="${idx}"
+          >0${idx + 1}/0${cards.length}</button>
+        `
+      )
+      .join("");
+
+    bodyHtml = `
+      <div class="omni-section-box">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+          <span class="tag tag-amber mono">未开千帆店 · 官方群聊零限流冷启动</span>
+          <span class="tag tag-emerald mono">${xhs.anti_ban_passed ? "ANTI_BAN_GUARD 0违禁词通过" : "待复核违禁词"}</span>
+          <span class="tag tag-cobalt mono">L1真机唤起 + L2住宅CDP草稿</span>
+        </div>
+        <div style="font-size:12.2px;color:var(--ink-secondary);line-height:1.5;">
+          <div><strong>📕 爆款标题（≤20字）：</strong><span style="color:var(--ink-primary);font-weight:700;">${esc(xhs.note_title)}</span></div>
+          <div><strong>🛡️ 未开店防判私域导流钩子：</strong><span style="color:var(--emerald-700);font-weight:600;">${esc(xhs.unopened_shop_safe_cta)}</span></div>
+        </div>
+      </div>
+
+      ${pillsHtml ? `<div class="omni-card-idx-pills">${pillsHtml}</div>` : ""}
+      <div class="omni-svg-preview-wrap" id="omni-xhs-svg-box">
+        ${cards[safeIdx] || ""}
+      </div>
+
+      <div class="omni-section-box" style="font-size:11.8px;color:var(--ink-secondary);line-height:1.5;">
+        <div style="white-space:pre-wrap;">${esc(xhs.note_body || "")}</div>
+        <div class="mono" style="margin-top:6px;color:var(--cobalt-700);font-weight:600;">
+          ${esc((xhs.hashtags || []).join(" "))}
+        </div>
+      </div>
+
+      <div class="beachhead-kit-grid">
+        <button type="button" class="btn btn-emerald btn-sm" id="btn-xhs-l1-png">
+          🖼 L1 导出当前 1080×1440 (3:4) 高清套卡 (.png)
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-xhs-l1-copy-wake">
+          📕 L1 一键复制净版种草文案 &amp; 5秒唤起小红书
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-xhs-l2-dl-py">
+          💻 L2 下载本机住宅 IP Chrome CDP 草稿投递脚本 (.py)
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-xhs-copy-ark">
+          🏪 预置千帆开店：复制官方 Ark SPU 双规格上架负载
+        </button>
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="omni-platform-tabs">
+      <button type="button" class="omni-tab-btn ${activeTab === "feishu" ? "active" : ""}" data-omni-tab="feishu">
+        📘 飞书交互 &amp; 活文档
+      </button>
+      <button type="button" class="omni-tab-btn ${activeTab === "idlefish" ? "active" : ""}" data-omni-tab="idlefish">
+        🐟 闲鱼双模 &amp; 1:1首图
+      </button>
+      <button type="button" class="omni-tab-btn ${activeTab === "xiaohongshu" ? "active" : ""}" data-omni-tab="xiaohongshu">
+        📕 小红书 L1唤起 &amp; L2脚本
+      </button>
+    </div>
+    ${bodyHtml}
+  `;
+
+  container.querySelectorAll("[data-omni-tab]").forEach((btn) => {
+    btn.onclick = () => {
+      state.selectedOmniPlatform = btn.dataset.omniTab;
+      renderStudioOmnichannelPanel(item);
+    };
+  });
+
+  container.querySelectorAll("[data-xhs-card-idx]").forEach((btn) => {
+    btn.onclick = () => {
+      state.selectedXhsCardIdx = Number(btn.dataset.xhsCardIdx || 0);
+      renderStudioOmnichannelPanel(item);
+    };
+  });
+
+  // Feishu tab handlers
+  const simAddBtn = document.getElementById("btn-feishu-sim-add");
+  if (simAddBtn) {
+    simAddBtn.onclick = async () => {
+      const val = (document.getElementById("input-feishu-sim-target")?.value || "").trim();
+      if (!val) {
+        showToast("请先输入要追加的竞品域名或政采监控词");
+        return;
+      }
+      try {
+        const res = await api.simulateFeishuCallback({
+          cmd: "add_source",
+          target: val,
+          wedge_id: activeWedgeId,
+        });
+        state.omnichannelReport = await api.getOmnichannelPackages();
+        showToast(res?.toast?.content || `已追加监控源：${val}`);
+        renderStudioOmnichannelPanel(item);
+      } catch (err) {
+        showToast(err.message || "飞书双向交互模拟失败");
+      }
+    };
+  }
+
+  const simMuteBtn = document.getElementById("btn-feishu-sim-mute");
+  if (simMuteBtn) {
+    simMuteBtn.onclick = async () => {
+      const val = (document.getElementById("input-feishu-sim-target")?.value || "").trim();
+      if (!val) {
+        showToast("请先输入要屏蔽的噪音 SKU 或词条");
+        return;
+      }
+      try {
+        const res = await api.simulateFeishuCallback({
+          cmd: "mute_item",
+          target: val,
+          wedge_id: activeWedgeId,
+        });
+        state.omnichannelReport = await api.getOmnichannelPackages();
+        showToast(res?.toast?.content || `已屏蔽噪音项：${val}`);
+        renderStudioOmnichannelPanel(item);
+      } catch (err) {
+        showToast(err.message || "飞书屏蔽回调模拟失败");
+      }
+    };
+  }
+
+  const dlWorkerBtn = document.getElementById("btn-dl-cf-worker");
+  if (dlWorkerBtn) {
+    dlWorkerBtn.onclick = () => {
+      downloadTextBlob(
+        bundle.feishu?.cloudflare_worker_js || "",
+        "feishu_cf_worker_gateway.js",
+        "application/javascript;charset=utf-8"
+      );
+      showToast("已下载模式 A Cloudflare Worker 飞书毫秒级回调网关 feishu_cf_worker_gateway.js");
+    };
+  }
+
+  const dlWsBotBtn = document.getElementById("btn-dl-ws-bot");
+  if (dlWsBotBtn) {
+    dlWsBotBtn.onclick = () => {
+      downloadTextBlob(
+        bundle.feishu?.ws_longconn_python_script || "",
+        "feishu_ws_longconn_bot.py",
+        "text/x-python;charset=utf-8"
+      );
+      showToast("已下载模式 B 飞书官方 lark-oapi WS 长连接零公网 IP 守护脚本 feishu_ws_longconn_bot.py");
+    };
+  }
+
+  const copyV2CardBtn = document.getElementById("btn-copy-feishu-v2-card");
+  if (copyV2CardBtn) {
+    copyV2CardBtn.onclick = async () => {
+      await safeCopyText(JSON.stringify(bundle.feishu?.interactive_card_v2 || {}, null, 2));
+      showToast("带双向交互回调按钮的飞书富交互卡片 JSON 已复制！");
+    };
+  }
+
+  // IdleFish tab handlers
+  const dlIdlePngBtn = document.getElementById("btn-dl-idlefish-png");
+  if (dlIdlePngBtn) {
+    dlIdlePngBtn.onclick = async () => {
+      await exportSvgStringAsPng(
+        bundle.idlefish?.cover_svg_1080 || "",
+        1080,
+        1080,
+        `idlefish_cover_1080_${activeWedgeId}.png`
+      );
+    };
+  }
+
+  const copyIdleCleanBtn = document.getElementById("btn-copy-idlefish-clean");
+  if (copyIdleCleanBtn) {
+    copyIdleCleanBtn.onclick = async () => {
+      const fullCopy = `${bundle.idlefish?.sanitized_title || ""}\n\n${bundle.idlefish?.sanitized_body || ""}`;
+      await safeCopyText(fullCopy.trim());
+      showToast("闲鱼违禁导流词净化版标题 + 商品正文已复制，可零违规直接发布！");
+    };
+  }
+
+  const copyIdleShipBtn = document.getElementById("btn-copy-idlefish-autoship");
+  if (copyIdleShipBtn) {
+    copyIdleShipBtn.onclick = async () => {
+      await safeCopyText(bundle.idlefish?.auto_delivery_card_msg || "");
+      showToast("闲鱼拍下 3 秒自动发卡话术（内嵌飞书防复制活文档链接）已复制！");
+    };
+  }
+
+  const copyGoofishBtn = document.getElementById("btn-copy-goofish-json");
+  if (copyGoofishBtn) {
+    copyGoofishBtn.onclick = async () => {
+      const payload = {
+        create_and_publish: bundle.idlefish?.goofish_create_payload || {},
+        daily_live_case_edit: bundle.idlefish?.goofish_daily_edit_payload || {},
+      };
+      await safeCopyText(JSON.stringify(payload, null, 2));
+      showToast("Stage B 闲管家 Goofish OpenAPI 自动上架与日更负载 JSON 已复制！");
+    };
+  }
+
+  // Xiaohongshu tab handlers
+  const dlXhsPngBtn = document.getElementById("btn-xhs-l1-png");
+  if (dlXhsPngBtn) {
+    dlXhsPngBtn.onclick = async () => {
+      const cards = bundle.xiaohongshu?.cards_3x4_svgs || [];
+      const idx = Math.min(Math.max(0, state.selectedXhsCardIdx), Math.max(0, cards.length - 1));
+      await exportSvgStringAsPng(
+        cards[idx] || "",
+        1080,
+        1440,
+        `xhs_3x4_card_${activeWedgeId}_0${idx + 1}.png`
+      );
+    };
+  }
+
+  const wakeXhsBtn = document.getElementById("btn-xhs-l1-copy-wake");
+  if (wakeXhsBtn) {
+    wakeXhsBtn.onclick = async () => {
+      const xhs = bundle.xiaohongshu || {};
+      const fullNote = `${xhs.note_title || ""}\n\n${xhs.note_body || ""}\n\n${xhs.unopened_shop_safe_cta || ""}\n\n${(xhs.hashtags || []).join(" ")}`;
+      await safeCopyText(fullNote.trim());
+      showToast("净版种草标题+正文+官方群钩子已复制！手机端可点击或粘贴至小红书 App 5秒发布");
+      if (/iphone|ipad|ipod|android/i.test(navigator.userAgent || "")) {
+        window.location.href = xhs.l1_wakeup_deeplink || "xhsdiscover://post";
+      }
+    };
+  }
+
+  const dlXhsCdpBtn = document.getElementById("btn-xhs-l2-dl-py");
+  if (dlXhsCdpBtn) {
+    dlXhsCdpBtn.onclick = () => {
+      downloadTextBlob(
+        bundle.xiaohongshu?.l2_cdp_drafter_py || "",
+        `xhs_creator_cdp_drafter_${activeWedgeId}.py`,
+        "text/x-python;charset=utf-8"
+      );
+      showToast("已下载 L2 本机住宅 IP Chrome CDP 草稿箱自动投递脚本（自带云机房熔断与每日≤2篇限流保护）！");
+    };
+  }
+
+  const copyArkBtn = document.getElementById("btn-xhs-copy-ark");
+  if (copyArkBtn) {
+    copyArkBtn.onclick = async () => {
+      await safeCopyText(JSON.stringify(bundle.xiaohongshu?.ark_spu_create_payload || {}, null, 2));
+      showToast("预置小红书千帆个人店 Ark OpenAPI 双规格 SPU 上架负载已复制（开店配置密钥后即自动激活）！");
     };
   }
 }
@@ -2796,7 +3274,7 @@ async function handleTestNotification() {
    ========================================================================== */
 
 async function refreshReportsAndLoad(targetId = "latest") {
-  const [reportsList, report, marketplace, presets, ledgerSummary, , , , beachheadPatrol] = await Promise.all([
+  const [reportsList, report, marketplace, presets, ledgerSummary, , , , beachheadPatrol, omnichannelReport] = await Promise.all([
     api.getReportsList(),
     api.getReport(targetId),
     api.getMarketplace(),
@@ -2806,6 +3284,7 @@ async function refreshReportsAndLoad(targetId = "latest") {
     api.getCloudDeliveries().catch(() => null),
     api.getFeedbacks().catch(() => null),
     api.getBeachheadPatrol().catch(() => null),
+    api.getOmnichannelPackages().catch(() => null),
   ]);
 
   state.reportsList = reportsList;
@@ -2814,6 +3293,7 @@ async function refreshReportsAndLoad(targetId = "latest") {
   state.sandboxPresets = presets;
   if (ledgerSummary) state.ledgerSummary = ledgerSummary;
   if (beachheadPatrol) state.beachheadPatrol = beachheadPatrol;
+  if (omnichannelReport) state.omnichannelReport = omnichannelReport;
 
   const sel = document.getElementById("select-report-history");
   if (state.reportsList.length) {

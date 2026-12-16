@@ -780,3 +780,77 @@ class BeachheadPatrolReport(BaseModel):
     cross_border_warroom_schema_fields: list[dict[str, Any]] = Field(default_factory=list)
     wedges: dict[str, BeachheadWedgeSnapshot] = Field(default_factory=dict)
 
+
+# ==============================================================================
+# FD-015: Omnichannel Automation Models (Feishu Living Docx/Bot × IdleFish × XHS)
+# ==============================================================================
+
+
+class BeachheadSourceRegistry(BaseModel):
+    updated_at: str = ""
+    custom_cross_border_domains: list[str] = Field(default_factory=list)
+    custom_med_tender_keywords: list[str] = Field(default_factory=list)
+    muted_skus_or_terms: list[str] = Field(default_factory=list)
+    living_docx_ids: dict[str, str] = Field(default_factory=dict)
+    living_docx_urls: dict[str, str] = Field(default_factory=dict)
+    recent_interactions: list[dict[str, Any]] = Field(default_factory=list)
+
+
+class FeishuOmnichannelPack(BaseModel):
+    callback_modes_enabled: list[str] = Field(
+        default_factory=lambda: ["cloudflare_worker_serverless", "lark_oapi_ws_long_connection"]
+    )
+    living_docx_id: str = ""
+    living_docx_url: str = ""
+    anti_copy_permission_policy: dict[str, Any] = Field(default_factory=dict)
+    interactive_card_v2: dict[str, Any] = Field(default_factory=dict)
+    cloudflare_worker_js: str = ""
+    ws_longconn_command: str = ""
+    ws_longconn_python_script: str = ""
+
+
+class IdleFishOmnichannelPack(BaseModel):
+    dual_stage_mode: str = "stage_a_coldstart_plus_stage_b_goofish_api"
+    cover_svg_1080: str = ""
+    sanitized_title: str = ""
+    sanitized_body: str = ""
+    removed_violation_terms: list[str] = Field(default_factory=list)
+    auto_delivery_card_msg: str = ""
+    price_fen: int = 990
+    original_price_fen: int = 6990
+    goofish_create_payload: dict[str, Any] = Field(default_factory=dict)
+    goofish_daily_edit_payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class XiaohongshuOmnichannelPack(BaseModel):
+    shop_opened: bool = False
+    publish_modes_enabled: list[str] = Field(
+        default_factory=lambda: ["L1_mobile_5s_wakeup_share", "L2_local_residential_cdp_drafter"]
+    )
+    note_title: str = ""
+    note_body: str = ""
+    hashtags: list[str] = Field(default_factory=list)
+    unopened_shop_safe_cta: str = ""
+    anti_ban_passed: bool = True
+    cards_3x4_svgs: list[str] = Field(default_factory=list)
+    l1_wakeup_deeplink: str = "xhsdiscover://post"
+    l2_cdp_drafter_py: str = ""
+    ark_spu_create_payload: dict[str, Any] = Field(default_factory=dict)
+
+
+class WedgeOmnichannelBundle(BaseModel):
+    wedge_id: BeachheadWedgeId
+    wedge_title: str
+    generated_at: str
+    feishu: FeishuOmnichannelPack
+    idlefish: IdleFishOmnichannelPack
+    xiaohongshu: XiaohongshuOmnichannelPack
+
+
+class OmnichannelDistributionReport(BaseModel):
+    fingerprint: str = "opp_0f180db43a15"
+    generated_at: str
+    source_registry: BeachheadSourceRegistry
+    wedges: dict[str, WedgeOmnichannelBundle] = Field(default_factory=dict)
+
+

@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-015",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-015-omnichannel-feishu-idlefish-xhs-automation/spec.md",
+      "acs": [
+        "AC-FD015-001",
+        "AC-FD015-002",
+        "AC-FD015-003",
+        "AC-FD015-004"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/beachhead/service.py",
+    "backend/omnichannel/__init__.py",
+    "backend/omnichannel/feishu_suite.py",
+    "backend/omnichannel/idlefish_suite.py",
+    "backend/omnichannel/xhs_suite.py",
+    "backend/omnichannel/service.py",
+    "backend/cli.py",
+    "backend/main.py",
+    "backend/auditor.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-015-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_omnichannel_feishu_idlefish_xhs.py",
+      "acs": [
+        "AC-FD015-001",
+        "AC-FD015-002",
+        "AC-FD015-003",
+        "AC-FD015-004"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-015-omnichannel-feishu-idlefish-xhs-automation/spec.md": "2126a079b3296408592f79c0eeecd0b6e02094d5d7b710d858b5e098f248ad32",
+      "SDD/02-plans/FD-015-test-design.md": "42b81e33944f5993070cd73af6c9a4be6b61c3314ffd75c10faee2d85d69dba7"
+    },
+    "digest": "5a6ab74f82a058e524371623b33fd5a781126b728bcd99ce683e0a446871ba5b",
+    "generation": "88594659-59bb-4db9-b981-1de9d154e57a",
+    "at": "2026-12-16T12:42:53.552Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "c65b34d152d562bf152ec3a355c4aad4500589a04b8c381f657ea51cefc55f41",
+    "at": "2026-12-16T13:13:19.822Z"
+  }
+}

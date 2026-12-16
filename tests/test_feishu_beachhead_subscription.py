@@ -374,8 +374,8 @@ console.log(JSON.stringify({{
     pos_payload = json.loads(pos_proc.stdout)
     assert pos_payload["passed"] is True
     assert pos_payload["score"] == 100
-    assert pos_payload["total_checks"] == 11
-    assert pos_payload["passed_checks"] == 11
+    assert pos_payload["total_checks"] >= 11
+    assert pos_payload["passed_checks"] == pos_payload["total_checks"]
     assert pos_payload["gaps"] == []
     assert any(c["code"] == "CHK_SCENARIO1_BEACHHEAD" and c["passed"] is True for c in pos_payload["checks"])
 

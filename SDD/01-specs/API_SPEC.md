@@ -213,3 +213,19 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 - **错误码**：`400 Bad Request`（`wedge` 非法）
 - **响应 `200 OK`**：更新后的 `BeachheadPatrolReport` JSON 对象
 
+## 11. 飞书活文档双向交互 × 闲鱼双模 × 小红书 L1+L2 全渠道自动化端点契约（FD-015）
+
+### 11.1 `GET /api/omnichannel/packages`
+- **功能**：读取双切口全渠道自动分发与交付配置包（`OmnichannelDistributionReport`：包含飞书在线云文档状态、模式 A Cloudflare Worker 网关代码、模式 B `WSClient` 启动入口、闲鱼 Stage A `1080×1080` 首图 SVG/净化文案 + Stage B 闲管家 OpenAPI 负载、小红书未开店冷启动/千帆预置 SPU + L1 `3:4` 套卡 + L2 本机 CDP 创作者草稿投递脚本）。
+- **响应 `200 OK`**：`OmnichannelDistributionReport` JSON 对象
+
+### 11.2 `POST /api/omnichannel/feishu/callback`
+- **功能**：统一处理飞书开放平台 `url_verification` `challenge` 握手、富交互卡片按钮点击回传（`card.action.trigger`：`mark_valuable` / `mute_item` / `add_source` / `trigger_patrol`）及群机器人 `@指令`（`im.message.receive_v1`），实时更新 `frontend/data/beachhead_sources.json` 与 `feedbacks.json` 并在 `<3s` 内返回飞书卡片 Toast 更新响应。
+- **响应 `200 OK`**：飞书标准 `challenge` JSON 或卡片即时 Toast / 原地卡片刷新 JSON
+
+### 11.3 `POST /api/omnichannel/goofish/webhook`
+- **功能**：接收闲管家（`open.goofish.pro`）订单支付回调（`order_paid`），核验 MD5 签名后自动返回/触发 3 秒发卡内容（永久飞书在线云文档只读链接 + 定制填报入口）并按幂等订单号自动向 `RevenueLedgerService` 记入成交营收与通道费。
+- **错误码**：`401 Unauthorized`（签名不匹配）
+- **响应 `200 OK`**：`{ "ok": true, "order_no": str, "delivery_message": str, "ledger_recorded": bool }`
+
+
