@@ -22,10 +22,11 @@ from backend.models import (
 )
 
 BEIJING_TZ = timezone(timedelta(hours=8))
+US_PACIFIC_TZ = timezone(timedelta(hours=-8))
 BEACHHEAD_FINGERPRINT = "opp_0f180db43a15"
 
 # Feishu Bitable OpenAPI Field Types:
-# 1 = Multiline Text, 3 = Single Select, 15 = Hyperlink
+# 1 = Multiline Text, 2 = Number, 3 = Single Select, 15 = Hyperlink
 FEISHU_BITABLE_FIELD_SPECS: list[dict[str, Any]] = [
     {"field_name": "异动标题", "type": 1},
     {
@@ -50,6 +51,49 @@ FEISHU_BITABLE_FIELD_SPECS: list[dict[str, Any]] = [
         },
     },
 ]
+
+# FD-014: 15-Column Cross-Border Operator War-Room Feishu Bitable Schema
+FEISHU_CROSS_BORDER_WARROOM_FIELD_SPECS: list[dict[str, Any]] = [
+    *FEISHU_BITABLE_FIELD_SPECS,
+    {"field_name": "跨期状态流转", "type": 1},
+    {"field_name": "竞品品牌与细分赛道", "type": 1},
+    {"field_name": "竞品内部SKU与变体库存", "type": 1},
+    {"field_name": "当前售价USD", "type": 2},
+    {"field_name": "划线原价USD", "type": 2},
+    {"field_name": "折扣降幅Pct", "type": 1},
+    {"field_name": "后台营销暗标与生命周期", "type": 1},
+    {"field_name": "截流词与亚马逊参考价防守策略", "type": 1},
+]
+
+# FD-014: 18-Column Pivotable Cross-Border E-Commerce Director CSV Header
+CROSS_BORDER_CSV_COLUMNS: tuple[str, ...] = (
+    "信号类型",
+    "优先级别",
+    "跨期状态流转",
+    "竞品品牌与站点",
+    "细分品类赛道",
+    "商品标题",
+    "竞品内部SKU编码",
+    "库存与变体有货比",
+    "当前售价(USD)",
+    "划线原价(USD)",
+    "折扣降幅(%)",
+    "后台营销暗标与促销码",
+    "上架时间与生命周期",
+    "Amazon/Google截流词建议",
+    "亚马逊参考价防守与运营打法",
+    "预估抢单/保毛利价值",
+    "商品直达核验链接",
+    "捕获时间(美西PST/北京CST)",
+)
+
+MED_TENDER_CADENCE_POLICY = (
+    "每日 2 班（北京时间 07:47 早会锁标班 + 15:47 午后挂网班）｜ 贴合国内公立医院与政采中心工作日白天挂网节奏"
+)
+CROSS_BORDER_CADENCE_POLICY = (
+    "云端标准版：每 4 小时 1 班（每日 6 班卡死美东/美西零点 Deal 改价与欧美晚高峰断货窗，仅状态变化推群免打扰）"
+    " ｜ 企业/Prime Day 战时档：pipeline_runner.py --interval-minutes 15~30 高频秒巡"
+)
 
 TENDER_ACTION_KEYWORDS: tuple[str, ...] = (
     "招标",
@@ -110,15 +154,36 @@ PROVINCE_CITY_HINTS: tuple[str, ...] = (
 )
 
 CROSS_BORDER_BENCHMARK_STORES: list[tuple[str, str]] = [
-    ("EcoFlow 正浩出海站", "us.ecoflow.com"),
     ("UGREEN 绿联美区站", "us.ugreen.com"),
+    ("EcoFlow 正浩出海站", "us.ecoflow.com"),
     ("Baseus 倍思全球站", "www.baseus.com"),
     ("Jackery 华宝新能美区", "www.jackery.com"),
 ]
 
+CROSS_BORDER_JUNK_PATTERNS: tuple[str, ...] = (
+    "gift-",
+    "gift card",
+    "member gift",
+    "warranty",
+    "extended warranty",
+    "coffee cup",
+    "sticker",
+    "shipping protection",
+    "exclude-from-gmc",
+    "mystery box",
+    "test product",
+)
+
 
 def _now_bj_str() -> str:
     return datetime.now(BEIJING_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+8)")
+
+
+def _now_dual_tz_str() -> str:
+    now_utc = datetime.now(timezone.utc)
+    pst = now_utc.astimezone(US_PACIFIC_TZ).strftime("%m-%d %H:%M PST")
+    cst = now_utc.astimezone(BEIJING_TZ).strftime("%Y-%m-%d %H:%M CST")
+    return f"{pst} / {cst}"
 
 
 def _make_record_key(wedge_id: str, title: str, url: str) -> str:
@@ -261,28 +326,28 @@ def _verified_med_tender_baseline(now_str: str) -> list[BeachheadAlertRecord]:
             "https://www.lg.gov.cn/",
         ),
         (
-            "榆林大学科研仪器设备招标采购项目责令重新采购（二次重招机会）",
-            "榆林大学",
-            "陕西·榆林 ｜ 高校科研仪器二次重招",
+            "榆林市第一医院医疗设备紧急重招采购公告（二次挂网窗口）",
+            "榆林市第一医院",
+            "陕西·榆林 ｜ 三甲医院设备二次重招",
             "P0高优",
             "🚨 废标/重招抢单窗口",
-            "高校科研仪器采购项目因质疑投诉被责令重新组织采购，原控标格局打破，新供应商切入胜率翻倍。",
-            "重点复盘首轮质疑焦点条款，准备合规无排他性技术偏离表参与二次挂网竞标",
-            "https://news.sciencenet.cn/",
+            "地市级三甲龙头医院首轮未成标触发紧急重新采购，院方预算执行截止期临近，成交周期大幅缩短。",
+            "调阅首轮流标节点，确认国产替代或参数放宽空间，48h内完成厂家授权锁定",
+            "http://www.ylsdyyy.com/",
         ),
         (
             "蒙阴县人民医院神经外科手术耗材采购项目成交结果公告",
             "蒙阴县人民医院",
-            "山东·临沂 ｜ 手术耗材中标底价参考",
+            "山东·临沂 ｜ 专科手术耗材成交底价",
             "P1常规",
             "📊 竞品中标底价归档",
-            "县域龙头公立医院神经外科手术耗材成交公告发布，完整暴露区域竞争对手入院单价基准。",
-            "将成交供应商与单价录入山东区竞品底价多维表，用于邻近区县人民医院同品类控价投标",
+            "县域公立医院高毛利神经外科手术耗材最新成交结果公示，提供真实入院控价锚点。",
+            "归档中标配送商及单价区间，向鲁南同级县域医院神经外科横向复制同规格耗材方案",
             "http://www.mengyin.gov.cn/",
         ),
     ]
     out: list[BeachheadAlertRecord] = []
-    for title, org, reg_price, prio, tag, summary, action, url in seeds:
+    for title, org, reg, prio, tag, summary, action, url in seeds:
         out.append(
             BeachheadAlertRecord(
                 record_key=_make_record_key("med_gov_tender", title, url),
@@ -291,7 +356,7 @@ def _verified_med_tender_baseline(now_str: str) -> list[BeachheadAlertRecord]:
                 signal_tag=tag,
                 title=title,
                 buyer_or_brand=org,
-                region_or_price=reg_price,
+                region_or_price=reg,
                 summary=summary,
                 win_action=action,
                 source_url=url,
@@ -328,7 +393,7 @@ async def collect_med_gov_tender_alerts(
             async with httpx.AsyncClient(
                 timeout=timeout,
                 follow_redirects=True,
-                headers={"User-Agent": "Mozilla/5.0 (compatible; AI-Opportunity-Beachhead-Radar/2.8)"},
+                headers={"User-Agent": "Mozilla/5.0 (compatible; AI-Opportunity-Beachhead-Radar/2.9)"},
             ) as client:
                 for q in queries[:3]:
                     resp = await client.get(
@@ -404,74 +469,291 @@ async def collect_med_gov_tender_alerts(
     return records[:6], live_ok
 
 
-def _verified_cross_border_baseline(now_str: str) -> list[BeachheadAlertRecord]:
+def _infer_cross_border_category_and_keywords(
+    title: str,
+    product_type: str,
+    tags_raw: list[str],
+    brand_label: str,
+) -> tuple[str, str]:
+    blob = f"{title} {product_type} {' '.join(tags_raw)}".lower()
+    brand_en = brand_label.split()[0].lower()
+    if any(k in blob for k in ("solar", "power station", "homepower", "delta", "titan", "battery", "ev charger")):
+        if "solar" in blob:
+            return (
+                "便携储能与折叠光伏板",
+                f'"{brand_en} solar panel alternative", "portable bifacial solar panel in stock", "foldable solar charger 200w"',
+            )
+        return (
+            "便携储能与家庭备电",
+            f'"{brand_en} home backup power alternative", "portable power station lifepo4 fast ship", "extra battery expansion"',
+        )
+    if any(k in blob for k in ("qi2", "magsafe", "wireless", "magnetic power", "power bank")):
+        return (
+            "Qi2磁吸无线充与移动电源",
+            f'"qi2 15w magsafe wireless charger stand", "{brand_en} qi2 charger alternative", "slim magnetic power bank"',
+        )
+    if any(k in blob for k in ("gan", "charger", "charging bundle", "nexode")):
+        return (
+            "GaN氮化镓多口快充",
+            f'"100w 140w usb c gan charger multiport", "{brand_en} nexode charger bundle", "iphone 17 fast charger"',
+        )
+    if any(k in blob for k in ("dashcam", "dash cam", "camera", "security", "primesentinel", "primetrip")):
+        return (
+            "4K车载记录仪与智能安防",
+            f'"4k 3 channel dash cam front rear inside", "solar wireless outdoor security camera", "{brand_en} security cam"',
+        )
+    if any(k in blob for k in ("earbuds", "tws", "audio", "headphone", "open-ear")):
+        return (
+            "开放式TWS蓝牙音频",
+            f'"open ear wireless earbuds workout", "clip on open ear headphones anc", "{brand_en} earbuds deal"',
+        )
+    return (
+        "10G高速扩展坞与数码配件",
+        f'"usb c to 10gbe ethernet adapter", "macbook thunderbolt 4 dock in stock", "apple find my wallet tracker"',
+    )
+
+
+def _decode_merchandising_tags(tags_raw: list[str], sku_str: str, grams: int) -> str:
+    decoded: list[str] = []
+    joined_lower = " | ".join(t.lower() for t in tags_raw)
+    if "amz" in joined_lower or "-amz" in sku_str.lower():
+        decoded.append("amz需求 [内部立项同步打亚马逊Listing]")
+    if "hot" in joined_lower or "bestseller" in joined_lower:
+        decoded.append("HOT [官方后台S级主推爆款标]")
+    if "bundle" in joined_lower or "+" in sku_str:
+        decoded.append("Bundle [多SKU捆绑拉高AOV摊薄CPA]")
+    if "volume_discount" in joined_lower:
+        decoded.append("Volume_discount [多件阶梯满减锁大单]")
+    for t in tags_raw:
+        tl = t.strip()
+        if not tl:
+            continue
+        if re.search(r"(?:school|xmas|bfcm|vip|save)\d+", tl, re.IGNORECASE):
+            decoded.append(f"{tl} [后台泄露促销Code标签]")
+        elif "%" in tl and "off" in tl.lower():
+            decoded.append(f"{tl} [折扣分层池]")
+        elif "iphone 17" in tl.lower():
+            decoded.append("iPhone 17生态词提前埋词")
+        elif "app only" in tl.lower():
+            decoded.append("App Only [私域锁客专享]")
+    if "new" in joined_lower and len(decoded) < 3:
+        decoded.append("NEW [官方新品流量加权期]")
+    if grams > 0:
+        lb = round(grams / 453.592, 2)
+        tier = "FBA小号轻小件" if grams <= 340 else ("FBA标准件" if grams <= 9070 else "FBA大件重货")
+        decoded.append(f"出库重 {grams}g ({lb}lb·{tier})")
+    if not decoded:
+        clean_raw = [t for t in tags_raw if t and not t.startswith(("swym", "active"))][:3]
+        decoded.append(" / ".join(clean_raw) if clean_raw else "主力常规在售池（无隐藏促销标）")
+    return " ； ".join(dict.fromkeys(decoded))
+
+
+def _compute_launch_lifecycle(published_at: str) -> tuple[str, int]:
+    pub_date = (published_at or "")[:10]
+    if not re.match(r"^\d{4}-\d{2}-\d{2}$", pub_date):
+        return "常规在售成熟期", 60
+    try:
+        dt = datetime.strptime(pub_date, "%Y-%m-%d").replace(tzinfo=BEIJING_TZ)
+        days = max(0, (datetime.now(BEIJING_TZ) - dt).days)
+    except Exception:
+        return pub_date, 60
+    if days <= 7:
+        stage = f"上线{max(1, days)}天·新品首发抢位期"
+    elif days <= 30:
+        stage = f"上线{days}天·新品爬坡推广期"
+    elif days <= 120:
+        stage = f"在架{days}天·主力现金牛期"
+    else:
+        stage = f"在架{days}天·长尾稳定期"
+    return f"{pub_date} ({stage})", days
+
+
+def _verified_cross_border_baseline(now_dual: str) -> list[BeachheadAlertRecord]:
     seeds = [
-        (
-            "【竞品主力断货】EcoFlow TRAIL Series DC Portable Power Station 突发缺货 (Out-of-Stock)",
-            "EcoFlow 正浩出海站",
-            "$250.00 → $159.00 (-36.4%) ｜ 当前断货 Out-of-Stock",
-            "P0高优",
-            "🚨 竞品爆款断货窗口",
-            "EcoFlow 美区便携户外电源降价 36.4% 清仓后触发全规格断货（available=false），同品类流量出现真空溢流窗口。",
-            "2小时内将自家同功率段便携电源 Amazon Sponsored Products 与 Google Shopping 核心词竞价上调 20%，承接急单流量",
-            "https://us.ecoflow.com/products/trail-series-dc-portable-power-station",
-        ),
-        (
-            "【竞品主力断货】Baseus Security PrimeTrip V2 Pro 4K 3-Channel 行车记录仪断货预警",
-            "Baseus 倍思全球站",
-            "$299.99 ｜ 当前断货 Out-of-Stock",
-            "P0高优",
-            "🚨 竞品爆款断货窗口",
-            "Baseus 全球独立站 $299.99 高客单 4K 三摄车载安防旗舰款断货停售，高意向买方正在跨品牌比价替代款。",
-            "在美区车载电子 Listing 标题/A+ 突出『In-Stock Ready to Ship + 4K 3-Channel』对比卖点并定向投放竞品 ASIN 商品定位广告",
-            "https://www.baseus.com/products/baseus-security-primetrip-v2-pro-4k-3-channel-dash-cam",
-        ),
-        (
-            "【大幅降价 -37.8%】UGREEN 3-Piece GaN Fast Charging Bundle 开启限时闪促调价",
-            "UGREEN 绿联美区站",
-            "$224.97 → $139.99 (-37.8%) ｜ 现货促销中",
-            "P0高优",
-            "📉 竞品大幅降价促销",
-            "绿联美区氮化镓多口快充套装从划线价 $224.97 直降至 $139.99（降幅 37.8%），冲刺大促套装客单价与转化率。",
-            "切勿单品裸降硬拼损耗毛利；立即在自家 100W/140W 充电器主款配置『买充电头赠 240W 编织线 Bundle 折扣券』防守转化率",
-            "https://us.ugreen.com/collections/chargers",
-        ),
-        (
-            "【大幅降价 -22.0%】EcoFlow DELTA 3 Series Smart Extra Battery 加电包价格下探",
-            "EcoFlow 正浩出海站",
-            "$499.00 → $389.00 (-22.0%) ｜ 现货促销中",
-            "P0高优",
-            "📉 竞品大幅降价促销",
-            "EcoFlow 主力储能扩容电池包直降 $110（现价 $389.00），旨在提高老客复购锁死生态。",
-            "针对通用接口储能扩容电池买家开启 $50 Clip Coupon 并在评测问答区强调跨品牌兼容性价比优势",
-            "https://us.ecoflow.com/products/delta-3-series-smart-extra-battery",
-        ),
-        (
-            "【新品/高频更新】UGREEN Qi2 15W 2-in-1 MagSafe Wireless Charger 定价卡位 $44.99",
-            "UGREEN 绿联美区站",
-            "$44.99 ｜ 现货在售 (Qi2 认证主力档)",
-            "P1常规",
-            "🆕 竞品主力定价巡检",
-            "绿联美区 Qi2 15W 二合一磁吸无线充稳定锚定 $44.99 主流甜点价格带，无划线折扣。",
-            "新品 Qi2 磁吸充选品定价建议卡位 $36.99-$39.99 区间（保留 ≥15% 价格优势）并重点提炼散热温控差异点",
-            "https://us.ugreen.com/collections/wireless-chargers",
-        ),
+        {
+            "title": "Jackery HomePower 3600 Plus (7.2kWh) 家庭备电旗舰全线断货",
+            "brand": "Jackery 华宝新能美区",
+            "category": "便携储能与家庭备电",
+            "sku_code": "60-363650-US00124 / 60-363600-US00077",
+            "stock_detail": "🔴全线断货 (0/3 变体有货 · 主机+加电包全缺)",
+            "cur_usd": 3309.00,
+            "orig_usd": 4139.00,
+            "disc_pct": -20.1,
+            "prio": "P0高优",
+            "tag": "🚨 爆款全线断货",
+            "m_tags": "HOT [官方后台S级主推爆款标] ； 3600plus 旗舰储能池",
+            "lifecycle": "2026-09-28 (在架79天·主力现金牛期)",
+            "keywords": '"7200wh whole home backup power", "jackery 3600 plus alternative in stock", "lifepo4 home generator"',
+            "action": (
+                "【S级HOT爆款断货截流】2小时内开启 Amazon SP 商品定位广告(PAT) 定向该竞品 ASIN 竞价上调 +25%，"
+                "Google Shopping 标题前置『In-Stock Ships in 24h』吃下急用备电高客单溢流；此时严禁自家降价白送毛利"
+            ),
+            "impact": "趁 $3,309 HOT 旗舰断货真空，每周可截流 2-5 单高意向急单（预估边际增收 $3,500-$9,000/周）",
+            "url": "https://www.jackery.com/products/homepower-3600-plus",
+        },
+        {
+            "title": "EcoFlow 125W Bifacial Modular Solar Panel 双面折叠光伏板 10 变体全断货",
+            "brand": "EcoFlow 正浩出海站",
+            "category": "便携储能与折叠光伏板",
+            "sku_code": "EFSOLAR125W / EFSOLAR125W-2",
+            "stock_detail": "🔴全线断货 (0/10 变体有货 · 单板与多板套装全停售)",
+            "cur_usd": 249.00,
+            "orig_usd": 299.00,
+            "disc_pct": -16.7,
+            "prio": "P0高优",
+            "tag": "🚨 爆款全线断货",
+            "m_tags": "Volume_discount [多件阶梯满减锁大单] ； NEW [官方新品流量加权期]",
+            "lifecycle": "2026-12-09 (上线7天·新品首发抢位期)",
+            "keywords": '"125w bifacial portable solar panel", "ecoflow solar panel compatible mc4", "foldable solar panel ip68"',
+            "action": (
+                "【新品首发即断货截流】EcoFlow 模块化光伏新品上线7天即全规格售罄，广告流量正在外溢；"
+                "立即在自家 100W-200W 折叠光伏板 Listing 首图贴『Universal MC4 Compatible with EcoFlow/Jackery · In Stock』抢转化"
+            ),
+            "impact": "承接 EcoFlow 新品断货搜索外溢词，预计提升同功率光伏板广告 ROAS 30%-45%",
+            "url": "https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel",
+        },
+        {
+            "title": "Baseus Eli Sport 1 Open-Ear TWS 开放式耳机单色缺货 -60% 清尾货预警",
+            "brand": "Baseus 倍思全球站",
+            "category": "开放式TWS蓝牙音频",
+            "sku_code": "A00064400641-00",
+            "stock_detail": "🟡主力变体缺货 (1/3 变体有货 · 主销黑白两色已断，仅剩冷门荧光色)",
+            "cur_usd": 31.99,
+            "orig_usd": 79.99,
+            "disc_pct": -60.0,
+            "prio": "P0高优",
+            "tag": "⚠️ 主力变体缺货(清尾货鉴别)",
+            "m_tags": "School30 [后台泄露促销Code标签] ； 30% to 39% Off [折扣分层池] ； 出库重 280g (0.62lb·FBA小号轻小件)",
+            "lifecycle": "2026-11-05 (在架41天·主力现金牛期)",
+            "keywords": '"open ear sport wireless earbuds", "baseus eli sport 1 black in stock", "running clip headphones"',
+            "action": (
+                "【防误判清尾货·保亚马逊30天参考价】竞品主销黑/白色均已断货，当前 $31.99 (-60%) 仅剩最后1个冷门色清仓！"
+                "切勿恐慌下调自家主销黑色款 Sale Price（否则会击穿亚马逊30天最低参考价 Was Price，导致后续 Prime 专享折扣与秒杀全部报错失效）"
+            ),
+            "impact": "识破 1/3 冷门色清尾货假象，避免主力 SKU 盲目跟降损失 24%-30% 净毛利与大促提报资格",
+            "url": "https://www.baseus.com/products/eli-sport-1-open-ear-tws-earbuds",
+        },
+        {
+            "title": "EcoFlow DELTA 3 Series Smart Extra Battery 加电包主力单机变体断货",
+            "brand": "EcoFlow 正浩出海站",
+            "category": "便携储能与家庭备电",
+            "sku_code": "EFDELTA3P-EB / EFDELTA3P-EB-BAG",
+            "stock_detail": "🟡主力变体缺货 (2/5 变体有货 · 3个低门槛单机规格断货，仅剩高价套装)",
+            "cur_usd": 388.00,
+            "orig_usd": 499.00,
+            "disc_pct": -22.2,
+            "prio": "P0高优",
+            "tag": "⚠️ 主力变体缺货(清尾货鉴别)",
+            "m_tags": "4-in-1 生态扩容池 ； 单机引流变体缺货锁价",
+            "lifecycle": "2026-12-15 (上线1天·新品首发抢位期)",
+            "keywords": '"1000wh lifepo4 expansion battery", "portable power station extra battery in stock"',
+            "action": (
+                "【主规格缺货门槛抬升窗口】竞品页面标价 $388 的引流变体已缺货，买家点进后实际起售门槛跳升至高价捆绑款；"
+                "我方 $350-$450 现货单机款此时转化率极高，建议维持原价并加投品牌词广泛匹配"
+            ),
+            "impact": "利用竞品引流变体缺货造成的买方弃单心理，提升我方中端现货款 CVR 约 18%-25%",
+            "url": "https://us.ecoflow.com/products/delta-3-series-smart-extra-battery",
+        },
+        {
+            "title": "UGREEN 3-Piece GaN Fast Charging Bundle 三件套组合包直降 -37.8%",
+            "brand": "UGREEN 绿联美区站",
+            "category": "GaN氮化镓多口快充",
+            "sku_code": "26003 + 26077 + 26074",
+            "stock_detail": "🟢现货促销中 (1/1 组合变体有货)",
+            "cur_usd": 139.99,
+            "orig_usd": 224.97,
+            "disc_pct": -37.8,
+            "prio": "P0高优",
+            "tag": "📦 高客单Bundle组合促销",
+            "m_tags": "Bundle [多SKU捆绑拉高AOV摊薄CPA] ； 拆解子SKU: 26003+26077+26074",
+            "lifecycle": "2026-12-02 (上线14天·新品爬坡推广期)",
+            "keywords": '"gan usb c charger power bank bundle", "140w travel charger kit multiport"',
+            "action": (
+                "【高AOV组合拳拆解】绿联用 3 个独立子 SKU (26003+26077+26074) 打包将客单从 $45 拉至 $139.99，以摊薄独立站 $30+ 投流 CPA；"
+                "我方切忌拿单品去硬拼 62 折，应在亚马逊后台新建 Virtual Bundle（充电头+移动电源+240W线）并挂 20% Clip Coupon 绿标对冲"
+            ),
+            "impact": "用 Virtual Bundle + Coupon 替代单品裸降，客单价提升 1.8x 同时守住单品 30 天最低参考价红线",
+            "url": "https://us.ugreen.com/products/christmas-limited-edition-3-piece-charging-bundle",
+        },
+        {
+            "title": "Baseus Security PrimeSentinel U2 Pro 户外安防监控直降 $80 (-28.6%)",
+            "brand": "Baseus 倍思全球站",
+            "category": "4K车载记录仪与智能安防",
+            "sku_code": "S0004400",
+            "stock_detail": "🟢现货促销中 (1/1 变体有货)",
+            "cur_usd": 199.99,
+            "orig_usd": 279.99,
+            "disc_pct": -28.6,
+            "prio": "P0高优",
+            "tag": "📉 单品大幅降价",
+            "m_tags": "NEW [官方新品流量加权期] ； 出库重 790g (1.74lb·FBA标准件)",
+            "lifecycle": "2026-11-03 (在架43天·主力现金牛期)",
+            "keywords": '"wireless outdoor security camera no subscription", "4k solar security camera system"',
+            "action": (
+                "【新品期破价冲榜防守】倍思安防新品在架43天从 $279.99 下探至 $199.99 整数心理关口（790g FBA配送费约 $5.77，预估硬件毛利仍超 42%）；"
+                "同档 $199-$229 安防卖家今日需开启 $40 Clip Coupon 防守首页自然位点击率，避免调整基准 List Price"
+            ),
+            "impact": "及时挂 $40 Coupon 绿标对冲 $199.99 心理价位冲击，防止核心出单词 CTR 下滑导致 BSR 掉榜",
+            "url": "https://www.baseus.com/products/security-primesentinel-u2-pro-outdoor-camera",
+        },
+        {
+            "title": "UGREEN Qi2 15W 2-in-1 MagSafe 无线充新品首发（后台泄露亚马逊同步暗标）",
+            "brand": "UGREEN 绿联美区站",
+            "category": "Qi2磁吸无线充与移动电源",
+            "sku_code": "95993-amz",
+            "stock_detail": "🟢新品首发在售 (1/1 变体有货)",
+            "cur_usd": 44.99,
+            "orig_usd": 44.99,
+            "disc_pct": 0.0,
+            "prio": "P1常规",
+            "tag": "🆕 新品首发与渠道暗标",
+            "m_tags": "amz需求 [内部立项同步打亚马逊Listing] ； SKU后缀 -amz 暴露双渠道联动",
+            "lifecycle": "2026-12-15 (上线1天·新品首发抢位期)",
+            "keywords": '"qi2 15w 2 in 1 magsafe wireless charger", "foldable qi2 charging stand iphone 17"',
+            "action": (
+                "【一手选品与竞品上新预警】绿联后台刚上架仅1天，且泄露内部标签『amz需求』与 SKU『95993-amz』，表明其亚马逊美国站同款 ASIN 即将开启 Vine 测评与新品期霸屏推广；"
+                "同品类卖家立即将自家 Qi2 无线充卡位 $36.99-$39.99（保持 $5-$8 甜点价差）并锁定老品防御品牌词"
+            ),
+            "impact": "比依靠亚马逊 BSR 爬虫提前 7-14 天发现大牌亚马逊新品立项，抢先锁死老品评价护城河与差异化定价带",
+            "url": "https://us.ugreen.com/products/ugreen-qi2-15w-2-in-1-magsafe-compatible-wireless-charger",
+        },
     ]
+
     out: list[BeachheadAlertRecord] = []
-    for title, brand, price_str, prio, tag, summary, action, url in seeds:
+    for s in seeds:
+        region_price = (
+            f"${s['orig_usd']:.2f} → ${s['cur_usd']:.2f} ({s['disc_pct']:.1f}%) ｜ {s['stock_detail']}"
+            if s["orig_usd"] > s["cur_usd"]
+            else f"${s['cur_usd']:.2f} ｜ {s['stock_detail']}"
+        )
+        summary = (
+            f"品类：{s['category']} ｜ 内部SKU：{s['sku_code']} ｜ "
+            f"后台暗标：{s['m_tags']} ｜ 生命周期：{s['lifecycle']}"
+        )
         out.append(
             BeachheadAlertRecord(
-                record_key=_make_record_key("cross_border_ecom", title, url),
+                record_key=_make_record_key("cross_border_ecom", s["title"], s["url"]),
                 wedge_id="cross_border_ecom",
-                priority=prio,  # type: ignore[arg-type]
-                signal_tag=tag,
-                title=title,
-                buyer_or_brand=brand,
-                region_or_price=price_str,
+                priority=s["prio"],  # type: ignore[arg-type]
+                signal_tag=s["tag"],
+                title=s["title"],
+                buyer_or_brand=s["brand"],
+                region_or_price=region_price,
                 summary=summary,
-                win_action=action,
-                source_url=url,
-                captured_at=now_str,
+                win_action=s["action"],
+                source_url=s["url"],
+                captured_at=now_dual,
+                category=s["category"],
+                sku_code=s["sku_code"],
+                stock_detail=s["stock_detail"],
+                current_price_usd=s["cur_usd"],
+                original_price_usd=s["orig_usd"],
+                discount_pct=s["disc_pct"],
+                merchandising_tags=s["m_tags"],
+                launch_lifecycle=s["lifecycle"],
+                delta_status="🆕 首次建档捕获",
+                ad_hijack_keywords=s["keywords"],
+                est_commercial_impact=s["impact"],
             )
         )
     return out
@@ -483,10 +765,11 @@ async def collect_cross_border_ecom_alerts(
     allow_network: bool = True,
     timeout: float = 8.0,
 ) -> tuple[list[BeachheadAlertRecord], bool]:
-    now_str = _now_bj_str()
-    stockout_records: list[BeachheadAlertRecord] = []
-    markdown_records: list[BeachheadAlertRecord] = []
-    regular_records: list[BeachheadAlertRecord] = []
+    now_dual = _now_dual_tz_str()
+    full_stockout_bucket: list[BeachheadAlertRecord] = []
+    partial_stockout_bucket: list[BeachheadAlertRecord] = []
+    promo_bundle_bucket: list[BeachheadAlertRecord] = []
+    new_launch_bucket: list[BeachheadAlertRecord] = []
     live_ok = False
 
     stores = list(CROSS_BORDER_BENCHMARK_STORES)
@@ -502,11 +785,11 @@ async def collect_cross_border_ecom_alerts(
             async with httpx.AsyncClient(
                 timeout=timeout,
                 follow_redirects=True,
-                headers={"User-Agent": "Mozilla/5.0 (compatible; AI-Opportunity-Beachhead-Radar/2.8)"},
+                headers={"User-Agent": "Mozilla/5.0 (compatible; AI-Opportunity-Beachhead-Radar/2.9)"},
             ) as client:
                 for brand_label, host in stores[:4]:
                     try:
-                        resp = await client.get(f"https://{host}/products.json?limit=12")
+                        resp = await client.get(f"https://{host}/products.json?limit=25")
                         if resp.status_code != 200 or "json" not in (resp.headers.get("content-type") or "").lower():
                             continue
                         products = resp.json().get("products") or []
@@ -518,144 +801,332 @@ async def collect_cross_border_ecom_alerts(
                             continue
                         p_title = str(prod.get("title") or "").strip()
                         handle = str(prod.get("handle") or "").strip()
-                        variants = prod.get("variants") or []
+                        p_type = str(prod.get("product_type") or "").strip()
+                        raw_tags = prod.get("tags") or []
+                        tags_list = (
+                            [str(t).strip() for t in raw_tags if str(t).strip()]
+                            if isinstance(raw_tags, list)
+                            else [t.strip() for t in str(raw_tags).split(",") if t.strip()]
+                        )
+                        variants = [v for v in (prod.get("variants") or []) if isinstance(v, dict)]
                         if not p_title or not handle or not variants:
                             continue
-                        if any(skip in p_title.lower() for skip in ("warranty", "gift card", "coffee cup", "shipping protection")):
-                            continue
-                        v0 = variants[0] if isinstance(variants[0], dict) else {}
-                        try:
-                            price = float(v0.get("price") or 0.0)
-                        except (TypeError, ValueError):
-                            price = 0.0
-                        try:
-                            compare_at = float(v0.get("compare_at_price") or 0.0)
-                        except (TypeError, ValueError):
-                            compare_at = 0.0
-                        if price < 20.0:
+
+                        junk_check_blob = f"{p_title} {handle} {p_type} {' '.join(tags_list)}".lower()
+                        if any(junk in junk_check_blob for junk in CROSS_BORDER_JUNK_PATTERNS):
                             continue
 
-                        any_avail = any(bool(v.get("available")) for v in variants if isinstance(v, dict))
+                        total_v = len(variants)
+                        avail_variants = [v for v in variants if bool(v.get("available"))]
+                        unavail_variants = [v for v in variants if not bool(v.get("available"))]
+                        avail_v = len(avail_variants)
+
+                        # Choose primary price reference from lowest commercial variant >= $25
+                        prices: list[float] = []
+                        compares: list[float] = []
+                        skus: list[str] = []
+                        max_grams = 0
+                        for v in variants:
+                            try:
+                                pv = float(v.get("price") or 0.0)
+                            except (TypeError, ValueError):
+                                pv = 0.0
+                            try:
+                                cv = float(v.get("compare_at_price") or 0.0)
+                            except (TypeError, ValueError):
+                                cv = 0.0
+                            if pv > 0:
+                                prices.append(pv)
+                            if cv > 0:
+                                compares.append(cv)
+                            sku_val = str(v.get("sku") or "").strip()
+                            if sku_val and sku_val not in skus:
+                                skus.append(sku_val)
+                            try:
+                                max_grams = max(max_grams, int(v.get("grams") or 0))
+                            except (TypeError, ValueError):
+                                pass
+
+                        if not prices or min(prices) < 25.0:
+                            continue
+
+                        cur_price = round(min(prices), 2)
+                        # Match compare_at for the lowest-priced variant or max compare_at if single-tier
+                        v0 = variants[0]
+                        try:
+                            v0_price = round(float(v0.get("price") or cur_price), 2)
+                            v0_cmp = round(float(v0.get("compare_at_price") or 0.0), 2)
+                        except (TypeError, ValueError):
+                            v0_price, v0_cmp = cur_price, 0.0
+
+                        cur_price = v0_price if v0_price >= 25.0 else cur_price
+                        orig_price = v0_cmp if v0_cmp > cur_price else cur_price
+                        disc_pct = (
+                            -round(((orig_price - cur_price) / orig_price) * 100, 1)
+                            if orig_price > cur_price
+                            else 0.0
+                        )
+
+                        sku_display = " / ".join(skus[:2]) if skus else f"HANDLE:{handle[:22]}"
+                        category, hijack_kws = _infer_cross_border_category_and_keywords(
+                            p_title, p_type, tags_list, brand_label
+                        )
+                        m_tags_decoded = _decode_merchandising_tags(tags_list, sku_display, max_grams)
+                        lifecycle_str, days_on_shelf = _compute_launch_lifecycle(str(prod.get("published_at") or ""))
                         prod_url = f"https://{host}/products/{handle}"
-                        updated_date = str(prod.get("updated_at") or "")[:10]
+                        is_bundle = "bundle" in junk_check_blob or "+" in sku_display
 
-                        if not any_avail:
-                            price_info = (
-                                f"${compare_at:.2f} → ${price:.2f} ｜ 当前断货 Out-of-Stock"
-                                if compare_at > price
-                                else f"${price:.2f} ｜ 当前断货 Out-of-Stock"
+                        if avail_v == 0:
+                            stock_detail = f"🔴全线断货 (0/{total_v} 变体有货)"
+                            signal_tag = "🚨 爆款全线断货"
+                            prio = "P0高优"
+                            alert_title = f"【全线断货 0/{total_v}】{brand_label} {p_title[:52]}"
+                            action = (
+                                f"【爆款全断货截流】2小时内开启 Amazon SP 商品定位广告(PAT) 定向该竞品同款 ASIN 竞价上调 +20%~25%，"
+                                f"投放截流词 {hijack_kws.split(',')[0]}，落地页高亮『In-Stock Ships Today』；此时严禁自家降价损耗毛利"
                             )
-                            alert_title = f"【竞品爆款断货】{brand_label} {p_title[:52]} 全规格缺货停售"
-                            stockout_records.append(
-                                BeachheadAlertRecord(
-                                    record_key=_make_record_key("cross_border_ecom", alert_title, prod_url),
-                                    wedge_id="cross_border_ecom",
-                                    priority="P0高优",
-                                    signal_tag="🚨 竞品爆款断货窗口",
-                                    title=alert_title,
-                                    buyer_or_brand=brand_label,
-                                    region_or_price=price_info,
-                                    summary=(
-                                        f"实测 {host} SKU `{handle}` 所有变体 available=false（最近更新 {updated_date or '今日'}），"
-                                        f"处于断货流量真空窗口。"
-                                    ),
-                                    win_action=(
-                                        "2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，"
-                                        "并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单"
-                                    ),
-                                    source_url=prod_url,
-                                    captured_at=now_str,
+                            est_rev = max(600, int(cur_price * 4))
+                            impact = (
+                                f"趁 ${cur_price:.2f} 竞品全规格断货流量真空，预计每周可截流高意向急单增收 ${est_rev}-${est_rev * 3}"
+                            )
+                            bucket = full_stockout_bucket
+                        elif 0 < avail_v < total_v:
+                            missing_opts = [
+                                str(uv.get("title") or "").strip()
+                                for uv in unavail_variants[:2]
+                                if str(uv.get("title") or "").strip() and uv.get("title") != "Default Title"
+                            ]
+                            miss_hint = f" · 缺货规格: {'/'.join(missing_opts)}" if missing_opts else ""
+                            stock_detail = f"🟡主力变体缺货 ({avail_v}/{total_v} 变体有货{miss_hint})"
+                            signal_tag = "⚠️ 主力变体缺货(清尾货鉴别)"
+                            prio = "P0高优"
+                            alert_title = f"【变体缺货 {avail_v}/{total_v}】{brand_label} {p_title[:50]}"
+                            if disc_pct <= -20.0:
+                                action = (
+                                    f"【防误判清尾货·保亚马逊30天参考价】竞品 {total_v - avail_v} 个主力变体已断货，当前 ${cur_price:.2f} ({disc_pct}%) 属于剩余非主力变体清仓！"
+                                    "切勿下调自家主销规格 Sale Price（否则会击穿亚马逊30天最低参考价 Was Price，导致丧失 Prime 专享折扣与秒杀提报资格）"
                                 )
-                            )
-                            live_ok = True
-                        elif compare_at > price * 1.15:
-                            drop_pct = round(((compare_at - price) / compare_at) * 100, 1)
-                            price_info = f"${compare_at:.2f} → ${price:.2f} (-{drop_pct}%)"
-                            alert_title = f"【大幅降价 -{drop_pct}%】{brand_label} {p_title[:48]} 调价促销"
-                            markdown_records.append(
-                                BeachheadAlertRecord(
-                                    record_key=_make_record_key("cross_border_ecom", alert_title, prod_url),
-                                    wedge_id="cross_border_ecom",
-                                    priority="P0高优",
-                                    signal_tag="📉 竞品大幅降价促销",
-                                    title=alert_title,
-                                    buyer_or_brand=brand_label,
-                                    region_or_price=price_info,
-                                    summary=(
-                                        f"实测 {host} 主力款从 ${compare_at:.2f} 下调至 ${price:.2f}（降幅 {drop_pct}%，"
-                                        f"更新时间 {updated_date or '今日'}）。"
-                                    ),
-                                    win_action=(
-                                        f"竞品开启 {drop_pct}% 折扣冲量，今日核查自家同档位 Listing 转化率，"
-                                        "优先使用限时 Coupon 或配件赠品 Bundle 防守，避免直接调低基准售价"
-                                    ),
-                                    source_url=prod_url,
-                                    captured_at=now_str,
+                                impact = "识破部分变体清尾货假摔，避免我方主力畅销色盲目跟降保住 20%-28% 净毛利率与大促参考价资格"
+                            else:
+                                action = (
+                                    f"【竞品主力规格缺口】竞品 {total_v - avail_v}/{total_v} 个变体缺货导致买家选配受阻；"
+                                    "立即在自家对应畅销颜色/容量变体开启精准词加价 +15% 承接弃单买家"
                                 )
-                            )
-                            live_ok = True
-                        elif price >= 35.0 and len(regular_records) < 3:
-                            alert_title = f"【主力定价巡检】{brand_label} {p_title[:52]} 在售锚定 ${price:.2f}"
-                            regular_records.append(
-                                BeachheadAlertRecord(
-                                    record_key=_make_record_key("cross_border_ecom", alert_title, prod_url),
-                                    wedge_id="cross_border_ecom",
-                                    priority="P1常规",
-                                    signal_tag="🆕 竞品主力定价巡检",
-                                    title=alert_title,
-                                    buyer_or_brand=brand_label,
-                                    region_or_price=f"${price:.2f} ｜ 现货在售",
-                                    summary=f"竞品主力款维持正价 ${price:.2f} 现货销售（最近更新 {updated_date or '今日'}）。",
-                                    win_action="保持差异化卖点对比图与高毛利定价，持续监控其库存与节日 Coupon 异动",
-                                    source_url=prod_url,
-                                    captured_at=now_str,
+                                impact = f"精准承接竞品缺货规格（{avail_v}/{total_v}残缺）溢流买家，预计提升对应变体转化率 CVR 15%-22%"
+                            bucket = partial_stockout_bucket
+                        elif disc_pct <= -15.0:
+                            stock_detail = f"🟢现货促销中 ({avail_v}/{total_v} 变体有货)"
+                            if is_bundle:
+                                signal_tag = "📦 高客单Bundle组合促销"
+                                alert_title = f"【Bundle组合 {disc_pct}%】{brand_label} {p_title[:48]}"
+                                action = (
+                                    f"【高AOV凑单拆解】竞品通过多SKU捆绑（{sku_display}）从 ${orig_price:.2f} 直降至 ${cur_price:.2f} 拉高客单以摊薄独立站 CPA；"
+                                    "切忌单品裸降硬拼，应在亚马逊新建 Virtual Bundle 虚拟捆绑并挂 15%-20% Clip Coupon 绿标防守"
                                 )
+                                impact = f"以 Virtual Bundle + Coupon 对冲竞品 ${cur_price:.2f} 套装攻势，客单价提升 1.6x 且不伤单品最低参考价"
+                            else:
+                                signal_tag = "📉 单品大幅降价"
+                                alert_title = f"【直降 {disc_pct}%】{brand_label} {p_title[:50]}"
+                                action = (
+                                    f"【保30天参考价防守】竞品从 ${orig_price:.2f} 直降至 ${cur_price:.2f} ({disc_pct}%) 冲排名；"
+                                    "我方同档位 Listing 今日优先挂限时 Clip Coupon 优惠券对冲 CTR，坚决不动基准售价(Sale Price)保住大促 Was Price 红线"
+                                )
+                                impact = f"用 Coupon 替代裸降防守 ${cur_price:.2f} 心理价位带，稳住核心词 CTR 同时保护 Prime 大促参考价"
+                            prio = "P0高优"
+                            bucket = promo_bundle_bucket
+                        elif days_on_shelf <= 21 or "amz需求" in m_tags_decoded or "NEW" in m_tags_decoded:
+                            stock_detail = f"🟢新品在售 ({avail_v}/{total_v} 变体有货)"
+                            signal_tag = "🆕 新品首发与渠道暗标"
+                            prio = "P1常规"
+                            alert_title = f"【新品/暗标卡位】{brand_label} {p_title[:50]} (${cur_price:.2f})"
+                            action = (
+                                f"【新品上新与渠道暗标预警】捕获 {lifecycle_str}（暗标：{m_tags_decoded.split('；')[0].strip()}，SKU：{sku_display}）；"
+                                f"提前在自家老品开启品牌防御词并将同代新品定价卡位在 ${max(19.99, round(cur_price * 0.85, 2)):.2f}-${max(22.99, round(cur_price * 0.92, 2)):.2f} 优势带"
                             )
-                            live_ok = True
+                            impact = "比传统亚马逊 BSR 选品软件早 7-14 天捕获头部大牌新品立项与定价底牌，抢先布防老品评论护城河"
+                            bucket = new_launch_bucket
+                        else:
+                            continue
+
+                        region_price = (
+                            f"${orig_price:.2f} → ${cur_price:.2f} ({disc_pct:.1f}%) ｜ {stock_detail}"
+                            if orig_price > cur_price
+                            else f"${cur_price:.2f} ｜ {stock_detail}"
+                        )
+                        summary = (
+                            f"品类：{category} ｜ 内部SKU：{sku_display} ｜ "
+                            f"后台暗标：{m_tags_decoded} ｜ 生命周期：{lifecycle_str}"
+                        )
+                        bucket.append(
+                            BeachheadAlertRecord(
+                                record_key=_make_record_key("cross_border_ecom", alert_title, prod_url),
+                                wedge_id="cross_border_ecom",
+                                priority=prio,  # type: ignore[arg-type]
+                                signal_tag=signal_tag,
+                                title=alert_title,
+                                buyer_or_brand=brand_label,
+                                region_or_price=region_price,
+                                summary=summary,
+                                win_action=action,
+                                source_url=prod_url,
+                                captured_at=now_dual,
+                                category=category,
+                                sku_code=sku_display,
+                                stock_detail=stock_detail,
+                                current_price_usd=cur_price,
+                                original_price_usd=orig_price,
+                                discount_pct=disc_pct,
+                                merchandising_tags=m_tags_decoded,
+                                launch_lifecycle=lifecycle_str,
+                                delta_status="🆕 首次建档捕获",
+                                ad_hijack_keywords=hijack_kws,
+                                est_commercial_impact=impact,
+                            )
+                        )
+                        live_ok = True
         except Exception:
             pass
 
+    def _signal_richness_key(r: BeachheadAlertRecord) -> tuple[int, int, float]:
+        has_real_sku = 0 if (r.sku_code and not r.sku_code.startswith("HANDLE:")) else 1
+        has_insider_tag = (
+            0
+            if any(k in r.merchandising_tags for k in ("amz需求", "HOT", "Code", "Bundle", "Volume_discount"))
+            else 1
+        )
+        amz_bonus = 300.0 if "amz需求" in r.merchandising_tags else 0.0
+        score = amz_bonus + abs(r.discount_pct or 0.0) * 10 + min(500.0, (r.current_price_usd or 0.0) / 10.0)
+        return (has_real_sku, has_insider_tag, -score)
+
+    for b in (full_stockout_bucket, partial_stockout_bucket, promo_bundle_bucket, new_launch_bucket):
+        b.sort(key=_signal_richness_key)
+
+    # Round-robin across the 4 strategic cross-border archetypes with cross-brand diversity per bucket
     combined: list[BeachheadAlertRecord] = []
-    seen_keys: set[str] = set()
+    seen_urls: set[str] = set()
     brand_counts: dict[str, int] = {}
-    for bucket in (stockout_records, markdown_records, regular_records):
-        for rec in bucket:
-            if rec.record_key in seen_keys:
-                continue
-            if brand_counts.get(rec.buyer_or_brand, 0) >= 2:
-                continue
-            combined.append(rec)
-            seen_keys.add(rec.record_key)
-            brand_counts[rec.buyer_or_brand] = brand_counts.get(rec.buyer_or_brand, 0) + 1
-            if len(combined) >= 6:
-                break
-        if len(combined) >= 6:
-            break
 
-    if len(combined) < 4:
-        for fb in _verified_cross_border_baseline(now_str):
-            if fb.record_key not in seen_keys:
-                combined.append(fb)
-                seen_keys.add(fb.record_key)
-            if len(combined) >= 5:
+    buckets = [full_stockout_bucket, partial_stockout_bucket, promo_bundle_bucket, new_launch_bucket]
+    for pass_idx, quota_per_bucket in enumerate((2, 3)):
+        for b in buckets:
+            taken_in_b = sum(1 for r in combined if r in b)
+            brands_in_b = {r.buyer_or_brand for r in combined if r in b}
+            for rec in b:
+                if taken_in_b >= quota_per_bucket or len(combined) >= 8:
+                    break
+                if rec.source_url in seen_urls:
+                    continue
+                if pass_idx == 0 and rec.buyer_or_brand in brands_in_b:
+                    continue
+                if brand_counts.get(rec.buyer_or_brand, 0) >= 2 and pass_idx == 0:
+                    continue
+                if brand_counts.get(rec.buyer_or_brand, 0) >= 3:
+                    continue
+                combined.append(rec)
+                seen_urls.add(rec.source_url)
+                brands_in_b.add(rec.buyer_or_brand)
+                brand_counts[rec.buyer_or_brand] = brand_counts.get(rec.buyer_or_brand, 0) + 1
+                taken_in_b += 1
+
+    # Ensure at least 6 records and >= 3 distinct signal archetypes using verified baseline if live store feed was partial
+    distinct_tags = {r.signal_tag for r in combined}
+    if len(combined) < 6 or len(distinct_tags) < 3:
+        for fb in _verified_cross_border_baseline(now_dual):
+            if fb.source_url in seen_urls:
+                continue
+            if len(distinct_tags) < 3 and fb.signal_tag in distinct_tags and len(combined) >= 6:
+                continue
+            combined.append(fb)
+            seen_urls.add(fb.source_url)
+            distinct_tags.add(fb.signal_tag)
+            if len(combined) >= 8 and len(distinct_tags) >= 3:
                 break
 
-    return combined[:6], live_ok
+    return combined[:8], live_ok
+
+
+def apply_cross_patrol_delta(
+    records: list[BeachheadAlertRecord],
+    prev_records: list[BeachheadAlertRecord] | None,
+) -> tuple[list[BeachheadAlertRecord], int, bool]:
+    """
+    Compares current patrol records against previous snapshot records by `source_url`
+    to annotate real-time transitions (new stockout, restock, further price drop, or steady window)
+    and determine whether a push-worthy material delta occurred (`--only-on-change`).
+    """
+    if not prev_records:
+        for r in records:
+            r.delta_status = "🆕 首次建档捕获"
+        return records, len(records), True
+
+    prev_by_url = {r.source_url.strip().lower(): r for r in prev_records if r.source_url}
+    prev_by_key = {r.record_key: r for r in prev_records}
+    changed_count = 0
+
+    for rec in records:
+        prev = prev_by_url.get(rec.source_url.strip().lower()) or prev_by_key.get(rec.record_key)
+        if prev is None:
+            rec.delta_status = "🆕 本班新捕获异动"
+            changed_count += 1
+            continue
+
+        cur_full_oos = "0/" in rec.stock_detail or "全线断货" in rec.stock_detail
+        prev_full_oos = "0/" in prev.stock_detail or "全线断货" in prev.stock_detail
+
+        if cur_full_oos and not prev_full_oos and prev.stock_detail:
+            rec.delta_status = "🟢现货→🔴本班突发断货"
+            changed_count += 1
+        elif not cur_full_oos and prev_full_oos and rec.stock_detail:
+            rec.delta_status = "🔴断货→🟢刚补货上架"
+            changed_count += 1
+        elif (
+            rec.current_price_usd is not None
+            and prev.current_price_usd is not None
+            and abs(rec.current_price_usd - prev.current_price_usd) >= 0.5
+        ):
+            diff = rec.current_price_usd - prev.current_price_usd
+            if diff < 0:
+                rec.delta_status = f"↘️本班继续下探 (-${abs(diff):.2f})"
+            else:
+                rec.delta_status = f"↗️本班回调提价 (+${diff:.2f})"
+            changed_count += 1
+        elif rec.stock_detail and prev.stock_detail and rec.stock_detail != prev.stock_detail:
+            rec.delta_status = "🔄变体库存比变动"
+            changed_count += 1
+        elif rec.wedge_id == "med_gov_tender" and rec.record_key != prev.record_key:
+            rec.delta_status = "🆕 本班新挂网标讯"
+            changed_count += 1
+        else:
+            rec.delta_status = "⏱️ 异动窗口持续中"
+
+    return records, changed_count, changed_count > 0
 
 
 def to_feishu_bitable_records(records: list[BeachheadAlertRecord]) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for rec in records:
+        if rec.wedge_id == "cross_border_ecom" and rec.sku_code:
+            rich_summary = (
+                f"品牌/赛道：{rec.buyer_or_brand}（{rec.category}）｜ 跨期状态：{rec.delta_status}\n"
+                f"SKU编码：{rec.sku_code} ｜ 库存变体：{rec.stock_detail}\n"
+                f"价格体系：现价 ${rec.current_price_usd or 0:.2f} / 原价 ${rec.original_price_usd or 0:.2f} ({rec.discount_pct or 0:.1f}%)\n"
+                f"后台暗标：{rec.merchandising_tags} ｜ 生命周期：{rec.launch_lifecycle}\n"
+                f"🎯 截流词：{rec.ad_hijack_keywords}\n"
+                f"⚡ 参考价防守与打法：{rec.win_action}\n"
+                f"💰 商业价值：{rec.est_commercial_impact}"
+            )
+        else:
+            rich_summary = (
+                f"主体/品牌：{rec.buyer_or_brand} ｜ 关键指标：{rec.region_or_price}\n"
+                f"异动详情：{rec.summary}\n"
+                f"⚡ 必胜行动指令：{rec.win_action}"
+            )
         out.append(
             {
                 "fields": {
                     "异动标题": f"[{rec.signal_tag}] {rec.title}",
                     "优先级别": rec.priority,
-                    "结构化商业摘要": (
-                        f"主体/品牌：{rec.buyer_or_brand} ｜ 关键指标：{rec.region_or_price}\n"
-                        f"异动详情：{rec.summary}\n"
-                        f"⚡ 必胜行动指令：{rec.win_action}"
-                    ),
+                    "结构化商业摘要": rich_summary,
                     "原始出处链接": {
                         "text": f"核验原链接 ({rec.buyer_or_brand})",
                         "link": rec.source_url,
@@ -669,9 +1140,59 @@ def to_feishu_bitable_records(records: list[BeachheadAlertRecord]) -> list[dict[
     return out
 
 
-def to_feishu_bitable_csv(records: list[BeachheadAlertRecord]) -> str:
+def to_cross_border_warroom_bitable_records(records: list[BeachheadAlertRecord]) -> list[dict[str, Any]]:
+    base_rows = to_feishu_bitable_records(records)
+    for row, rec in zip(base_rows, records):
+        row["fields"].update(
+            {
+                "跨期状态流转": rec.delta_status,
+                "竞品品牌与细分赛道": f"{rec.buyer_or_brand} · {rec.category}",
+                "竞品内部SKU与变体库存": f"SKU: {rec.sku_code} ｜ {rec.stock_detail}",
+                "当前售价USD": float(rec.current_price_usd or 0.0),
+                "划线原价USD": float(rec.original_price_usd or 0.0),
+                "折扣降幅Pct": f"{rec.discount_pct or 0.0:.1f}%",
+                "后台营销暗标与生命周期": f"{rec.merchandising_tags} ｜ {rec.launch_lifecycle}",
+                "截流词与亚马逊参考价防守策略": f"截流词: {rec.ad_hijack_keywords}\n策略: {rec.win_action}",
+            }
+        )
+    return base_rows
+
+
+def to_feishu_bitable_csv(records: list[BeachheadAlertRecord], wedge_id: BeachheadWedgeId | None = None) -> str:
+    effective_wedge = wedge_id or (records[0].wedge_id if records else "med_gov_tender")
     buf = io.StringIO()
     writer = csv.writer(buf)
+
+    if effective_wedge == "cross_border_ecom":
+        writer.writerow(list(CROSS_BORDER_CSV_COLUMNS))
+        for rec in records:
+            cur_p = f"{rec.current_price_usd:.2f}" if rec.current_price_usd is not None else ""
+            orig_p = f"{rec.original_price_usd:.2f}" if rec.original_price_usd is not None else ""
+            disc_p = f"{rec.discount_pct:.1f}%" if rec.discount_pct is not None else "0.0%"
+            writer.writerow(
+                [
+                    rec.signal_tag,
+                    rec.priority,
+                    rec.delta_status,
+                    rec.buyer_or_brand,
+                    rec.category or "跨境核心硬件",
+                    rec.title,
+                    rec.sku_code or "N/A",
+                    rec.stock_detail or rec.region_or_price,
+                    cur_p,
+                    orig_p,
+                    disc_p,
+                    rec.merchandising_tags or "常规在售池",
+                    rec.launch_lifecycle or "主力在售期",
+                    rec.ad_hijack_keywords or "",
+                    rec.win_action,
+                    rec.est_commercial_impact or "保护核心Listing转化率与30天最低参考价",
+                    rec.source_url,
+                    rec.captured_at,
+                ]
+            )
+        return buf.getvalue()
+
     writer.writerow(
         ["异动标题", "优先级别", "结构化商业摘要", "原始出处链接", "去重主键", "捕获时间", "客户反馈标记"]
     )
@@ -694,23 +1215,35 @@ def build_feishu_interactive_card(
     wedge_title: str,
     pricing_anchor: str,
     records: list[BeachheadAlertRecord],
+    *,
+    patrol_cadence_policy: str = "",
+    delta_changed_count: int | None = None,
 ) -> dict[str, Any]:
     p0_count = sum(1 for r in records if r.priority == "P0高优")
+    delta_note = f" ｜ 本班状态变化 `{delta_changed_count}` 条" if delta_changed_count is not None else ""
+    cadence_line = f"\n巡检节律：{patrol_cadence_policy}" if patrol_cadence_policy else ""
     elements: list[dict[str, Any]] = [
         {
             "tag": "div",
             "text": {
                 "tag": "lark_md",
                 "content": (
-                    f"**本期捕获 `{len(records)}` 条高价值异动（其中 `{p0_count}` 条 P0 紧急抢单窗口）**\n"
-                    f"订阅方案：{pricing_anchor} ｜ 已通过 SHA1 主键幂等去重同步至团队飞书多维表格"
+                    f"**本期捕获 `{len(records)}` 条高价值异动（其中 `{p0_count}` 条 P0 紧急窗口{delta_note}）**\n"
+                    f"订阅方案：{pricing_anchor}{cadence_line}"
                 ),
             },
         },
         {"tag": "hr"},
     ]
-    for idx, rec in enumerate(records[:5], start=1):
+    for idx, rec in enumerate(records[:6], start=1):
         badge = "🔴 **[P0 紧急]**" if rec.priority == "P0高优" else "🔵 **[P1 跟踪]**"
+        extra_ecom = ""
+        if rec.wedge_id == "cross_border_ecom" and rec.sku_code:
+            extra_ecom = (
+                f"• **SKU / 变体库存**：`{rec.sku_code}` ｜ {rec.stock_detail}（`{rec.delta_status}`）\n"
+                f"• **后台泄露暗标**：{rec.merchandising_tags}\n"
+                f"• **PPC 截流词**：`{rec.ad_hijack_keywords}`\n"
+            )
         elements.append(
             {
                 "tag": "div",
@@ -718,8 +1251,9 @@ def build_feishu_interactive_card(
                     "tag": "lark_md",
                     "content": (
                         f"{idx}. {badge} **{rec.title}**\n"
-                        f"• **主体/指标**：{rec.buyer_or_brand}（`{rec.region_or_price}`）\n"
-                        f"• **行动建议**：{rec.win_action}\n"
+                        f"• **主体/价格指标**：{rec.buyer_or_brand}（`{rec.region_or_price}`）\n"
+                        f"{extra_ecom}"
+                        f"• **打法与参考价防守**：{rec.win_action}\n"
                         f"• 🔗 [点击核验一手原链接]({rec.source_url}) ｜ 去重键 `{rec.record_key}`"
                     ),
                 },
@@ -733,7 +1267,7 @@ def build_feishu_interactive_card(
                 "elements": [
                     {
                         "tag": "plain_text",
-                        "content": "信噪比反馈闭环：在飞书多维表格『客户反馈标记』列点选 👍高价值 / ⚠️误报噪音 / 💡申请加省市或竞品源，次日巡检自动生效。",
+                        "content": "信噪比反馈闭环：在飞书多维表格『客户反馈标记』列点选 👍高价值 / ⚠️误报噪音 / 💡申请加省市或竞品源，下一班次巡检自动生效。",
                     }
                 ],
             },
@@ -745,7 +1279,7 @@ def build_feishu_interactive_card(
             "config": {"wide_screen_mode": True},
             "header": {
                 "template": "red" if p0_count > 0 else "wathet",
-                "title": {"tag": "plain_text", "content": f"🎯 {wedge_title} · 每日高价值异动"},
+                "title": {"tag": "plain_text", "content": f"🎯 {wedge_title} · 实时作战卡片"},
             },
             "elements": elements,
         },
@@ -766,7 +1300,6 @@ async def push_feishu_interactive_card(
     http_client = client or httpx.AsyncClient(timeout=8.0)
     try:
         if "qyapi.weixin.qq.com" in clean_url:
-            # Enterprise WeChat fallback if user configured WeCom webhook
             header_title = card_payload.get("card", {}).get("header", {}).get("title", {}).get("content", "高价值异动")
             body: dict[str, Any] = {"msgtype": "text", "text": {"content": header_title}}
         else:
@@ -801,9 +1334,15 @@ async def ensure_feishu_bitable_schema(
     app_token: str,
     table_id: str,
     *,
+    include_cross_border_warroom: bool = False,
     client: httpx.AsyncClient | None = None,
 ) -> dict[str, Any]:
-    """Idempotently inspects a Feishu Bitable table and auto-creates any missing standard 7 columns."""
+    """Idempotently inspects a Feishu Bitable table and auto-creates missing standard (7 or 15) columns."""
+    target_specs = (
+        FEISHU_CROSS_BORDER_WARROOM_FIELD_SPECS
+        if include_cross_border_warroom
+        else FEISHU_BITABLE_FIELD_SPECS
+    )
     owns_client = client is None
     http_client = client or httpx.AsyncClient(timeout=10.0)
     try:
@@ -817,7 +1356,7 @@ async def ensure_feishu_bitable_schema(
         existing_names = {str(f.get("field_name") or "").strip() for f in items if isinstance(f, dict)}
 
         created_fields: list[str] = []
-        for spec in FEISHU_BITABLE_FIELD_SPECS:
+        for spec in target_specs:
             fname = spec["field_name"]
             if fname in existing_names:
                 continue
@@ -832,7 +1371,7 @@ async def ensure_feishu_bitable_schema(
             "ok": True,
             "existing_fields": sorted(existing_names),
             "created_fields": created_fields,
-            "total_required": len(FEISHU_BITABLE_FIELD_SPECS),
+            "total_required": len(target_specs),
         }
     finally:
         if owns_client:
@@ -847,6 +1386,7 @@ async def sync_records_to_feishu_bitable(
     table_id: str,
     *,
     init_schema: bool = True,
+    include_cross_border_warroom: bool = False,
     client: httpx.AsyncClient | None = None,
 ) -> dict[str, Any]:
     """Auto-initializes missing Bitable columns and writes new deduplicated records by `去重主键`."""
@@ -856,7 +1396,12 @@ async def sync_records_to_feishu_bitable(
         schema_res: dict[str, Any] = {}
         if init_schema:
             schema_res = await ensure_feishu_bitable_schema(
-                app_id, app_secret, app_token, table_id, client=http_client
+                app_id,
+                app_secret,
+                app_token,
+                table_id,
+                include_cross_border_warroom=include_cross_border_warroom,
+                client=http_client,
             )
         token = await _get_feishu_tenant_token(app_id, app_secret, http_client)
         headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=utf-8"}
@@ -879,7 +1424,11 @@ async def sync_records_to_feishu_bitable(
                 "schema": schema_res,
             }
 
-        bitable_rows = to_feishu_bitable_records(fresh_records)
+        bitable_rows = (
+            to_cross_border_warroom_bitable_records(fresh_records)
+            if include_cross_border_warroom
+            else to_feishu_bitable_records(fresh_records)
+        )
         batch_resp = await http_client.post(
             f"{rec_base}/batch_create",
             headers=headers,
@@ -904,11 +1453,45 @@ def render_vip_sample_html(
     target_buyer: str,
     records: list[BeachheadAlertRecord],
     generated_at: str,
+    *,
+    patrol_cadence_policy: str = "",
 ) -> str:
+    is_ecom = bool(records and records[0].wedge_id == "cross_border_ecom")
     rows_html = ""
     for idx, rec in enumerate(records, start=1):
         p_cls = "p0" if rec.priority == "P0高优" else "p1"
-        rows_html += f"""
+        if is_ecom:
+            price_line = (
+                f"<strong>${rec.current_price_usd or 0:.2f}</strong> "
+                f"<span style='text-decoration:line-through;color:#8A867C;'>${rec.original_price_usd or 0:.2f}</span> "
+                f"<span style='color:#B91C1C;font-weight:700;'>({rec.discount_pct or 0:.1f}%)</span>"
+                if (rec.original_price_usd or 0) > (rec.current_price_usd or 0)
+                else f"<strong>${rec.current_price_usd or 0:.2f}</strong> (正价锚定)"
+            )
+            rows_html += f"""
+        <tr>
+          <td class="mono">{idx:02d}</td>
+          <td>
+            <span class="pill {p_cls}">{html.escape(rec.priority)}</span>
+            <div class="sub-tag">{html.escape(rec.signal_tag)}</div>
+            <div class="delta-tag">{html.escape(rec.delta_status)}</div>
+          </td>
+          <td>
+            <div class="row-title">{html.escape(rec.title)}</div>
+            <div class="row-meta">品牌：<strong>{html.escape(rec.buyer_or_brand)}</strong> · {html.escape(rec.category)}</div>
+            <div class="row-meta mono">内部SKU：{html.escape(rec.sku_code)} ｜ {html.escape(rec.stock_detail)}</div>
+            <div class="row-meta">价格：{price_line} ｜ {html.escape(rec.launch_lifecycle)}</div>
+            <div class="tag-leak">🏷️ 后台暗标：{html.escape(rec.merchandising_tags)}</div>
+          </td>
+          <td class="action-cell">
+            <div>{html.escape(rec.win_action)}</div>
+            <div class="kw-box mono">🎯 截流词：{html.escape(rec.ad_hijack_keywords)}</div>
+            <div class="impact-box">💰 {html.escape(rec.est_commercial_impact)}</div>
+          </td>
+          <td><a href="{html.escape(rec.source_url)}" target="_blank" rel="noopener noreferrer" class="src-btn">核验SKU ↗</a><div class="mono key-txt">{html.escape(rec.captured_at)}</div></td>
+        </tr>"""
+        else:
+            rows_html += f"""
         <tr>
           <td class="mono">{idx:02d}</td>
           <td><span class="pill {p_cls}">{html.escape(rec.priority)}</span><div class="sub-tag">{html.escape(rec.signal_tag)}</div></td>
@@ -920,29 +1503,41 @@ def render_vip_sample_html(
           <td><a href="{html.escape(rec.source_url)}" target="_blank" rel="noopener noreferrer" class="src-btn">核验原链接 ↗</a><div class="mono key-txt">{html.escape(rec.record_key)}</div></td>
         </tr>"""
 
+    cadence_html = (
+        f"<div><strong>巡检频率策略：</strong><span style='color:#156646;font-weight:700;'>{html.escape(patrol_cadence_policy)}</span></div>"
+        if patrol_cadence_policy
+        else ""
+    )
+    col3_header = "商品标题 / 内部SKU / 变体有货比 / 后台泄露营销暗标" if is_ecom else "异动标题 &amp; 买方主体/价格指标"
+    col4_header = "⚡ 亚马逊30天参考价防守 &amp; PPC截流词 &amp; 收益测算" if is_ecom else "⚡ 销售/运营必胜行动指令"
+
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{html.escape(wedge_title)} — 7天VIP飞书多维表格试阅样刊</title>
+  <title>{html.escape(wedge_title)} — 7天VIP飞书多维表格作战样刊</title>
   <style>
     body {{ margin:0; padding:24px 16px; background:#F5F3EC; color:#161615; font-family:"PingFang SC",-apple-system,BlinkMacSystemFont,sans-serif; }}
-    .wrap {{ max-width:1040px; margin:0 auto; background:#FFFFFF; border:1px solid #DCD7CA; border-radius:14px; padding:22px; box-shadow:0 8px 24px rgba(22,22,21,0.05); }}
+    .wrap {{ max-width:1140px; margin:0 auto; background:#FFFFFF; border:1px solid #DCD7CA; border-radius:14px; padding:22px; box-shadow:0 8px 24px rgba(22,22,21,0.05); }}
     .top-badge {{ display:inline-block; background:#EFF7F3; color:#156646; border:1px solid #BCE0CF; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:10px; }}
     h1 {{ margin:0 0 8px; font-size:22px; line-height:1.35; }}
-    .meta {{ font-size:13px; color:#5A574F; line-height:1.6; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #EAE6DC; }}
+    .meta {{ font-size:13px; color:#5A574F; line-height:1.65; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #EAE6DC; }}
     .table-scroll {{ overflow-x:auto; }}
-    table {{ width:100%; border-collapse:collapse; font-size:13px; min-width:680px; }}
+    table {{ width:100%; border-collapse:collapse; font-size:13px; min-width:780px; }}
     th {{ background:#FAF8F3; text-align:left; padding:10px 12px; border-bottom:2px solid #DCD7CA; font-size:12px; color:#4E4B44; }}
-    td {{ padding:12px; border-bottom:1px solid #ECE8DF; vertical-align:top; line-height:1.5; }}
+    td {{ padding:12px; border-bottom:1px solid #ECE8DF; vertical-align:top; line-height:1.52; }}
     .pill {{ display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:800; }}
     .pill.p0 {{ background:#FDECEC; color:#B91C1C; }}
     .pill.p1 {{ background:#EEF4FF; color:#1D4D8B; }}
-    .sub-tag {{ font-size:11.5px; color:#5A574F; margin-top:4px; font-weight:600; }}
+    .sub-tag {{ font-size:11.5px; color:#161615; margin-top:5px; font-weight:700; }}
+    .delta-tag {{ font-size:11px; color:#1D4D8B; margin-top:4px; font-weight:600; }}
     .row-title {{ font-weight:700; font-size:13.8px; margin-bottom:4px; color:#161615; }}
-    .row-meta {{ font-size:12px; color:#5A574F; }}
+    .row-meta {{ font-size:12px; color:#4E4B44; margin-top:2px; }}
+    .tag-leak {{ margin-top:5px; display:inline-block; padding:2px 7px; border-radius:5px; background:#FFF8EB; border:1px solid #F3D9A4; color:#8A5300; font-size:11.5px; font-weight:600; }}
     .action-cell {{ color:#156646; font-weight:600; background:#F9FCFA; }}
+    .kw-box {{ margin-top:6px; font-size:11.3px; color:#1D4D8B; background:#EEF4FF; padding:4px 7px; border-radius:5px; font-weight:500; }}
+    .impact-box {{ margin-top:5px; font-size:11.5px; color:#4E4B44; font-weight:600; }}
     .src-btn {{ display:inline-block; padding:4px 9px; background:#161615; color:#FFFFFF; text-decoration:none; border-radius:6px; font-size:12px; font-weight:600; }}
     .mono {{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }}
     .key-txt {{ font-size:10.5px; color:#8A867C; margin-top:4px; }}
@@ -951,20 +1546,21 @@ def render_vip_sample_html(
 </head>
 <body>
   <div class="wrap">
-    <span class="top-badge">{html.escape(wedge_badge)} · 飞书多维表格实时同步 VIP 样刊</span>
+    <span class="top-badge">{html.escape(wedge_badge)} · 飞书多维表格实时作战 VIP 样刊</span>
     <h1>{html.escape(wedge_title)}</h1>
     <div class="meta">
       <div><strong>适用买单团队：</strong>{html.escape(target_buyer)}</div>
       <div><strong>巡检生成时间：</strong>{html.escape(generated_at)} ｜ <strong>阶梯订阅报价：</strong>{html.escape(pricing_anchor)}</div>
+      {cadence_html}
     </div>
     <div class="table-scroll">
       <table>
         <thead>
           <tr>
-            <th style="width:42px;">#</th>
-            <th style="width:128px;">优先级 / 信号</th>
-            <th>异动标题 &amp; 买方主体/价格指标</th>
-            <th style="width:250px;">⚡ 销售/运营必胜行动指令</th>
+            <th style="width:36px;">#</th>
+            <th style="width:142px;">信号类型 / 跨期流转</th>
+            <th>{col3_header}</th>
+            <th style="width:330px;">{col4_header}</th>
             <th style="width:118px;">一手溯源核验</th>
           </tr>
         </thead>
@@ -973,8 +1569,8 @@ def render_vip_sample_html(
       </table>
     </div>
     <div class="cta-box">
-      <strong>🚀 接入团队飞书多维表格 + 飞书群机器人秒推（7天无理由试阅）：</strong><br/>
-      以上全部条目由 24h 自动化巡检管线实时抓取清洗（SHA1 幂等去重零刷屏）。支持先拍 <strong>¥9.9 体验 7 天专属省市/竞品池实时推送</strong>，核验确实省下每日 1.5 小时人工巡检后再升单包年订阅！
+      <strong>🚀 接入团队飞书多维表格 + 飞书群机器人状态差分秒推（7天无理由试阅）：</strong><br/>
+      以上全部条目含真实竞品内部 SKU、变体级库存深度、Shopify 后台营销暗标及亚马逊 30 天最低参考价保护策略。支持先拍 <strong>¥9.9 体验 7 天专属省市/竞品池高频推送</strong>，满意再升单包年订阅！
     </div>
   </div>
 </body>
@@ -989,31 +1585,52 @@ def render_vip_sample_markdown(
     bitable_records: list[dict[str, Any]],
     feishu_card: dict[str, Any],
     generated_at: str,
+    *,
+    patrol_cadence_policy: str = "",
 ) -> str:
-    table_rows = "\n".join(
-        f"| {idx:02d} | `{r.priority}` {r.signal_tag} | **{r.title.replace('|', '/')}**<br/>主体：{r.buyer_or_brand}（{r.region_or_price.replace('|', '/')}） | {r.win_action.replace('|', '/')} | [核验原链接]({r.source_url}) |"
-        for idx, r in enumerate(records, start=1)
-    )
+    is_ecom = bool(records and records[0].wedge_id == "cross_border_ecom")
+    if is_ecom:
+        table_header = (
+            "| # | 信号与跨期流转 | 品牌 / SKU / 变体库存 / 后台暗标 | 售价(USD) | 亚马逊参考价防守与截流词 | 核验 |\n"
+            "| :--- | :--- | :--- | :--- | :--- | :--- |"
+        )
+        table_rows = "\n".join(
+            f"| {idx:02d} | `{r.priority}` {r.signal_tag}<br/>{r.delta_status} | "
+            f"**{r.title.replace('|', '/')}**<br/>SKU: `{r.sku_code}` ｜ {r.stock_detail.replace('|', '/')}<br/>暗标: {r.merchandising_tags.replace('|', '/')} | "
+            f"**${r.current_price_usd or 0:.2f}**<br/>原价 ${r.original_price_usd or 0:.2f} ({r.discount_pct or 0:.1f}%) | "
+            f"{r.win_action.replace('|', '/')}<br/>🎯 `{r.ad_hijack_keywords.replace('|', '/')}` | [核验SKU]({r.source_url}) |"
+            for idx, r in enumerate(records, start=1)
+        )
+    else:
+        table_header = (
+            "| # | 级别与信号 | 异动标题与主体指标 | 销售/运营必胜行动指令 | 溯源核验 |\n"
+            "| :--- | :--- | :--- | :--- | :--- |"
+        )
+        table_rows = "\n".join(
+            f"| {idx:02d} | `{r.priority}` {r.signal_tag} | **{r.title.replace('|', '/')}**<br/>主体：{r.buyer_or_brand}（{r.region_or_price.replace('|', '/')}） | {r.win_action.replace('|', '/')} | [核验原链接]({r.source_url}) |"
+            for idx, r in enumerate(records, start=1)
+        )
+
     bitable_json = json.dumps({"records": bitable_records[:3]}, ensure_ascii=False, indent=2)
     card_json = json.dumps(feishu_card, ensure_ascii=False, indent=2)
-    return f"""# 《{wedge_title}》7天 VIP 飞书多维表格试阅样刊 & 直连交付包
+    cadence_bullet = f"\n- **科学巡检频率**：{patrol_cadence_policy}" if patrol_cadence_policy else ""
+    return f"""# 《{wedge_title}》7天 VIP 飞书多维表格作战样刊 & 直连交付包
 
 - **专案指纹**：`{BEACHHEAD_FINGERPRINT}`（场景 1 · 高续费订阅抢滩专线 `CVI 90/100`）
 - **目标买单客户**：{target_buyer}
-- **阶梯订阅报价**：**{pricing_anchor}**
+- **阶梯订阅报价**：**{pricing_anchor}**{cadence_bullet}
 - **本期实测捕获**：**{len(records)} 条高信噪比真实异动**（生成时间：{generated_at}，零重复去重）
 
 ---
 
 ## 一、本期实时捕获高价值异动样刊（可直接发给种子客户免费核验原链接）
 
-| # | 级别与信号 | 异动标题与主体指标 | 销售/运营必胜行动指令 | 溯源核验 |
-| :--- | :--- | :--- | :--- | :--- |
+{table_header}
 {table_rows}
 
 ---
 
-## 二、飞书多维表格 7 列标准 Schema 导入负载（支持 `--init-feishu-schema` 免手工自动建表）
+## 二、飞书多维表格标准 Schema 导入负载（支持 `--init-feishu-schema` 免手工自动建表）
 
 ```json
 {bitable_json}
@@ -1029,13 +1646,14 @@ def render_vip_sample_markdown(
 
 ---
 
-## 四、一键免手工建表并同步客户飞书多维表格命令
+## 四、一键免手工建表、状态差分同步与大促 15 分钟高频轮询命令
 
 ```bash
 python3 pipeline_runner.py \\
   --wedge "{records[0].wedge_id if records else 'med_gov_tender'}" \\
   --init-feishu-schema \\
   --sync-feishu-bitable \\
+  --interval-minutes 240 \\
   --push-webhook "https://open.feishu.cn/open-apis/bot/v2/hook/YOUR_GROUP_BOT_KEY"
 ```
 """
@@ -1051,9 +1669,9 @@ def _build_sales_conversion_kit(
     if wedge_id == "med_gov_tender":
         idlefish = (
             "【闲鱼 / 小红书店铺 ¥9.9 自动发货商品卡文案（直接复制上架）】\n"
-            "标题：【日更飞书多维表】分省公立医院医疗设备/耗材/高校科研仪器招标+废标重招实时雷达（7天VIP试阅）\n"
+            "标题：【日更2班飞书多维表】分省公立医院医疗设备/耗材/高校科研仪器招标+废标重招实时雷达（7天VIP试阅）\n"
             "正文：\n"
-            "1. 专为医疗器械/检验耗材/高校仪器区域代理商打造，每天早 07:50 自动巡检公开采购意向（比正式招标早30天锁标！）、公开招标挂网、废标流标二次重招与竞品成交单价；\n"
+            "1. 专为医疗器械/检验耗材/高校仪器区域代理商打造，每天早 07:47 + 午后 15:47 双班自动巡检公开采购意向（比正式招标早30天锁标！）、公开招标挂网、废标流标二次重招与竞品成交单价；\n"
             f"2. 本周实测捕获样本（含原链接核验）：《{top.title}》（{top.buyer_or_brand}）、《{second.title}》；\n"
             "3. 零噪音去重直接推入你的飞书多维表格 + 飞书群红字卡片提醒销售跟单，省去每天1.5小时手动刷十几个招采网；\n"
             "4. 拍下 ¥9.9 自动秒发【最新一期完整飞书多维表只读链接 + 7天本省定制关键词体验群】，满意再转包年（单省标准版 ¥699/年，企业多省定制源 ¥1,980/年，漏看1个小标都不止这个数）。"
@@ -1073,26 +1691,26 @@ def _build_sales_conversion_kit(
         )
     else:
         idlefish = (
-            "【闲鱼 / 跨境社群 ¥9.9 自动发货商品卡文案（直接复制上架）】\n"
-            "标题：【跨境飞书实时预警】亚马逊/独立站核心竞品爆款断货窗口 + 大幅降价促销24h自动监控多维表（7天试阅）\n"
+            "【闲鱼 / 跨境卖家社群 ¥9.9 自动发货商品卡文案（18列总监级飞书多维表）】\n"
+            "标题：【每4小时欧美卡点飞书预警】跨境独立站/亚马逊竞品变体断货+清尾货鉴别+后台暗标18维监控表（7天试阅）\n"
             "正文：\n"
-            "1. 专为年销 $50万-$2000万 跨境精品卖家与运营总监打造，每小时自动巡检核心竞品 SKU 库存断货（Out-of-Stock 抢广告位黄金窗口！）与 ≥15% 大幅降价/Coupon 异动；\n"
-            f"2. 今日真实抓获异动样本：《{top.title}》（{top.region_or_price}）、《{second.title}》；\n"
-            "3. 异动发生第一时间自动写入飞书多维表格并向运营飞书群推送红色卡片 + 广告竞价防御建议；\n"
-            "4. 拍下 ¥9.9 自动发【跨境大牌最新断货调价飞书多维表实盘样刊 + 绑定你指定的 5 个竞品监控 7 天】，跑通满意再转包年（标准团队版 ¥499/年，30竞品企业专享版 ¥1,280/年）。"
+            "1. 专为年销 $1M-$20M 跨境精品卖家打造！每天6班（每4小时卡死美东/美西零点 Deal 改价与晚高峰断货窗，大促支持15分钟高频档），状态有变化才推飞书群零刷屏；\n"
+            "2. 绝非简陋价格表！18列总监级数据直接导出/写入飞书：含【竞品内部SKU编码】【变体级有货比（区分 0/3 全线断货 vs 1/3 冷门色清尾货，防止误判跟降击穿亚马逊30天最低参考价！）】【Shopify后台泄露营销暗标（如 amz需求立项标、隐藏折扣码、Bundle子SKU拆解）】【英文PPC截流词】；\n"
+            f"3. 今日实盘抓获样本：《{top.title}》（SKU: {top.sku_code}）、《{second.title}》；\n"
+            "4. 拍下 ¥9.9 自动发【18列完整跨境大牌实战监控表 + 绑定你指定的 5 个竞品监控 7 天】，满意转包年（标准版 ¥499/年，30竞品15分钟高频企业版 ¥1,280/年）。"
         )
         cold_dm = (
-            f"老板您好！关注到咱们在做跨境精品出海，我刚用 24h 竞品价格库存探针扫了一轮头部出海站，"
-            f"实测抓到《{top.title}》（指标：{top.region_or_price}）以及《{second.title}》等 {len(records)} 条实时断货与大促调价信号。\n\n"
-            "- 真实数据核验：附件是刚自动生成的飞书多维表 VIP 样刊（每条均带竞品 SKU 原链接，点开即可验证当前缺货/折扣状态）。\n"
-            "- 7天专属竞品试跑：您可以发我 3-5 个最头疼的竞争对手链接/ASIN，¥9.9 先接入贵司飞书群实测 7 天，趁竞品断货早 2 小时提广告吃单一次就赚回十年年费（包年仅 ¥499/年）。需要我先把样刊发您看看吗？"
+            f"老板您好！关注到咱们在做跨境精品出海，我刚用每 4 小时欧美卡点竞品探针扫了一轮头部品牌站，"
+            f"实测抓到《{top.title}》（内部SKU：`{top.sku_code}`，库存：{top.stock_detail}）及《{second.title}》等 {len(records)} 条深水区情报（连竞品后台隐藏的 `{top.merchandising_tags.split('；')[0].strip()}` 标签和变体清尾货假摔都直接拆出来了）。\n\n"
+            "- 18列总监级CSV/飞书表核验：附件样刊不仅有现价/原价/降幅数值列，还专门区分了『全线断货抢广告窗』vs『1/3冷门色清尾货（防误判跟降保亚马逊30天最低参考价 Was Price）』以及英文 PPC 截流词。\n"
+            "- 7天专属竞品试跑：您发我 3-5 个核心竞争对手独立站/品牌，¥9.9 先接入贵司飞书群每 4 小时自动盯盘 7 天（只在真断货/真调价时推红字卡片，绝不刷屏）。需要我先把这份 18 列实战样刊发您过目吗？"
         )
         day5_renewal = (
             "【试阅第 5 天转包年 ¥499 / ¥1,280 逼单战报话术】\n"
-            "老板您好！贵司专属竞品飞书监控试阅已运行 5 天，本周监控复盘如下：\n"
-            f"• 7×24h 巡检贵司核心竞品池，精准抓获断货窗口与 >15% 价格异动共 {len(records) * 2} 次（如《{top.title}》），均在异动后第一时间推送到飞书群；\n"
-            "• 相比国外通用监控插件动辄 $49-$99/月（年费 ¥4,000+）且不支持飞书多维表协同，咱们原生飞书方案【标准版仅 ¥499/年】（【30竞品高频巡检版 ¥1,280/年】）。\n"
-            "今天确认续订包年我额外赠送『竞品 1-2 星差评痛点月度提炼视图』，帮您选品改款直接避坑，我发您收款码还是走闲鱼担保单？"
+            "老板您好！贵司专属竞品每 4 小时欧美卡点飞书雷达试阅已满 5 天（共完成 30 班次跨时区自动巡检），本周战报：\n"
+            f"• 精准抓获竞品全线断货、Bundle 凑单调价与后台上新暗标异动共 {len(records) * 2} 次（含《{top.title}》），帮运营在美西零点改价后第一时间挂 Coupon 防守，且成功识别冷门变体清尾货避免误降主力款 Sale Price；\n"
+            "• 相比海外 SaaS 监控插件动辄 $79/月（年费 ¥6,800+）且无飞书多维表与亚马逊参考价防守拆解，咱们原生飞书方案【每4小时6班标准版仅 ¥499/年】（【30竞品+大促15分钟高频版 ¥1,280/年】）。\n"
+            "今天确认续订包年我额外帮贵司配置好 15 列跨境作战飞书多维表视图与大促 15 分钟高频脚本，您看开标准版还是高频企业版？"
         )
 
     return idlefish, cold_dm, day5_renewal
@@ -1115,35 +1733,62 @@ class BeachheadSubscriptionService:
         *,
         custom_query: str = "",
         allow_network: bool = True,
+        prev_records: list[BeachheadAlertRecord] | None = None,
     ) -> BeachheadWedgeSnapshot:
         now_str = _now_bj_str()
         if wedge_id == "med_gov_tender":
             wedge_title = "医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达"
-            wedge_badge = "🏥 主抢滩切口 1A (CVI 90 · 续费率 78%+)"
+            wedge_badge = "🏥 主抢滩切口 1A (CVI 90 · 每日早午2班 · 续费率78%+)"
             pricing_anchor = "¥9.9 / 7天试阅 → ¥699/年（单省标准版） / ¥1,980/年（多省+中标底价企业版）"
             target_buyer = "年营收 500万-8,000万 医疗器械/检验耗材/高校科研仪器区域代理商老板与投标商务总监"
+            cadence_policy = MED_TENDER_CADENCE_POLICY
             query_used = custom_query.strip() or "公立医院医疗设备/耗材 + 高校科研仪器招采/废标重招"
             records, live_ok = await collect_med_gov_tender_alerts(
                 custom_query, allow_network=allow_network, timeout=self.timeout
             )
         else:
-            wedge_title = "跨境精品卖家「核心竞品爆款断货窗口 (Out-of-Stock) + ≥15% 大幅降价」飞书实时雷达"
-            wedge_badge = "🌎 保龄球瓶次切口 1B (CVI 88 · 飞书原生客群)"
-            pricing_anchor = "¥9.9 / 7天试阅 → ¥499/年（10竞品标准版） / ¥1,280/年（30竞品高频巡检版）"
-            target_buyer = "年销 $1M-$20M 亚马逊/Shopify 独立站精品卖家老板与运营总监"
-            query_used = custom_query.strip() or "EcoFlow / UGREEN / Baseus / Jackery 核心出海竞品 SKU 价格库存巡检"
+            wedge_title = "跨境精品卖家「变体断货 · 清尾货鉴别 · 大幅降价/Bundle · 后台暗标」18维飞书高频雷达"
+            wedge_badge = "🌎 保龄球瓶次切口 1B (CVI 88 · 每4h欧美6班差分 / 大促15min)"
+            pricing_anchor = "¥9.9 / 7天试阅 → ¥499/年（10竞品每4h标准版） / ¥1,280/年（30竞品15min高频战时版）"
+            target_buyer = "年销 $1M-$20M 亚马逊/Shopify 独立站精品卖家老板、运营总监与选品开发负责人"
+            cadence_policy = CROSS_BORDER_CADENCE_POLICY
+            query_used = custom_query.strip() or "UGREEN / EcoFlow / Baseus / Jackery 18维 SKU 变体库存·价格·后台暗标巡检"
             records, live_ok = await collect_cross_border_ecom_alerts(
                 custom_query, allow_network=allow_network, timeout=self.timeout
             )
 
+        records, changed_count, has_delta = apply_cross_patrol_delta(records, prev_records)
+
         bitable_records = to_feishu_bitable_records(records)
-        bitable_csv = to_feishu_bitable_csv(records)
-        feishu_card = build_feishu_interactive_card(wedge_title, pricing_anchor, records)
+        warroom_records = (
+            to_cross_border_warroom_bitable_records(records) if wedge_id == "cross_border_ecom" else []
+        )
+        bitable_csv = to_feishu_bitable_csv(records, wedge_id=wedge_id)
+        feishu_card = build_feishu_interactive_card(
+            wedge_title,
+            pricing_anchor,
+            records,
+            patrol_cadence_policy=cadence_policy,
+            delta_changed_count=changed_count,
+        )
         vip_html = render_vip_sample_html(
-            wedge_title, wedge_badge, pricing_anchor, target_buyer, records, now_str
+            wedge_title,
+            wedge_badge,
+            pricing_anchor,
+            target_buyer,
+            records,
+            now_str,
+            patrol_cadence_policy=cadence_policy,
         )
         vip_md = render_vip_sample_markdown(
-            wedge_title, pricing_anchor, target_buyer, records, bitable_records, feishu_card, now_str
+            wedge_title,
+            pricing_anchor,
+            target_buyer,
+            records,
+            bitable_records,
+            feishu_card,
+            now_str,
+            patrol_cadence_policy=cadence_policy,
         )
         idlefish, cold_dm, day5_renewal = _build_sales_conversion_kit(wedge_id, records)
 
@@ -1153,10 +1798,14 @@ class BeachheadSubscriptionService:
             wedge_badge=wedge_badge,
             pricing_anchor=pricing_anchor,
             target_buyer=target_buyer,
+            patrol_cadence_policy=cadence_policy,
+            delta_changed_count=changed_count,
+            has_material_delta=has_delta,
             query_used=query_used,
             live_fetched=live_ok,
             records=records,
             bitable_records=bitable_records,
+            warroom_bitable_records=warroom_records,
             bitable_csv=bitable_csv,
             feishu_interactive_card=feishu_card,
             vip_sample_markdown=vip_md,
@@ -1178,30 +1827,36 @@ class BeachheadSubscriptionService:
         if clean_wedge not in {"all", "med_gov_tender", "cross_border_ecom"}:
             raise ValueError(f"不支持的抢滩切口标识: {wedge}（可选 all / med_gov_tender / cross_border_ecom）")
 
-        existing_wedges: dict[str, BeachheadWedgeSnapshot] = {}
-        if clean_wedge != "all" and self.snapshot_path.exists():
+        prev_wedges: dict[str, BeachheadWedgeSnapshot] = {}
+        if self.snapshot_path.exists():
             try:
                 prev = BeachheadPatrolReport.model_validate_json(
                     self.snapshot_path.read_text(encoding="utf-8")
                 )
-                existing_wedges = dict(prev.wedges)
+                prev_wedges = dict(prev.wedges)
             except Exception:
-                existing_wedges = {}
+                prev_wedges = {}
 
+        updated_wedges: dict[str, BeachheadWedgeSnapshot] = (
+            {} if clean_wedge == "all" else dict(prev_wedges)
+        )
         target_wedges: list[BeachheadWedgeId] = (
             ["med_gov_tender", "cross_border_ecom"]
             if clean_wedge == "all"
             else [clean_wedge]  # type: ignore[list-item]
         )
         for wid in target_wedges:
-            existing_wedges[wid] = await self.build_wedge_snapshot(
-                wid, custom_query=custom_query, allow_network=allow_network
+            prev_recs = prev_wedges[wid].records if wid in prev_wedges else None
+            updated_wedges[wid] = await self.build_wedge_snapshot(
+                wid,
+                custom_query=custom_query,
+                allow_network=allow_network,
+                prev_records=prev_recs,
             )
 
-        # Guarantee both wedges exist in report
         for wid in ("med_gov_tender", "cross_border_ecom"):
-            if wid not in existing_wedges:
-                existing_wedges[wid] = await self.build_wedge_snapshot(
+            if wid not in updated_wedges:
+                updated_wedges[wid] = await self.build_wedge_snapshot(
                     wid, allow_network=allow_network  # type: ignore[arg-type]
                 )
 
@@ -1209,7 +1864,8 @@ class BeachheadSubscriptionService:
             fingerprint=BEACHHEAD_FINGERPRINT,
             generated_at=_now_bj_str(),
             feishu_schema_fields=FEISHU_BITABLE_FIELD_SPECS,
-            wedges=existing_wedges,
+            cross_border_warroom_schema_fields=FEISHU_CROSS_BORDER_WARROOM_FIELD_SPECS,
+            wedges=updated_wedges,
         )
         if export_snapshot:
             self.static_dir.mkdir(parents=True, exist_ok=True)

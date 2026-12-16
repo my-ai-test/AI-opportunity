@@ -1,32 +1,39 @@
-name: Feishu Beachhead Subscription Daily Patrol (Scenario 1 · CVI 90)
+name: Feishu Beachhead Multi-Cadence Patrol (Scenario 1 · CVI 90)
 
 on:
   schedule:
-    # Daily at 23:47 UTC = 07:47 Beijing time (right before B2B sales/ops morning standup)
-    - cron: "47 23 * * *"
+    # FD-014 Dual-Track Multi-Timezone Cadence (Every 4 Hours · 6 Shifts/Day):
+    # - 23:47 UTC (07:47 CST) & 07:47 UTC (15:47 CST): Dual-wedge patrol (1A Med/Gov Tender 2x/day + 1B Cross-Border)
+    # - 03:47, 11:47, 15:47, 19:47 UTC (11:47, 19:47, 23:47, 03:47 CST): 1B Cross-Border US/EU Deal & Stockout Peak shifts (--only-on-change)
+    - cron: "47 3,7,11,15,19,23 * * *"
   workflow_dispatch:
     inputs:
       wedge:
-        description: "抢滩垂域切口 (all = 双切口全巡检 | med_gov_tender = 医疗政采招投标 | cross_border_ecom = 跨境竞品断货调价)"
+        description: "抢滩垂域切口 (all = 双切口全巡检 | cross_border_ecom = 1B跨境竞品18维巡检 | med_gov_tender = 1A医疗政采)"
         required: false
         default: "all"
         type: choice
         options:
           - all
-          - med_gov_tender
           - cross_border_ecom
+          - med_gov_tender
       custom_query:
-        description: "可选定制检索词或跨境竞品域名 (如: 广东 医疗设备 或 us.ugreen.com)"
+        description: "可选定制检索词或跨境竞品域名 (如: us.ugreen.com 或 广东 医疗设备)"
         required: false
         default: ""
         type: string
+      only_on_change:
+        description: "状态差分静默推送：仅当价格/库存/新品发生实质跨期变化时推送飞书群卡片 (防刷屏)"
+        required: false
+        default: true
+        type: boolean
       sync_feishu_bitable:
-        description: "自动补齐7列Schema并增量同步至飞书多维表格 (需配置 FEISHU_APP_ID/SECRET & BITABLE_APP_TOKEN/TABLE_ID)"
+        description: "自动补齐字段Schema并增量同步至飞书多维表格 (需配置 FEISHU_APP_ID/SECRET & BITABLE_APP_TOKEN/TABLE_ID)"
         required: false
         default: true
         type: boolean
       push_feishu_card:
-        description: "向飞书订阅群机器人推送今日 P0 富交互情报卡片 (需配置 FEISHU_WEBHOOK_URL)"
+        description: "向飞书订阅群机器人推送实时 P0 富交互作战卡片 (需配置 FEISHU_WEBHOOK_URL)"
         required: false
         default: true
         type: boolean
@@ -43,6 +50,8 @@ concurrency:
 jobs:
   patrol-beachhead:
     runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.commit_step.outputs.pushed }}
     env:
       # Tier 1: Secrets
       FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
@@ -67,46 +76,86 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Execute Scenario 1 Dual-Wedge Patrol, Feishu Bitable Sync & Card Push
+      - name: Execute Multi-Cadence Patrol, State-Delta Check & Feishu Sync
+        id: patrol_exec
         env:
-          IN_WEDGE: ${{ github.event.inputs.wedge || 'all' }}
+          EVENT_NAME: ${{ github.event_name }}
+          IN_WEDGE: ${{ github.event.inputs.wedge || '' }}
           IN_QUERY: ${{ github.event.inputs.custom_query || env.BEACHHEAD_CUSTOM_QUERY || '' }}
+          IN_ONLY_ON_CHANGE: ${{ github.event.inputs.only_on_change || 'true' }}
           IN_SYNC_BITABLE: ${{ github.event.inputs.sync_feishu_bitable || 'true' }}
           IN_PUSH_CARD: ${{ github.event.inputs.push_feishu_card || 'true' }}
         run: |
-          FLAGS=("--wedge" "$IN_WEDGE" "--archive-deliveries")
+          UTC_HOUR=$(date -u +%H)
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            # 23 UTC (07:47 CST) & 07 UTC (15:47 CST) run both 1A + 1B; other 4 shifts focus on 1B cross-border stockouts & price drops
+            if [ "$UTC_HOUR" = "23" ] || [ "$UTC_HOUR" = "07" ]; then
+              TARGET_WEDGE="all"
+            else
+              TARGET_WEDGE="cross_border_ecom"
+            fi
+          else
+            TARGET_WEDGE="${IN_WEDGE:-all}"
+          fi
+
+          FLAGS=("--wedge" "$TARGET_WEDGE" "--archive-deliveries")
+          if [ "$IN_ONLY_ON_CHANGE" = "true" ] || [ "$EVENT_NAME" = "schedule" ]; then
+            FLAGS+=("--only-on-change")
+          fi
           if [ -n "$IN_QUERY" ]; then
             FLAGS+=("--query" "$IN_QUERY")
           fi
           if [ "$IN_SYNC_BITABLE" = "true" ] && [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_BITABLE_APP_TOKEN" ]; then
             FLAGS+=("--init-feishu-schema" "--sync-feishu-bitable")
+            if [ "$TARGET_WEDGE" = "cross_border_ecom" ]; then
+              FLAGS+=("--warroom-schema")
+            fi
           fi
           if [ "$IN_PUSH_CARD" = "true" ] && [ -n "$FEISHU_WEBHOOK_URL" ]; then
             FLAGS+=("--push-webhook" "$FEISHU_WEBHOOK_URL")
           fi
-          python3 -m backend.cli beachhead patrol "${FLAGS[@]}"
+          python3 -m backend.cli beachhead patrol "${FLAGS[@]}" | tee /tmp/patrol_out.json
+          HAS_DELTA=$(python3 -c 'import json; d=json.load(open("/tmp/patrol_out.json")); print("true" if any(d.get("has_material_delta", {}).values()) else "false")')
+          echo "has_delta=$HAS_DELTA" >> "$GITHUB_OUTPUT"
+          echo "target_wedge=$TARGET_WEDGE" >> "$GITHUB_OUTPUT"
 
-      - name: Commit updated Scenario 1 beachhead snapshot & VIP samples
+      - name: Commit updated beachhead snapshot on material delta or manual dispatch
+        id: commit_step
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HAS_DELTA: ${{ steps.patrol_exec.outputs.has_delta }}
+          TARGET_WEDGE: ${{ steps.patrol_exec.outputs.target_wedge }}
         run: |
+          if [ "$EVENT_NAME" = "schedule" ] && [ "$HAS_DELTA" != "true" ]; then
+            echo "No material stock/price delta detected in this 4-hour shift; skipping noisy commit & Pages rebuild."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add frontend/data/beachhead_patrol.json frontend/data/deliveries/
           if ! git diff --staged --quiet; then
-            git commit -m "chore(beachhead): update Scenario 1 Feishu subscription patrol snapshot ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore(beachhead): update ${TARGET_WEDGE} patrol snapshot ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git pull --rebase origin main
             git push
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Setup GitHub Pages
+        if: steps.commit_step.outputs.pushed == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload PWA Frontend Artifact
+        if: steps.commit_step.outputs.pushed == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: "./frontend"
 
   deploy-pages:
     needs: patrol-beachhead
+    if: needs.patrol-beachhead.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

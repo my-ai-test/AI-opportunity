@@ -727,6 +727,18 @@ class BeachheadAlertRecord(BaseModel):
     win_action: str
     source_url: str
     captured_at: str
+    # FD-014: Cross-Border E-Commerce War-Room Deep Operational Dimensions
+    category: str = ""
+    sku_code: str = ""
+    stock_detail: str = ""
+    current_price_usd: float | None = None
+    original_price_usd: float | None = None
+    discount_pct: float | None = None
+    merchandising_tags: str = ""
+    launch_lifecycle: str = ""
+    delta_status: str = "🆕 首次建档捕获"
+    ad_hijack_keywords: str = ""
+    est_commercial_impact: str = ""
 
 
 class BeachheadWedgeSnapshot(BaseModel):
@@ -735,10 +747,14 @@ class BeachheadWedgeSnapshot(BaseModel):
     wedge_badge: str
     pricing_anchor: str
     target_buyer: str
+    patrol_cadence_policy: str = ""
+    delta_changed_count: int = 0
+    has_material_delta: bool = True
     query_used: str
     live_fetched: bool = True
     records: list[BeachheadAlertRecord] = Field(default_factory=list)
     bitable_records: list[dict[str, Any]] = Field(default_factory=list)
+    warroom_bitable_records: list[dict[str, Any]] = Field(default_factory=list)
     bitable_csv: str = ""
     feishu_interactive_card: dict[str, Any] = Field(default_factory=dict)
     vip_sample_markdown: str = ""
@@ -761,4 +777,6 @@ class BeachheadPatrolReport(BaseModel):
     opportunity_title: str = "飞书/Notion 行业自动化监控系统订阅（高续费双黄金抢滩专线 · CVI 90）"
     generated_at: str
     feishu_schema_fields: list[dict[str, Any]] = Field(default_factory=list)
+    cross_border_warroom_schema_fields: list[dict[str, Any]] = Field(default_factory=list)
     wedges: dict[str, BeachheadWedgeSnapshot] = Field(default_factory=dict)
+

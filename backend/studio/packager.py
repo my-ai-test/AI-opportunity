@@ -953,6 +953,12 @@ def main() -> int:
     parser.add_argument("--push-webhook", default="", help="飞书/企微/自定义订阅群 Webhook URL（仅当存在新增异动时推送）")
     parser.add_argument("--init-feishu-schema", action="store_true", help="免手工建表：自动通过飞书 OpenAPI 补齐7列标准字段")
     parser.add_argument("--sync-feishu-bitable", action="store_true", help="通过飞书 OpenAPI 将新增异动直接写入飞书多维表格")
+    parser.add_argument(
+        "--interval-minutes",
+        type=int,
+        default=0,
+        help="守护巡检间隔分钟数（0=单次执行；240=每4h欧美卡点标准档；30=VIP高频档；15=Prime Day/黑五大促战时档）",
+    )
     parser.add_argument("--html-cards", action="store_true", help="同时导出小红书 6 页 3:4 视觉杂志套卡 HTML")
     parser.add_argument("--max-cost", type=float, default=MAX_UNIT_COST_YUAN, help="单次算力成本硬熔断阈值 (¥)")
     parser.add_argument("--dry-run", action="store_true", help="离线安全干跑自检模式")
@@ -963,53 +969,62 @@ def main() -> int:
     if args.wedge == "med_gov_tender" and effective_input == "默认种子客户/首单验证目标":
         effective_input = "https://news.google.com/rss/search?q=site:gov.cn+%E5%8C%BB%E9%99%A2+%E9%87%87%E8%B4%AD+OR+%E6%8B%9B%E6%A0%87+%E5%8C%BB%E7%96%97%E8%AE%BE%E5%A4%87&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
     elif args.wedge == "cross_border_ecom" and effective_input == "默认种子客户/首单验证目标":
-        effective_input = "https://us.ecoflow.com/products.json?limit=10"
+        effective_input = "https://us.ugreen.com/products.json?limit=25"
 
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     state_path = Path(args.state_file) if args.state_file else (out_dir / "seen_state.json")
 
-    breaker = CostCircuitBreaker(limit_yuan=args.max_cost)
-    result = build_deliverable(
-        effective_input,
-        DEFAULT_VALIDATED_PARAMS,
-        breaker,
-        dry_run=args.dry_run,
-        state_file=state_path,
-    )
+    import time as _time
 
-    if args.init_feishu_schema and not args.dry_run:
-        result["feishu_created_fields"] = init_feishu_bitable_schema()
+    schema_initialized = False
+    while True:
+        breaker = CostCircuitBreaker(limit_yuan=args.max_cost)
+        result = build_deliverable(
+            effective_input,
+            DEFAULT_VALIDATED_PARAMS,
+            breaker,
+            dry_run=args.dry_run,
+            state_file=state_path,
+        )
 
-    pushed = False
-    if args.push_webhook and result.get("new_delta_count", 0) > 0:
-        pushed = push_delta_to_webhook(args.push_webhook, result.get("delta_items") or [])
-    result["webhook_pushed"] = pushed
+        if args.init_feishu_schema and not args.dry_run and not schema_initialized:
+            result["feishu_created_fields"] = init_feishu_bitable_schema()
+            schema_initialized = True
 
-    feishu_synced = 0
-    if args.sync_feishu_bitable and not args.dry_run and result.get("new_delta_count", 0) > 0:
-        feishu_synced = sync_delta_to_feishu_bitable(result.get("delta_items") or [])
-    result["feishu_bitable_synced_count"] = feishu_synced
+        pushed = False
+        if args.push_webhook and result.get("new_delta_count", 0) > 0:
+            pushed = push_delta_to_webhook(args.push_webhook, result.get("delta_items") or [])
+        result["webhook_pushed"] = pushed
 
-    if TRACK == "social_content_matrix" or args.html_cards:
-        cards_file = out_dir / "deliverable_cards.html"
-        cards_file.write_text(render_social_cards_html(effective_input), encoding="utf-8")
-        result["html_cards_file"] = str(cards_file)
+        feishu_synced = 0
+        if args.sync_feishu_bitable and not args.dry_run and result.get("new_delta_count", 0) > 0:
+            feishu_synced = sync_delta_to_feishu_bitable(result.get("delta_items") or [])
+        result["feishu_bitable_synced_count"] = feishu_synced
 
-    md_file = out_dir / "deliverable_output.md"
-    meta_file = out_dir / "execution_receipt.json"
-    md_file.write_text(result["deliverable_markdown"], encoding="utf-8")
-    meta_file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        if TRACK == "social_content_matrix" or args.html_cards:
+            cards_file = out_dir / "deliverable_cards.html"
+            cards_file.write_text(render_social_cards_html(effective_input), encoding="utf-8")
+            result["html_cards_file"] = str(cards_file)
 
-    if args.report_ledger and not args.dry_run:
-        post_cost_to_radar_ledger(result["run_id"], result["spent_cost_yuan"], f"自动执行交付: {{effective_input[:40]}}")
+        md_file = out_dir / "deliverable_output.md"
+        meta_file = out_dir / "execution_receipt.json"
+        md_file.write_text(result["deliverable_markdown"], encoding="utf-8")
+        meta_file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    print(
-        f"[OK] 交付物已生成: {{md_file}} | LLM真机调用: {{result['llm_invoked']}} | "
-        f"新增异动: {{result['new_delta_count']}} | Webhook推送: {{pushed}} | 飞书入表: {{feishu_synced}} | "
-        f"实耗成本: ¥{{result['spent_cost_yuan']}} / 熔断上限 ¥{{result['cost_ceiling_yuan']}}"
-    )
-    print(f"[HUMAN CHECKPOINT] {{HUMAN_CHECKPOINT}}")
+        if args.report_ledger and not args.dry_run:
+            post_cost_to_radar_ledger(result["run_id"], result["spent_cost_yuan"], f"自动执行交付: {{effective_input[:40]}}")
+
+        print(
+            f"[OK] 交付物已生成: {{md_file}} | LLM真机调用: {{result['llm_invoked']}} | "
+            f"新增异动: {{result['new_delta_count']}} | Webhook状态差分推送: {{pushed}} | 飞书入表: {{feishu_synced}} | "
+            f"实耗成本: ¥{{result['spent_cost_yuan']}} / 熔断上限 ¥{{result['cost_ceiling_yuan']}}"
+        )
+        print(f"[HUMAN CHECKPOINT] {{HUMAN_CHECKPOINT}}")
+        if args.interval_minutes <= 0 or args.dry_run:
+            break
+        print(f"[DAEMON] 进入高频守护模式，将在 {{args.interval_minutes}} 分钟后执行下一班状态差分巡检...")
+        _time.sleep(max(60, args.interval_minutes * 60))
     return 0
 
 

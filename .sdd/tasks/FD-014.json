@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-014",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-014-cross-border-warroom-csv-and-cadence/spec.md",
+      "acs": [
+        "AC-FD014-001",
+        "AC-FD014-002",
+        "AC-FD014-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/beachhead/service.py",
+    "backend/cli.py",
+    "backend/studio/packager.py",
+    "backend/auditor.py",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-014-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_cross_border_warroom_and_cadence.py",
+      "acs": [
+        "AC-FD014-001",
+        "AC-FD014-002",
+        "AC-FD014-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-014-cross-border-warroom-csv-and-cadence/spec.md": "9953cebe42673cc1f028115d0bcf175a65ffd68762131085f1ea3076303bee19",
+      "SDD/02-plans/FD-014-test-design.md": "282d24e12849da4e9297a5a98589d070c6df44bedefc2f152e5ffe8e004cb6e4"
+    },
+    "digest": "4ea4e7fbf438db7b71b321a631b2555952893501b2445c827ba40d4b0b0c8c80",
+    "generation": "6000a825-ff66-4430-8f58-69595849c307",
+    "at": "2026-12-16T11:20:00.554Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "07957013be4be4872bbdcdcda817296eaac554d55d8823cad83a63cbde296b38",
+    "at": "2026-12-16T11:43:21.008Z"
+  }
+}

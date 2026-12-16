@@ -369,6 +369,7 @@ class MonetizationReadinessAuditor:
                 "--push-webhook",
                 "--init-feishu-schema",
                 "--sync-feishu-bitable",
+                "--interval-minutes",
                 "sync_delta_to_feishu_bitable",
             ):
                 if runner_marker not in runner_file.content:
@@ -383,7 +384,7 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="全部 6 大赛道 .zip 投产包均包含 9 项端到端交付文件（含商业切口白皮书、旅程手册与飞书 7 列自动建表直连同步）且 AST 100% 编译通过",
+            detail="全部 6 大赛道 .zip 投产包均包含 9 项端到端交付文件（含商业切口白皮书、旅程手册、飞书免建表直连与高频轮询）且 AST 100% 编译通过",
         )
 
     def _check_cloud_workflows(self) -> ReadinessCheckItem:
@@ -411,13 +412,14 @@ class MonetizationReadinessAuditor:
             return ReadinessCheckItem(code=code, name=name, passed=False, detail="execute_delivery.yml 未正确绑定 backend.cli deliver 或 LLM_API_KEY")
 
         bh_txt = (wf_dir / "feishu_beachhead_patrol.yml").read_text(encoding="utf-8")
-        if "backend.cli beachhead patrol" not in bh_txt or "deploy-pages@v4" not in bh_txt:
-            return ReadinessCheckItem(
-                code=code,
-                name=name,
-                passed=False,
-                detail="feishu_beachhead_patrol.yml 未正确绑定 backend.cli beachhead patrol 或 deploy-pages@v4",
-            )
+        for bh_marker in ("backend.cli beachhead patrol", "deploy-pages@v4", "47 3,7,11,15,19,23 * * *", "--only-on-change"):
+            if bh_marker not in bh_txt:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"feishu_beachhead_patrol.yml 缺少欧美4小时分频或差分门禁配置: {bh_marker}",
+                )
 
         led_txt = (wf_dir / "record_ledger.yml").read_text(encoding="utf-8")
         for sync_input in ("import_leads_crm_json", "import_feedbacks_json"):
@@ -659,8 +661,11 @@ class MonetizationReadinessAuditor:
         )
 
     def _check_scenario1_beachhead(self) -> ReadinessCheckItem:
+        import csv
+        import io
+
         code = "CHK_SCENARIO1_BEACHHEAD"
-        name = "场景 1（高续费飞书订阅 · CVI 90）双黄金抢滩切口真实情报、多维表 7 列契约与变现套件完备度核验"
+        name = "场景 1（高续费飞书订阅 · CVI 90）双黄金切口真实情报、18维跨境总监表与变现套件完备度核验"
 
         patrol_path = self.static_dir / "beachhead_patrol.json"
         if not patrol_path.exists():
@@ -732,6 +737,48 @@ class MonetizationReadinessAuditor:
                         passed=False,
                         detail=f"切口 {wid} 混入占位或无效链接 ({rec.record_key}: {rec.source_url})",
                     )
+            if wid == "cross_border_ecom":
+                if len(snap.records) < 6:
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"跨境切口 cross_border_ecom 条目数不足 6 条（当前 {len(snap.records)} 条）",
+                    )
+                distinct_tags = {r.signal_tag for r in snap.records}
+                if len(distinct_tags) < 3:
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"跨境切口信号同质化过高（仅覆盖 {len(distinct_tags)} 类信号，需至少覆盖全断货/变体清尾货/降价Bundle/新品暗标中 3 类）",
+                    )
+                csv_rows = list(csv.reader(io.StringIO(snap.bitable_csv.lstrip("\ufeff"))))
+                if not csv_rows or len(csv_rows[0]) < 16:
+                    col_n = len(csv_rows[0]) if csv_rows else 0
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"跨境切口 CSV 过于简陋（仅 {col_n} 列，未达到 >=16 列跨境运营总监级数据标准）",
+                    )
+                for req_col in ("竞品内部SKU编码", "库存与变体有货比", "当前售价(USD)", "后台营销暗标与促销码"):
+                    if req_col not in csv_rows[0]:
+                        return ReadinessCheckItem(
+                            code=code,
+                            name=name,
+                            passed=False,
+                            detail=f"跨境切口 CSV 缺少关键经营字段列: {req_col}",
+                        )
+                for rec in snap.records:
+                    t_low = rec.title.lower()
+                    if any(bad in t_low for bad in ("gift-", "gift card", "extended warranty", "coffee cup")):
+                        return ReadinessCheckItem(
+                            code=code,
+                            name=name,
+                            passed=False,
+                            detail=f"跨境切口混入非主营赠品/延保脏商品: {rec.title}",
+                        )
             total_records += len(snap.records)
 
         return ReadinessCheckItem(
@@ -739,9 +786,10 @@ class MonetizationReadinessAuditor:
             name=name,
             passed=True,
             detail=(
-                f"场景 1 双黄金抢滩切口（医疗政采招投标 + 跨境精品断货调价）共 {total_records} 条真实可点击高优情报、"
-                "7 列多维表 Schema、飞书富交互卡片与三段变现话术 100% 就绪且零 example.com 占位"
+                f"场景 1 双黄金切口共 {total_records} 条真实高优情报（1B 跨境升级为 18 列总监级数值透视表 + 4 类信号均衡 + 欧美每 4h 差分巡检）"
+                "，零赠品脏 SKU、零 example.com 占位"
             ),
         )
+
 
 

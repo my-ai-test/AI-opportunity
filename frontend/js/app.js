@@ -866,10 +866,34 @@ async function renderStudioBeachheadPanel(item) {
     return;
   }
 
+  const isEcomWedge = activeWedgeId === "cross_border_ecom";
+  const csvBtnLabel = isEcomWedge
+    ? "📊 下载 18 列跨境总监级飞书/Excel 作战表 (.csv)"
+    : "📊 下载 7 列政采飞书多维表导入 (.csv)";
+  const csvDownloadName = isEcomWedge
+    ? "feishu_warroom_18cols_cross_border_ecom.csv"
+    : `feishu_bitable_7cols_${activeWedgeId}.csv`;
+
   const alertsHtml = snap.records
     .slice(0, 4)
     .map((r) => {
       const isP0 = String(r.priority || "").includes("P0");
+      const ecomDeepHtml =
+        isEcomWedge && r.sku_code
+          ? `
+            <div class="mono" style="font-size:11.3px;color:var(--cobalt-700);margin-bottom:3px;">
+              <strong>SKU：</strong>${esc(r.sku_code)} ｜ <strong>流转：</strong>${esc(r.delta_status || "🆕 首次建档捕获")}
+            </div>
+            <div style="font-size:11.4px;color:#8A5300;background:#FFF8EB;border:1px solid #F3D9A4;border-radius:6px;padding:3px 7px;margin-bottom:4px;">
+              🏷️ <strong>后台暗标：</strong>${esc(r.merchandising_tags || "主力在售池")}
+            </div>
+            ${
+              r.ad_hijack_keywords
+                ? `<div class="mono" style="font-size:11.1px;color:var(--ink-secondary);margin-bottom:4px;">🎯 截流词：${esc(r.ad_hijack_keywords)}</div>`
+                : ""
+            }
+          `
+          : "";
       return `
         <div class="beachhead-alert-card ${isP0 ? "p0" : ""}">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
@@ -880,8 +904,9 @@ async function renderStudioBeachheadPanel(item) {
           <div style="font-size:11.8px;color:var(--ink-secondary);margin-bottom:4px;">
             <strong>主体/品牌：</strong>${esc(r.buyer_or_brand)} ｜ <strong>指标：</strong>${esc(r.region_or_price)}
           </div>
+          ${ecomDeepHtml}
           <div style="font-size:11.8px;color:var(--emerald-700);font-weight:600;line-height:1.45;">
-            ⚡ 行动指令：${esc(r.win_action)}
+            ⚡ 行动与参考价防守：${esc(r.win_action)}
           </div>
         </div>
       `;
@@ -889,6 +914,11 @@ async function renderStudioBeachheadPanel(item) {
     .join("");
 
   const patrolWfUrl = "https://github.com/my-ai-test/AI-opportunity/actions/workflows/feishu_beachhead_patrol.yml";
+  const cadenceText =
+    snap.patrol_cadence_policy ||
+    (isEcomWedge
+      ? "每 4 小时欧美 6 班状态差分巡检（美东/美西零点改价+晚高峰断货窗）｜ 大促 15min 战时高频档"
+      : "每日早 07:47 + 午后 15:47 双班巡检 ｜ 贴合国内政采工作日挂网节律");
 
   container.innerHTML = `
     <div class="beachhead-wedge-tabs">
@@ -898,22 +928,23 @@ async function renderStudioBeachheadPanel(item) {
         data-bh-wedge="med_gov_tender"
       >
         🏥 主切口 1A：医疗器械/高校政采招投标雷达<br/>
-        <span style="font-size:11.2px;font-weight:500;opacity:0.88;">¥9.9试阅 → ¥699-¥1,980/年 · 续费率78%+</span>
+        <span style="font-size:11.2px;font-weight:500;opacity:0.88;">每日早午2班 · ¥9.9试阅 → ¥699-¥1,980/年</span>
       </button>
       <button
         type="button"
         class="beachhead-wedge-btn ${activeWedgeId === "cross_border_ecom" ? "active" : ""}"
         data-bh-wedge="cross_border_ecom"
       >
-        🌎 次切口 1B：跨境精品竞品断货与调价雷达<br/>
-        <span style="font-size:11.2px;font-weight:500;opacity:0.88;">¥9.9试阅 → ¥499-¥1,280/年 · 飞书原生客群</span>
+        🌎 次切口 1B：跨境精品18维断货/清尾货/暗标雷达<br/>
+        <span style="font-size:11.2px;font-weight:500;opacity:0.88;">每4h欧美6班差分+大促15min · ¥499-¥1,280/年</span>
       </button>
     </div>
 
     <div class="beachhead-wedge-meta">
       <div><strong>当前切口：</strong>${esc(snap.wedge_title)}</div>
       <div><strong>目标买单决策人：</strong>${esc(snap.target_buyer)}</div>
-      <div><strong>阶梯订阅锚点：</strong><span style="color:var(--emerald-700);font-weight:700;">${esc(snap.pricing_anchor)}</span>（共捕获 <strong>${snap.records.length}</strong> 条真实异动）</div>
+      <div><strong>科学巡检节律：</strong><span style="color:var(--cobalt-700);font-weight:700;">${esc(cadenceText)}</span></div>
+      <div><strong>阶梯订阅锚点：</strong><span style="color:var(--emerald-700);font-weight:700;">${esc(snap.pricing_anchor)}</span>（共捕获 <strong>${snap.records.length}</strong> 条高信噪比异动）</div>
     </div>
 
     <div class="beachhead-alerts-list">${alertsHtml}</div>
@@ -926,7 +957,7 @@ async function renderStudioBeachheadPanel(item) {
         ⬇ 下载飞书多维表视觉样刊 (.html)
       </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btn-bh-download-csv">
-        📊 下载 7 列飞书多维表导入 CSV
+        ${csvBtnLabel}
       </button>
       <button type="button" class="btn btn-secondary btn-sm" id="btn-bh-copy-card">
         📋 复制飞书群富交互卡片 JSON
@@ -944,7 +975,7 @@ async function renderStudioBeachheadPanel(item) {
         class="btn btn-secondary btn-sm"
         style="text-decoration:none;grid-column:1 / -1;"
       >
-        ☁ 打开云端每日 07:47 飞书自动建表与群卡片推送 Workflow ↗
+        ☁ 打开云端每 4 小时欧美卡点 / 早午双轨飞书状态差分巡检 Workflow ↗
       </a>
     </div>
   `;
@@ -985,16 +1016,21 @@ async function renderStudioBeachheadPanel(item) {
   const dlCsvBtn = document.getElementById("btn-bh-download-csv");
   if (dlCsvBtn) {
     dlCsvBtn.onclick = () => {
-      const blob = new Blob(["\uFEFF" + (snap.bitable_csv || "")], { type: "text/csv;charset=utf-8" });
+      const rawCsv = String(snap.bitable_csv || "").replace(/^\uFEFF/, "");
+      const blob = new Blob(["\uFEFF" + rawCsv], { type: "text/csv;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `feishu_bitable_7cols_${activeWedgeId}.csv`;
+      a.download = csvDownloadName;
       document.body.appendChild(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast("已下载 7 列标准飞书多维表格 CSV，在飞书新建多维表选『导入CSV』即可10秒成表！");
+      showToast(
+        isEcomWedge
+          ? "已下载 18 列跨境总监级 CSV（含 UTF-8 BOM 防乱码，Excel 直开排序或飞书一键导入成表）！"
+          : "已下载 7 列标准政采飞书多维表格 CSV，在飞书新建多维表选『导入CSV』即可10秒成表！"
+      );
     };
   }
 

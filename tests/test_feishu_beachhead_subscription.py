@@ -60,9 +60,12 @@ def test_ac_fd013_001_dual_wedge_collectors_feishu_schema_init_and_interactive_c
         assert len(snap.records) >= 4
         assert len(snap.bitable_records) == len(snap.records)
         assert snap.feishu_interactive_card.get("msg_type") == "interactive"
-        assert "异动标题,优先级别,结构化商业摘要" in snap.bitable_csv
+        if wid == "med_gov_tender":
+            assert "异动标题,优先级别,结构化商业摘要" in snap.bitable_csv
+        else:
+            assert "竞品内部SKU编码,库存与变体有货比,当前售价(USD)" in snap.bitable_csv
         assert "<!DOCTYPE html>" in snap.vip_sample_html
-        assert "## 二、飞书多维表格 7 列标准 Schema 导入负载" in snap.vip_sample_markdown
+        assert "Schema 导入负载" in snap.vip_sample_markdown
         assert "¥9.9" in snap.idlefish_listing_copy
         assert len(snap.cold_dm_pitch.strip()) >= 80
         assert len(snap.day5_renewal_pitch.strip()) >= 80
@@ -251,7 +254,7 @@ def test_ac_fd013_002_beachhead_api_cli_live_executor_and_cloud_patrol_workflow(
     wf_file = REPO_ROOT / ".github" / "workflows" / "feishu_beachhead_patrol.yml"
     assert wf_file.exists()
     wf_txt = wf_file.read_text(encoding="utf-8")
-    assert 'cron: "47 23 * * *"' in wf_txt
+    assert 'cron: "47 ' in wf_txt and '23 * * *"' in wf_txt
     assert "workflow_dispatch:" in wf_txt
     assert "backend.cli beachhead patrol" in wf_txt
     assert "actions/upload-pages-artifact@v4" in wf_txt

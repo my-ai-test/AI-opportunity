@@ -148,8 +148,10 @@ def build_parser() -> argparse.ArgumentParser:
     bh_pat.add_argument("--wedge", choices=["all", "med_gov_tender", "cross_border_ecom"], default="all")
     bh_pat.add_argument("--query", default="", help="Optional custom region/category or competitor domain")
     bh_pat.add_argument("--offline", action="store_true", help="Run deterministic offline verified baseline without HTTP calls")
-    bh_pat.add_argument("--init-feishu-schema", action="store_true", help="Auto-create missing 7 columns in Feishu Bitable")
+    bh_pat.add_argument("--init-feishu-schema", action="store_true", help="Auto-create missing standard columns in Feishu Bitable")
+    bh_pat.add_argument("--warroom-schema", action="store_true", help="Include 15-column cross-border war-room fields in Feishu Bitable")
     bh_pat.add_argument("--sync-feishu-bitable", action="store_true", help="Idempotently upsert delta records to Feishu Bitable")
+    bh_pat.add_argument("--only-on-change", action="store_true", help="Skip Feishu webhook push if no material stock/price delta occurred")
     bh_pat.add_argument("--push-webhook", default="", help="Optional Feishu/WeCom webhook URL (falls back to FEISHU_WEBHOOK_URL)")
     bh_pat.add_argument("--archive-deliveries", action="store_true", help="Archive dual-wedge VIP sample editions to deliveries/")
 
@@ -645,6 +647,7 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
         for wid in target_wedges:
             if wid in report.wedges:
                 all_records.extend(report.wedges[wid].records)
+        use_warroom = bool(getattr(args, "warroom_schema", False))
         if args.sync_feishu_bitable:
             feishu_result = await sync_records_to_feishu_bitable(
                 all_records,
@@ -653,23 +656,37 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
                 app_token,
                 table_id,
                 init_schema=bool(args.init_feishu_schema),
+                include_cross_border_warroom=use_warroom,
             )
         elif args.init_feishu_schema:
-            feishu_result = await ensure_feishu_bitable_schema(app_id, app_secret, app_token, table_id)
+            feishu_result = await ensure_feishu_bitable_schema(
+                app_id,
+                app_secret,
+                app_token,
+                table_id,
+                include_cross_border_warroom=use_warroom,
+            )
 
+    target_wedges = (
+        ["med_gov_tender", "cross_border_ecom"]
+        if args.wedge == "all"
+        else [args.wedge]
+    )
     webhook_url = (args.push_webhook or os.getenv("FEISHU_WEBHOOK_URL") or "").strip()
     webhook_results: list[dict[str, Any]] = []
-    if webhook_url and not args.offline:
-        target_wedges = (
-            ["med_gov_tender", "cross_border_ecom"]
-            if args.wedge == "all"
-            else [args.wedge]
-        )
-        for wid in target_wedges:
-            snap = report.wedges.get(wid)
-            if snap:
-                res = await push_feishu_interactive_card(webhook_url, snap.feishu_interactive_card)
-                webhook_results.append({"wedge": wid, **res})
+    webhook_skipped_no_delta: dict[str, bool] = {}
+    for wid in target_wedges:
+        snap = report.wedges.get(wid)
+        if not snap:
+            continue
+        if getattr(args, "only_on_change", False) and not snap.has_material_delta:
+            webhook_skipped_no_delta[wid] = True
+            webhook_results.append({"wedge": wid, "ok": True, "skipped": True, "reason": "no_material_delta"})
+            continue
+        webhook_skipped_no_delta[wid] = False
+        if webhook_url and not args.offline:
+            res = await push_feishu_interactive_card(webhook_url, snap.feishu_interactive_card)
+            webhook_results.append({"wedge": wid, **res})
 
     archived_files: list[str] = []
     if args.archive_deliveries:
@@ -684,7 +701,6 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
             except Exception:
                 existing_records = []
 
-        # Remove any stale placeholder sample delivery for opp_0f180db43a15 containing dummy text
         cleaned_existing = [
             r
             for r in existing_records
@@ -738,6 +754,9 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
                 "fingerprint": report.fingerprint,
                 "generated_at": report.generated_at,
                 "wedge_counts": {k: len(v.records) for k, v in report.wedges.items()},
+                "delta_changed_counts": {k: v.delta_changed_count for k, v in report.wedges.items()},
+                "has_material_delta": {k: v.has_material_delta for k, v in report.wedges.items()},
+                "webhook_skipped_no_delta": webhook_skipped_no_delta,
                 "snapshot_path": str(svc.snapshot_path),
                 "archived_deliveries": archived_files,
                 "feishu_bitable": feishu_result,

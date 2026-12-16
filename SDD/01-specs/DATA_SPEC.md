@@ -139,10 +139,11 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
   - `willingness_to_pay_analysis` / `wtp_value_anchor` / `wtp_score`（0-100）：Simon-Kucher 硬预算锚点与价值价格比倍数分析
   - `cvi_score`（0-100）与 `strategic_verdict`（`"主力抢滩直投" | "精准小切口试单" | "需收缩换道转型"`）
 
-## 9. 场景 1 飞书高续费订阅抢滩专线数据契约（FD-013）
+## 9. 场景 1 飞书高续费订阅抢滩专线与跨境 18 维情报矩阵数据契约（FD-013 & FD-014）
 - 静态双切口实时情报快照 `frontend/data/beachhead_patrol.json`（对应 `BeachheadPatrolReport`）：
   - `BeachheadWedgeId`: `"med_gov_tender"`（医疗器械/高校科研政采招投标废标重招切口） | `"cross_border_ecom"`（跨境独立站/亚马逊精品卖家竞品断货与大幅调价切口）
-  - `BeachheadAlertRecord`：`record_key`（14位 SHA1 幂等主键）、`wedge_id`、`priority`（`"P0 高优" | "P1 常规"`）、`signal_tag`（如 `"采购意向锁标"`、`"公开招标挂网"`、`"成交底价参考"`、`"竞品爆款断货"`、`"竞品大幅降价"`）、`title`、`buyer_or_brand`、`region_or_price`、`summary`、`win_action`、`source_url`、`captured_at`
-  - `BeachheadWedgeSnapshot`：`wedge_id`、`wedge_title`、`pricing_anchor`、`target_buyer`、`records`（`list[BeachheadAlertRecord]`）、`bitable_records`（7 列飞书多维表导入数组）、`bitable_csv`、`feishu_interactive_card`（`msg_type == "interactive"` 富交互卡片 JSON）、`idlefish_listing_copy`、`day5_renewal_pitch`、`cold_dm_pitch`
+  - `BeachheadAlertRecord`：`record_key`（14位 SHA1 幂等主键）、`wedge_id`、`priority`（`"P0高优" | "P1常规"`）、`signal_tag`、`title`、`buyer_or_brand`、`region_or_price`、`summary`、`win_action`、`source_url`、`captured_at`，以及 `FD-014` 跨境深水区结构化字段：`category`（细分品类赛道）、`sku_code`（竞品内部 SKU 编码）、`stock_detail`（变体有货比，如 `全线断货 (0/3 变体)` / `主力变体缺货 (1/3 变体·清尾货鉴别)`）、`current_price_usd`、`original_price_usd`、`discount_pct`、`merchandising_tags`（后台营销暗标与促销码解析）、`launch_lifecycle`（上架日期与在架生命周期）、`delta_status`（跨期状态流转）、`ad_hijack_keywords`（英文 PPC 截流词）、`est_commercial_impact`（量化抢单/保毛利商业价值）
+  - `BeachheadWedgeSnapshot`：`wedge_id`、`wedge_title`、`pricing_anchor`、`target_buyer`、`patrol_cadence_policy`（分赛道巡检频率策略）、`delta_changed_count`、`has_material_delta`（是否发生实质跨期库存/价格/新品变化）、`records`（`list[BeachheadAlertRecord]`）、`bitable_records`、`bitable_csv`（`cross_border_ecom` 为 18 列数值透视级总监 CSV）、`feishu_interactive_card`、`idlefish_listing_copy`、`day5_renewal_pitch`、`cold_dm_pitch`
   - `BeachheadPatrolReport`：`fingerprint`（默认 `"opp_0f180db43a15"`）、`generated_at`、`wedges`（`dict[str, BeachheadWedgeSnapshot]`）
+
 
