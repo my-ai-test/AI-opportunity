@@ -134,6 +134,7 @@ jobs:
           git add frontend/data/
           if ! git diff --staged --quiet; then
             git commit -m "chore(ledger): sync live revenue ledger & flywheel metrics ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git pull --rebase origin main
             git push
           fi
 
@@ -145,8 +146,13 @@ jobs:
         with:
           path: "./frontend"
 
-      - name: Wait for Pages artifact index propagation
-        run: sleep 3
-
+  deploy-pages:
+    needs: sync-live-ledger
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy Updated Ledger to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4

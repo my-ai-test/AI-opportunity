@@ -2,8 +2,8 @@ name: AI Opportunity Radar (Dual-Agent Schedule & Pages)
 
 on:
   schedule:
-    # 每天北京时间 08:30 (UTC 00:30) 自动运行双 Agent 生成研报并推送
-    - cron: "30 0 * * *"
+    # 每天北京时间 08:17 (UTC 00:17) 错峰启动（避开 GitHub 00:00/00:30 UTC 全球半点洪峰排队与丢包，确保 08:30 前准时送达）
+    - cron: "17 0 * * *"
   workflow_dispatch:
     inputs:
       period:
@@ -31,7 +31,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  run-agents-and-publish:
+  run-agents-and-build:
     runs-on: ubuntu-latest
     env:
       # --- Tier 1: 高敏凭证（仅存放于 Repository secrets，加密只写） ---
@@ -86,6 +86,7 @@ jobs:
           git add frontend/data/
           if ! git diff --staged --quiet; then
             git commit -m "chore(report): update Dual-Agent AI opportunity report ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git pull --rebase origin main
             git push
           fi
 
@@ -97,9 +98,13 @@ jobs:
         with:
           path: "./frontend"
 
-      - name: Wait for Pages artifact index propagation
-        run: sleep 3
-
+  deploy-pages:
+    needs: run-agents-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy Mobile PWA to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
