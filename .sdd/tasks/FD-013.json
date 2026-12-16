@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-013",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-013-feishu-high-renewal-subscription-beachhead/spec.md",
+      "acs": [
+        "AC-FD013-001",
+        "AC-FD013-002",
+        "AC-FD013-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/beachhead/__init__.py",
+    "backend/beachhead/service.py",
+    "backend/studio/live_executor.py",
+    "backend/studio/packager.py",
+    "backend/cli.py",
+    "backend/main.py",
+    "backend/auditor.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-013-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_feishu_beachhead_subscription.py",
+      "acs": [
+        "AC-FD013-001",
+        "AC-FD013-002",
+        "AC-FD013-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-013-feishu-high-renewal-subscription-beachhead/spec.md": "c263090868bcdcffad4e29a7019fd2b3529bc7d2482bb6186b25f2ced75184fa",
+      "SDD/02-plans/FD-013-test-design.md": "c1d3a0ef0373c8c3f379fc916a69ed0badd6bd227b35759de2a6915dd80bce45"
+    },
+    "digest": "64b808f16cf9c7bf113bd402d3c565996f11533bc2b1d5c14aa0e0bdbf325d97",
+    "generation": "f6a6f196-42ab-489f-ac8f-1858252f26d9",
+    "at": "2026-12-16T02:47:23.730Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "5026b8ee8731587a2023fb4d355ef1684b1e963d8822dd8d8b59c879625bd1e7",
+    "at": "2026-12-16T03:20:11.465Z"
+  }
+}

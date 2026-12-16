@@ -633,7 +633,35 @@ def push_delta_to_webhook(webhook_url: str, delta_items: list[dict]) -> bool:
     lines = "\\n".join(f"• {{it['title']}} ({{it['url']}})" for it in delta_items[:6])
     text_msg = f"【{{OPPORTUNITY_TITLE}}】捕获 {{len(delta_items)}} 条新异动：\\n{{lines}}"
     if "feishu.cn" in webhook_url or "larksuite.com" in webhook_url:
-        body = {{"msg_type": "text", "content": {{"text": text_msg}}}}
+        card_els = [
+            {{
+                "tag": "div",
+                "text": {{
+                    "tag": "lark_md",
+                    "content": f"**本期新增 `{{len(delta_items)}}` 条高价值异动（已 SHA1 去重）**",
+                }},
+            }},
+            {{"tag": "hr"}},
+        ]
+        for idx, it in enumerate(delta_items[:5], start=1):
+            card_els.append({{
+                "tag": "div",
+                "text": {{
+                    "tag": "lark_md",
+                    "content": f"{{idx}}. **{{it['title']}}**\\n🔗 [点击核验一手信源]({{it['url']}}) ｜ 主键 `{{it['id']}}`",
+                }},
+            }})
+        body = {{
+            "msg_type": "interactive",
+            "card": {{
+                "config": {{"wide_screen_mode": True}},
+                "header": {{
+                    "template": "red",
+                    "title": {{"tag": "plain_text", "content": f"🎯 {{OPPORTUNITY_TITLE[:32]}} · 实时异动"}},
+                }},
+                "elements": card_els,
+            }},
+        }}
     elif "qyapi.weixin.qq.com" in webhook_url:
         body = {{"msgtype": "text", "text": {{"content": text_msg}}}}
     else:
@@ -760,6 +788,70 @@ def build_deliverable(
     }}
 
 
+def init_feishu_bitable_schema() -> list[str]:
+    """Idempotently auto-creates any missing standard 7 columns in Feishu Bitable via OpenAPI."""
+    app_id = os.getenv("FEISHU_APP_ID", "").strip()
+    app_secret = os.getenv("FEISHU_APP_SECRET", "").strip()
+    app_token = os.getenv("FEISHU_BITABLE_APP_TOKEN", "").strip()
+    table_id = os.getenv("FEISHU_BITABLE_TABLE_ID", "").strip()
+    if not (app_id and app_secret and app_token and table_id):
+        print("[WARN] 未配置完整 FEISHU_APP_ID/SECRET/BITABLE_APP_TOKEN/TABLE_ID，跳过多维表格字段初始化")
+        return []
+
+    required_specs = [
+        {{"field_name": "异动标题", "type": 1}},
+        {{"field_name": "优先级别", "type": 3, "property": {{"options": [{{"name": "P0高优"}}, {{"name": "P1常规"}}]}}}},
+        {{"field_name": "结构化商业摘要", "type": 1}},
+        {{"field_name": "原始出处链接", "type": 15}},
+        {{"field_name": "去重主键", "type": 1}},
+        {{"field_name": "捕获时间", "type": 1}},
+        {{
+            "field_name": "客户反馈标记",
+            "type": 3,
+            "property": {{
+                "options": [
+                    {{"name": "待审阅"}},
+                    {{"name": "👍高价值"}},
+                    {{"name": "⚠️误报噪音"}},
+                    {{"name": "💡申请加源"}},
+                ]
+            }},
+        }},
+    ]
+    auth_req = urllib.request.Request(
+        "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal",
+        data=json.dumps({{"app_id": app_id, "app_secret": app_secret}}).encode("utf-8"),
+        headers={{"Content-Type": "application/json; charset=utf-8"}},
+        method="POST",
+    )
+    created: list[str] = []
+    try:
+        with urllib.request.urlopen(auth_req, timeout=8) as resp:
+            tenant_token = json.loads(resp.read().decode("utf-8")).get("tenant_access_token", "")
+        if not tenant_token:
+            return []
+        fields_url = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{{app_token}}/tables/{{table_id}}/fields"
+        headers = {{"Content-Type": "application/json; charset=utf-8", "Authorization": f"Bearer {{tenant_token}}"}}
+        list_req = urllib.request.Request(f"{{fields_url}}?page_size=100", headers=headers, method="GET")
+        with urllib.request.urlopen(list_req, timeout=8) as l_resp:
+            items = (json.loads(l_resp.read().decode("utf-8")).get("data") or {{}}).get("items") or []
+        existing = {{str(f.get("field_name") or "").strip() for f in items if isinstance(f, dict)}}
+        for spec in required_specs:
+            if spec["field_name"] in existing:
+                continue
+            c_req = urllib.request.Request(
+                fields_url,
+                data=json.dumps(spec, ensure_ascii=False).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(c_req, timeout=8):
+                created.append(spec["field_name"])
+    except Exception as exc:
+        print(f"[WARN] 飞书多维表格 Schema 初始化异常: {{exc}}")
+    return created
+
+
 def sync_delta_to_feishu_bitable(delta_items: list[dict]) -> int:
     """Writes newly detected monitoring items directly into a Feishu Bitable table via OpenAPI batch_create."""
     if not delta_items:
@@ -786,10 +878,10 @@ def sync_delta_to_feishu_bitable(delta_items: list[dict]) -> int:
             print(f"[WARN] 获取飞书 tenant_access_token 失败: {{token_data}}")
             return 0
 
-        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
         records = []
         for it in delta_items[:20]:
-            rec_key = hashlib.sha1(f"{{it.get('title', '')}}::{{it.get('url', '')}}".encode("utf-8")).hexdigest()[:16]
+            rec_key = hashlib.sha1(f"{{it.get('title', '')}}::{{it.get('url', '')}}".encode("utf-8")).hexdigest()[:14]
             records.append({{
                 "fields": {{
                     "异动标题": str(it.get("title") or "")[:200],
@@ -797,7 +889,8 @@ def sync_delta_to_feishu_bitable(delta_items: list[dict]) -> int:
                     "结构化商业摘要": f"来自自动巡检管线（{{OPPORTUNITY_TITLE[:24]}}），建议核查并跟进。",
                     "原始出处链接": {{"text": "查看原始信源", "link": str(it.get("url") or "https://feishu.cn")}},
                     "去重主键": rec_key,
-                    "捕获时间": now_ms,
+                    "捕获时间": now_str,
+                    "客户反馈标记": "待审阅",
                 }}
             }})
 
@@ -849,9 +942,16 @@ def post_cost_to_radar_ledger(run_id: str, spent_yuan: float, note: str) -> None
 def main() -> int:
     parser = argparse.ArgumentParser(description=OPPORTUNITY_TITLE)
     parser.add_argument("--input", default="默认种子客户/首单验证目标", help="目标网址、悬赏链接、监控源或细分选题")
+    parser.add_argument(
+        "--wedge",
+        choices=["med_gov_tender", "cross_border_ecom", "custom"],
+        default="custom",
+        help="场景1黄金抢滩切口预设（医疗政采招投标 / 跨境竞品断货调价 / 自定义输入）",
+    )
     parser.add_argument("--output-dir", default="./output", help="成品交付包输出目录")
     parser.add_argument("--state-file", default="", help="增量监控去重状态文件路径（默认 <output-dir>/seen_state.json）")
     parser.add_argument("--push-webhook", default="", help="飞书/企微/自定义订阅群 Webhook URL（仅当存在新增异动时推送）")
+    parser.add_argument("--init-feishu-schema", action="store_true", help="免手工建表：自动通过飞书 OpenAPI 补齐7列标准字段")
     parser.add_argument("--sync-feishu-bitable", action="store_true", help="通过飞书 OpenAPI 将新增异动直接写入飞书多维表格")
     parser.add_argument("--html-cards", action="store_true", help="同时导出小红书 6 页 3:4 视觉杂志套卡 HTML")
     parser.add_argument("--max-cost", type=float, default=MAX_UNIT_COST_YUAN, help="单次算力成本硬熔断阈值 (¥)")
@@ -859,18 +959,27 @@ def main() -> int:
     parser.add_argument("--report-ledger", action="store_true", help="将实耗成本自动幂等回传至 AI 机会雷达实盘账本")
     args = parser.parse_args()
 
+    effective_input = args.input
+    if args.wedge == "med_gov_tender" and effective_input == "默认种子客户/首单验证目标":
+        effective_input = "https://news.google.com/rss/search?q=site:gov.cn+%E5%8C%BB%E9%99%A2+%E9%87%87%E8%B4%AD+OR+%E6%8B%9B%E6%A0%87+%E5%8C%BB%E7%96%97%E8%AE%BE%E5%A4%87&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
+    elif args.wedge == "cross_border_ecom" and effective_input == "默认种子客户/首单验证目标":
+        effective_input = "https://us.ecoflow.com/products.json?limit=10"
+
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     state_path = Path(args.state_file) if args.state_file else (out_dir / "seen_state.json")
 
     breaker = CostCircuitBreaker(limit_yuan=args.max_cost)
     result = build_deliverable(
-        args.input,
+        effective_input,
         DEFAULT_VALIDATED_PARAMS,
         breaker,
         dry_run=args.dry_run,
         state_file=state_path,
     )
+
+    if args.init_feishu_schema and not args.dry_run:
+        result["feishu_created_fields"] = init_feishu_bitable_schema()
 
     pushed = False
     if args.push_webhook and result.get("new_delta_count", 0) > 0:
@@ -884,7 +993,7 @@ def main() -> int:
 
     if TRACK == "social_content_matrix" or args.html_cards:
         cards_file = out_dir / "deliverable_cards.html"
-        cards_file.write_text(render_social_cards_html(args.input), encoding="utf-8")
+        cards_file.write_text(render_social_cards_html(effective_input), encoding="utf-8")
         result["html_cards_file"] = str(cards_file)
 
     md_file = out_dir / "deliverable_output.md"
@@ -893,7 +1002,7 @@ def main() -> int:
     meta_file.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
 
     if args.report_ledger and not args.dry_run:
-        post_cost_to_radar_ledger(result["run_id"], result["spent_cost_yuan"], f"自动执行交付: {{args.input[:40]}}")
+        post_cost_to_radar_ledger(result["run_id"], result["spent_cost_yuan"], f"自动执行交付: {{effective_input[:40]}}")
 
     print(
         f"[OK] 交付物已生成: {{md_file}} | LLM真机调用: {{result['llm_invoked']}} | "

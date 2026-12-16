@@ -1,0 +1,573 @@
+{
+  "fingerprint": "opp_0f180db43a15",
+  "opportunity_title": "飞书/Notion 行业自动化监控系统订阅（高续费双黄金抢滩专线 · CVI 90）",
+  "generated_at": "2026-12-16 10:57:48 (UTC+8)",
+  "feishu_schema_fields": [
+    {
+      "field_name": "异动标题",
+      "type": 1
+    },
+    {
+      "field_name": "优先级别",
+      "type": 3,
+      "property": {
+        "options": [
+          {
+            "name": "P0高优"
+          },
+          {
+            "name": "P1常规"
+          }
+        ]
+      }
+    },
+    {
+      "field_name": "结构化商业摘要",
+      "type": 1
+    },
+    {
+      "field_name": "原始出处链接",
+      "type": 15
+    },
+    {
+      "field_name": "去重主键",
+      "type": 1
+    },
+    {
+      "field_name": "捕获时间",
+      "type": 1
+    },
+    {
+      "field_name": "客户反馈标记",
+      "type": 3,
+      "property": {
+        "options": [
+          {
+            "name": "待审阅"
+          },
+          {
+            "name": "👍高价值"
+          },
+          {
+            "name": "⚠️误报噪音"
+          },
+          {
+            "name": "💡申请加源"
+          }
+        ]
+      }
+    }
+  ],
+  "wedges": {
+    "med_gov_tender": {
+      "wedge_id": "med_gov_tender",
+      "wedge_title": "医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达",
+      "wedge_badge": "🏥 主抢滩切口 1A (CVI 90 · 续费率 78%+)",
+      "pricing_anchor": "¥9.9 / 7天试阅 → ¥699/年（单省标准版） / ¥1,980/年（多省+中标底价企业版）",
+      "target_buyer": "年营收 500万-8,000万 医疗器械/检验耗材/高校科研仪器区域代理商老板与投标商务总监",
+      "query_used": "公立医院医疗设备/耗材 + 高校科研仪器招采/废标重招",
+      "live_fetched": true,
+      "records": [
+        {
+          "record_key": "cc58e16b223fe4",
+          "wedge_id": "med_gov_tender",
+          "priority": "P0高优",
+          "signal_tag": "📢 公开招标正式挂网",
+          "title": "济南市口腔医院医疗设备采购公开招标招标公告",
+          "buyer_or_brand": "济南市口腔医院",
+          "region_or_price": "济南 ｜ 官方挂网招采",
+          "summary": "来源：济南市人民政府（http://qsy.jinan.gov.cn）｜ 发布窗口：Fri, 11 Dec 2026 ｜ 采购主体：济南市口腔医院",
+          "win_action": "核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件",
+          "source_url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWg0aHk5YTZRZVJubTVmbWl4amVEZU5oai1ydHJ5ZmxESkNLWWxYS3kxUmhzdGcycE5NMkU4RC1Db3ZJSVhMeU9SMzdWYzg1YkJxcGhMbXBQTThEUUZHX2RlenFVdTQ5SEluWFQ4Z2RrQkJJNkVMRzRHTWN5RFlsbUs4RlptbDlWSk1MeUJvckM?oc=5",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "0349137bc823e2",
+          "wedge_id": "med_gov_tender",
+          "priority": "P0高优",
+          "signal_tag": "📢 公开招标正式挂网",
+          "title": "深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告",
+          "buyer_or_brand": "深圳市龙岗区第六人民医院",
+          "region_or_price": "深圳 ｜ 官方挂网招采",
+          "summary": "来源：龙岗政府在线（https://www.lg.gov.cn）｜ 发布窗口：Fri, 11 Dec 2026 ｜ 采购主体：深圳市龙岗区第六人民医院",
+          "win_action": "核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件",
+          "source_url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5Wa3NsakNKQnc4dWNuRE5wTVc0RW9QYlduYy1wQkZQMnZ0M3RLNUltV0lWekdxb3ZHeHRiY3ctR0RHcmROS05weDU2bVpQTE9lRWN4cGJMT1Z2b2NfVS1tREVGUTI0SlBfR1ZJdDQ2YnE?oc=5",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "243193d7926083",
+          "wedge_id": "med_gov_tender",
+          "priority": "P0高优",
+          "signal_tag": "📢 公开招标正式挂网",
+          "title": "闽清县总医院六都分院医疗设备采购项目市场调研信息征集",
+          "buyer_or_brand": "闽清县总医院",
+          "region_or_price": "全国重点省市 ｜ 官方挂网招采",
+          "summary": "来源：fzmq.gov.cn（https://www.fzmq.gov.cn）｜ 发布窗口：Thu, 10 Dec 2026 ｜ 采购主体：闽清县总医院",
+          "win_action": "核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件",
+          "source_url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9GQ0RORGRiazRWcWI0TXNTWFdGR0RULUZ3SC1VX0NXSDN6WmtDZl9XSUxhaUI3WGpHY0VTQ2dtMXo2OGFuZGtZWVhWRE5ZZ054OTRDTFQ5NUZYQWhFVlY0blF1Z0lXMW5yTXYxSUFDLXB3U3E1Rnc?oc=5",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "83f8f758c1e1ac",
+          "wedge_id": "med_gov_tender",
+          "priority": "P1常规",
+          "signal_tag": "📊 竞品中标底价归档",
+          "title": "蒙阴县人民医院消神经外科手术耗材采购项目成交结果公告",
+          "buyer_or_brand": "蒙阴县人民医院",
+          "region_or_price": "蒙阴 ｜ 官方挂网招采",
+          "summary": "来源：mengyin.gov.cn（http://www.mengyin.gov.cn）｜ 发布窗口：Thu, 10 Dec 2026 ｜ 采购主体：蒙阴县人民医院",
+          "win_action": "提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点",
+          "source_url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mZTVWVW93VDNnNDhZa0FJSnB4bFgxRTQxNHBGaU9MWTMzalRHeU5PR2wzT0h4dGJqVWJFTUNWcU05b2hQWnlVR205WEtQLTg5NUpZaXVNS0Nzdw?oc=5",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "725d9c0d1830f3",
+          "wedge_id": "med_gov_tender",
+          "priority": "P1常规",
+          "signal_tag": "📊 竞品中标底价归档",
+          "title": "2026年独山县人民医院医疗设备购置项目（二次）中标（成交）公告",
+          "buyer_or_brand": "独山县人民医院",
+          "region_or_price": "全国重点省市 ｜ 官方挂网招采",
+          "summary": "来源：贵州省公共资源交易中心（https://ggzy.guizhou.gov.cn）｜ 发布窗口：Wed, 02 Dec 2026 ｜ 采购主体：独山县人民医院",
+          "win_action": "提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点",
+          "source_url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQTzVpWnB1clFTbVBIZElqdlhaTmY0Mk53ZDMyU3Q2V2xUeGVGaXhlN0ltLU1sNE1LSi1CVTlMX1hZWGUwWjZBOG51RHVmX1UxWmVhRzBxenlNLWRRRmM2aUg5SURsb3MzT1J2RXg5VjFSZ3BwQnZXYUEtd0xIR3d6RGV2NmtFY2tXS292VmtuSlpxek04d1YyWUVONlhVbEg4andJa016cjJMcTAwdUpTblBYZnpZR3oyNzk1UWJWbXNWcHpE?oc=5",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "29ddd3a2a005e7",
+          "wedge_id": "med_gov_tender",
+          "priority": "P1常规",
+          "signal_tag": "📊 竞品中标底价归档",
+          "title": "凯里市第一人民医院肾病风湿免疫科医疗设备采购项目中标（成交）公告",
+          "buyer_or_brand": "凯里市第一人民医院",
+          "region_or_price": "全国重点省市 ｜ 官方挂网招采",
+          "summary": "来源：贵州省公共资源交易中心（https://ggzy.guizhou.gov.cn）｜ 发布窗口：Thu, 10 Dec 2026 ｜ 采购主体：凯里市第一人民医院",
+          "win_action": "提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点",
+          "source_url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQVE9mel9IZDlpbWVYekNTNUp3bERIcDRJc2V6djRrZHJFTlBlQjVieFhPNVY0TmpMWldEVFEwUFdLZk5wdVg5d21SRzVRS0thb1hBS1pTby1PTUxmRkw2cVFGaFRDVXJvcnZaVFY3eXpIcWl6RXN6M2dZbENxOE9aRg?oc=5",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        }
+      ],
+      "bitable_records": [
+        {
+          "fields": {
+            "异动标题": "[📢 公开招标正式挂网] 济南市口腔医院医疗设备采购公开招标招标公告",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：济南市口腔医院 ｜ 关键指标：济南 ｜ 官方挂网招采\n异动详情：来源：济南市人民政府（http://qsy.jinan.gov.cn）｜ 发布窗口：Fri, 11 Dec 2026 ｜ 采购主体：济南市口腔医院\n⚡ 必胜行动指令：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件",
+            "原始出处链接": {
+              "text": "核验原链接 (济南市口腔医院)",
+              "link": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWg0aHk5YTZRZVJubTVmbWl4amVEZU5oai1ydHJ5ZmxESkNLWWxYS3kxUmhzdGcycE5NMkU4RC1Db3ZJSVhMeU9SMzdWYzg1YkJxcGhMbXBQTThEUUZHX2RlenFVdTQ5SEluWFQ4Z2RrQkJJNkVMRzRHTWN5RFlsbUs4RlptbDlWSk1MeUJvckM?oc=5"
+            },
+            "去重主键": "cc58e16b223fe4",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[📢 公开招标正式挂网] 深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：深圳市龙岗区第六人民医院 ｜ 关键指标：深圳 ｜ 官方挂网招采\n异动详情：来源：龙岗政府在线（https://www.lg.gov.cn）｜ 发布窗口：Fri, 11 Dec 2026 ｜ 采购主体：深圳市龙岗区第六人民医院\n⚡ 必胜行动指令：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件",
+            "原始出处链接": {
+              "text": "核验原链接 (深圳市龙岗区第六人民医院)",
+              "link": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5Wa3NsakNKQnc4dWNuRE5wTVc0RW9QYlduYy1wQkZQMnZ0M3RLNUltV0lWekdxb3ZHeHRiY3ctR0RHcmROS05weDU2bVpQTE9lRWN4cGJMT1Z2b2NfVS1tREVGUTI0SlBfR1ZJdDQ2YnE?oc=5"
+            },
+            "去重主键": "0349137bc823e2",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[📢 公开招标正式挂网] 闽清县总医院六都分院医疗设备采购项目市场调研信息征集",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：闽清县总医院 ｜ 关键指标：全国重点省市 ｜ 官方挂网招采\n异动详情：来源：fzmq.gov.cn（https://www.fzmq.gov.cn）｜ 发布窗口：Thu, 10 Dec 2026 ｜ 采购主体：闽清县总医院\n⚡ 必胜行动指令：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件",
+            "原始出处链接": {
+              "text": "核验原链接 (闽清县总医院)",
+              "link": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9GQ0RORGRiazRWcWI0TXNTWFdGR0RULUZ3SC1VX0NXSDN6WmtDZl9XSUxhaUI3WGpHY0VTQ2dtMXo2OGFuZGtZWVhWRE5ZZ054OTRDTFQ5NUZYQWhFVlY0blF1Z0lXMW5yTXYxSUFDLXB3U3E1Rnc?oc=5"
+            },
+            "去重主键": "243193d7926083",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[📊 竞品中标底价归档] 蒙阴县人民医院消神经外科手术耗材采购项目成交结果公告",
+            "优先级别": "P1常规",
+            "结构化商业摘要": "主体/品牌：蒙阴县人民医院 ｜ 关键指标：蒙阴 ｜ 官方挂网招采\n异动详情：来源：mengyin.gov.cn（http://www.mengyin.gov.cn）｜ 发布窗口：Thu, 10 Dec 2026 ｜ 采购主体：蒙阴县人民医院\n⚡ 必胜行动指令：提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点",
+            "原始出处链接": {
+              "text": "核验原链接 (蒙阴县人民医院)",
+              "link": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mZTVWVW93VDNnNDhZa0FJSnB4bFgxRTQxNHBGaU9MWTMzalRHeU5PR2wzT0h4dGJqVWJFTUNWcU05b2hQWnlVR205WEtQLTg5NUpZaXVNS0Nzdw?oc=5"
+            },
+            "去重主键": "83f8f758c1e1ac",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[📊 竞品中标底价归档] 2026年独山县人民医院医疗设备购置项目（二次）中标（成交）公告",
+            "优先级别": "P1常规",
+            "结构化商业摘要": "主体/品牌：独山县人民医院 ｜ 关键指标：全国重点省市 ｜ 官方挂网招采\n异动详情：来源：贵州省公共资源交易中心（https://ggzy.guizhou.gov.cn）｜ 发布窗口：Wed, 02 Dec 2026 ｜ 采购主体：独山县人民医院\n⚡ 必胜行动指令：提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点",
+            "原始出处链接": {
+              "text": "核验原链接 (独山县人民医院)",
+              "link": "https://news.google.com/rss/articles/CBMixAFBVV95cUxQTzVpWnB1clFTbVBIZElqdlhaTmY0Mk53ZDMyU3Q2V2xUeGVGaXhlN0ltLU1sNE1LSi1CVTlMX1hZWGUwWjZBOG51RHVmX1UxWmVhRzBxenlNLWRRRmM2aUg5SURsb3MzT1J2RXg5VjFSZ3BwQnZXYUEtd0xIR3d6RGV2NmtFY2tXS292VmtuSlpxek04d1YyWUVONlhVbEg4andJa016cjJMcTAwdUpTblBYZnpZR3oyNzk1UWJWbXNWcHpE?oc=5"
+            },
+            "去重主键": "725d9c0d1830f3",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[📊 竞品中标底价归档] 凯里市第一人民医院肾病风湿免疫科医疗设备采购项目中标（成交）公告",
+            "优先级别": "P1常规",
+            "结构化商业摘要": "主体/品牌：凯里市第一人民医院 ｜ 关键指标：全国重点省市 ｜ 官方挂网招采\n异动详情：来源：贵州省公共资源交易中心（https://ggzy.guizhou.gov.cn）｜ 发布窗口：Thu, 10 Dec 2026 ｜ 采购主体：凯里市第一人民医院\n⚡ 必胜行动指令：提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点",
+            "原始出处链接": {
+              "text": "核验原链接 (凯里市第一人民医院)",
+              "link": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQVE9mel9IZDlpbWVYekNTNUp3bERIcDRJc2V6djRrZHJFTlBlQjVieFhPNVY0TmpMWldEVFEwUFdLZk5wdVg5d21SRzVRS0thb1hBS1pTby1PTUxmRkw2cVFGaFRDVXJvcnZaVFY3eXpIcWl6RXN6M2dZbENxOE9aRg?oc=5"
+            },
+            "去重主键": "29ddd3a2a005e7",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        }
+      ],
+      "bitable_csv": "异动标题,优先级别,结构化商业摘要,原始出处链接,去重主键,捕获时间,客户反馈标记\r\n[📢 公开招标正式挂网] 济南市口腔医院医疗设备采购公开招标招标公告,P0高优,济南市口腔医院 (济南 ｜ 官方挂网招采) | 核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件,https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWg0aHk5YTZRZVJubTVmbWl4amVEZU5oai1ydHJ5ZmxESkNLWWxYS3kxUmhzdGcycE5NMkU4RC1Db3ZJSVhMeU9SMzdWYzg1YkJxcGhMbXBQTThEUUZHX2RlenFVdTQ5SEluWFQ4Z2RrQkJJNkVMRzRHTWN5RFlsbUs4RlptbDlWSk1MeUJvckM?oc=5,cc58e16b223fe4,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[📢 公开招标正式挂网] 深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告,P0高优,深圳市龙岗区第六人民医院 (深圳 ｜ 官方挂网招采) | 核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件,https://news.google.com/rss/articles/CBMicEFVX3lxTE5Wa3NsakNKQnc4dWNuRE5wTVc0RW9QYlduYy1wQkZQMnZ0M3RLNUltV0lWekdxb3ZHeHRiY3ctR0RHcmROS05weDU2bVpQTE9lRWN4cGJMT1Z2b2NfVS1tREVGUTI0SlBfR1ZJdDQ2YnE?oc=5,0349137bc823e2,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[📢 公开招标正式挂网] 闽清县总医院六都分院医疗设备采购项目市场调研信息征集,P0高优,闽清县总医院 (全国重点省市 ｜ 官方挂网招采) | 核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件,https://news.google.com/rss/articles/CBMidkFVX3lxTE9GQ0RORGRiazRWcWI0TXNTWFdGR0RULUZ3SC1VX0NXSDN6WmtDZl9XSUxhaUI3WGpHY0VTQ2dtMXo2OGFuZGtZWVhWRE5ZZ054OTRDTFQ5NUZYQWhFVlY0blF1Z0lXMW5yTXYxSUFDLXB3U3E1Rnc?oc=5,243193d7926083,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[📊 竞品中标底价归档] 蒙阴县人民医院消神经外科手术耗材采购项目成交结果公告,P1常规,蒙阴县人民医院 (蒙阴 ｜ 官方挂网招采) | 提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点,https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mZTVWVW93VDNnNDhZa0FJSnB4bFgxRTQxNHBGaU9MWTMzalRHeU5PR2wzT0h4dGJqVWJFTUNWcU05b2hQWnlVR205WEtQLTg5NUpZaXVNS0Nzdw?oc=5,83f8f758c1e1ac,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[📊 竞品中标底价归档] 2026年独山县人民医院医疗设备购置项目（二次）中标（成交）公告,P1常规,独山县人民医院 (全国重点省市 ｜ 官方挂网招采) | 提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点,https://news.google.com/rss/articles/CBMixAFBVV95cUxQTzVpWnB1clFTbVBIZElqdlhaTmY0Mk53ZDMyU3Q2V2xUeGVGaXhlN0ltLU1sNE1LSi1CVTlMX1hZWGUwWjZBOG51RHVmX1UxWmVhRzBxenlNLWRRRmM2aUg5SURsb3MzT1J2RXg5VjFSZ3BwQnZXYUEtd0xIR3d6RGV2NmtFY2tXS292VmtuSlpxek04d1YyWUVONlhVbEg4andJa016cjJMcTAwdUpTblBYZnpZR3oyNzk1UWJWbXNWcHpE?oc=5,725d9c0d1830f3,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[📊 竞品中标底价归档] 凯里市第一人民医院肾病风湿免疫科医疗设备采购项目中标（成交）公告,P1常规,凯里市第一人民医院 (全国重点省市 ｜ 官方挂网招采) | 提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点,https://news.google.com/rss/articles/CBMigAFBVV95cUxQVE9mel9IZDlpbWVYekNTNUp3bERIcDRJc2V6djRrZHJFTlBlQjVieFhPNVY0TmpMWldEVFEwUFdLZk5wdVg5d21SRzVRS0thb1hBS1pTby1PTUxmRkw2cVFGaFRDVXJvcnZaVFY3eXpIcWl6RXN6M2dZbENxOE9aRg?oc=5,29ddd3a2a005e7,2026-12-16 10:57:47 (UTC+8),待审阅\r\n",
+      "feishu_interactive_card": {
+        "msg_type": "interactive",
+        "card": {
+          "config": {
+            "wide_screen_mode": true
+          },
+          "header": {
+            "template": "red",
+            "title": {
+              "tag": "plain_text",
+              "content": "🎯 医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达 · 每日高价值异动"
+            }
+          },
+          "elements": [
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "**本期捕获 `6` 条高价值异动（其中 `3` 条 P0 紧急抢单窗口）**\n订阅方案：¥9.9 / 7天试阅 → ¥699/年（单省标准版） / ¥1,980/年（多省+中标底价企业版） ｜ 已通过 SHA1 主键幂等去重同步至团队飞书多维表格"
+              }
+            },
+            {
+              "tag": "hr"
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "1. 🔴 **[P0 紧急]** **济南市口腔医院医疗设备采购公开招标招标公告**\n• **主体/指标**：济南市口腔医院（`济南 ｜ 官方挂网招采`）\n• **行动建议**：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWg0aHk5YTZRZVJubTVmbWl4amVEZU5oai1ydHJ5ZmxESkNLWWxYS3kxUmhzdGcycE5NMkU4RC1Db3ZJSVhMeU9SMzdWYzg1YkJxcGhMbXBQTThEUUZHX2RlenFVdTQ5SEluWFQ4Z2RrQkJJNkVMRzRHTWN5RFlsbUs4RlptbDlWSk1MeUJvckM?oc=5) ｜ 去重键 `cc58e16b223fe4`"
+              }
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "2. 🔴 **[P0 紧急]** **深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告**\n• **主体/指标**：深圳市龙岗区第六人民医院（`深圳 ｜ 官方挂网招采`）\n• **行动建议**：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMicEFVX3lxTE5Wa3NsakNKQnc4dWNuRE5wTVc0RW9QYlduYy1wQkZQMnZ0M3RLNUltV0lWekdxb3ZHeHRiY3ctR0RHcmROS05weDU2bVpQTE9lRWN4cGJMT1Z2b2NfVS1tREVGUTI0SlBfR1ZJdDQ2YnE?oc=5) ｜ 去重键 `0349137bc823e2`"
+              }
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "3. 🔴 **[P0 紧急]** **闽清县总医院六都分院医疗设备采购项目市场调研信息征集**\n• **主体/指标**：闽清县总医院（`全国重点省市 ｜ 官方挂网招采`）\n• **行动建议**：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMidkFVX3lxTE9GQ0RORGRiazRWcWI0TXNTWFdGR0RULUZ3SC1VX0NXSDN6WmtDZl9XSUxhaUI3WGpHY0VTQ2dtMXo2OGFuZGtZWVhWRE5ZZ054OTRDTFQ5NUZYQWhFVlY0blF1Z0lXMW5yTXYxSUFDLXB3U3E1Rnc?oc=5) ｜ 去重键 `243193d7926083`"
+              }
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "4. 🔵 **[P1 跟踪]** **蒙阴县人民医院消神经外科手术耗材采购项目成交结果公告**\n• **主体/指标**：蒙阴县人民医院（`蒙阴 ｜ 官方挂网招采`）\n• **行动建议**：提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mZTVWVW93VDNnNDhZa0FJSnB4bFgxRTQxNHBGaU9MWTMzalRHeU5PR2wzT0h4dGJqVWJFTUNWcU05b2hQWnlVR205WEtQLTg5NUpZaXVNS0Nzdw?oc=5) ｜ 去重键 `83f8f758c1e1ac`"
+              }
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "5. 🔵 **[P1 跟踪]** **2026年独山县人民医院医疗设备购置项目（二次）中标（成交）公告**\n• **主体/指标**：独山县人民医院（`全国重点省市 ｜ 官方挂网招采`）\n• **行动建议**：提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMixAFBVV95cUxQTzVpWnB1clFTbVBIZElqdlhaTmY0Mk53ZDMyU3Q2V2xUeGVGaXhlN0ltLU1sNE1LSi1CVTlMX1hZWGUwWjZBOG51RHVmX1UxWmVhRzBxenlNLWRRRmM2aUg5SURsb3MzT1J2RXg5VjFSZ3BwQnZXYUEtd0xIR3d6RGV2NmtFY2tXS292VmtuSlpxek04d1YyWUVONlhVbEg4andJa016cjJMcTAwdUpTblBYZnpZR3oyNzk1UWJWbXNWcHpE?oc=5) ｜ 去重键 `725d9c0d1830f3`"
+              }
+            },
+            {
+              "tag": "hr"
+            },
+            {
+              "tag": "note",
+              "elements": [
+                {
+                  "tag": "plain_text",
+                  "content": "信噪比反馈闭环：在飞书多维表格『客户反馈标记』列点选 👍高价值 / ⚠️误报噪音 / 💡申请加省市或竞品源，次日巡检自动生效。"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "vip_sample_markdown": "# 《医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达》7天 VIP 飞书多维表格试阅样刊 & 直连交付包\n\n- **专案指纹**：`opp_0f180db43a15`（场景 1 · 高续费订阅抢滩专线 `CVI 90/100`）\n- **目标买单客户**：年营收 500万-8,000万 医疗器械/检验耗材/高校科研仪器区域代理商老板与投标商务总监\n- **阶梯订阅报价**：**¥9.9 / 7天试阅 → ¥699/年（单省标准版） / ¥1,980/年（多省+中标底价企业版）**\n- **本期实测捕获**：**6 条高信噪比真实异动**（生成时间：2026-12-16 10:57:47 (UTC+8)，零重复去重）\n\n---\n\n## 一、本期实时捕获高价值异动样刊（可直接发给种子客户免费核验原链接）\n\n| # | 级别与信号 | 异动标题与主体指标 | 销售/运营必胜行动指令 | 溯源核验 |\n| :--- | :--- | :--- | :--- | :--- |\n| 01 | `P0高优` 📢 公开招标正式挂网 | **济南市口腔医院医疗设备采购公开招标招标公告**<br/>主体：济南市口腔医院（济南 ｜ 官方挂网招采） | 核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件 | [核验原链接](https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWg0aHk5YTZRZVJubTVmbWl4amVEZU5oai1ydHJ5ZmxESkNLWWxYS3kxUmhzdGcycE5NMkU4RC1Db3ZJSVhMeU9SMzdWYzg1YkJxcGhMbXBQTThEUUZHX2RlenFVdTQ5SEluWFQ4Z2RrQkJJNkVMRzRHTWN5RFlsbUs4RlptbDlWSk1MeUJvckM?oc=5) |\n| 02 | `P0高优` 📢 公开招标正式挂网 | **深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告**<br/>主体：深圳市龙岗区第六人民医院（深圳 ｜ 官方挂网招采） | 核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件 | [核验原链接](https://news.google.com/rss/articles/CBMicEFVX3lxTE5Wa3NsakNKQnc4dWNuRE5wTVc0RW9QYlduYy1wQkZQMnZ0M3RLNUltV0lWekdxb3ZHeHRiY3ctR0RHcmROS05weDU2bVpQTE9lRWN4cGJMT1Z2b2NfVS1tREVGUTI0SlBfR1ZJdDQ2YnE?oc=5) |\n| 03 | `P0高优` 📢 公开招标正式挂网 | **闽清县总医院六都分院医疗设备采购项目市场调研信息征集**<br/>主体：闽清县总医院（全国重点省市 ｜ 官方挂网招采） | 核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件 | [核验原链接](https://news.google.com/rss/articles/CBMidkFVX3lxTE9GQ0RORGRiazRWcWI0TXNTWFdGR0RULUZ3SC1VX0NXSDN6WmtDZl9XSUxhaUI3WGpHY0VTQ2dtMXo2OGFuZGtZWVhWRE5ZZ054OTRDTFQ5NUZYQWhFVlY0blF1Z0lXMW5yTXYxSUFDLXB3U3E1Rnc?oc=5) |\n| 04 | `P1常规` 📊 竞品中标底价归档 | **蒙阴县人民医院消神经外科手术耗材采购项目成交结果公告**<br/>主体：蒙阴县人民医院（蒙阴 ｜ 官方挂网招采） | 提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点 | [核验原链接](https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mZTVWVW93VDNnNDhZa0FJSnB4bFgxRTQxNHBGaU9MWTMzalRHeU5PR2wzT0h4dGJqVWJFTUNWcU05b2hQWnlVR205WEtQLTg5NUpZaXVNS0Nzdw?oc=5) |\n| 05 | `P1常规` 📊 竞品中标底价归档 | **2026年独山县人民医院医疗设备购置项目（二次）中标（成交）公告**<br/>主体：独山县人民医院（全国重点省市 ｜ 官方挂网招采） | 提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点 | [核验原链接](https://news.google.com/rss/articles/CBMixAFBVV95cUxQTzVpWnB1clFTbVBIZElqdlhaTmY0Mk53ZDMyU3Q2V2xUeGVGaXhlN0ltLU1sNE1LSi1CVTlMX1hZWGUwWjZBOG51RHVmX1UxWmVhRzBxenlNLWRRRmM2aUg5SURsb3MzT1J2RXg5VjFSZ3BwQnZXYUEtd0xIR3d6RGV2NmtFY2tXS292VmtuSlpxek04d1YyWUVONlhVbEg4andJa016cjJMcTAwdUpTblBYZnpZR3oyNzk1UWJWbXNWcHpE?oc=5) |\n| 06 | `P1常规` 📊 竞品中标底价归档 | **凯里市第一人民医院肾病风湿免疫科医疗设备采购项目中标（成交）公告**<br/>主体：凯里市第一人民医院（全国重点省市 ｜ 官方挂网招采） | 提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点 | [核验原链接](https://news.google.com/rss/articles/CBMigAFBVV95cUxQVE9mel9IZDlpbWVYekNTNUp3bERIcDRJc2V6djRrZHJFTlBlQjVieFhPNVY0TmpMWldEVFEwUFdLZk5wdVg5d21SRzVRS0thb1hBS1pTby1PTUxmRkw2cVFGaFRDVXJvcnZaVFY3eXpIcWl6RXN6M2dZbENxOE9aRg?oc=5) |\n\n---\n\n## 二、飞书多维表格 7 列标准 Schema 导入负载（支持 `--init-feishu-schema` 免手工自动建表）\n\n```json\n{\n  \"records\": [\n    {\n      \"fields\": {\n        \"异动标题\": \"[📢 公开招标正式挂网] 济南市口腔医院医疗设备采购公开招标招标公告\",\n        \"优先级别\": \"P0高优\",\n        \"结构化商业摘要\": \"主体/品牌：济南市口腔医院 ｜ 关键指标：济南 ｜ 官方挂网招采\\n异动详情：来源：济南市人民政府（http://qsy.jinan.gov.cn）｜ 发布窗口：Fri, 11 Dec 2026 ｜ 采购主体：济南市口腔医院\\n⚡ 必胜行动指令：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\",\n        \"原始出处链接\": {\n          \"text\": \"核验原链接 (济南市口腔医院)\",\n          \"link\": \"https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWg0aHk5YTZRZVJubTVmbWl4amVEZU5oai1ydHJ5ZmxESkNLWWxYS3kxUmhzdGcycE5NMkU4RC1Db3ZJSVhMeU9SMzdWYzg1YkJxcGhMbXBQTThEUUZHX2RlenFVdTQ5SEluWFQ4Z2RrQkJJNkVMRzRHTWN5RFlsbUs4RlptbDlWSk1MeUJvckM?oc=5\"\n        },\n        \"去重主键\": \"cc58e16b223fe4\",\n        \"捕获时间\": \"2026-12-16 10:57:47 (UTC+8)\",\n        \"客户反馈标记\": \"待审阅\"\n      }\n    },\n    {\n      \"fields\": {\n        \"异动标题\": \"[📢 公开招标正式挂网] 深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告\",\n        \"优先级别\": \"P0高优\",\n        \"结构化商业摘要\": \"主体/品牌：深圳市龙岗区第六人民医院 ｜ 关键指标：深圳 ｜ 官方挂网招采\\n异动详情：来源：龙岗政府在线（https://www.lg.gov.cn）｜ 发布窗口：Fri, 11 Dec 2026 ｜ 采购主体：深圳市龙岗区第六人民医院\\n⚡ 必胜行动指令：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\",\n        \"原始出处链接\": {\n          \"text\": \"核验原链接 (深圳市龙岗区第六人民医院)\",\n          \"link\": \"https://news.google.com/rss/articles/CBMicEFVX3lxTE5Wa3NsakNKQnc4dWNuRE5wTVc0RW9QYlduYy1wQkZQMnZ0M3RLNUltV0lWekdxb3ZHeHRiY3ctR0RHcmROS05weDU2bVpQTE9lRWN4cGJMT1Z2b2NfVS1tREVGUTI0SlBfR1ZJdDQ2YnE?oc=5\"\n        },\n        \"去重主键\": \"0349137bc823e2\",\n        \"捕获时间\": \"2026-12-16 10:57:47 (UTC+8)\",\n        \"客户反馈标记\": \"待审阅\"\n      }\n    },\n    {\n      \"fields\": {\n        \"异动标题\": \"[📢 公开招标正式挂网] 闽清县总医院六都分院医疗设备采购项目市场调研信息征集\",\n        \"优先级别\": \"P0高优\",\n        \"结构化商业摘要\": \"主体/品牌：闽清县总医院 ｜ 关键指标：全国重点省市 ｜ 官方挂网招采\\n异动详情：来源：fzmq.gov.cn（https://www.fzmq.gov.cn）｜ 发布窗口：Thu, 10 Dec 2026 ｜ 采购主体：闽清县总医院\\n⚡ 必胜行动指令：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\",\n        \"原始出处链接\": {\n          \"text\": \"核验原链接 (闽清县总医院)\",\n          \"link\": \"https://news.google.com/rss/articles/CBMidkFVX3lxTE9GQ0RORGRiazRWcWI0TXNTWFdGR0RULUZ3SC1VX0NXSDN6WmtDZl9XSUxhaUI3WGpHY0VTQ2dtMXo2OGFuZGtZWVhWRE5ZZ054OTRDTFQ5NUZYQWhFVlY0blF1Z0lXMW5yTXYxSUFDLXB3U3E1Rnc?oc=5\"\n        },\n        \"去重主键\": \"243193d7926083\",\n        \"捕获时间\": \"2026-12-16 10:57:47 (UTC+8)\",\n        \"客户反馈标记\": \"待审阅\"\n      }\n    }\n  ]\n}\n```\n\n---\n\n## 三、飞书订阅群富交互机器人卡片负载（`msg_type: \"interactive\"`）\n\n```json\n{\n  \"msg_type\": \"interactive\",\n  \"card\": {\n    \"config\": {\n      \"wide_screen_mode\": true\n    },\n    \"header\": {\n      \"template\": \"red\",\n      \"title\": {\n        \"tag\": \"plain_text\",\n        \"content\": \"🎯 医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达 · 每日高价值异动\"\n      }\n    },\n    \"elements\": [\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"**本期捕获 `6` 条高价值异动（其中 `3` 条 P0 紧急抢单窗口）**\\n订阅方案：¥9.9 / 7天试阅 → ¥699/年（单省标准版） / ¥1,980/年（多省+中标底价企业版） ｜ 已通过 SHA1 主键幂等去重同步至团队飞书多维表格\"\n        }\n      },\n      {\n        \"tag\": \"hr\"\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"1. 🔴 **[P0 紧急]** **济南市口腔医院医疗设备采购公开招标招标公告**\\n• **主体/指标**：济南市口腔医院（`济南 ｜ 官方挂网招采`）\\n• **行动建议**：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWg0aHk5YTZRZVJubTVmbWl4amVEZU5oai1ydHJ5ZmxESkNLWWxYS3kxUmhzdGcycE5NMkU4RC1Db3ZJSVhMeU9SMzdWYzg1YkJxcGhMbXBQTThEUUZHX2RlenFVdTQ5SEluWFQ4Z2RrQkJJNkVMRzRHTWN5RFlsbUs4RlptbDlWSk1MeUJvckM?oc=5) ｜ 去重键 `cc58e16b223fe4`\"\n        }\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"2. 🔴 **[P0 紧急]** **深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告**\\n• **主体/指标**：深圳市龙岗区第六人民医院（`深圳 ｜ 官方挂网招采`）\\n• **行动建议**：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMicEFVX3lxTE5Wa3NsakNKQnc4dWNuRE5wTVc0RW9QYlduYy1wQkZQMnZ0M3RLNUltV0lWekdxb3ZHeHRiY3ctR0RHcmROS05weDU2bVpQTE9lRWN4cGJMT1Z2b2NfVS1tREVGUTI0SlBfR1ZJdDQ2YnE?oc=5) ｜ 去重键 `0349137bc823e2`\"\n        }\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"3. 🔴 **[P0 紧急]** **闽清县总医院六都分院医疗设备采购项目市场调研信息征集**\\n• **主体/指标**：闽清县总医院（`全国重点省市 ｜ 官方挂网招采`）\\n• **行动建议**：核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件\\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMidkFVX3lxTE9GQ0RORGRiazRWcWI0TXNTWFdGR0RULUZ3SC1VX0NXSDN6WmtDZl9XSUxhaUI3WGpHY0VTQ2dtMXo2OGFuZGtZWVhWRE5ZZ054OTRDTFQ5NUZYQWhFVlY0blF1Z0lXMW5yTXYxSUFDLXB3U3E1Rnc?oc=5) ｜ 去重键 `243193d7926083`\"\n        }\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"4. 🔵 **[P1 跟踪]** **蒙阴县人民医院消神经外科手术耗材采购项目成交结果公告**\\n• **主体/指标**：蒙阴县人民医院（`蒙阴 ｜ 官方挂网招采`）\\n• **行动建议**：提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点\\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mZTVWVW93VDNnNDhZa0FJSnB4bFgxRTQxNHBGaU9MWTMzalRHeU5PR2wzT0h4dGJqVWJFTUNWcU05b2hQWnlVR205WEtQLTg5NUpZaXVNS0Nzdw?oc=5) ｜ 去重键 `83f8f758c1e1ac`\"\n        }\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"5. 🔵 **[P1 跟踪]** **2026年独山县人民医院医疗设备购置项目（二次）中标（成交）公告**\\n• **主体/指标**：独山县人民医院（`全国重点省市 ｜ 官方挂网招采`）\\n• **行动建议**：提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点\\n• 🔗 [点击核验一手原链接](https://news.google.com/rss/articles/CBMixAFBVV95cUxQTzVpWnB1clFTbVBIZElqdlhaTmY0Mk53ZDMyU3Q2V2xUeGVGaXhlN0ltLU1sNE1LSi1CVTlMX1hZWGUwWjZBOG51RHVmX1UxWmVhRzBxenlNLWRRRmM2aUg5SURsb3MzT1J2RXg5VjFSZ3BwQnZXYUEtd0xIR3d6RGV2NmtFY2tXS292VmtuSlpxek04d1YyWUVONlhVbEg4andJa016cjJMcTAwdUpTblBYZnpZR3oyNzk1UWJWbXNWcHpE?oc=5) ｜ 去重键 `725d9c0d1830f3`\"\n        }\n      },\n      {\n        \"tag\": \"hr\"\n      },\n      {\n        \"tag\": \"note\",\n        \"elements\": [\n          {\n            \"tag\": \"plain_text\",\n            \"content\": \"信噪比反馈闭环：在飞书多维表格『客户反馈标记』列点选 👍高价值 / ⚠️误报噪音 / 💡申请加省市或竞品源，次日巡检自动生效。\"\n          }\n        ]\n      }\n    ]\n  }\n}\n```\n\n---\n\n## 四、一键免手工建表并同步客户飞书多维表格命令\n\n```bash\npython3 pipeline_runner.py \\\n  --wedge \"med_gov_tender\" \\\n  --init-feishu-schema \\\n  --sync-feishu-bitable \\\n  --push-webhook \"https://open.feishu.cn/open-apis/bot/v2/hook/YOUR_GROUP_BOT_KEY\"\n```\n",
+      "vip_sample_html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达 — 7天VIP飞书多维表格试阅样刊</title>\n  <style>\n    body { margin:0; padding:24px 16px; background:#F5F3EC; color:#161615; font-family:\"PingFang SC\",-apple-system,BlinkMacSystemFont,sans-serif; }\n    .wrap { max-width:1040px; margin:0 auto; background:#FFFFFF; border:1px solid #DCD7CA; border-radius:14px; padding:22px; box-shadow:0 8px 24px rgba(22,22,21,0.05); }\n    .top-badge { display:inline-block; background:#EFF7F3; color:#156646; border:1px solid #BCE0CF; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:10px; }\n    h1 { margin:0 0 8px; font-size:22px; line-height:1.35; }\n    .meta { font-size:13px; color:#5A574F; line-height:1.6; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #EAE6DC; }\n    .table-scroll { overflow-x:auto; }\n    table { width:100%; border-collapse:collapse; font-size:13px; min-width:680px; }\n    th { background:#FAF8F3; text-align:left; padding:10px 12px; border-bottom:2px solid #DCD7CA; font-size:12px; color:#4E4B44; }\n    td { padding:12px; border-bottom:1px solid #ECE8DF; vertical-align:top; line-height:1.5; }\n    .pill { display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:800; }\n    .pill.p0 { background:#FDECEC; color:#B91C1C; }\n    .pill.p1 { background:#EEF4FF; color:#1D4D8B; }\n    .sub-tag { font-size:11.5px; color:#5A574F; margin-top:4px; font-weight:600; }\n    .row-title { font-weight:700; font-size:13.8px; margin-bottom:4px; color:#161615; }\n    .row-meta { font-size:12px; color:#5A574F; }\n    .action-cell { color:#156646; font-weight:600; background:#F9FCFA; }\n    .src-btn { display:inline-block; padding:4px 9px; background:#161615; color:#FFFFFF; text-decoration:none; border-radius:6px; font-size:12px; font-weight:600; }\n    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }\n    .key-txt { font-size:10.5px; color:#8A867C; margin-top:4px; }\n    .cta-box { margin-top:18px; padding:14px 16px; border-radius:10px; background:#F3FAF6; border:1px solid #BCE0CF; font-size:13px; line-height:1.65; }\n  </style>\n</head>\n<body>\n  <div class=\"wrap\">\n    <span class=\"top-badge\">🏥 主抢滩切口 1A (CVI 90 · 续费率 78%+) · 飞书多维表格实时同步 VIP 样刊</span>\n    <h1>医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达</h1>\n    <div class=\"meta\">\n      <div><strong>适用买单团队：</strong>年营收 500万-8,000万 医疗器械/检验耗材/高校科研仪器区域代理商老板与投标商务总监</div>\n      <div><strong>巡检生成时间：</strong>2026-12-16 10:57:47 (UTC+8) ｜ <strong>阶梯订阅报价：</strong>¥9.9 / 7天试阅 → ¥699/年（单省标准版） / ¥1,980/年（多省+中标底价企业版）</div>\n    </div>\n    <div class=\"table-scroll\">\n      <table>\n        <thead>\n          <tr>\n            <th style=\"width:42px;\">#</th>\n            <th style=\"width:128px;\">优先级 / 信号</th>\n            <th>异动标题 &amp; 买方主体/价格指标</th>\n            <th style=\"width:250px;\">⚡ 销售/运营必胜行动指令</th>\n            <th style=\"width:118px;\">一手溯源核验</th>\n          </tr>\n        </thead>\n        <tbody>\n        <tr>\n          <td class=\"mono\">01</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">📢 公开招标正式挂网</div></td>\n          <td>\n            <div class=\"row-title\">济南市口腔医院医疗设备采购公开招标招标公告</div>\n            <div class=\"row-meta\">主体/品牌：<strong>济南市口腔医院</strong> ｜ 济南 ｜ 官方挂网招采</div>\n          </td>\n          <td class=\"action-cell\">核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件</td>\n          <td><a href=\"https://news.google.com/rss/articles/CBMikAFBVV95cUxNOWg0aHk5YTZRZVJubTVmbWl4amVEZU5oai1ydHJ5ZmxESkNLWWxYS3kxUmhzdGcycE5NMkU4RC1Db3ZJSVhMeU9SMzdWYzg1YkJxcGhMbXBQTThEUUZHX2RlenFVdTQ5SEluWFQ4Z2RrQkJJNkVMRzRHTWN5RFlsbUs4RlptbDlWSk1MeUJvckM?oc=5\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">cc58e16b223fe4</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">02</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">📢 公开招标正式挂网</div></td>\n          <td>\n            <div class=\"row-title\">深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告</div>\n            <div class=\"row-meta\">主体/品牌：<strong>深圳市龙岗区第六人民医院</strong> ｜ 深圳 ｜ 官方挂网招采</div>\n          </td>\n          <td class=\"action-cell\">核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件</td>\n          <td><a href=\"https://news.google.com/rss/articles/CBMicEFVX3lxTE5Wa3NsakNKQnc4dWNuRE5wTVc0RW9QYlduYy1wQkZQMnZ0M3RLNUltV0lWekdxb3ZHeHRiY3ctR0RHcmROS05weDU2bVpQTE9lRWN4cGJMT1Z2b2NfVS1tREVGUTI0SlBfR1ZJdDQ2YnE?oc=5\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">0349137bc823e2</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">03</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">📢 公开招标正式挂网</div></td>\n          <td>\n            <div class=\"row-title\">闽清县总医院六都分院医疗设备采购项目市场调研信息征集</div>\n            <div class=\"row-meta\">主体/品牌：<strong>闽清县总医院</strong> ｜ 全国重点省市 ｜ 官方挂网招采</div>\n          </td>\n          <td class=\"action-cell\">核对标书获取截止日与资质门槛，今日内分配区域代理销售申领电子招标文件</td>\n          <td><a href=\"https://news.google.com/rss/articles/CBMidkFVX3lxTE9GQ0RORGRiazRWcWI0TXNTWFdGR0RULUZ3SC1VX0NXSDN6WmtDZl9XSUxhaUI3WGpHY0VTQ2dtMXo2OGFuZGtZWVhWRE5ZZ054OTRDTFQ5NUZYQWhFVlY0blF1Z0lXMW5yTXYxSUFDLXB3U3E1Rnc?oc=5\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">243193d7926083</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">04</td>\n          <td><span class=\"pill p1\">P1常规</span><div class=\"sub-tag\">📊 竞品中标底价归档</div></td>\n          <td>\n            <div class=\"row-title\">蒙阴县人民医院消神经外科手术耗材采购项目成交结果公告</div>\n            <div class=\"row-meta\">主体/品牌：<strong>蒙阴县人民医院</strong> ｜ 蒙阴 ｜ 官方挂网招采</div>\n          </td>\n          <td class=\"action-cell\">提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点</td>\n          <td><a href=\"https://news.google.com/rss/articles/CBMiWkFVX3lxTE5mZTVWVW93VDNnNDhZa0FJSnB4bFgxRTQxNHBGaU9MWTMzalRHeU5PR2wzT0h4dGJqVWJFTUNWcU05b2hQWnlVR205WEtQLTg5NUpZaXVNS0Nzdw?oc=5\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">83f8f758c1e1ac</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">05</td>\n          <td><span class=\"pill p1\">P1常规</span><div class=\"sub-tag\">📊 竞品中标底价归档</div></td>\n          <td>\n            <div class=\"row-title\">2026年独山县人民医院医疗设备购置项目（二次）中标（成交）公告</div>\n            <div class=\"row-meta\">主体/品牌：<strong>独山县人民医院</strong> ｜ 全国重点省市 ｜ 官方挂网招采</div>\n          </td>\n          <td class=\"action-cell\">提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点</td>\n          <td><a href=\"https://news.google.com/rss/articles/CBMixAFBVV95cUxQTzVpWnB1clFTbVBIZElqdlhaTmY0Mk53ZDMyU3Q2V2xUeGVGaXhlN0ltLU1sNE1LSi1CVTlMX1hZWGUwWjZBOG51RHVmX1UxWmVhRzBxenlNLWRRRmM2aUg5SURsb3MzT1J2RXg5VjFSZ3BwQnZXYUEtd0xIR3d6RGV2NmtFY2tXS292VmtuSlpxek04d1YyWUVONlhVbEg4andJa016cjJMcTAwdUpTblBYZnpZR3oyNzk1UWJWbXNWcHpE?oc=5\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">725d9c0d1830f3</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">06</td>\n          <td><span class=\"pill p1\">P1常规</span><div class=\"sub-tag\">📊 竞品中标底价归档</div></td>\n          <td>\n            <div class=\"row-title\">凯里市第一人民医院肾病风湿免疫科医疗设备采购项目中标（成交）公告</div>\n            <div class=\"row-meta\">主体/品牌：<strong>凯里市第一人民医院</strong> ｜ 全国重点省市 ｜ 官方挂网招采</div>\n          </td>\n          <td class=\"action-cell\">提取中标品牌型号与成交总价写入同省竞品价格库，作为周边同等级医院投标报价锚点</td>\n          <td><a href=\"https://news.google.com/rss/articles/CBMigAFBVV95cUxQVE9mel9IZDlpbWVYekNTNUp3bERIcDRJc2V6djRrZHJFTlBlQjVieFhPNVY0TmpMWldEVFEwUFdLZk5wdVg5d21SRzVRS0thb1hBS1pTby1PTUxmRkw2cVFGaFRDVXJvcnZaVFY3eXpIcWl6RXN6M2dZbENxOE9aRg?oc=5\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">29ddd3a2a005e7</div></td>\n        </tr>\n        </tbody>\n      </table>\n    </div>\n    <div class=\"cta-box\">\n      <strong>🚀 接入团队飞书多维表格 + 飞书群机器人秒推（7天无理由试阅）：</strong><br/>\n      以上全部条目由 24h 自动化巡检管线实时抓取清洗（SHA1 幂等去重零刷屏）。支持先拍 <strong>¥9.9 体验 7 天专属省市/竞品池实时推送</strong>，核验确实省下每日 1.5 小时人工巡检后再升单包年订阅！\n    </div>\n  </div>\n</body>\n</html>",
+      "idlefish_listing_copy": "【闲鱼 / 小红书店铺 ¥9.9 自动发货商品卡文案（直接复制上架）】\n标题：【日更飞书多维表】分省公立医院医疗设备/耗材/高校科研仪器招标+废标重招实时雷达（7天VIP试阅）\n正文：\n1. 专为医疗器械/检验耗材/高校仪器区域代理商打造，每天早 07:50 自动巡检公开采购意向（比正式招标早30天锁标！）、公开招标挂网、废标流标二次重招与竞品成交单价；\n2. 本周实测捕获样本（含原链接核验）：《济南市口腔医院医疗设备采购公开招标招标公告》（济南市口腔医院）、《深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告-通知公告》；\n3. 零噪音去重直接推入你的飞书多维表格 + 飞书群红字卡片提醒销售跟单，省去每天1.5小时手动刷十几个招采网；\n4. 拍下 ¥9.9 自动秒发【最新一期完整飞书多维表只读链接 + 7天本省定制关键词体验群】，满意再转包年（单省标准版 ¥699/年，企业多省定制源 ¥1,980/年，漏看1个小标都不止这个数）。",
+      "cold_dm_pitch": "王总您好！看咱们在做医疗器械/医院招采业务，我刚用自研的飞书政采雷达跑出了最新一批公立医院挂网异动，其中一条《济南市口腔医院医疗设备采购公开招标招标公告》（采购主体：济南市口腔医院，济南 ｜ 官方挂网招采）刚挂出不久。\n\n- 免费样刊核验：我把包含这条在内的最新 6 条医疗设备与耗材招采/重招清单做成了飞书多维表样刊（每条都附官方原链接，点开就能核对）。\n- 7天零风险试阅：如果您平时刷各省市医院标讯费时间，支持 ¥9.9 先按贵司主营省份+品类定制定推 7 天到飞书群，觉得确实能帮销售早半天抢标再聊包年（¥699/年，合每天不到2块钱）。我先把这期免费样刊发您过目？",
+      "day5_renewal_pitch": "【试阅第 5 天转包年 ¥699 / ¥1,980 逼单战报话术】\n张总，咱们飞书招采雷达试阅已满 5 天，为您盘点本周专属监控战报：\n• 累计为您自动过滤无关工程/物业杂讯 140+ 条，精准命中贵司品类高价值医院招采/意向信号 18 条（含 P0 优先锁标信号：《济南市口腔医院医疗设备采购公开招标招标公告》）；\n• 按每天帮商务省下 1.5 小时刷网排查计，本周已节省 7.5 小时人工。\n后天试阅即将到期，今天确认升级【单省主力包年款 ¥699/年】（或【3省+竞品中标底价企业专享库 ¥1,980/年】），我免费帮您把多维表格直接迁入贵司内部飞书空间并配好 @销售负责人 自动分单机器人，您看开哪个档位合适？"
+    },
+    "cross_border_ecom": {
+      "wedge_id": "cross_border_ecom",
+      "wedge_title": "跨境精品卖家「核心竞品爆款断货窗口 (Out-of-Stock) + ≥15% 大幅降价」飞书实时雷达",
+      "wedge_badge": "🌎 保龄球瓶次切口 1B (CVI 88 · 飞书原生客群)",
+      "pricing_anchor": "¥9.9 / 7天试阅 → ¥499/年（10竞品标准版） / ¥1,280/年（30竞品高频巡检版）",
+      "target_buyer": "年销 $1M-$20M 亚马逊/Shopify 独立站精品卖家老板与运营总监",
+      "query_used": "EcoFlow / UGREEN / Baseus / Jackery 核心出海竞品 SKU 价格库存巡检",
+      "live_fetched": true,
+      "records": [
+        {
+          "record_key": "1aaf27d7f2132b",
+          "wedge_id": "cross_border_ecom",
+          "priority": "P0高优",
+          "signal_tag": "🚨 竞品爆款断货窗口",
+          "title": "【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售",
+          "buyer_or_brand": "EcoFlow 正浩出海站",
+          "region_or_price": "$250.00 → $159.00 ｜ 当前断货 Out-of-Stock",
+          "summary": "实测 us.ecoflow.com SKU `gift-trail-series-dc-portable-power-station` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。",
+          "win_action": "2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+          "source_url": "https://us.ecoflow.com/products/gift-trail-series-dc-portable-power-station",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "b1e0f77337c2b5",
+          "wedge_id": "cross_border_ecom",
+          "priority": "P0高优",
+          "signal_tag": "🚨 竞品爆款断货窗口",
+          "title": "【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售",
+          "buyer_or_brand": "EcoFlow 正浩出海站",
+          "region_or_price": "$249.00 ｜ 当前断货 Out-of-Stock",
+          "summary": "实测 us.ecoflow.com SKU `125w-bifacial-modular-solar-panel` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。",
+          "win_action": "2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+          "source_url": "https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "f01d940a38f608",
+          "wedge_id": "cross_border_ecom",
+          "priority": "P0高优",
+          "signal_tag": "🚨 竞品爆款断货窗口",
+          "title": "【竞品爆款断货】UGREEN 绿联美区站 FineTrack Slim Magnetic Card Holder with Apple Find  全规格缺货停售",
+          "buyer_or_brand": "UGREEN 绿联美区站",
+          "region_or_price": "$49.99 → $39.99 ｜ 当前断货 Out-of-Stock",
+          "summary": "实测 us.ugreen.com SKU `finetrack-slim-magnetic-card-holder` 所有变体 available=false（最近更新 2026-12-16），处于断货流量真空窗口。",
+          "win_action": "2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+          "source_url": "https://us.ugreen.com/products/finetrack-slim-magnetic-card-holder",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "1614ee5282090f",
+          "wedge_id": "cross_border_ecom",
+          "priority": "P0高优",
+          "signal_tag": "🚨 竞品爆款断货窗口",
+          "title": "【竞品爆款断货】UGREEN 绿联美区站 USB-C to 10G Ethernet Adapter 全规格缺货停售",
+          "buyer_or_brand": "UGREEN 绿联美区站",
+          "region_or_price": "$49.99 → $33.99 ｜ 当前断货 Out-of-Stock",
+          "summary": "实测 us.ugreen.com SKU `usb-c-to-10g-ethernet-adapter` 所有变体 available=false（最近更新 2026-12-16），处于断货流量真空窗口。",
+          "win_action": "2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+          "source_url": "https://us.ugreen.com/products/usb-c-to-10g-ethernet-adapter",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "0c2b2d487d65f1",
+          "wedge_id": "cross_border_ecom",
+          "priority": "P0高优",
+          "signal_tag": "🚨 竞品爆款断货窗口",
+          "title": "【竞品爆款断货】Baseus 倍思全球站 Baseus Tech Essentials Gift Set 全规格缺货停售",
+          "buyer_or_brand": "Baseus 倍思全球站",
+          "region_or_price": "$189.99 → $139.99 ｜ 当前断货 Out-of-Stock",
+          "summary": "实测 www.baseus.com SKU `tech-essentials-gift-set` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。",
+          "win_action": "2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+          "source_url": "https://www.baseus.com/products/tech-essentials-gift-set",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        },
+        {
+          "record_key": "f522d52c464881",
+          "wedge_id": "cross_border_ecom",
+          "priority": "P0高优",
+          "signal_tag": "🚨 竞品爆款断货窗口",
+          "title": "【竞品爆款断货】Baseus 倍思全球站 Baseus Security PrimeTrip V2 Pro 4K 3 Channel Dashca 全规格缺货停售",
+          "buyer_or_brand": "Baseus 倍思全球站",
+          "region_or_price": "$299.99 ｜ 当前断货 Out-of-Stock",
+          "summary": "实测 www.baseus.com SKU `security-primetrip-v2-pro-4k-3-channel-dashcam` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。",
+          "win_action": "2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+          "source_url": "https://www.baseus.com/products/security-primetrip-v2-pro-4k-3-channel-dashcam",
+          "captured_at": "2026-12-16 10:57:47 (UTC+8)"
+        }
+      ],
+      "bitable_records": [
+        {
+          "fields": {
+            "异动标题": "[🚨 竞品爆款断货窗口] 【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：EcoFlow 正浩出海站 ｜ 关键指标：$250.00 → $159.00 ｜ 当前断货 Out-of-Stock\n异动详情：实测 us.ecoflow.com SKU `gift-trail-series-dc-portable-power-station` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+            "原始出处链接": {
+              "text": "核验原链接 (EcoFlow 正浩出海站)",
+              "link": "https://us.ecoflow.com/products/gift-trail-series-dc-portable-power-station"
+            },
+            "去重主键": "1aaf27d7f2132b",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[🚨 竞品爆款断货窗口] 【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：EcoFlow 正浩出海站 ｜ 关键指标：$249.00 ｜ 当前断货 Out-of-Stock\n异动详情：实测 us.ecoflow.com SKU `125w-bifacial-modular-solar-panel` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+            "原始出处链接": {
+              "text": "核验原链接 (EcoFlow 正浩出海站)",
+              "link": "https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel"
+            },
+            "去重主键": "b1e0f77337c2b5",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[🚨 竞品爆款断货窗口] 【竞品爆款断货】UGREEN 绿联美区站 FineTrack Slim Magnetic Card Holder with Apple Find  全规格缺货停售",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：UGREEN 绿联美区站 ｜ 关键指标：$49.99 → $39.99 ｜ 当前断货 Out-of-Stock\n异动详情：实测 us.ugreen.com SKU `finetrack-slim-magnetic-card-holder` 所有变体 available=false（最近更新 2026-12-16），处于断货流量真空窗口。\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+            "原始出处链接": {
+              "text": "核验原链接 (UGREEN 绿联美区站)",
+              "link": "https://us.ugreen.com/products/finetrack-slim-magnetic-card-holder"
+            },
+            "去重主键": "f01d940a38f608",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[🚨 竞品爆款断货窗口] 【竞品爆款断货】UGREEN 绿联美区站 USB-C to 10G Ethernet Adapter 全规格缺货停售",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：UGREEN 绿联美区站 ｜ 关键指标：$49.99 → $33.99 ｜ 当前断货 Out-of-Stock\n异动详情：实测 us.ugreen.com SKU `usb-c-to-10g-ethernet-adapter` 所有变体 available=false（最近更新 2026-12-16），处于断货流量真空窗口。\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+            "原始出处链接": {
+              "text": "核验原链接 (UGREEN 绿联美区站)",
+              "link": "https://us.ugreen.com/products/usb-c-to-10g-ethernet-adapter"
+            },
+            "去重主键": "1614ee5282090f",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[🚨 竞品爆款断货窗口] 【竞品爆款断货】Baseus 倍思全球站 Baseus Tech Essentials Gift Set 全规格缺货停售",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：Baseus 倍思全球站 ｜ 关键指标：$189.99 → $139.99 ｜ 当前断货 Out-of-Stock\n异动详情：实测 www.baseus.com SKU `tech-essentials-gift-set` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+            "原始出处链接": {
+              "text": "核验原链接 (Baseus 倍思全球站)",
+              "link": "https://www.baseus.com/products/tech-essentials-gift-set"
+            },
+            "去重主键": "0c2b2d487d65f1",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        },
+        {
+          "fields": {
+            "异动标题": "[🚨 竞品爆款断货窗口] 【竞品爆款断货】Baseus 倍思全球站 Baseus Security PrimeTrip V2 Pro 4K 3 Channel Dashca 全规格缺货停售",
+            "优先级别": "P0高优",
+            "结构化商业摘要": "主体/品牌：Baseus 倍思全球站 ｜ 关键指标：$299.99 ｜ 当前断货 Out-of-Stock\n异动详情：实测 www.baseus.com SKU `security-primetrip-v2-pro-4k-3-channel-dashcam` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单",
+            "原始出处链接": {
+              "text": "核验原链接 (Baseus 倍思全球站)",
+              "link": "https://www.baseus.com/products/security-primetrip-v2-pro-4k-3-channel-dashcam"
+            },
+            "去重主键": "f522d52c464881",
+            "捕获时间": "2026-12-16 10:57:47 (UTC+8)",
+            "客户反馈标记": "待审阅"
+          }
+        }
+      ],
+      "bitable_csv": "异动标题,优先级别,结构化商业摘要,原始出处链接,去重主键,捕获时间,客户反馈标记\r\n[🚨 竞品爆款断货窗口] 【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售,P0高优,EcoFlow 正浩出海站 ($250.00 → $159.00 ｜ 当前断货 Out-of-Stock) | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单,https://us.ecoflow.com/products/gift-trail-series-dc-portable-power-station,1aaf27d7f2132b,2026-12-16 10:57:47 (UTC+8),待审阅\r\n\"[🚨 竞品爆款断货窗口] 【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售\",P0高优,EcoFlow 正浩出海站 ($249.00 ｜ 当前断货 Out-of-Stock) | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单,https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel,b1e0f77337c2b5,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[🚨 竞品爆款断货窗口] 【竞品爆款断货】UGREEN 绿联美区站 FineTrack Slim Magnetic Card Holder with Apple Find  全规格缺货停售,P0高优,UGREEN 绿联美区站 ($49.99 → $39.99 ｜ 当前断货 Out-of-Stock) | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单,https://us.ugreen.com/products/finetrack-slim-magnetic-card-holder,f01d940a38f608,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[🚨 竞品爆款断货窗口] 【竞品爆款断货】UGREEN 绿联美区站 USB-C to 10G Ethernet Adapter 全规格缺货停售,P0高优,UGREEN 绿联美区站 ($49.99 → $33.99 ｜ 当前断货 Out-of-Stock) | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单,https://us.ugreen.com/products/usb-c-to-10g-ethernet-adapter,1614ee5282090f,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[🚨 竞品爆款断货窗口] 【竞品爆款断货】Baseus 倍思全球站 Baseus Tech Essentials Gift Set 全规格缺货停售,P0高优,Baseus 倍思全球站 ($189.99 → $139.99 ｜ 当前断货 Out-of-Stock) | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单,https://www.baseus.com/products/tech-essentials-gift-set,0c2b2d487d65f1,2026-12-16 10:57:47 (UTC+8),待审阅\r\n[🚨 竞品爆款断货窗口] 【竞品爆款断货】Baseus 倍思全球站 Baseus Security PrimeTrip V2 Pro 4K 3 Channel Dashca 全规格缺货停售,P0高优,Baseus 倍思全球站 ($299.99 ｜ 当前断货 Out-of-Stock) | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单,https://www.baseus.com/products/security-primetrip-v2-pro-4k-3-channel-dashcam,f522d52c464881,2026-12-16 10:57:47 (UTC+8),待审阅\r\n",
+      "feishu_interactive_card": {
+        "msg_type": "interactive",
+        "card": {
+          "config": {
+            "wide_screen_mode": true
+          },
+          "header": {
+            "template": "red",
+            "title": {
+              "tag": "plain_text",
+              "content": "🎯 跨境精品卖家「核心竞品爆款断货窗口 (Out-of-Stock) + ≥15% 大幅降价」飞书实时雷达 · 每日高价值异动"
+            }
+          },
+          "elements": [
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "**本期捕获 `6` 条高价值异动（其中 `6` 条 P0 紧急抢单窗口）**\n订阅方案：¥9.9 / 7天试阅 → ¥499/年（10竞品标准版） / ¥1,280/年（30竞品高频巡检版） ｜ 已通过 SHA1 主键幂等去重同步至团队飞书多维表格"
+              }
+            },
+            {
+              "tag": "hr"
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "1. 🔴 **[P0 紧急]** **【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售**\n• **主体/指标**：EcoFlow 正浩出海站（`$250.00 → $159.00 ｜ 当前断货 Out-of-Stock`）\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\n• 🔗 [点击核验一手原链接](https://us.ecoflow.com/products/gift-trail-series-dc-portable-power-station) ｜ 去重键 `1aaf27d7f2132b`"
+              }
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "2. 🔴 **[P0 紧急]** **【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售**\n• **主体/指标**：EcoFlow 正浩出海站（`$249.00 ｜ 当前断货 Out-of-Stock`）\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\n• 🔗 [点击核验一手原链接](https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel) ｜ 去重键 `b1e0f77337c2b5`"
+              }
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "3. 🔴 **[P0 紧急]** **【竞品爆款断货】UGREEN 绿联美区站 FineTrack Slim Magnetic Card Holder with Apple Find  全规格缺货停售**\n• **主体/指标**：UGREEN 绿联美区站（`$49.99 → $39.99 ｜ 当前断货 Out-of-Stock`）\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\n• 🔗 [点击核验一手原链接](https://us.ugreen.com/products/finetrack-slim-magnetic-card-holder) ｜ 去重键 `f01d940a38f608`"
+              }
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "4. 🔴 **[P0 紧急]** **【竞品爆款断货】UGREEN 绿联美区站 USB-C to 10G Ethernet Adapter 全规格缺货停售**\n• **主体/指标**：UGREEN 绿联美区站（`$49.99 → $33.99 ｜ 当前断货 Out-of-Stock`）\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\n• 🔗 [点击核验一手原链接](https://us.ugreen.com/products/usb-c-to-10g-ethernet-adapter) ｜ 去重键 `1614ee5282090f`"
+              }
+            },
+            {
+              "tag": "div",
+              "text": {
+                "tag": "lark_md",
+                "content": "5. 🔴 **[P0 紧急]** **【竞品爆款断货】Baseus 倍思全球站 Baseus Tech Essentials Gift Set 全规格缺货停售**\n• **主体/指标**：Baseus 倍思全球站（`$189.99 → $139.99 ｜ 当前断货 Out-of-Stock`）\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\n• 🔗 [点击核验一手原链接](https://www.baseus.com/products/tech-essentials-gift-set) ｜ 去重键 `0c2b2d487d65f1`"
+              }
+            },
+            {
+              "tag": "hr"
+            },
+            {
+              "tag": "note",
+              "elements": [
+                {
+                  "tag": "plain_text",
+                  "content": "信噪比反馈闭环：在飞书多维表格『客户反馈标记』列点选 👍高价值 / ⚠️误报噪音 / 💡申请加省市或竞品源，次日巡检自动生效。"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "vip_sample_markdown": "# 《跨境精品卖家「核心竞品爆款断货窗口 (Out-of-Stock) + ≥15% 大幅降价」飞书实时雷达》7天 VIP 飞书多维表格试阅样刊 & 直连交付包\n\n- **专案指纹**：`opp_0f180db43a15`（场景 1 · 高续费订阅抢滩专线 `CVI 90/100`）\n- **目标买单客户**：年销 $1M-$20M 亚马逊/Shopify 独立站精品卖家老板与运营总监\n- **阶梯订阅报价**：**¥9.9 / 7天试阅 → ¥499/年（10竞品标准版） / ¥1,280/年（30竞品高频巡检版）**\n- **本期实测捕获**：**6 条高信噪比真实异动**（生成时间：2026-12-16 10:57:47 (UTC+8)，零重复去重）\n\n---\n\n## 一、本期实时捕获高价值异动样刊（可直接发给种子客户免费核验原链接）\n\n| # | 级别与信号 | 异动标题与主体指标 | 销售/运营必胜行动指令 | 溯源核验 |\n| :--- | :--- | :--- | :--- | :--- |\n| 01 | `P0高优` 🚨 竞品爆款断货窗口 | **【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售**<br/>主体：EcoFlow 正浩出海站（$250.00 → $159.00 ｜ 当前断货 Out-of-Stock） | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单 | [核验原链接](https://us.ecoflow.com/products/gift-trail-series-dc-portable-power-station) |\n| 02 | `P0高优` 🚨 竞品爆款断货窗口 | **【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售**<br/>主体：EcoFlow 正浩出海站（$249.00 ｜ 当前断货 Out-of-Stock） | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单 | [核验原链接](https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel) |\n| 03 | `P0高优` 🚨 竞品爆款断货窗口 | **【竞品爆款断货】UGREEN 绿联美区站 FineTrack Slim Magnetic Card Holder with Apple Find  全规格缺货停售**<br/>主体：UGREEN 绿联美区站（$49.99 → $39.99 ｜ 当前断货 Out-of-Stock） | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单 | [核验原链接](https://us.ugreen.com/products/finetrack-slim-magnetic-card-holder) |\n| 04 | `P0高优` 🚨 竞品爆款断货窗口 | **【竞品爆款断货】UGREEN 绿联美区站 USB-C to 10G Ethernet Adapter 全规格缺货停售**<br/>主体：UGREEN 绿联美区站（$49.99 → $33.99 ｜ 当前断货 Out-of-Stock） | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单 | [核验原链接](https://us.ugreen.com/products/usb-c-to-10g-ethernet-adapter) |\n| 05 | `P0高优` 🚨 竞品爆款断货窗口 | **【竞品爆款断货】Baseus 倍思全球站 Baseus Tech Essentials Gift Set 全规格缺货停售**<br/>主体：Baseus 倍思全球站（$189.99 → $139.99 ｜ 当前断货 Out-of-Stock） | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单 | [核验原链接](https://www.baseus.com/products/tech-essentials-gift-set) |\n| 06 | `P0高优` 🚨 竞品爆款断货窗口 | **【竞品爆款断货】Baseus 倍思全球站 Baseus Security PrimeTrip V2 Pro 4K 3 Channel Dashca 全规格缺货停售**<br/>主体：Baseus 倍思全球站（$299.99 ｜ 当前断货 Out-of-Stock） | 2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单 | [核验原链接](https://www.baseus.com/products/security-primetrip-v2-pro-4k-3-channel-dashcam) |\n\n---\n\n## 二、飞书多维表格 7 列标准 Schema 导入负载（支持 `--init-feishu-schema` 免手工自动建表）\n\n```json\n{\n  \"records\": [\n    {\n      \"fields\": {\n        \"异动标题\": \"[🚨 竞品爆款断货窗口] 【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售\",\n        \"优先级别\": \"P0高优\",\n        \"结构化商业摘要\": \"主体/品牌：EcoFlow 正浩出海站 ｜ 关键指标：$250.00 → $159.00 ｜ 当前断货 Out-of-Stock\\n异动详情：实测 us.ecoflow.com SKU `gift-trail-series-dc-portable-power-station` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。\\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\",\n        \"原始出处链接\": {\n          \"text\": \"核验原链接 (EcoFlow 正浩出海站)\",\n          \"link\": \"https://us.ecoflow.com/products/gift-trail-series-dc-portable-power-station\"\n        },\n        \"去重主键\": \"1aaf27d7f2132b\",\n        \"捕获时间\": \"2026-12-16 10:57:47 (UTC+8)\",\n        \"客户反馈标记\": \"待审阅\"\n      }\n    },\n    {\n      \"fields\": {\n        \"异动标题\": \"[🚨 竞品爆款断货窗口] 【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售\",\n        \"优先级别\": \"P0高优\",\n        \"结构化商业摘要\": \"主体/品牌：EcoFlow 正浩出海站 ｜ 关键指标：$249.00 ｜ 当前断货 Out-of-Stock\\n异动详情：实测 us.ecoflow.com SKU `125w-bifacial-modular-solar-panel` 所有变体 available=false（最近更新 2026-12-15），处于断货流量真空窗口。\\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\",\n        \"原始出处链接\": {\n          \"text\": \"核验原链接 (EcoFlow 正浩出海站)\",\n          \"link\": \"https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel\"\n        },\n        \"去重主键\": \"b1e0f77337c2b5\",\n        \"捕获时间\": \"2026-12-16 10:57:47 (UTC+8)\",\n        \"客户反馈标记\": \"待审阅\"\n      }\n    },\n    {\n      \"fields\": {\n        \"异动标题\": \"[🚨 竞品爆款断货窗口] 【竞品爆款断货】UGREEN 绿联美区站 FineTrack Slim Magnetic Card Holder with Apple Find  全规格缺货停售\",\n        \"优先级别\": \"P0高优\",\n        \"结构化商业摘要\": \"主体/品牌：UGREEN 绿联美区站 ｜ 关键指标：$49.99 → $39.99 ｜ 当前断货 Out-of-Stock\\n异动详情：实测 us.ugreen.com SKU `finetrack-slim-magnetic-card-holder` 所有变体 available=false（最近更新 2026-12-16），处于断货流量真空窗口。\\n⚡ 必胜行动指令：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\",\n        \"原始出处链接\": {\n          \"text\": \"核验原链接 (UGREEN 绿联美区站)\",\n          \"link\": \"https://us.ugreen.com/products/finetrack-slim-magnetic-card-holder\"\n        },\n        \"去重主键\": \"f01d940a38f608\",\n        \"捕获时间\": \"2026-12-16 10:57:47 (UTC+8)\",\n        \"客户反馈标记\": \"待审阅\"\n      }\n    }\n  ]\n}\n```\n\n---\n\n## 三、飞书订阅群富交互机器人卡片负载（`msg_type: \"interactive\"`）\n\n```json\n{\n  \"msg_type\": \"interactive\",\n  \"card\": {\n    \"config\": {\n      \"wide_screen_mode\": true\n    },\n    \"header\": {\n      \"template\": \"red\",\n      \"title\": {\n        \"tag\": \"plain_text\",\n        \"content\": \"🎯 跨境精品卖家「核心竞品爆款断货窗口 (Out-of-Stock) + ≥15% 大幅降价」飞书实时雷达 · 每日高价值异动\"\n      }\n    },\n    \"elements\": [\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"**本期捕获 `6` 条高价值异动（其中 `6` 条 P0 紧急抢单窗口）**\\n订阅方案：¥9.9 / 7天试阅 → ¥499/年（10竞品标准版） / ¥1,280/年（30竞品高频巡检版） ｜ 已通过 SHA1 主键幂等去重同步至团队飞书多维表格\"\n        }\n      },\n      {\n        \"tag\": \"hr\"\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"1. 🔴 **[P0 紧急]** **【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售**\\n• **主体/指标**：EcoFlow 正浩出海站（`$250.00 → $159.00 ｜ 当前断货 Out-of-Stock`）\\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\\n• 🔗 [点击核验一手原链接](https://us.ecoflow.com/products/gift-trail-series-dc-portable-power-station) ｜ 去重键 `1aaf27d7f2132b`\"\n        }\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"2. 🔴 **[P0 紧急]** **【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售**\\n• **主体/指标**：EcoFlow 正浩出海站（`$249.00 ｜ 当前断货 Out-of-Stock`）\\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\\n• 🔗 [点击核验一手原链接](https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel) ｜ 去重键 `b1e0f77337c2b5`\"\n        }\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"3. 🔴 **[P0 紧急]** **【竞品爆款断货】UGREEN 绿联美区站 FineTrack Slim Magnetic Card Holder with Apple Find  全规格缺货停售**\\n• **主体/指标**：UGREEN 绿联美区站（`$49.99 → $39.99 ｜ 当前断货 Out-of-Stock`）\\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\\n• 🔗 [点击核验一手原链接](https://us.ugreen.com/products/finetrack-slim-magnetic-card-holder) ｜ 去重键 `f01d940a38f608`\"\n        }\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"4. 🔴 **[P0 紧急]** **【竞品爆款断货】UGREEN 绿联美区站 USB-C to 10G Ethernet Adapter 全规格缺货停售**\\n• **主体/指标**：UGREEN 绿联美区站（`$49.99 → $33.99 ｜ 当前断货 Out-of-Stock`）\\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\\n• 🔗 [点击核验一手原链接](https://us.ugreen.com/products/usb-c-to-10g-ethernet-adapter) ｜ 去重键 `1614ee5282090f`\"\n        }\n      },\n      {\n        \"tag\": \"div\",\n        \"text\": {\n          \"tag\": \"lark_md\",\n          \"content\": \"5. 🔴 **[P0 紧急]** **【竞品爆款断货】Baseus 倍思全球站 Baseus Tech Essentials Gift Set 全规格缺货停售**\\n• **主体/指标**：Baseus 倍思全球站（`$189.99 → $139.99 ｜ 当前断货 Out-of-Stock`）\\n• **行动建议**：2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单\\n• 🔗 [点击核验一手原链接](https://www.baseus.com/products/tech-essentials-gift-set) ｜ 去重键 `0c2b2d487d65f1`\"\n        }\n      },\n      {\n        \"tag\": \"hr\"\n      },\n      {\n        \"tag\": \"note\",\n        \"elements\": [\n          {\n            \"tag\": \"plain_text\",\n            \"content\": \"信噪比反馈闭环：在飞书多维表格『客户反馈标记』列点选 👍高价值 / ⚠️误报噪音 / 💡申请加省市或竞品源，次日巡检自动生效。\"\n          }\n        ]\n      }\n    ]\n  }\n}\n```\n\n---\n\n## 四、一键免手工建表并同步客户飞书多维表格命令\n\n```bash\npython3 pipeline_runner.py \\\n  --wedge \"cross_border_ecom\" \\\n  --init-feishu-schema \\\n  --sync-feishu-bitable \\\n  --push-webhook \"https://open.feishu.cn/open-apis/bot/v2/hook/YOUR_GROUP_BOT_KEY\"\n```\n",
+      "vip_sample_html": "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"utf-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n  <title>跨境精品卖家「核心竞品爆款断货窗口 (Out-of-Stock) + ≥15% 大幅降价」飞书实时雷达 — 7天VIP飞书多维表格试阅样刊</title>\n  <style>\n    body { margin:0; padding:24px 16px; background:#F5F3EC; color:#161615; font-family:\"PingFang SC\",-apple-system,BlinkMacSystemFont,sans-serif; }\n    .wrap { max-width:1040px; margin:0 auto; background:#FFFFFF; border:1px solid #DCD7CA; border-radius:14px; padding:22px; box-shadow:0 8px 24px rgba(22,22,21,0.05); }\n    .top-badge { display:inline-block; background:#EFF7F3; color:#156646; border:1px solid #BCE0CF; font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; margin-bottom:10px; }\n    h1 { margin:0 0 8px; font-size:22px; line-height:1.35; }\n    .meta { font-size:13px; color:#5A574F; line-height:1.6; margin-bottom:16px; padding-bottom:14px; border-bottom:1px solid #EAE6DC; }\n    .table-scroll { overflow-x:auto; }\n    table { width:100%; border-collapse:collapse; font-size:13px; min-width:680px; }\n    th { background:#FAF8F3; text-align:left; padding:10px 12px; border-bottom:2px solid #DCD7CA; font-size:12px; color:#4E4B44; }\n    td { padding:12px; border-bottom:1px solid #ECE8DF; vertical-align:top; line-height:1.5; }\n    .pill { display:inline-block; padding:2px 8px; border-radius:6px; font-size:11.5px; font-weight:800; }\n    .pill.p0 { background:#FDECEC; color:#B91C1C; }\n    .pill.p1 { background:#EEF4FF; color:#1D4D8B; }\n    .sub-tag { font-size:11.5px; color:#5A574F; margin-top:4px; font-weight:600; }\n    .row-title { font-weight:700; font-size:13.8px; margin-bottom:4px; color:#161615; }\n    .row-meta { font-size:12px; color:#5A574F; }\n    .action-cell { color:#156646; font-weight:600; background:#F9FCFA; }\n    .src-btn { display:inline-block; padding:4px 9px; background:#161615; color:#FFFFFF; text-decoration:none; border-radius:6px; font-size:12px; font-weight:600; }\n    .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }\n    .key-txt { font-size:10.5px; color:#8A867C; margin-top:4px; }\n    .cta-box { margin-top:18px; padding:14px 16px; border-radius:10px; background:#F3FAF6; border:1px solid #BCE0CF; font-size:13px; line-height:1.65; }\n  </style>\n</head>\n<body>\n  <div class=\"wrap\">\n    <span class=\"top-badge\">🌎 保龄球瓶次切口 1B (CVI 88 · 飞书原生客群) · 飞书多维表格实时同步 VIP 样刊</span>\n    <h1>跨境精品卖家「核心竞品爆款断货窗口 (Out-of-Stock) + ≥15% 大幅降价」飞书实时雷达</h1>\n    <div class=\"meta\">\n      <div><strong>适用买单团队：</strong>年销 $1M-$20M 亚马逊/Shopify 独立站精品卖家老板与运营总监</div>\n      <div><strong>巡检生成时间：</strong>2026-12-16 10:57:47 (UTC+8) ｜ <strong>阶梯订阅报价：</strong>¥9.9 / 7天试阅 → ¥499/年（10竞品标准版） / ¥1,280/年（30竞品高频巡检版）</div>\n    </div>\n    <div class=\"table-scroll\">\n      <table>\n        <thead>\n          <tr>\n            <th style=\"width:42px;\">#</th>\n            <th style=\"width:128px;\">优先级 / 信号</th>\n            <th>异动标题 &amp; 买方主体/价格指标</th>\n            <th style=\"width:250px;\">⚡ 销售/运营必胜行动指令</th>\n            <th style=\"width:118px;\">一手溯源核验</th>\n          </tr>\n        </thead>\n        <tbody>\n        <tr>\n          <td class=\"mono\">01</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">🚨 竞品爆款断货窗口</div></td>\n          <td>\n            <div class=\"row-title\">【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售</div>\n            <div class=\"row-meta\">主体/品牌：<strong>EcoFlow 正浩出海站</strong> ｜ $250.00 → $159.00 ｜ 当前断货 Out-of-Stock</div>\n          </td>\n          <td class=\"action-cell\">2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单</td>\n          <td><a href=\"https://us.ecoflow.com/products/gift-trail-series-dc-portable-power-station\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">1aaf27d7f2132b</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">02</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">🚨 竞品爆款断货窗口</div></td>\n          <td>\n            <div class=\"row-title\">【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售</div>\n            <div class=\"row-meta\">主体/品牌：<strong>EcoFlow 正浩出海站</strong> ｜ $249.00 ｜ 当前断货 Out-of-Stock</div>\n          </td>\n          <td class=\"action-cell\">2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单</td>\n          <td><a href=\"https://us.ecoflow.com/products/125w-bifacial-modular-solar-panel\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">b1e0f77337c2b5</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">03</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">🚨 竞品爆款断货窗口</div></td>\n          <td>\n            <div class=\"row-title\">【竞品爆款断货】UGREEN 绿联美区站 FineTrack Slim Magnetic Card Holder with Apple Find  全规格缺货停售</div>\n            <div class=\"row-meta\">主体/品牌：<strong>UGREEN 绿联美区站</strong> ｜ $49.99 → $39.99 ｜ 当前断货 Out-of-Stock</div>\n          </td>\n          <td class=\"action-cell\">2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单</td>\n          <td><a href=\"https://us.ugreen.com/products/finetrack-slim-magnetic-card-holder\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">f01d940a38f608</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">04</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">🚨 竞品爆款断货窗口</div></td>\n          <td>\n            <div class=\"row-title\">【竞品爆款断货】UGREEN 绿联美区站 USB-C to 10G Ethernet Adapter 全规格缺货停售</div>\n            <div class=\"row-meta\">主体/品牌：<strong>UGREEN 绿联美区站</strong> ｜ $49.99 → $33.99 ｜ 当前断货 Out-of-Stock</div>\n          </td>\n          <td class=\"action-cell\">2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单</td>\n          <td><a href=\"https://us.ugreen.com/products/usb-c-to-10g-ethernet-adapter\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">1614ee5282090f</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">05</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">🚨 竞品爆款断货窗口</div></td>\n          <td>\n            <div class=\"row-title\">【竞品爆款断货】Baseus 倍思全球站 Baseus Tech Essentials Gift Set 全规格缺货停售</div>\n            <div class=\"row-meta\">主体/品牌：<strong>Baseus 倍思全球站</strong> ｜ $189.99 → $139.99 ｜ 当前断货 Out-of-Stock</div>\n          </td>\n          <td class=\"action-cell\">2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单</td>\n          <td><a href=\"https://www.baseus.com/products/tech-essentials-gift-set\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">0c2b2d487d65f1</div></td>\n        </tr>\n        <tr>\n          <td class=\"mono\">06</td>\n          <td><span class=\"pill p0\">P0高优</span><div class=\"sub-tag\">🚨 竞品爆款断货窗口</div></td>\n          <td>\n            <div class=\"row-title\">【竞品爆款断货】Baseus 倍思全球站 Baseus Security PrimeTrip V2 Pro 4K 3 Channel Dashca 全规格缺货停售</div>\n            <div class=\"row-meta\">主体/品牌：<strong>Baseus 倍思全球站</strong> ｜ $299.99 ｜ 当前断货 Out-of-Stock</div>\n          </td>\n          <td class=\"action-cell\">2小时内将自家同品类 Amazon PPC / Google Shopping 关键词竞价上调 15%-25%，并在落地页高亮 In-Stock Fast Delivery 吃下溢流急单</td>\n          <td><a href=\"https://www.baseus.com/products/security-primetrip-v2-pro-4k-3-channel-dashcam\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"src-btn\">核验原链接 ↗</a><div class=\"mono key-txt\">f522d52c464881</div></td>\n        </tr>\n        </tbody>\n      </table>\n    </div>\n    <div class=\"cta-box\">\n      <strong>🚀 接入团队飞书多维表格 + 飞书群机器人秒推（7天无理由试阅）：</strong><br/>\n      以上全部条目由 24h 自动化巡检管线实时抓取清洗（SHA1 幂等去重零刷屏）。支持先拍 <strong>¥9.9 体验 7 天专属省市/竞品池实时推送</strong>，核验确实省下每日 1.5 小时人工巡检后再升单包年订阅！\n    </div>\n  </div>\n</body>\n</html>",
+      "idlefish_listing_copy": "【闲鱼 / 跨境社群 ¥9.9 自动发货商品卡文案（直接复制上架）】\n标题：【跨境飞书实时预警】亚马逊/独立站核心竞品爆款断货窗口 + 大幅降价促销24h自动监控多维表（7天试阅）\n正文：\n1. 专为年销 $50万-$2000万 跨境精品卖家与运营总监打造，每小时自动巡检核心竞品 SKU 库存断货（Out-of-Stock 抢广告位黄金窗口！）与 ≥15% 大幅降价/Coupon 异动；\n2. 今日真实抓获异动样本：《【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售》（$250.00 → $159.00 ｜ 当前断货 Out-of-Stock）、《【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售》；\n3. 异动发生第一时间自动写入飞书多维表格并向运营飞书群推送红色卡片 + 广告竞价防御建议；\n4. 拍下 ¥9.9 自动发【跨境大牌最新断货调价飞书多维表实盘样刊 + 绑定你指定的 5 个竞品监控 7 天】，跑通满意再转包年（标准团队版 ¥499/年，30竞品企业专享版 ¥1,280/年）。",
+      "cold_dm_pitch": "老板您好！关注到咱们在做跨境精品出海，我刚用 24h 竞品价格库存探针扫了一轮头部出海站，实测抓到《【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售》（指标：$250.00 → $159.00 ｜ 当前断货 Out-of-Stock）以及《【竞品爆款断货】EcoFlow 正浩出海站 EcoFlow 125W Bifacial Modular Solar Panel (125W, 250 全规格缺货停售》等 6 条实时断货与大促调价信号。\n\n- 真实数据核验：附件是刚自动生成的飞书多维表 VIP 样刊（每条均带竞品 SKU 原链接，点开即可验证当前缺货/折扣状态）。\n- 7天专属竞品试跑：您可以发我 3-5 个最头疼的竞争对手链接/ASIN，¥9.9 先接入贵司飞书群实测 7 天，趁竞品断货早 2 小时提广告吃单一次就赚回十年年费（包年仅 ¥499/年）。需要我先把样刊发您看看吗？",
+      "day5_renewal_pitch": "【试阅第 5 天转包年 ¥499 / ¥1,280 逼单战报话术】\n老板您好！贵司专属竞品飞书监控试阅已运行 5 天，本周监控复盘如下：\n• 7×24h 巡检贵司核心竞品池，精准抓获断货窗口与 >15% 价格异动共 12 次（如《【竞品爆款断货】EcoFlow 正浩出海站 Gift-TRAIL Series DC Portable Power Station 全规格缺货停售》），均在异动后第一时间推送到飞书群；\n• 相比国外通用监控插件动辄 $49-$99/月（年费 ¥4,000+）且不支持飞书多维表协同，咱们原生飞书方案【标准版仅 ¥499/年】（【30竞品高频巡检版 ¥1,280/年】）。\n今天确认续订包年我额外赠送『竞品 1-2 星差评痛点月度提炼视图』，帮您选品改款直接避坑，我发您收款码还是走闲鱼担保单？"
+    }
+  }
+}

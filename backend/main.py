@@ -23,6 +23,7 @@ from backend.marketplace.service import (
 )
 from backend.journey.service import FeedbackOptimizationService
 from backend.models import (
+    BeachheadPatrolRequest,
     FeedbackCreateRequest,
     FeedbackImportRequest,
     FeedbackUpdateRequest,
@@ -542,6 +543,47 @@ async def import_opportunity_feedbacks(req: FeedbackImportRequest) -> dict[str, 
         "imported_count": imported_count,
         "skipped_count": skipped_count,
     }
+
+
+# ==============================================================================
+# FD-013: Scenario 1 Feishu High-Renewal Subscription Beachhead Patrol Endpoints
+# ==============================================================================
+
+
+@app.get("/api/beachhead/patrol")
+async def get_beachhead_patrol_report() -> dict[str, Any]:
+    from backend.beachhead.service import BeachheadSubscriptionService
+
+    svc = BeachheadSubscriptionService(static_dir=db.static_dir)
+    report = await svc.load_or_build_patrol(allow_network=False)
+    return report.model_dump()
+
+
+@app.post("/api/beachhead/patrol")
+async def run_beachhead_patrol(req: BeachheadPatrolRequest) -> dict[str, Any]:
+    from backend.beachhead.service import BeachheadSubscriptionService, push_feishu_interactive_card
+
+    svc = BeachheadSubscriptionService(static_dir=db.static_dir)
+    try:
+        report = await svc.run_patrol(
+            wedge=req.wedge,
+            custom_query=req.custom_query,
+            allow_network=req.allow_network,
+            export_snapshot=True,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    if req.push_webhook:
+        hook_url = req.webhook_url.strip() or str(db.get_raw_settings().get("feishu_webhook_url") or "").strip()
+        if hook_url:
+            targets = ["med_gov_tender", "cross_border_ecom"] if req.wedge == "all" else [req.wedge]
+            for wid in targets:
+                snap = report.wedges.get(wid)
+                if snap:
+                    await push_feishu_interactive_card(hook_url, snap.feishu_interactive_card)
+
+    return report.model_dump()
 
 
 # ==============================================================================

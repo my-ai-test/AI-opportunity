@@ -138,3 +138,11 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
   - `reach_and_conversion_funnel`：平台信息接触几率与转化漏斗（曝光/触达率 → 点击/回复率 → 试阅/付费率 → 每百次触达成单期望）
   - `willingness_to_pay_analysis` / `wtp_value_anchor` / `wtp_score`（0-100）：Simon-Kucher 硬预算锚点与价值价格比倍数分析
   - `cvi_score`（0-100）与 `strategic_verdict`（`"主力抢滩直投" | "精准小切口试单" | "需收缩换道转型"`）
+
+## 9. 场景 1 飞书高续费订阅抢滩专线数据契约（FD-013）
+- 静态双切口实时情报快照 `frontend/data/beachhead_patrol.json`（对应 `BeachheadPatrolReport`）：
+  - `BeachheadWedgeId`: `"med_gov_tender"`（医疗器械/高校科研政采招投标废标重招切口） | `"cross_border_ecom"`（跨境独立站/亚马逊精品卖家竞品断货与大幅调价切口）
+  - `BeachheadAlertRecord`：`record_key`（14位 SHA1 幂等主键）、`wedge_id`、`priority`（`"P0 高优" | "P1 常规"`）、`signal_tag`（如 `"采购意向锁标"`、`"公开招标挂网"`、`"成交底价参考"`、`"竞品爆款断货"`、`"竞品大幅降价"`）、`title`、`buyer_or_brand`、`region_or_price`、`summary`、`win_action`、`source_url`、`captured_at`
+  - `BeachheadWedgeSnapshot`：`wedge_id`、`wedge_title`、`pricing_anchor`、`target_buyer`、`records`（`list[BeachheadAlertRecord]`）、`bitable_records`（7 列飞书多维表导入数组）、`bitable_csv`、`feishu_interactive_card`（`msg_type == "interactive"` 富交互卡片 JSON）、`idlefish_listing_copy`、`day5_renewal_pitch`、`cold_dm_pitch`
+  - `BeachheadPatrolReport`：`fingerprint`（默认 `"opp_0f180db43a15"`）、`generated_at`、`wedges`（`dict[str, BeachheadWedgeSnapshot]`）
+

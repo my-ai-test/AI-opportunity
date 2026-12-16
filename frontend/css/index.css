@@ -1932,3 +1932,102 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================================================
+   FD-013: Scenario 1 Feishu High-Renewal Subscription Beachhead Console
+   ========================================================================== */
+
+.beachhead-launchpad-panel {
+  border-color: var(--emerald-700, #156646);
+  background: linear-gradient(180deg, #F6FCF8 0%, var(--bg-surface) 110px);
+}
+
+.beachhead-wedge-tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.beachhead-wedge-btn {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 12.6px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  overflow-wrap: anywhere;
+}
+
+.beachhead-wedge-btn.active {
+  background-color: var(--bg-inverse);
+  color: var(--ink-inverse);
+  border-color: var(--bg-inverse);
+}
+
+.beachhead-wedge-meta {
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+  font-size: 12.2px;
+  line-height: 1.52;
+  color: var(--ink-secondary);
+  margin-bottom: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.beachhead-alerts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.beachhead-alert-card {
+  padding: 10px 11px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-left: 3px solid var(--emerald-700, #156646);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.beachhead-alert-card.p0 {
+  border-left-color: var(--crimson-700, #B91C1C);
+}
+
+.beachhead-kit-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.beachhead-kit-grid .btn {
+  width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+
+@media (min-width: 640px) {
+  .beachhead-wedge-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .beachhead-kit-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+

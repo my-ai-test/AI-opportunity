@@ -12,6 +12,7 @@ from backend.database import Database
 from backend.journey.service import is_user_journey_complete
 from backend.ledger.service import RevenueLedgerService
 from backend.models import (
+    BeachheadPatrolReport,
     CloudDeliveryRecord,
     IntelligenceReport,
     MarketStage,
@@ -57,11 +58,12 @@ class MonetizationReadinessAuditor:
     3) Server-side 6-track live commercial deliverable execution
     4) Pure-static GitHub Pages 6-track client execution, valuation & user journey parity
     5) 6-track turnkey .zip package 9-file AST, valuation whitepaper, journey playbook & Feishu Bitable completeness
-    6) Serverless GitHub Actions cloud workflows (Pages v4, Cloud DeepSeek delivery, CRM & Feedback sync)
+    6) Serverless GitHub Actions cloud workflows (Pages v4, Cloud DeepSeek delivery, CRM & Feedback sync, Scenario 1 daily patrol)
     7) Daily email/IM survival digest rendering & public snapshot privacy masking
     8) Cloud delivery archive integrity (deliveries/index.json & referenced artifacts)
     9) System USER_JOURNEY_SPEC.md, 100% 7-stage E2E user journey coverage & feedbacks.json readiness
     10) 100% 5-Framework Commercial Valuation (MIT Beachhead × Ulwick ODI × SAM/SOM × Reforge × Simon-Kucher WTP)
+    11) Scenario 1 (CVI 90) Dual-Wedge Feishu Subscription Beachhead Live Snapshot, Zero-Example-URL & Conversion Kit
     """
 
     def __init__(
@@ -87,6 +89,7 @@ class MonetizationReadinessAuditor:
             self._check_delivery_archive(),
             self._check_end_to_end_user_journey(),
             self._check_commercial_valuation(),
+            self._check_scenario1_beachhead(),
         ]
         gaps = [f"[{c.code}] {c.detail}" for c in checks if not c.passed]
         passed_count = sum(1 for c in checks if c.passed)
@@ -295,6 +298,7 @@ class MonetizationReadinessAuditor:
 
         for method_marker in (
             "async getCloudDeliveries",
+            "async getBeachheadPatrol",
             "async exportLeadsCrmJsonPayload",
             "export function ensureClientUserJourney",
             "export function ensureClientCommercialValuation",
@@ -309,7 +313,7 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="纯静态端完整覆盖 6 大赛道独立交付、五维商业价值研判、七阶端到端用户旅程构建与客户 Feedback 闭环",
+            detail="纯静态端完整覆盖 6 大赛道独立交付、场景 1 双切口快照、五维商业价值研判、七阶端到端用户旅程与 Feedback 闭环",
         )
 
     def _check_six_track_zip_ast(self) -> ReadinessCheckItem:
@@ -360,7 +364,13 @@ class MonetizationReadinessAuditor:
                     passed=False,
                     detail=f"赛道 {track.value} pipeline_runner.py 语法错误: {exc}",
                 )
-            for runner_marker in ("CostCircuitBreaker", "--push-webhook", "--sync-feishu-bitable", "sync_delta_to_feishu_bitable"):
+            for runner_marker in (
+                "CostCircuitBreaker",
+                "--push-webhook",
+                "--init-feishu-schema",
+                "--sync-feishu-bitable",
+                "sync_delta_to_feishu_bitable",
+            ):
                 if runner_marker not in runner_file.content:
                     return ReadinessCheckItem(
                         code=code,
@@ -373,18 +383,19 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="全部 6 大赛道 .zip 投产包均包含 9 项端到端交付文件（含商业切口白皮书、旅程手册与飞书多维表直连同步）且 AST 100% 编译通过",
+            detail="全部 6 大赛道 .zip 投产包均包含 9 项端到端交付文件（含商业切口白皮书、旅程手册与飞书 7 列自动建表直连同步）且 AST 100% 编译通过",
         )
 
     def _check_cloud_workflows(self) -> ReadinessCheckItem:
         code = "CHK_CLOUD_WORKFLOWS"
-        name = "无服务器云端 GitHub Actions 五大工作流与 Pages v4 合规核验"
+        name = "无服务器云端 GitHub Actions 六大工作流与 Pages v4 合规核验"
         wf_dir = self.project_root / ".github" / "workflows"
         required_wfs = [
             "ai_opportunity_radar.yml",
             "deploy_pages.yml",
             "record_ledger.yml",
             "execute_delivery.yml",
+            "feishu_beachhead_patrol.yml",
             "sdd_validate.yml",
         ]
         for wf_name in required_wfs:
@@ -399,6 +410,15 @@ class MonetizationReadinessAuditor:
         if "backend.cli deliver" not in exec_txt or "LLM_API_KEY" not in exec_txt:
             return ReadinessCheckItem(code=code, name=name, passed=False, detail="execute_delivery.yml 未正确绑定 backend.cli deliver 或 LLM_API_KEY")
 
+        bh_txt = (wf_dir / "feishu_beachhead_patrol.yml").read_text(encoding="utf-8")
+        if "backend.cli beachhead patrol" not in bh_txt or "deploy-pages@v4" not in bh_txt:
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="feishu_beachhead_patrol.yml 未正确绑定 backend.cli beachhead patrol 或 deploy-pages@v4",
+            )
+
         led_txt = (wf_dir / "record_ledger.yml").read_text(encoding="utf-8")
         for sync_input in ("import_leads_crm_json", "import_feedbacks_json"):
             if sync_input not in led_txt:
@@ -408,7 +428,7 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="五大 GitHub Actions 云端工作流（定时研报、Pages v4、账本/CRM/Feedback 同步、云端DeepSeek交付、SDD门禁）全部就绪",
+            detail="六大 GitHub Actions 云端工作流（定时研报、Pages v4、账本/CRM/Feedback 同步、云端DeepSeek交付、场景1飞书日巡检、SDD门禁）全部就绪",
         )
 
     def _check_digest_and_privacy(self) -> ReadinessCheckItem:
@@ -637,4 +657,91 @@ class MonetizationReadinessAuditor:
                 f"战略分层 {verdict_summary}) 100% 完备覆盖 MIT×ODI×SAM/SOM×Reforge×Simon-Kucher 五维商业价值研判"
             ),
         )
+
+    def _check_scenario1_beachhead(self) -> ReadinessCheckItem:
+        code = "CHK_SCENARIO1_BEACHHEAD"
+        name = "场景 1（高续费飞书订阅 · CVI 90）双黄金抢滩切口真实情报、多维表 7 列契约与变现套件完备度核验"
+
+        patrol_path = self.static_dir / "beachhead_patrol.json"
+        if not patrol_path.exists():
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"缺少场景 1 双切口飞书订阅巡检快照 {patrol_path}",
+            )
+
+        try:
+            report = BeachheadPatrolReport.model_validate_json(patrol_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"beachhead_patrol.json 解析失败: {exc}")
+
+        if len(report.feishu_schema_fields) < 7:
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"飞书多维表格 Schema 列数不足 7 列（当前 {len(report.feishu_schema_fields)} 列）",
+            )
+
+        required_wedges = ("med_gov_tender", "cross_border_ecom")
+        total_records = 0
+        for wid in required_wedges:
+            snap = report.wedges.get(wid)
+            if snap is None:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"beachhead_patrol.json 缺少黄金抢滩切口 {wid}")
+            if len(snap.records) < 4 or len(snap.bitable_records) < 4:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 有效情报记录不足 4 条（records={len(snap.records)}, bitable={len(snap.bitable_records)}）",
+                )
+            if snap.feishu_interactive_card.get("msg_type") != "interactive":
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 未生成飞书群机器人富交互卡片 (msg_type != interactive)",
+                )
+            if len(snap.vip_sample_html.strip()) < 200 or len(snap.vip_sample_markdown.strip()) < 150:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 的 VIP 7天试阅样刊 HTML/Markdown 内容缺失",
+                )
+            for label, copy_txt in (
+                ("闲鱼 ¥9.9 商品文案", snap.idlefish_listing_copy),
+                ("1v1 破冰开发信", snap.cold_dm_pitch),
+                ("第 5 天包年续费话术", snap.day5_renewal_pitch),
+            ):
+                if len(copy_txt.strip()) < 60:
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"切口 {wid} 缺少可直投的 {label}",
+                    )
+            for rec in snap.records:
+                url = (rec.source_url or "").strip().lower()
+                if not url.startswith("http") or "example.com" in url:
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"切口 {wid} 混入占位或无效链接 ({rec.record_key}: {rec.source_url})",
+                    )
+            total_records += len(snap.records)
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=(
+                f"场景 1 双黄金抢滩切口（医疗政采招投标 + 跨境精品断货调价）共 {total_records} 条真实可点击高优情报、"
+                "7 列多维表 Schema、飞书富交互卡片与三段变现话术 100% 就绪且零 example.com 占位"
+            ),
+        )
+
 

@@ -21,6 +21,8 @@ const state = {
   currentStudioPkg: null,
   selectedStudioFileIdx: 0,
   lastLiveExecResult: null,
+  selectedBeachheadWedge: "med_gov_tender",
+  beachheadPatrol: null,
   deferredInstallPrompt: null,
 };
 
@@ -813,6 +815,7 @@ async function renderStudioSubpanel() {
 
   renderStudioLedgerStatusBox(currentItem);
   renderStudioValuationPanel(currentItem);
+  renderStudioBeachheadPanel(currentItem);
   renderStudioJourneyPanel(currentItem);
 
   const token = ++studioRenderToken;
@@ -831,6 +834,192 @@ async function renderStudioSubpanel() {
     await renderStudioFeedbackPanel(currentItem.fingerprint);
   } catch (err) {
     document.getElementById("studio-file-viewer").textContent = err.message || "加载投产包失败";
+  }
+}
+
+async function renderStudioBeachheadPanel(item) {
+  const panel = document.getElementById("studio-beachhead-panel");
+  const container = document.getElementById("studio-beachhead-container");
+  const badge = document.getElementById("studio-beachhead-updated-badge");
+  if (!panel || !container || !item) return;
+
+  const isScenario1 = item.fingerprint === "opp_0f180db43a15" || item.track === "micro_saas_arbitrage";
+  panel.hidden = !isScenario1;
+  if (!isScenario1) return;
+
+  let patrol = state.beachheadPatrol;
+  if (!patrol) {
+    patrol = await api.getBeachheadPatrol().catch(() => null);
+    state.beachheadPatrol = patrol;
+  }
+  const wedges = patrol?.wedges || {};
+  const activeWedgeId = wedges[state.selectedBeachheadWedge] ? state.selectedBeachheadWedge : "med_gov_tender";
+  state.selectedBeachheadWedge = activeWedgeId;
+  const snap = wedges[activeWedgeId];
+
+  if (badge) {
+    badge.textContent = patrol?.generated_at ? `巡检于 ${patrol.generated_at.slice(5, 16)}` : "实时双切口巡检就绪";
+  }
+
+  if (!snap || !Array.isArray(snap.records) || !snap.records.length) {
+    container.innerHTML = `<div style="font-size:12.5px;color:var(--ink-muted);">正在加载场景1双黄金切口实时情报快照...</div>`;
+    return;
+  }
+
+  const alertsHtml = snap.records
+    .slice(0, 4)
+    .map((r) => {
+      const isP0 = String(r.priority || "").includes("P0");
+      return `
+        <div class="beachhead-alert-card ${isP0 ? "p0" : ""}">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+            <span class="tag ${isP0 ? "tag-crimson" : "tag-cobalt"} mono">${esc(r.priority)} · ${esc(r.signal_tag)}</span>
+            <a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer" style="font-size:11.8px;font-weight:700;color:var(--emerald-700);">核验原链接 ↗</a>
+          </div>
+          <div style="font-size:13px;font-weight:700;line-height:1.42;color:var(--ink-primary);margin-bottom:3px;">${esc(r.title)}</div>
+          <div style="font-size:11.8px;color:var(--ink-secondary);margin-bottom:4px;">
+            <strong>主体/品牌：</strong>${esc(r.buyer_or_brand)} ｜ <strong>指标：</strong>${esc(r.region_or_price)}
+          </div>
+          <div style="font-size:11.8px;color:var(--emerald-700);font-weight:600;line-height:1.45;">
+            ⚡ 行动指令：${esc(r.win_action)}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  const patrolWfUrl = "https://github.com/my-ai-test/AI-opportunity/actions/workflows/feishu_beachhead_patrol.yml";
+
+  container.innerHTML = `
+    <div class="beachhead-wedge-tabs">
+      <button
+        type="button"
+        class="beachhead-wedge-btn ${activeWedgeId === "med_gov_tender" ? "active" : ""}"
+        data-bh-wedge="med_gov_tender"
+      >
+        🏥 主切口 1A：医疗器械/高校政采招投标雷达<br/>
+        <span style="font-size:11.2px;font-weight:500;opacity:0.88;">¥9.9试阅 → ¥699-¥1,980/年 · 续费率78%+</span>
+      </button>
+      <button
+        type="button"
+        class="beachhead-wedge-btn ${activeWedgeId === "cross_border_ecom" ? "active" : ""}"
+        data-bh-wedge="cross_border_ecom"
+      >
+        🌎 次切口 1B：跨境精品竞品断货与调价雷达<br/>
+        <span style="font-size:11.2px;font-weight:500;opacity:0.88;">¥9.9试阅 → ¥499-¥1,280/年 · 飞书原生客群</span>
+      </button>
+    </div>
+
+    <div class="beachhead-wedge-meta">
+      <div><strong>当前切口：</strong>${esc(snap.wedge_title)}</div>
+      <div><strong>目标买单决策人：</strong>${esc(snap.target_buyer)}</div>
+      <div><strong>阶梯订阅锚点：</strong><span style="color:var(--emerald-700);font-weight:700;">${esc(snap.pricing_anchor)}</span>（共捕获 <strong>${snap.records.length}</strong> 条真实异动）</div>
+    </div>
+
+    <div class="beachhead-alerts-list">${alertsHtml}</div>
+
+    <div class="beachhead-kit-grid">
+      <button type="button" class="btn btn-emerald btn-sm" id="btn-bh-run-sample">
+        ⚡ 一键生成该切口 VIP 试阅样刊 &amp; 破冰信
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-bh-download-html">
+        ⬇ 下载飞书多维表视觉样刊 (.html)
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-bh-download-csv">
+        📊 下载 7 列飞书多维表导入 CSV
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-bh-copy-card">
+        📋 复制飞书群富交互卡片 JSON
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-bh-copy-idlefish">
+        💬 复制闲鱼 ¥9.9 自动发货商品文案
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-bh-copy-day5">
+        🔥 复制第 5 天转包年升单逼单话术
+      </button>
+      <a
+        href="${patrolWfUrl}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-secondary btn-sm"
+        style="text-decoration:none;grid-column:1 / -1;"
+      >
+        ☁ 打开云端每日 07:47 飞书自动建表与群卡片推送 Workflow ↗
+      </a>
+    </div>
+  `;
+
+  container.querySelectorAll("[data-bh-wedge]").forEach((btn) => {
+    btn.onclick = () => {
+      state.selectedBeachheadWedge = btn.dataset.bhWedge;
+      renderStudioBeachheadPanel(item);
+    };
+  });
+
+  const runSampleBtn = document.getElementById("btn-bh-run-sample");
+  if (runSampleBtn) {
+    runSampleBtn.onclick = () => {
+      const inp = document.getElementById("studio-exec-input");
+      if (inp) inp.value = snap.wedge_title;
+      const runBtn = document.getElementById("btn-run-studio-exec");
+      if (runBtn) runBtn.click();
+    };
+  }
+
+  const dlHtmlBtn = document.getElementById("btn-bh-download-html");
+  if (dlHtmlBtn) {
+    dlHtmlBtn.onclick = () => {
+      const blob = new Blob([snap.vip_sample_html || ""], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `feishu_vip_sample_${activeWedgeId}.html`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`已下载客户可点开即看的飞书多维表视觉样刊 feishu_vip_sample_${activeWedgeId}.html`);
+    };
+  }
+
+  const dlCsvBtn = document.getElementById("btn-bh-download-csv");
+  if (dlCsvBtn) {
+    dlCsvBtn.onclick = () => {
+      const blob = new Blob(["\uFEFF" + (snap.bitable_csv || "")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `feishu_bitable_7cols_${activeWedgeId}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast("已下载 7 列标准飞书多维表格 CSV，在飞书新建多维表选『导入CSV』即可10秒成表！");
+    };
+  }
+
+  const copyCardBtn = document.getElementById("btn-bh-copy-card");
+  if (copyCardBtn) {
+    copyCardBtn.onclick = async () => {
+      await safeCopyText(JSON.stringify(snap.feishu_interactive_card || {}, null, 2));
+      showToast("飞书订阅群富交互机器人卡片 JSON 已复制到剪贴板！");
+    };
+  }
+
+  const copyIdleBtn = document.getElementById("btn-bh-copy-idlefish");
+  if (copyIdleBtn) {
+    copyIdleBtn.onclick = async () => {
+      await safeCopyText(snap.idlefish_listing_copy || "");
+      showToast("闲鱼 / 小红书店铺 ¥9.9 自动发货商品卡文案已复制，可直接上架收单！");
+    };
+  }
+
+  const copyDay5Btn = document.getElementById("btn-bh-copy-day5");
+  if (copyDay5Btn) {
+    copyDay5Btn.onclick = async () => {
+      await safeCopyText(snap.day5_renewal_pitch || "");
+      showToast("试阅第 5 天转包年 ¥699-¥1,980 逼单战报话术已复制！");
+    };
   }
 }
 
@@ -2571,7 +2760,7 @@ async function handleTestNotification() {
    ========================================================================== */
 
 async function refreshReportsAndLoad(targetId = "latest") {
-  const [reportsList, report, marketplace, presets, ledgerSummary] = await Promise.all([
+  const [reportsList, report, marketplace, presets, ledgerSummary, , , , beachheadPatrol] = await Promise.all([
     api.getReportsList(),
     api.getReport(targetId),
     api.getMarketplace(),
@@ -2580,6 +2769,7 @@ async function refreshReportsAndLoad(targetId = "latest") {
     api.exportLeadsCrmJsonPayload().catch(() => null),
     api.getCloudDeliveries().catch(() => null),
     api.getFeedbacks().catch(() => null),
+    api.getBeachheadPatrol().catch(() => null),
   ]);
 
   state.reportsList = reportsList;
@@ -2587,6 +2777,7 @@ async function refreshReportsAndLoad(targetId = "latest") {
   state.marketplace = marketplace;
   state.sandboxPresets = presets;
   if (ledgerSummary) state.ledgerSummary = ledgerSummary;
+  if (beachheadPatrol) state.beachheadPatrol = beachheadPatrol;
 
   const sel = document.getElementById("select-report-history");
   if (state.reportsList.length) {

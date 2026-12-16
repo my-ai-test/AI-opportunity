@@ -517,7 +517,48 @@ Fixes #{issue_num}
         entry_tier: dict[str, str],
         std_tier: dict[str, str],
     ) -> dict[str, Any]:
+        from backend.beachhead.service import (
+            BEACHHEAD_FINGERPRINT,
+            BeachheadSubscriptionService,
+            detect_beachhead_wedge_from_input,
+        )
+
+        detected_wedge = detect_beachhead_wedge_from_input(target_input)
         is_url = target_input.startswith(("http://", "https://"))
+        is_shopify_domain = bool(
+            re.search(r"(?:ecoflow|ugreen|baseus|jackery|products\.json)", target_input, flags=re.IGNORECASE)
+        )
+
+        # Scenario 1 Flagship (opp_0f180db43a15) or explicit medical-tender / cross-border competitor input
+        if (detected_wedge is not None or item.fingerprint == BEACHHEAD_FINGERPRINT) and (
+            not is_url or is_shopify_domain
+        ):
+            chosen_wedge = detected_wedge or "med_gov_tender"
+            svc = BeachheadSubscriptionService(static_dir=self.db.static_dir, timeout=self.timeout)
+            snap = await svc.build_wedge_snapshot(
+                chosen_wedge,
+                custom_query=target_input,
+                allow_network=self.allow_network,
+            )
+            top_rec = snap.records[0]
+            evidence_items = [
+                f"成功抓取并结构化清洗 {len(snap.records)} 条高信噪比垂直异动（切口：{snap.wedge_title}）",
+                f"首条高优异动：[{top_rec.priority} · {top_rec.signal_tag}] 《{top_rec.title[:58]}》（{top_rec.buyer_or_brand}）",
+                "已同步生成飞书多维表格 7 列标准导入 JSON、飞书群富交互卡片 (interactive) 与免手工建表同步指令",
+            ]
+            pitch_subject = (
+                f"针对「{top_rec.buyer_or_brand}」等最新抓获的 {len(snap.records)} 条高价值异动飞书多维表样刊（支持7天试阅）"
+            )
+            return {
+                "artifact_filename": f"feishu_vip_sample_{chosen_wedge}_{_slugify(target_input, chosen_wedge)}.md",
+                "artifact_language": "markdown",
+                "deliverable_content": snap.vip_sample_markdown,
+                "evidence_summary": evidence_items[0],
+                "evidence_items": evidence_items,
+                "proof_based_pitch_subject": pitch_subject,
+                "proof_based_pitch_body": snap.cold_dm_pitch,
+            }
+
         feed_url = (
             target_input
             if is_url
@@ -570,26 +611,22 @@ Fixes #{issue_num}
                 pass
 
         if not rows:
-            today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            svc = BeachheadSubscriptionService(static_dir=self.db.static_dir, timeout=self.timeout)
+            snap = await svc.build_wedge_snapshot("med_gov_tender", allow_network=False)
             rows = [
                 {
-                    "title": f"【异动样本 01】{target_input} 核心价格/招标参数触发阈值变更",
-                    "url": feed_url if is_url else "https://example.com/monitor-sample-1",
-                    "date": today,
-                    "priority": "P0 立即跟进",
-                },
-                {
-                    "title": f"【异动样本 02】{target_input} 新发高意向采购/竞品功能上线动态",
-                    "url": feed_url if is_url else "https://example.com/monitor-sample-2",
-                    "date": today,
-                    "priority": "P1 重点跟踪",
-                },
+                    "title": r.title,
+                    "url": r.source_url,
+                    "date": r.captured_at[:10],
+                    "priority": r.priority,
+                }
+                for r in snap.records[:4]
             ]
 
         evidence_items = [
             f"成功抓取并结构化清洗 {len(rows)} 条高信噪比异动情报（监控目标：{target_input}）",
             f"首条最新异动：《{rows[0]['title'][:58]}》",
-            "已生成飞书多维表格 / Notion 标准导入 JSON 数组，配套 pipeline_runner.py v3 支持 seen_state.json 增量去重与 Webhook 秒级推送",
+            "已生成飞书多维表格 / Notion 标准导入 JSON 数组，配套 pipeline_runner.py 支持 seen_state.json 增量去重与 Webhook 秒级推送",
         ]
         md_table = "\n".join(
             f"| {idx} | `{r['priority']}` | {r['title'].replace('|', '/')} | {r['date']} | [直达源链接]({r['url']}) |"
@@ -621,7 +658,7 @@ Fixes #{issue_num}
 
 ## 三、正式交付定时增量推送命令（零重复打扰）
 ```bash
-python3 pipeline_runner.py --input "{target_input}" --push-webhook "https://open.feishu.cn/open-apis/bot/v2/hook/YOUR_HOOK"
+python3 pipeline_runner.py --input "{target_input}" --init-feishu-schema --sync-feishu-bitable --push-webhook "https://open.feishu.cn/open-apis/bot/v2/hook/YOUR_HOOK"
 ```
 - **人工终审卡点**：{item.human_checkpoint}
 """

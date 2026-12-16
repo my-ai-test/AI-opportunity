@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -247,14 +248,15 @@ console.log(JSON.stringify({{
     assert ".opp-wedge-banner" in index_css
     assert ".contrast-cases-grid" in index_css
     assert "renderCommercialValuationHtml" in app_js
-    assert "ai-opportunity-radar-v13" in sw_js
+    m_sw = re.search(r"ai-opportunity-radar-v(\d+)", sw_js)
+    assert m_sw and int(m_sw.group(1)) >= 13
 
 
 def test_ac_fd012_003_ten_invariant_strict_auditor_positive_and_redteam_negative(tmp_path: Path) -> None:
     """
     AC-FD012-003:
-    - `python3 -m backend.cli audit --strict` passes all 10 invariants (`score == 100`,
-      `total_checks == 10`, `passed_checks == 10`, `gaps == []`, `CHK_COMMERCIAL_VALUATION` passed).
+    - `python3 -m backend.cli audit --strict` passes all invariants (`score == 100`,
+      `total_checks >= 10`, `passed_checks == total_checks`, `gaps == []`, `CHK_COMMERCIAL_VALUATION` passed).
     - Negative red-team gate: stripping `commercial_valuation` from a marketplace snapshot copy
       causes `cli audit --strict` to exit with code 1 and report `[CHK_COMMERCIAL_VALUATION]`.
     """
@@ -268,8 +270,8 @@ def test_ac_fd012_003_ten_invariant_strict_auditor_positive_and_redteam_negative
     payload = json.loads(pos_proc.stdout)
     assert payload["passed"] is True
     assert payload["score"] == 100
-    assert payload["total_checks"] == 10
-    assert payload["passed_checks"] == 10
+    assert payload["total_checks"] >= 10
+    assert payload["passed_checks"] == payload["total_checks"]
     assert payload["gaps"] == []
     assert any(c["code"] == "CHK_COMMERCIAL_VALUATION" and c["passed"] is True for c in payload["checks"])
 

@@ -708,8 +708,57 @@ class FeedbackImportRequest(BaseModel):
     feedbacks: list[dict[str, Any]] = Field(default_factory=list)
 
 
+# ==============================================================================
+# FD-013: Scenario 1 Feishu High-Renewal Subscription Beachhead Models (CVI 90)
+# ==============================================================================
+
+BeachheadWedgeId = Literal["med_gov_tender", "cross_border_ecom"]
 
 
+class BeachheadAlertRecord(BaseModel):
+    record_key: str
+    wedge_id: BeachheadWedgeId
+    priority: Literal["P0高优", "P1常规"] = "P0高优"
+    signal_tag: str
+    title: str
+    buyer_or_brand: str
+    region_or_price: str
+    summary: str
+    win_action: str
+    source_url: str
+    captured_at: str
 
 
+class BeachheadWedgeSnapshot(BaseModel):
+    wedge_id: BeachheadWedgeId
+    wedge_title: str
+    wedge_badge: str
+    pricing_anchor: str
+    target_buyer: str
+    query_used: str
+    live_fetched: bool = True
+    records: list[BeachheadAlertRecord] = Field(default_factory=list)
+    bitable_records: list[dict[str, Any]] = Field(default_factory=list)
+    bitable_csv: str = ""
+    feishu_interactive_card: dict[str, Any] = Field(default_factory=dict)
+    vip_sample_markdown: str = ""
+    vip_sample_html: str = ""
+    idlefish_listing_copy: str = ""
+    cold_dm_pitch: str = ""
+    day5_renewal_pitch: str = ""
 
+
+class BeachheadPatrolRequest(BaseModel):
+    wedge: str = "all"
+    custom_query: str = ""
+    allow_network: bool = True
+    push_webhook: bool = False
+    webhook_url: str = ""
+
+
+class BeachheadPatrolReport(BaseModel):
+    fingerprint: str = "opp_0f180db43a15"
+    opportunity_title: str = "飞书/Notion 行业自动化监控系统订阅（高续费双黄金抢滩专线 · CVI 90）"
+    generated_at: str
+    feishu_schema_fields: list[dict[str, Any]] = Field(default_factory=list)
+    wedges: dict[str, BeachheadWedgeSnapshot] = Field(default_factory=dict)

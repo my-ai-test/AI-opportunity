@@ -1,0 +1,117 @@
+name: Feishu Beachhead Subscription Daily Patrol (Scenario 1 · CVI 90)
+
+on:
+  schedule:
+    # Daily at 23:47 UTC = 07:47 Beijing time (right before B2B sales/ops morning standup)
+    - cron: "47 23 * * *"
+  workflow_dispatch:
+    inputs:
+      wedge:
+        description: "抢滩垂域切口 (all = 双切口全巡检 | med_gov_tender = 医疗政采招投标 | cross_border_ecom = 跨境竞品断货调价)"
+        required: false
+        default: "all"
+        type: choice
+        options:
+          - all
+          - med_gov_tender
+          - cross_border_ecom
+      custom_query:
+        description: "可选定制检索词或跨境竞品域名 (如: 广东 医疗设备 或 us.ugreen.com)"
+        required: false
+        default: ""
+        type: string
+      sync_feishu_bitable:
+        description: "自动补齐7列Schema并增量同步至飞书多维表格 (需配置 FEISHU_APP_ID/SECRET & BITABLE_APP_TOKEN/TABLE_ID)"
+        required: false
+        default: true
+        type: boolean
+      push_feishu_card:
+        description: "向飞书订阅群机器人推送今日 P0 富交互情报卡片 (需配置 FEISHU_WEBHOOK_URL)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "ai-opportunity-radar"
+  cancel-in-progress: false
+
+jobs:
+  patrol-beachhead:
+    runs-on: ubuntu-latest
+    env:
+      # Tier 1: Secrets
+      FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
+      FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+      WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+      # Tier 2: Repository Variables (easy to view & update)
+      FEISHU_BITABLE_APP_TOKEN: ${{ vars.FEISHU_BITABLE_APP_TOKEN || secrets.FEISHU_BITABLE_APP_TOKEN }}
+      FEISHU_BITABLE_TABLE_ID: ${{ vars.FEISHU_BITABLE_TABLE_ID || secrets.FEISHU_BITABLE_TABLE_ID }}
+      BEACHHEAD_CUSTOM_QUERY: ${{ vars.BEACHHEAD_CUSTOM_QUERY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Execute Scenario 1 Dual-Wedge Patrol, Feishu Bitable Sync & Card Push
+        env:
+          IN_WEDGE: ${{ github.event.inputs.wedge || 'all' }}
+          IN_QUERY: ${{ github.event.inputs.custom_query || env.BEACHHEAD_CUSTOM_QUERY || '' }}
+          IN_SYNC_BITABLE: ${{ github.event.inputs.sync_feishu_bitable || 'true' }}
+          IN_PUSH_CARD: ${{ github.event.inputs.push_feishu_card || 'true' }}
+        run: |
+          FLAGS=("--wedge" "$IN_WEDGE" "--archive-deliveries")
+          if [ -n "$IN_QUERY" ]; then
+            FLAGS+=("--query" "$IN_QUERY")
+          fi
+          if [ "$IN_SYNC_BITABLE" = "true" ] && [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_BITABLE_APP_TOKEN" ]; then
+            FLAGS+=("--init-feishu-schema" "--sync-feishu-bitable")
+          fi
+          if [ "$IN_PUSH_CARD" = "true" ] && [ -n "$FEISHU_WEBHOOK_URL" ]; then
+            FLAGS+=("--push-webhook" "$FEISHU_WEBHOOK_URL")
+          fi
+          python3 -m backend.cli beachhead patrol "${FLAGS[@]}"
+
+      - name: Commit updated Scenario 1 beachhead snapshot & VIP samples
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/data/beachhead_patrol.json frontend/data/deliveries/
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(beachhead): update Scenario 1 Feishu subscription patrol snapshot ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git pull --rebase origin main
+            git push
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload PWA Frontend Artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "./frontend"
+
+  deploy-pages:
+    needs: patrol-beachhead
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Updated Beachhead Snapshot to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

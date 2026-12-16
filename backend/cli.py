@@ -139,6 +139,20 @@ def build_parser() -> argparse.ArgumentParser:
     f_lst.add_argument("--fingerprint", default="", help="Filter by opportunity fingerprint")
     f_lst.add_argument("--status", default="", help="Filter by status (open | applied)")
 
+    # FD-013: Scenario 1 Feishu High-Renewal Subscription Beachhead Patrol CLI
+    bh_p = sub.add_parser("beachhead", help="Execute Scenario 1 (opp_0f180db43a15) Feishu subscription patrol & Bitable sync")
+    bh_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+    bh_sub = bh_p.add_subparsers(dest="beachhead_action", required=True)
+
+    bh_pat = bh_sub.add_parser("patrol", help="Run dual-wedge vertical patrol, export beachhead_patrol.json & push Feishu")
+    bh_pat.add_argument("--wedge", choices=["all", "med_gov_tender", "cross_border_ecom"], default="all")
+    bh_pat.add_argument("--query", default="", help="Optional custom region/category or competitor domain")
+    bh_pat.add_argument("--offline", action="store_true", help="Run deterministic offline verified baseline without HTTP calls")
+    bh_pat.add_argument("--init-feishu-schema", action="store_true", help="Auto-create missing 7 columns in Feishu Bitable")
+    bh_pat.add_argument("--sync-feishu-bitable", action="store_true", help="Idempotently upsert delta records to Feishu Bitable")
+    bh_pat.add_argument("--push-webhook", default="", help="Optional Feishu/WeCom webhook URL (falls back to FEISHU_WEBHOOK_URL)")
+    bh_pat.add_argument("--archive-deliveries", action="store_true", help="Archive dual-wedge VIP sample editions to deliveries/")
+
     return parser
 
 
@@ -595,6 +609,146 @@ def _run_feedback_cli(args: argparse.Namespace) -> int:
     return 0
 
 
+async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
+    import os
+    from backend.beachhead.service import (
+        BEACHHEAD_FINGERPRINT,
+        BeachheadSubscriptionService,
+        ensure_feishu_bitable_schema,
+        push_feishu_interactive_card,
+        sync_records_to_feishu_bitable,
+    )
+    from backend.models import MonetizationTrack
+
+    static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    svc = BeachheadSubscriptionService(static_dir=static_dir)
+    report = await svc.run_patrol(
+        wedge=args.wedge,
+        custom_query=args.query.strip(),
+        allow_network=not bool(args.offline),
+        export_snapshot=True,
+    )
+
+    feishu_result: dict[str, Any] = {}
+    app_id = os.getenv("FEISHU_APP_ID", "").strip()
+    app_secret = os.getenv("FEISHU_APP_SECRET", "").strip()
+    app_token = os.getenv("FEISHU_BITABLE_APP_TOKEN", "").strip()
+    table_id = os.getenv("FEISHU_BITABLE_TABLE_ID", "").strip()
+
+    if (args.init_feishu_schema or args.sync_feishu_bitable) and app_id and app_secret and app_token and table_id:
+        all_records = []
+        target_wedges = (
+            ["med_gov_tender", "cross_border_ecom"]
+            if args.wedge == "all"
+            else [args.wedge]
+        )
+        for wid in target_wedges:
+            if wid in report.wedges:
+                all_records.extend(report.wedges[wid].records)
+        if args.sync_feishu_bitable:
+            feishu_result = await sync_records_to_feishu_bitable(
+                all_records,
+                app_id,
+                app_secret,
+                app_token,
+                table_id,
+                init_schema=bool(args.init_feishu_schema),
+            )
+        elif args.init_feishu_schema:
+            feishu_result = await ensure_feishu_bitable_schema(app_id, app_secret, app_token, table_id)
+
+    webhook_url = (args.push_webhook or os.getenv("FEISHU_WEBHOOK_URL") or "").strip()
+    webhook_results: list[dict[str, Any]] = []
+    if webhook_url and not args.offline:
+        target_wedges = (
+            ["med_gov_tender", "cross_border_ecom"]
+            if args.wedge == "all"
+            else [args.wedge]
+        )
+        for wid in target_wedges:
+            snap = report.wedges.get(wid)
+            if snap:
+                res = await push_feishu_interactive_card(webhook_url, snap.feishu_interactive_card)
+                webhook_results.append({"wedge": wid, **res})
+
+    archived_files: list[str] = []
+    if args.archive_deliveries:
+        deliveries_dir = static_dir / "deliveries"
+        deliveries_dir.mkdir(parents=True, exist_ok=True)
+        index_path = deliveries_dir / "index.json"
+        existing_records: list[dict[str, Any]] = []
+        if index_path.exists():
+            try:
+                loaded = json.loads(index_path.read_text(encoding="utf-8"))
+                existing_records = loaded if isinstance(loaded, list) else (loaded.get("deliveries") or [])
+            except Exception:
+                existing_records = []
+
+        # Remove any stale placeholder sample delivery for opp_0f180db43a15 containing dummy text
+        cleaned_existing = [
+            r
+            for r in existing_records
+            if isinstance(r, dict)
+            and not (
+                r.get("fingerprint") == BEACHHEAD_FINGERPRINT
+                and (
+                    "异动样本 01" in str(r.get("proof_based_pitch_body") or "")
+                    or str(r.get("run_id") or "").startswith("exec_bh_")
+                )
+            )
+        ]
+
+        new_delivery_entries: list[dict[str, Any]] = []
+        for wid in ("med_gov_tender", "cross_border_ecom"):
+            snap = report.wedges.get(wid)
+            if not snap or not snap.records:
+                continue
+            run_id = f"exec_bh_{wid[:8]}"
+            html_name = f"feishu_vip_sample_{wid}.html"
+            rel_name = f"{run_id}_{html_name}"
+            art_path = deliveries_dir / rel_name
+            art_path.write_text(snap.vip_sample_html, encoding="utf-8")
+            archived_files.append(rel_name)
+            top_rec = snap.records[0]
+            rec_obj = CloudDeliveryRecord(
+                run_id=run_id,
+                fingerprint=BEACHHEAD_FINGERPRINT,
+                opportunity_title="飞书/Notion 行业自动化监控系统订阅（竞品/舆情/招聘/价格监控）",
+                track=MonetizationTrack.MICRO_SAAS,
+                target_input=snap.wedge_title,
+                artifact_filename=html_name,
+                artifact_language="html",
+                artifact_rel_path=rel_name,
+                evidence_summary=f"实时抓取 {len(snap.records)} 条一手垂直异动（首条：{top_rec.title[:48]}）",
+                llm_invoked=False,
+                unit_cost_yuan=0.0,
+                proof_based_pitch_subject=f"【7天VIP飞书试阅样刊】《{top_rec.title[:30]}》等 {len(snap.records)} 条最新异动核验",
+                proof_based_pitch_body=snap.cold_dm_pitch,
+                generated_at=report.generated_at,
+            )
+            new_delivery_entries.append(rec_obj.model_dump())
+
+        merged = new_delivery_entries + cleaned_existing
+        index_path.write_text(json.dumps(merged[:30], ensure_ascii=False, indent=2), encoding="utf-8")
+
+    print(
+        json.dumps(
+            {
+                "ok": True,
+                "fingerprint": report.fingerprint,
+                "generated_at": report.generated_at,
+                "wedge_counts": {k: len(v.records) for k, v in report.wedges.items()},
+                "snapshot_path": str(svc.snapshot_path),
+                "archived_deliveries": archived_files,
+                "feishu_bitable": feishu_result,
+                "webhook_pushes": webhook_results,
+            },
+            ensure_ascii=False,
+        )
+    )
+    return 0
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -612,6 +766,8 @@ def main() -> None:
         sys.exit(asyncio.run(_async_run_audit_cli(args)))
     if args.command == "feedback":
         sys.exit(_run_feedback_cli(args))
+    if args.command == "beachhead":
+        sys.exit(asyncio.run(_async_run_beachhead_cli(args)))
 
 
 if __name__ == "__main__":

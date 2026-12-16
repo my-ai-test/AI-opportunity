@@ -613,6 +613,45 @@ export class RadarApiClient {
     return fingerprint ? list.filter((r) => r && r.fingerprint === fingerprint) : list;
   }
 
+  async getBeachheadPatrol() {
+    if (this.isServerMode) {
+      const resp = await fetch("./api/beachhead/patrol", { cache: "no-store" }).catch(() => null);
+      if (resp && resp.ok) {
+        this.cachedBeachheadPatrol = await resp.json();
+        return this.cachedBeachheadPatrol;
+      }
+    }
+    if (!this.cachedBeachheadPatrol) {
+      try {
+        const resp = await fetch("./data/beachhead_patrol.json", { cache: "no-store" });
+        if (resp.ok) {
+          this.cachedBeachheadPatrol = await resp.json();
+        }
+      } catch {
+        this.cachedBeachheadPatrol = null;
+      }
+    }
+    return this.cachedBeachheadPatrol || { fingerprint: "opp_0f180db43a15", wedges: {} };
+  }
+
+  async runBeachheadPatrol(payload = {}) {
+    if (this.isServerMode) {
+      const resp = await fetch("./api/beachhead/patrol", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        throw new Error(err.detail || "执行飞书抢滩专线实时巡检失败");
+      }
+      this.cachedBeachheadPatrol = await resp.json();
+      return this.cachedBeachheadPatrol;
+    }
+    this.cachedBeachheadPatrol = null;
+    return await this.getBeachheadPatrol();
+  }
+
   async getPayableLeads(track = "ALL") {
     if (this.isServerMode) {
       const resp = await fetch(`./api/leads?track=${encodeURIComponent(track)}`, { cache: "no-store" });
@@ -917,7 +956,8 @@ export class RadarApiClient {
     const market = await this._loadStaticMarketplace();
     const item = market.items.find((i) => i.fingerprint === fingerprint);
     if (!item) throw new Error("未找到对应市场机会");
-    return await buildClientLiveExecution(item, payload);
+    const beachheadPatrol = item.track === "micro_saas_arbitrage" ? await this.getBeachheadPatrol().catch(() => null) : null;
+    return await buildClientLiveExecution(item, payload, beachheadPatrol);
   }
 
   async getStudioPackage(fingerprint) {
@@ -2098,7 +2138,7 @@ export function ensureClientUserJourney(item) {
   return uj;
 }
 
-async function buildClientLiveExecution(item, payload) {
+async function buildClientLiveExecution(item, payload, beachheadPatrol = null) {
   const targetInput = String(payload?.target_input || "").trim();
   if (!targetInput) throw new Error("请输入真实客户目标网址、悬赏链接、情报源或细分选题");
 
@@ -2282,6 +2322,38 @@ async function buildClientLiveExecution(item, payload) {
       llm_invoked: false,
       proof_based_pitch_subject: `【含1分钟选购决策树+三档参数横评表】《${cleanQuestion.slice(0, 24)}》深度导购样稿`,
       proof_based_pitch_body: `你好！针对高购买意图选题「${cleanQuestion}」，我已撰写完含 1 分钟选购决策树、三档客观参数对比表与避坑指南的深度评测样稿（零 AI 套话，可直接挂载 CPS 商品卡，见附件），支持按【${stdTier.tier_name}（${stdTier.price_label}）】批量定制交付。`,
+      settlement_checklist: [item.acceptance_and_settlement, item.human_checkpoint],
+    };
+  }
+
+  const isCrossBorderQuery = /(cross_border_ecom|亚马逊|amazon|跨境|独立站|shopify|竞品|断货|调价|降价|ecoflow|ugreen|baseus|jackery)/i.test(targetInput);
+  const isMedTenderQuery = /(med_gov_tender|医|院|高校|大学|科研|仪器|器械|耗材|政采|招标|废标|流标|重招|中标|gov\.cn|edu\.cn)/i.test(targetInput);
+  const chosenWedge = isCrossBorderQuery ? "cross_border_ecom" : "med_gov_tender";
+  const snap = beachheadPatrol?.wedges?.[chosenWedge];
+
+  if (snap && Array.isArray(snap.records) && snap.records.length > 0 && (item.fingerprint === "opp_0f180db43a15" || isCrossBorderQuery || isMedTenderQuery)) {
+    const topRec = snap.records[0];
+    const evidence = [
+      `成功加载并结构化清洗 ${snap.records.length} 条高信噪比垂直异动（切口：${snap.wedge_title}）`,
+      `首条高优异动：[${topRec.priority} · ${topRec.signal_tag}] 《${topRec.title.slice(0, 56)}》（${topRec.buyer_or_brand}）`,
+      "已同步生成飞书多维表格 7 列标准导入 JSON 与飞书群富交互卡片 (interactive)",
+    ];
+    return {
+      run_id: runId,
+      fingerprint: item.fingerprint,
+      track: item.track,
+      target_input: targetInput,
+      artifact_filename: `feishu_vip_sample_${chosenWedge}_${slug}.md`,
+      artifact_language: "markdown",
+      deliverable_content: snap.vip_sample_markdown,
+      evidence_summary: evidence[0],
+      evidence_items: evidence,
+      quality_passed: true,
+      quality_warnings: [],
+      unit_cost_yuan: 0,
+      llm_invoked: false,
+      proof_based_pitch_subject: `针对「${topRec.buyer_or_brand}」等最新抓获的 ${snap.records.length} 条高价值异动飞书多维表样刊（支持7天试阅）`,
+      proof_based_pitch_body: snap.cold_dm_pitch,
       settlement_checklist: [item.acceptance_and_settlement, item.human_checkpoint],
     };
   }

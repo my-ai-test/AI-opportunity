@@ -1,10 +1,11 @@
-const CACHE_NAME = "ai-opportunity-radar-v13";
+const CACHE_NAME = "ai-opportunity-radar-v14";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./css/index.css",
   "./js/api.js",
   "./js/app.js",
+  "./data/beachhead_patrol.json",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
   "./icons/icon-512.png"

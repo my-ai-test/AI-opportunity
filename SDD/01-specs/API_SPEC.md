@@ -201,7 +201,15 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 - **请求体**：`FeedbackImportRequest`（`feedbacks: list[dict]`）
 - **响应 `200 OK`**：`{ "imported_count": int, "skipped_count": int }`
 
+## 10. 场景 1 飞书高续费订阅抢滩专线端点契约（FD-013）
 
+### 10.1 `GET /api/beachhead/patrol`
+- **功能**：读取最新生成的双黄金垂域抢滩巡检报告（`BeachheadPatrolReport`，涵盖 `med_gov_tender` 医疗器械/高校政采招投标雷达与 `cross_border_ecom` 跨境竞品断货调价雷达、7 列飞书多维表记录、富交互群卡片 JSON 及闲鱼/私信收单话术包）；若快照尚未存在则即时构建并持久化 `frontend/data/beachhead_patrol.json`。
+- **响应 `200 OK`**：`BeachheadPatrolReport` JSON 对象
 
-
+### 10.2 `POST /api/beachhead/patrol`
+- **功能**：触发场景 1 飞书高续费订阅抢滩实时/离线巡检（支持指定 `wedge: "all" | "med_gov_tender" | "cross_border_ecom"`、可选自定义检索词/竞品域名 `custom_query`，以及可选飞书 Webhook 卡片直推），并刷新 `frontend/data/beachhead_patrol.json`。
+- **请求体**：`BeachheadPatrolRequest`
+- **错误码**：`400 Bad Request`（`wedge` 非法）
+- **响应 `200 OK`**：更新后的 `BeachheadPatrolReport` JSON 对象
 

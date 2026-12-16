@@ -14,3 +14,5 @@
 | FD-010 | P0 | DONE | 全赛道实单覆盖、L3 旗舰自动晋升、无后端云端 DeepSeek 交付工作流与端到端零 Gap 收敛门禁 | `SDD/01-specs/features/FD-010-zero-gap-convergence-and-cloud-delivery/spec.md` |
 | FD-011 | P0 | DONE | 全场景七阶端到端变现用户旅程架构、飞书多维表格直连建置与客户反馈持续优化闭环 | `SDD/01-specs/features/FD-011-end-to-end-commercial-user-journey/spec.md` |
 | FD-012 | P0 | DONE | 五维权威商业价值评估方法论、黄金垂域抢滩选型与全量机会同向成败案例对标引擎 | `SDD/01-specs/features/FD-012-commercial-valuation-methodology-and-wedge-analysis/spec.md` |
+| FD-013 | P0 | DONE | 场景1飞书高续费订阅抢滩专线：双黄金垂域实时巡检、多维表免建表直连与VIP试阅转化闭环 | `SDD/01-specs/features/FD-013-feishu-high-renewal-subscription-beachhead/spec.md` |
+
