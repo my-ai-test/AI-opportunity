@@ -12,5 +12,7 @@
 | FD-008 | P0 | DONE | 静态云端账本双向同步、实盘经营早报推送与双模前端跟单闭环 | `SDD/01-specs/features/FD-008-cloud-ledger-sync-and-ops-digest/spec.md` |
 | FD-009 | P0 | DONE | 单场景首单变现真机实战引擎、高胜率实单线索精筛与带证据破冰交付闭环 | `SDD/01-specs/features/FD-009-single-scenario-first-order-execution/spec.md` |
 | FD-010 | P0 | DONE | 全赛道实单覆盖、L3 旗舰自动晋升、无后端云端 DeepSeek 交付工作流与端到端零 Gap 收敛门禁 | `SDD/01-specs/features/FD-010-zero-gap-convergence-and-cloud-delivery/spec.md` |
+| FD-011 | P0 | DONE | 全场景七阶端到端变现用户旅程架构、飞书多维表格直连建置与客户反馈持续优化闭环 | `SDD/01-specs/features/FD-011-end-to-end-commercial-user-journey/spec.md` |
+
 
 

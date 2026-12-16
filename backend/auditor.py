@@ -9,11 +9,13 @@ from typing import Any
 from backend.collectors.multi_source import is_valid_hn_buyer_lead, normalize_lead_title_fingerprint
 from backend.config import FRONTEND_DIR, PROJECT_ROOT, STATIC_DATA_DIR
 from backend.database import Database
+from backend.journey.service import is_user_journey_complete
 from backend.ledger.service import RevenueLedgerService
 from backend.models import (
     CloudDeliveryRecord,
     IntelligenceReport,
     MarketStage,
+    MarketplaceOpportunity,
     MonetizationReadinessReport,
     MonetizationTrack,
     ReadinessCheckItem,
@@ -52,11 +54,12 @@ class MonetizationReadinessAuditor:
     1) Live static data snapshots (6-track clean buyer leads, zero noise/dupes)
     2) Opportunity marketplace L3 flagship progression & SDD spec generation
     3) Server-side 6-track live commercial deliverable execution
-    4) Pure-static GitHub Pages 6-track client execution parity
-    5) 6-track turnkey .zip package AST & commercial contract completeness
-    6) Serverless GitHub Actions cloud workflows (Pages v4, Cloud DeepSeek delivery, CRM sync)
+    4) Pure-static GitHub Pages 6-track client execution & user journey parity
+    5) 6-track turnkey .zip package 8-file AST, user journey playbook & Feishu Bitable completeness
+    6) Serverless GitHub Actions cloud workflows (Pages v4, Cloud DeepSeek delivery, CRM & Feedback sync)
     7) Daily email/IM survival digest rendering & public snapshot privacy masking
     8) Cloud delivery archive integrity (deliveries/index.json & referenced artifacts)
+    9) System USER_JOURNEY_SPEC.md, 100% 7-stage E2E user journey coverage & feedbacks.json readiness
     """
 
     def __init__(
@@ -80,6 +83,7 @@ class MonetizationReadinessAuditor:
             self._check_cloud_workflows(),
             self._check_digest_and_privacy(),
             self._check_delivery_archive(),
+            self._check_end_to_end_user_journey(),
         ]
         gaps = [f"[{c.code}] {c.detail}" for c in checks if not c.passed]
         passed_count = sum(1 for c in checks if c.passed)
@@ -286,7 +290,13 @@ class MonetizationReadinessAuditor:
             if marker not in exec_src:
                 return ReadinessCheckItem(code=code, name=name, passed=False, detail=err_msg)
 
-        for method_marker in ("async getCloudDeliveries", "async exportLeadsCrmJsonPayload"):
+        for method_marker in (
+            "async getCloudDeliveries",
+            "async exportLeadsCrmJsonPayload",
+            "export function ensureClientUserJourney",
+            "async addFeedbackEntry",
+            "user_journey_playbook.md",
+        ):
             if method_marker not in src:
                 return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"api.js 缺少 {method_marker}")
 
@@ -294,12 +304,12 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="纯静态端 buildClientLiveExecution 完整覆盖全部 6 大赛道独立成品逻辑并支持 GitHub Issue CORS 探测",
+            detail="纯静态端完整覆盖 6 大赛道独立交付、七阶端到端用户旅程构建与客户 Feedback 闭环",
         )
 
     def _check_six_track_zip_ast(self) -> ReadinessCheckItem:
         code = "CHK_6TRACK_ZIP_AST"
-        name = "六大赛道投产工程包 (.zip) 7 文件契约与 Python AST 语法校验"
+        name = "六大赛道投产工程包 (.zip) 8 文件契约、端到端旅程手册与 Python AST 语法校验"
         items = self.db.list_marketplace_items()
         by_track: dict[MonetizationTrack, str] = {}
         for it in items:
@@ -313,7 +323,13 @@ class MonetizationReadinessAuditor:
                 return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"缺少赛道 {track.value} 专案")
             pkg = studio.build_package(fp)
             paths = {f.path for f in pkg.files}
-            for must_have in ("pipeline_runner.py", "storefront_and_outreach.md", "settlement_and_delivery.md", "SDD/spec.md"):
+            for must_have in (
+                "pipeline_runner.py",
+                "user_journey_playbook.md",
+                "storefront_and_outreach.md",
+                "settlement_and_delivery.md",
+                "SDD/spec.md",
+            ):
                 if must_have not in paths:
                     return ReadinessCheckItem(
                         code=code,
@@ -321,6 +337,13 @@ class MonetizationReadinessAuditor:
                         passed=False,
                         detail=f"赛道 {track.value} 投产包缺少核心文件 {must_have}",
                     )
+            if len(pkg.files) < 8:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"赛道 {track.value} 投产包文件数为 {len(pkg.files)}，未达到 8 文件端到端标准",
+                )
             runner_file = next(f for f in pkg.files if f.path == "pipeline_runner.py")
             try:
                 ast.parse(runner_file.content)
@@ -331,19 +354,20 @@ class MonetizationReadinessAuditor:
                     passed=False,
                     detail=f"赛道 {track.value} pipeline_runner.py 语法错误: {exc}",
                 )
-            if "CostCircuitBreaker" not in runner_file.content or "--push-webhook" not in runner_file.content:
-                return ReadinessCheckItem(
-                    code=code,
-                    name=name,
-                    passed=False,
-                    detail=f"赛道 {track.value} pipeline_runner.py 缺少算力熔断器或增量 Webhook 直推能力",
-                )
+            for runner_marker in ("CostCircuitBreaker", "--push-webhook", "--sync-feishu-bitable", "sync_delta_to_feishu_bitable"):
+                if runner_marker not in runner_file.content:
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"赛道 {track.value} pipeline_runner.py 缺少 {runner_marker} 能力",
+                    )
 
         return ReadinessCheckItem(
             code=code,
             name=name,
             passed=True,
-            detail="全部 6 大赛道 .zip 投产包均包含 7 项商用交付文件且 pipeline_runner.py 100% 通过 AST 编译",
+            detail="全部 6 大赛道 .zip 投产包均包含 8 项端到端交付文件（含旅程手册与飞书多维表直连同步）且 AST 100% 编译通过",
         )
 
     def _check_cloud_workflows(self) -> ReadinessCheckItem:
@@ -370,14 +394,15 @@ class MonetizationReadinessAuditor:
             return ReadinessCheckItem(code=code, name=name, passed=False, detail="execute_delivery.yml 未正确绑定 backend.cli deliver 或 LLM_API_KEY")
 
         led_txt = (wf_dir / "record_ledger.yml").read_text(encoding="utf-8")
-        if "import_leads_crm_json" not in led_txt:
-            return ReadinessCheckItem(code=code, name=name, passed=False, detail="record_ledger.yml 缺少 import_leads_crm_json 同步入口")
+        for sync_input in ("import_leads_crm_json", "import_feedbacks_json"):
+            if sync_input not in led_txt:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"record_ledger.yml 缺少 {sync_input} 同步入口")
 
         return ReadinessCheckItem(
             code=code,
             name=name,
             passed=True,
-            detail="五大 GitHub Actions 云端工作流（定时研报、Pages v4、实盘账本&CRM同步、云端DeepSeek交付、SDD门禁）全部就绪",
+            detail="五大 GitHub Actions 云端工作流（定时研报、Pages v4、账本/CRM/Feedback 同步、云端DeepSeek交付、SDD门禁）全部就绪",
         )
 
     def _check_digest_and_privacy(self) -> ReadinessCheckItem:
@@ -451,3 +476,75 @@ class MonetizationReadinessAuditor:
             passed=True,
             detail=f"云端交付看板库已归档 {len(records)} 份可公开验看的真实交付成品且索引与物理文件 100% 一致",
         )
+
+    def _check_end_to_end_user_journey(self) -> ReadinessCheckItem:
+        code = "CHK_E2E_USER_JOURNEY"
+        name = "全量机会七阶端到端商业用户旅程完备度与客户 Feedback 闭环核验"
+
+        uj_spec_path = self.project_root / "SDD" / "01-specs" / "USER_JOURNEY_SPEC.md"
+        if not uj_spec_path.exists():
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"缺少系统级用户旅程权威规格 {uj_spec_path}")
+        uj_spec_txt = uj_spec_path.read_text(encoding="utf-8")
+        for uj_marker in ("sequenceDiagram", "UJ-ONB-01-A", "UJ-DLV-01-A", "UJ-FBK-01-D"):
+            if uj_marker not in uj_spec_txt:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"USER_JOURNEY_SPEC.md 缺少 {uj_marker}")
+
+        latest_path = self.static_dir / "latest.json"
+        mkt_path = self.static_dir / "marketplace.json"
+        fbk_path = self.static_dir / "feedbacks.json"
+        if not latest_path.exists() or not mkt_path.exists():
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="缺少 latest.json 或 marketplace.json 快照")
+        if not fbk_path.exists():
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"缺少客户反馈静态快照 {fbk_path}")
+
+        try:
+            rep = IntelligenceReport.model_validate_json(latest_path.read_text(encoding="utf-8"))
+            mkt_raw = json.loads(mkt_path.read_text(encoding="utf-8"))
+            fbk_raw = json.loads(fbk_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"静态快照 JSON 解析失败: {exc}")
+
+        if not isinstance(fbk_raw, dict) or not isinstance(fbk_raw.get("feedbacks"), list):
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="feedbacks.json 缺少 feedbacks 数组结构")
+
+        if not rep.opportunities:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="latest.json 中无任何机会条目")
+        for opp in rep.opportunities:
+            if not is_user_journey_complete(opp.user_journey):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"latest.json 中机会 {opp.fingerprint} ({opp.title}) 缺少完整七阶端到端 user_journey",
+                )
+
+        raw_items = mkt_raw.get("items") if isinstance(mkt_raw, dict) else []
+        if not raw_items:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="marketplace.json 中无任何机会条目")
+        for raw_it in raw_items:
+            try:
+                it = MarketplaceOpportunity.model_validate(raw_it)
+            except Exception as exc:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"marketplace 条目校验失败: {exc}")
+            if not is_user_journey_complete(it.user_journey):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"marketplace.json 中专案 {it.fingerprint} ({it.title}) 的七阶端到端 user_journey 不完整",
+                )
+            if it.stage == MarketStage.L3_HIGH_VALUE and "端到端七阶商业用户旅程" not in (it.sdd_spec_draft or ""):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"L3_HIGH_VALUE 专案 {it.fingerprint} 的 sdd_spec_draft 未内嵌端到端七阶商业用户旅程章节",
+                )
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=f"USER_JOURNEY_SPEC.md、latest.json ({len(rep.opportunities)} 项) 与 marketplace.json ({len(raw_items)} 项) 100% 完备覆盖七阶端到端用户旅程与 Feedback 快照",
+        )
+

@@ -71,6 +71,15 @@ AGENT2_SYSTEM_PROMPT = """你是「Agent 2：AI 自动变现与商业套利研�
       ],
       "mvp_48h_plan": ["第1步...", "第2步...", "第3步..."],
       "acceptance_and_settlement": "具体验收标准与平台分红/回款路径",
+      "user_journey": {
+        "account_and_registration": "需注册哪些平台账号、个人版还是企业/团队空间及API开通路径",
+        "kyc_and_certification": "是否需实名、保证金、创作者等级、营业执照或W-8BEN税务表，及无执照个人冷启动绕行方案",
+        "workspace_and_asset_provisioning": "交付载体如何建置（如飞书多维表格字段结构与自动写入权限、店铺自动发货配置）",
+        "payment_and_settlement": "配置什么收款方式、什么节点触发收款、具体几天到账（T+0/T+7/Net-30）与费率",
+        "delivery_and_acceptance_journey": "从获客试阅钩子到正式交付与防扯皮验收的完整交互路径",
+        "feedback_collection_mechanism": "交付后如何采集买方Feedback（如误报噪音/新增源申请/好评追评）与指标",
+        "iteration_and_expansion_loop": "基于客户反馈如何优化规则/Prompt并推进包年续费或高客单定制扩品"
+      },
       "risk_warnings": ["风险与规避手段1", "风险与规避手段2"],
       "reference_links": [{"title": "平台或参考项目", "url": "https://..."}]
     }
@@ -84,7 +93,7 @@ def _fingerprint(track: str, title: str) -> str:
 
 
 class MonetizationResearchAgent:
-    """Agent 2: Evaluates automated AI monetization plays, ROI, difficulty, automation rate, and 48h MVP SOPs."""
+    """Agent 2: Evaluates automated AI monetization plays, ROI, difficulty, automation rate, and 7-stage E2E user journeys."""
 
     def __init__(self, llm: LLMClient) -> None:
         self.llm = llm
@@ -98,6 +107,7 @@ class MonetizationResearchAgent:
         existing_inventory: list[dict[str, Any]] | None = None,
         proven_winners: list[dict[str, Any]] | None = None,
         stoploss_warnings: list[dict[str, Any]] | None = None,
+        customer_feedbacks: list[dict[str, Any]] | None = None,
     ) -> list[MonetizationOpportunity]:
         from backend.marketplace.dedup import matches_falsified_memory
 
@@ -138,6 +148,12 @@ class MonetizationResearchAgent:
                         "\n\n【实盘止损熔断预警（以下专案实操投入多次或耗费成本仍零净利，切勿同质化复制，请重构获客切口或避开）】：\n"
                         f"{json.dumps(stoploss_warnings[:8], ensure_ascii=False, indent=2)}"
                     )
+                feedback_block = ""
+                if customer_feedbacks:
+                    feedback_block = (
+                        "\n\n【真实售后客户 Feedback 与待落地优化点（请在升级存量机会或设计新机会时，直接吸收这些真实买方反馈优化端到端用户旅程与交付规则）】：\n"
+                        f"{json.dumps(customer_feedbacks[:10], ensure_ascii=False, indent=2)}"
+                    )
                 inventory_block = ""
                 if existing_inventory:
                     inventory_block = (
@@ -152,11 +168,13 @@ class MonetizationResearchAgent:
                     )
                 user_prompt = (
                     "请结合以下 Agent 1 输出的最新 AI 技术分层能力解锁清单，以及实时抓取的买单悬赏/痛点/开源信号，"
+                    "从【账号注册→资质认证→载体建置→收款方式与T+N到账周期→交付验收→客户Feedback回收→持续迭代扩品】完整端到端用户旅程视角，"
                     "设计并量化评估 7 个高可行性的 AI 自动变现机会：\n\n"
                     f"【Agent 1 解锁技术信号】：\n{json.dumps(insight_payload, ensure_ascii=False, indent=2)}\n\n"
                     f"【实时市场与买单线索信号】：\n{json.dumps(bounty_and_product_signals, ensure_ascii=False, indent=2)}"
                     f"{winners_block}"
                     f"{stoploss_block}"
+                    f"{feedback_block}"
                     f"{inventory_block}"
                     f"{falsified_block}"
                 )
@@ -240,6 +258,21 @@ class MonetizationResearchAgent:
                 if isinstance(r, dict) and r.get("url")
             ]
 
+            from backend.journey.service import build_end_to_end_user_journey
+
+            platforms_clean = [str(p) for p in (item.get("target_platforms") or [])][:5]
+            cp_clean = str(item.get("human_checkpoint") or "交付/发布前人工终审")
+            settle_clean = str(item.get("acceptance_and_settlement") or "")
+            raw_uj = item.get("user_journey") if isinstance(item.get("user_journey"), dict) else None
+            uj_obj = build_end_to_end_user_journey(
+                track=track,
+                title=title,
+                target_platforms=platforms_clean,
+                human_checkpoint=cp_clean,
+                acceptance_and_settlement=settle_clean,
+                raw_llm_journey=raw_uj,
+            )
+
             out.append(
                 MonetizationOpportunity(
                     id=f"{fp}_{idx + 1}",
@@ -248,7 +281,7 @@ class MonetizationResearchAgent:
                     track_name=track_meta["name"],
                     title=title,
                     tagline=str(item.get("tagline") or ""),
-                    target_platforms=[str(p) for p in (item.get("target_platforms") or [])][:5],
+                    target_platforms=platforms_clean,
                     linked_insight_ids=[str(i) for i in (item.get("linked_insight_ids") or [])],
                     linked_tech_summary=str(item.get("linked_tech_summary") or ""),
                     roi_score=roi_score,
@@ -259,16 +292,17 @@ class MonetizationResearchAgent:
                     difficulty_score=diff_score,
                     difficulty_level=diff_level,  # type: ignore[arg-type]
                     automation_rate=max(20, min(98, int(item.get("automation_rate") or 80))),
-                    human_checkpoint=str(item.get("human_checkpoint") or "交付/发布前人工终审"),
+                    human_checkpoint=cp_clean,
                     tech_stack_required=[str(t) for t in (item.get("tech_stack_required") or [])],
                     workflow_steps=steps,
                     mvp_48h_plan=[str(p) for p in (item.get("mvp_48h_plan") or [])],
-                    acceptance_and_settlement=str(item.get("acceptance_and_settlement") or ""),
+                    acceptance_and_settlement=settle_clean,
                     risk_warnings=[str(w) for w in (item.get("risk_warnings") or [])],
                     reference_links=refs,
                     is_high_roi_alert=roi_score >= high_roi_threshold,
                     matched_fingerprint=matched_fp,
                     sandbox_params_hint=sandbox_hint,
+                    user_journey=uj_obj,
                 )
             )
         return out
@@ -596,6 +630,11 @@ class MonetizationResearchAgent:
                     sandbox_params_hint=dict(pb.get("sandbox_params_hint") or {}),
                 )
             )
+
+        from backend.journey.service import ensure_opportunity_user_journey
+
+        for opp in opportunities:
+            ensure_opportunity_user_journey(opp)
 
         opportunities.sort(key=lambda x: x.roi_score, reverse=True)
         return opportunities

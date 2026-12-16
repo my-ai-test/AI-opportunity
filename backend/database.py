@@ -16,6 +16,7 @@ from backend.models import (
     MarketStage,
     MarketplaceOpportunity,
     MonetizationOpportunity,
+    OpportunityFeedbackEntry,
     SandboxExperimentResult,
     ValueTier,
 )
@@ -142,6 +143,19 @@ class Database:
                     updated_at TEXT NOT NULL,
                     payload_json TEXT NOT NULL
                 );
+
+                CREATE TABLE IF NOT EXISTS opportunity_feedbacks (
+                    feedback_id TEXT PRIMARY KEY,
+                    fingerprint TEXT NOT NULL,
+                    feedback_type TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'open',
+                    created_at TEXT NOT NULL,
+                    resolved_at TEXT NOT NULL DEFAULT '',
+                    payload_json TEXT NOT NULL
+                );
+
+                CREATE INDEX IF NOT EXISTS idx_feedback_fp_time
+                ON opportunity_feedbacks (fingerprint, created_at DESC);
                 """
             )
 
@@ -219,8 +233,11 @@ class Database:
         }
 
     def hydrate_report(self, report: IntelligenceReport) -> IntelligenceReport:
+        from backend.journey.service import ensure_opportunity_user_journey
+
         states = self.get_opportunity_states_map()
         for opp in report.opportunities:
+            ensure_opportunity_user_journey(opp)
             st = states.get(opp.fingerprint)
             if st:
                 opp.bookmarked = st["bookmarked"]
@@ -447,20 +464,29 @@ class Database:
             )
 
     def get_marketplace_item(self, fingerprint: str) -> MarketplaceOpportunity | None:
+        from backend.journey.service import ensure_opportunity_user_journey
+
         with self.connect() as conn:
             row = conn.execute(
                 "SELECT payload_json FROM marketplace_items WHERE fingerprint = ?", (fingerprint,)
             ).fetchone()
         if not row:
             return None
-        return MarketplaceOpportunity.model_validate_json(row["payload_json"])
+        item = MarketplaceOpportunity.model_validate_json(row["payload_json"])
+        ensure_opportunity_user_journey(item)
+        return item
 
     def list_marketplace_items(self) -> list[MarketplaceOpportunity]:
+        from backend.journey.service import ensure_opportunity_user_journey
+
         with self.connect() as conn:
             rows = conn.execute(
                 "SELECT payload_json FROM marketplace_items ORDER BY composite_score DESC, updated_at DESC"
             ).fetchall()
-        return [MarketplaceOpportunity.model_validate_json(r["payload_json"]) for r in rows]
+        items = [MarketplaceOpportunity.model_validate_json(r["payload_json"]) for r in rows]
+        for it in items:
+            ensure_opportunity_user_journey(it)
+        return items
 
     def delete_marketplace_item(self, fingerprint: str) -> None:
         with self.connect() as conn:
@@ -719,12 +745,113 @@ class Database:
             out[st.lead_id] = st
         return out
 
+    # ------------------------- FD-011: Customer Feedback & Optimization Persistence -------------------------
+    def save_feedback_entry(self, entry: OpportunityFeedbackEntry) -> None:
+        with self.connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO opportunity_feedbacks (
+                    feedback_id, fingerprint, feedback_type, status, created_at, resolved_at, payload_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(feedback_id) DO UPDATE SET
+                    fingerprint = excluded.fingerprint,
+                    feedback_type = excluded.feedback_type,
+                    status = excluded.status,
+                    created_at = excluded.created_at,
+                    resolved_at = excluded.resolved_at,
+                    payload_json = excluded.payload_json
+                """,
+                (
+                    entry.feedback_id,
+                    entry.fingerprint,
+                    entry.feedback_type,
+                    entry.status,
+                    entry.created_at,
+                    entry.resolved_at,
+                    entry.model_dump_json(),
+                ),
+            )
+
+    def get_feedback_entry(self, feedback_id: str) -> OpportunityFeedbackEntry | None:
+        with self.connect() as conn:
+            row = conn.execute(
+                "SELECT payload_json FROM opportunity_feedbacks WHERE feedback_id = ?",
+                (feedback_id,),
+            ).fetchone()
+        return OpportunityFeedbackEntry.model_validate_json(row["payload_json"]) if row else None
+
+    def list_feedback_entries(
+        self,
+        *,
+        fingerprint: str = "",
+        status: str = "",
+        limit: int = 100,
+    ) -> list[OpportunityFeedbackEntry]:
+        clauses: list[str] = []
+        params: list[Any] = []
+        if fingerprint.strip():
+            clauses.append("fingerprint = ?")
+            params.append(fingerprint.strip())
+        if status.strip():
+            clauses.append("status = ?")
+            params.append(status.strip())
+        where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+        params.append(max(1, limit))
+        with self.connect() as conn:
+            rows = conn.execute(
+                f"SELECT payload_json FROM opportunity_feedbacks {where_sql} ORDER BY created_at DESC LIMIT ?",
+                tuple(params),
+            ).fetchall()
+        return [OpportunityFeedbackEntry.model_validate_json(r["payload_json"]) for r in rows]
+
+    def sync_feedbacks_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
+        fb_file = source_dir / "feedbacks.json"
+        if not fb_file.exists():
+            return 0
+        imported = 0
+        try:
+            payload = json.loads(fb_file.read_text(encoding="utf-8"))
+            raw_list = payload.get("feedbacks") if isinstance(payload, dict) else (payload if isinstance(payload, list) else [])
+            if not isinstance(raw_list, list):
+                return 0
+            with self.connect() as conn:
+                existing_ids = {
+                    row["feedback_id"]
+                    for row in conn.execute("SELECT feedback_id FROM opportunity_feedbacks").fetchall()
+                }
+                for raw in raw_list:
+                    entry = OpportunityFeedbackEntry.model_validate(raw)
+                    if entry.feedback_id in existing_ids:
+                        continue
+                    conn.execute(
+                        """
+                        INSERT OR IGNORE INTO opportunity_feedbacks (
+                            feedback_id, fingerprint, feedback_type, status, created_at, resolved_at, payload_json
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            entry.feedback_id,
+                            entry.fingerprint,
+                            entry.feedback_type,
+                            entry.status,
+                            entry.created_at,
+                            entry.resolved_at,
+                            entry.model_dump_json(),
+                        ),
+                    )
+                    existing_ids.add(entry.feedback_id)
+                    imported += 1
+        except Exception:
+            return imported
+        return imported
+
     # ------------------------- Static Export & Sync for GitHub Pages -------------------------
     def sync_from_static_dir(self, source_dir: Path = STATIC_DATA_DIR) -> int:
-        """Imports historical report JSON files, marketplace state, ledger state, and lead CRM state from frontend/data."""
+        """Imports historical report JSON files, marketplace state, ledger state, lead CRM, and feedbacks from frontend/data."""
         self.sync_marketplace_from_static_dir(source_dir)
         self.sync_ledger_from_static_dir(source_dir)
         self.sync_lead_states_from_static_dir(source_dir)
+        self.sync_feedbacks_from_static_dir(source_dir)
         reports_dir = source_dir / "reports"
         if not reports_dir.exists():
             return 0
@@ -928,7 +1055,9 @@ class Database:
 
     def export_static_snapshots(self, target_dir: Path | None = None) -> None:
         from collections import Counter
+        from backend.journey.service import ensure_opportunity_user_journey
         from backend.ledger.service import RevenueLedgerService
+        from backend.marketplace.service import MarketplaceService, generate_opensdd_feature_spec
         from backend.sandbox.runner import SANDBOX_TRACK_PRESETS
 
         target_dir = target_dir or self.static_dir
@@ -938,12 +1067,12 @@ class Database:
 
         # Merge any pre-existing git-tracked static report archives & marketplace state before building snapshots
         self.sync_from_static_dir(target_dir)
-        from backend.marketplace.service import MarketplaceService
-
         MarketplaceService(self).compact_duplicate_items()
 
         latest = self.get_latest_report()
         if latest:
+            for opp in latest.opportunities:
+                ensure_opportunity_user_journey(opp)
             (target_dir / "latest.json").write_text(
                 json.dumps(latest.model_dump(), ensure_ascii=False, indent=2),
                 encoding="utf-8",
@@ -958,6 +1087,8 @@ class Database:
         for item in summaries:
             rep = self.get_report(item["id"])
             if rep:
+                for opp in rep.opportunities:
+                    ensure_opportunity_user_journey(opp)
                 (reports_dir / f"{rep.id}.json").write_text(
                     json.dumps(rep.model_dump(), ensure_ascii=False, indent=2),
                     encoding="utf-8",
@@ -970,6 +1101,11 @@ class Database:
         )
 
         all_market = self.list_marketplace_items()
+        for m_item in all_market:
+            ensure_opportunity_user_journey(m_item)
+            if m_item.stage == MarketStage.L3_HIGH_VALUE and "端到端七阶商业用户旅程" not in (m_item.sdd_spec_draft or ""):
+                m_item.sdd_spec_draft = generate_opensdd_feature_spec(m_item)
+                self.save_marketplace_item(m_item)
         stage_rank = {
             MarketStage.L3_HIGH_VALUE: 0,
             MarketStage.L2_FEASIBLE: 1,
@@ -1003,6 +1139,21 @@ class Database:
         (target_dir / "leads_crm.json").write_text(
             json.dumps(
                 {"states": [st.model_dump() for st in lead_states_map.values()]},
+                ensure_ascii=False,
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
+
+        all_feedbacks = self.list_feedback_entries(limit=500)
+        (target_dir / "feedbacks.json").write_text(
+            json.dumps(
+                {
+                    "count": len(all_feedbacks),
+                    "open_count": sum(1 for f in all_feedbacks if f.status == "open"),
+                    "applied_count": sum(1 for f in all_feedbacks if f.status == "applied"),
+                    "feedbacks": [f.model_dump() for f in all_feedbacks],
+                },
                 ensure_ascii=False,
                 indent=2,
             ),

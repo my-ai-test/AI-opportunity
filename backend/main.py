@@ -21,7 +21,11 @@ from backend.marketplace.service import (
     MarketplaceService,
     generate_opensdd_feature_spec,
 )
+from backend.journey.service import FeedbackOptimizationService
 from backend.models import (
+    FeedbackCreateRequest,
+    FeedbackImportRequest,
+    FeedbackUpdateRequest,
     LeadCrmUpdateRequest,
     LeadPitchRequest,
     LedgerEntryCreateRequest,
@@ -470,6 +474,73 @@ async def import_ledger_entries(req: LedgerImportRequest) -> dict[str, Any]:
         "imported_count": imported_count,
         "skipped_count": skipped_count,
         "summary": summary.model_dump(),
+    }
+
+
+# ==============================================================================
+# FD-011: Post-Delivery Customer Feedback & Continuous Optimization Endpoints
+# ==============================================================================
+
+
+@app.get("/api/feedback")
+async def list_opportunity_feedbacks(fingerprint: str = "", status: str = "") -> dict[str, Any]:
+    svc = FeedbackOptimizationService(db)
+    entries = svc.list_feedbacks(fingerprint=fingerprint, status=status)
+    return {
+        "count": len(entries),
+        "open_count": sum(1 for e in entries if e.status == "open"),
+        "applied_count": sum(1 for e in entries if e.status == "applied"),
+        "feedbacks": [e.model_dump() for e in entries],
+    }
+
+
+@app.post("/api/feedback")
+async def create_opportunity_feedback(req: FeedbackCreateRequest) -> dict[str, Any]:
+    svc = FeedbackOptimizationService(db)
+    try:
+        entry = svc.record_feedback(req)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "errorCode": "errorcode.radar.feedback.opportunityNotFound",
+                "message": str(exc),
+            },
+        ) from exc
+    db.export_static_snapshots()
+    fp_entries = svc.list_feedbacks(fingerprint=entry.fingerprint)
+    return {
+        "feedback": entry.model_dump(),
+        "open_count": sum(1 for e in fp_entries if e.status == "open"),
+        "applied_count": sum(1 for e in fp_entries if e.status == "applied"),
+    }
+
+
+@app.patch("/api/feedback/{feedback_id}")
+async def update_opportunity_feedback(feedback_id: str, req: FeedbackUpdateRequest) -> dict[str, Any]:
+    svc = FeedbackOptimizationService(db)
+    try:
+        entry = svc.update_feedback(feedback_id, req)
+    except KeyError as exc:
+        raise HTTPException(
+            status_code=404,
+            detail={
+                "errorCode": "errorcode.radar.feedback.feedbackNotFound",
+                "message": str(exc),
+            },
+        ) from exc
+    db.export_static_snapshots()
+    return {"feedback": entry.model_dump()}
+
+
+@app.post("/api/feedback/import")
+async def import_opportunity_feedbacks(req: FeedbackImportRequest) -> dict[str, Any]:
+    svc = FeedbackOptimizationService(db)
+    imported_count, skipped_count = svc.import_feedbacks_payload(req.feedbacks)
+    db.export_static_snapshots()
+    return {
+        "imported_count": imported_count,
+        "skipped_count": skipped_count,
     }
 
 

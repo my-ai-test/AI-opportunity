@@ -146,6 +146,27 @@ class WorkflowStep(BaseModel):
     automation_mode: Literal["全自动", "AI主导+人工抽检", "人工卡点确认"]
 
 
+class UserJourneyStage(BaseModel):
+    phase_no: int = Field(ge=1, le=7)
+    phase_code: str
+    phase_title: str
+    actor: str
+    actions: list[str] = Field(default_factory=list)
+    blocker_and_fallback: str = ""
+    completion_check: str = ""
+
+
+class EndToEndUserJourney(BaseModel):
+    account_and_registration: str
+    kyc_and_certification: str
+    workspace_and_asset_provisioning: str
+    payment_and_settlement: str
+    delivery_and_acceptance_journey: str
+    feedback_collection_mechanism: str
+    iteration_and_expansion_loop: str
+    stages: list[UserJourneyStage] = Field(default_factory=list)
+
+
 class MonetizationOpportunity(BaseModel):
     id: str
     fingerprint: str
@@ -185,6 +206,7 @@ class MonetizationOpportunity(BaseModel):
     is_high_roi_alert: bool = False
     matched_fingerprint: str = ""
     sandbox_params_hint: dict[str, Any] = Field(default_factory=dict)
+    user_journey: EndToEndUserJourney | None = None
 
 
 class IntelligenceReport(BaseModel):
@@ -408,6 +430,7 @@ class MarketplaceOpportunity(BaseModel):
     realized_order_count: int = 0
     realized_attempt_count: int = 0
     realized_health_status: Literal["untested_live", "in_trial", "proven_winner", "stop_loss_warning"] = "untested_live"
+    user_journey: EndToEndUserJourney | None = None
 
 
 class SandboxRunRequest(BaseModel):
@@ -620,6 +643,46 @@ class MonetizationReadinessReport(BaseModel):
     passed_checks: int
     gaps: list[str] = Field(default_factory=list)
     checks: list[ReadinessCheckItem] = Field(default_factory=list)
+
+
+# ==============================================================================
+# FD-011: Post-Delivery Customer Feedback & Continuous Optimization Loop Models
+# ==============================================================================
+
+FeedbackType = Literal["positive", "bug_or_noise", "feature_request", "churn_risk"]
+FeedbackStatus = Literal["open", "applied"]
+
+
+class OpportunityFeedbackEntry(BaseModel):
+    feedback_id: str
+    fingerprint: str
+    opportunity_title: str = ""
+    track: MonetizationTrack
+    customer_source: str = "实盘交付买方"
+    feedback_type: FeedbackType = "feature_request"
+    content: str = Field(min_length=1, max_length=1000)
+    action_item: str = ""
+    status: FeedbackStatus = "open"
+    created_at: str
+    resolved_at: str = ""
+
+
+class FeedbackCreateRequest(BaseModel):
+    fingerprint: str
+    customer_source: str = "实盘交付买方"
+    feedback_type: FeedbackType = "feature_request"
+    content: str = Field(min_length=2, max_length=1000)
+    action_item: str = ""
+
+
+class FeedbackUpdateRequest(BaseModel):
+    status: FeedbackStatus | None = None
+    action_item: str | None = None
+
+
+class FeedbackImportRequest(BaseModel):
+    feedbacks: list[dict[str, Any]] = Field(default_factory=list)
+
 
 
 

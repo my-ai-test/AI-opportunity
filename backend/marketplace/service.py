@@ -52,6 +52,9 @@ def compute_composite_and_tier(
 
 def generate_opensdd_feature_spec(item: MarketplaceOpportunity) -> str:
     """Generates an openSDD V5 compliant L1-FEATURE_SPEC.md draft for an L3 High-Value opportunity."""
+    from backend.journey.service import ensure_opportunity_user_journey
+
+    uj = ensure_opportunity_user_journey(item)
     today = datetime.now(BEIJING_TZ).strftime("%Y-%m-%d")
     slug = item.fingerprint.replace("opp_", "").upper()[:6]
     exp = item.latest_experiment
@@ -64,6 +67,15 @@ def generate_opensdd_feature_spec(item: MarketplaceOpportunity) -> str:
         for st in item.workflow_steps
     )
     risk_lines = "\n".join(f"- {r}" for r in item.risk_warnings) or "- 遵守目标平台合规风控规则"
+    journey_lines = (
+        f"1. **账号注册与空间开通**：{uj.account_and_registration}\n"
+        f"2. **资质认证与零执照冷启动绕行**：{uj.kyc_and_certification}\n"
+        f"3. **交付载体建置**：{uj.workspace_and_asset_provisioning}\n"
+        f"4. **收款配置、触发方式与 T+N 到账周期**：{uj.payment_and_settlement}\n"
+        f"5. **获客破冰与防扯皮验收**：{uj.delivery_and_acceptance_journey}\n"
+        f"6. **售后客户 Feedback 采集机制**：{uj.feedback_collection_mechanism}\n"
+        f"7. **产品改进优化与续费扩品飞轮**：{uj.iteration_and_expansion_loop}"
+    )
 
     return f"""---
 title: "{item.title} 自动化变现专案"
@@ -73,12 +85,13 @@ status: "draft"
 priority: "P0"
 created: "{today}"
 author: "AI Opportunity Marketplace"
-depends_on: ["001"]
+depends_on: ["001", "011"]
 required_by: []
 layer: "B"
 mvp: true
-release: "v2.1"
+release: "v2.6"
 product_spec_ref: "SDD/01-specs/PRODUCT_SPEC.md v2.0"
+user_journey_ref: "SDD/01-specs/USER_JOURNEY_SPEC.md v1.0"
 constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 ---
 
@@ -99,14 +112,19 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 
 ## 用户故事
 
-### US-001: 自动化生产与质检流水线
+### US-001: 端到端准入、生产、收款与客户反馈迭代闭环
 作为 **独立变现运营者**，
-我想要 **一键运行从需求/选题捕获到交付物生成与合规自检的批处理管线**，
-以便 **以 `{margin_str}` 的高净毛利率在 {platforms} 持续规模化交付变现**。
+我想要 **按七阶端到端用户旅程完成账号认证与收款配置，一键运行从需求捕获到交付物生成与售后 Feedback 优化的闭环管线**，
+以便 **以 `{margin_str}` 的高净毛利率在 {platforms} 持续规模化交付并靠客户反馈复利续费**。
 
 ---
 
-## 核心 SOP 流程基线
+## 端到端七阶商业用户旅程基线（开户 → 认证 → 载体 → 收款账期 → 交付 → Feedback → 迭代）
+{journey_lines}
+
+---
+
+## 核心生产 SOP 流程基线
 {sop_lines}
 
 ---
@@ -121,9 +139,9 @@ THE SYSTEM SHALL 自动完成采集与交付物生成，输出符合平台格式
 WHEN 生成产物进入待发布队列
 THE SYSTEM SHALL 执行平台违禁词与质量断言自检，并在 `{item.human_checkpoint}` 环节推送预览摘要等待人工一键确认。
 
-### AC-HV{slug}-003: 单笔经济账本与停损熔断 [类型: 成本护栏] [状态: TODO]
-WHEN 单任务连续重试或累计 API 开销超过预设熔断阈值且未产出合格结果
-THE SYSTEM SHALL 自动中止当前任务并告警，确保实盘净毛利率稳定维持在正收益区间。
+### AC-HV{slug}-003: 单笔经济账本、停损熔断与客户 Feedback 迭代闭环 [类型: 成本与反馈护栏] [状态: TODO]
+WHEN 单任务连续重试超阈值或收到客户误报/卡点 Feedback
+THE SYSTEM SHALL 自动触发成本硬熔断并将客户反馈同步至优化迭代队列，确保实盘净毛利率与续费率稳定维持在健康区间。
 """
 
 
@@ -136,6 +154,7 @@ class MarketplaceService:
     def sync_opportunities_from_report(
         self, opportunities: list[MonetizationOpportunity]
     ) -> list[MarketplaceOpportunity]:
+        from backend.journey.service import build_end_to_end_user_journey, ensure_opportunity_user_journey
         from backend.marketplace.dedup import (
             build_canonical_key,
             find_best_matching_marketplace_item,
@@ -149,6 +168,7 @@ class MarketplaceService:
         active_pool = self.db.list_marketplace_items()
 
         for opp in opportunities:
+            ensure_opportunity_user_journey(opp)
             existing = find_best_matching_marketplace_item(opp, active_pool)
             if existing is None:
                 st = state_map.get(opp.fingerprint, {})
@@ -196,7 +216,9 @@ class MarketplaceService:
                     canonical_key=build_canonical_key(opp.track.value, opp.title),
                     merged_titles=[],
                     sandbox_params_hint=dict(opp.sandbox_params_hint or {}),
+                    user_journey=opp.user_journey,
                 )
+                ensure_opportunity_user_journey(item)
                 active_pool.append(item)
             else:
                 # Rewrite report opportunity fingerprint to canonical record so UI & High-ROI alert dedup align
@@ -211,6 +233,17 @@ class MarketplaceService:
                 item.reference_links = merge_reference_links(item.reference_links, opp.reference_links, limit=6)
                 if opp.sandbox_params_hint:
                     item.sandbox_params_hint = {**(item.sandbox_params_hint or {}), **opp.sandbox_params_hint}
+                if opp.user_journey:
+                    item.user_journey = build_end_to_end_user_journey(
+                        track=item.track,
+                        title=item.title,
+                        target_platforms=item.target_platforms,
+                        human_checkpoint=item.human_checkpoint,
+                        acceptance_and_settlement=item.acceptance_and_settlement,
+                        raw_llm_journey=opp.user_journey,
+                    )
+                else:
+                    ensure_opportunity_user_journey(item)
                 if not item.canonical_key:
                     item.canonical_key = build_canonical_key(item.track.value, item.title)
                 incoming_title = opp.title.strip()

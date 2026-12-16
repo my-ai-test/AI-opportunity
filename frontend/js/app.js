@@ -1,4 +1,4 @@
-import { RadarApiClient } from "./api.js";
+import { RadarApiClient, ensureClientUserJourney } from "./api.js";
 
 const api = new RadarApiClient();
 
@@ -46,6 +46,13 @@ const CRM_STATUS_OPTIONS = [
   { value: "won", label: "🎉 已成交入账" },
   { value: "archived", label: "已忽略/归档" },
 ];
+
+const FEEDBACK_TYPE_META = {
+  feature_request: { label: "💡 新增需求 / 扩品线索", cls: "tag-cobalt" },
+  bug_or_noise: { label: "⚠️ 误报噪音 / 交付卡点", cls: "tag-amber" },
+  positive: { label: "👍 客户认可 / 续费信号", cls: "tag-emerald" },
+  churn_risk: { label: "🚨 退订 / 差评风险预警", cls: "tag-crimson" },
+};
 
 function esc(str) {
   const div = document.createElement("div");
@@ -786,6 +793,7 @@ async function renderStudioSubpanel() {
   if (!currentItem) return;
 
   renderStudioLedgerStatusBox(currentItem);
+  renderStudioJourneyPanel(currentItem);
 
   const token = ++studioRenderToken;
   try {
@@ -800,8 +808,216 @@ async function renderStudioSubpanel() {
     }
     renderStudioPackageDetails(pkg);
     renderStudioRecentLedgerEntries(fpLedger.recent_entries || []);
+    await renderStudioFeedbackPanel(currentItem.fingerprint);
   } catch (err) {
     document.getElementById("studio-file-viewer").textContent = err.message || "加载投产包失败";
+  }
+}
+
+function renderUserJourneyStagesHtml(item, idPrefix = "uj") {
+  const uj = ensureClientUserJourney(item);
+  const checkState = api.getJourneyChecklistState(item.fingerprint);
+  const checkedSet = new Set(checkState.checked_phases || []);
+  const phaseNarratives = {
+    1: uj.account_and_registration,
+    2: uj.kyc_and_certification,
+    3: uj.workspace_and_asset_provisioning,
+    4: uj.payment_and_settlement,
+    5: uj.delivery_and_acceptance_journey,
+    6: uj.feedback_collection_mechanism,
+    7: uj.iteration_and_expansion_loop,
+  };
+
+  return (uj.stages || [])
+    .map((st) => {
+      const phaseNo = Number(st.phase_no);
+      const isDone = checkedSet.has(phaseNo);
+      const stageTitle = st.phase_title || st.stage_name || "";
+      const narrative = phaseNarratives[phaseNo] || st.summary || "";
+      const stageActions = st.actions || st.required_actions || [];
+      const actionsHtml = stageActions.map((a) => `<li>${esc(a)}</li>`).join("");
+      const inputId = `${idPrefix}-chk-${item.fingerprint}-${phaseNo}`;
+      return `
+        <div class="journey-stage-card ${isDone ? "done" : ""}" data-journey-card-phase="${phaseNo}">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+            <label class="journey-check-label" for="${esc(inputId)}" style="flex:1;min-width:190px;">
+              <input
+                type="checkbox"
+                id="${esc(inputId)}"
+                data-journey-fp="${esc(item.fingerprint)}"
+                data-journey-phase="${phaseNo}"
+                ${isDone ? "checked" : ""}
+              />
+              <span>第 ${phaseNo} 阶 · ${esc(stageTitle)}</span>
+            </label>
+            <span class="tag ${isDone ? "tag-emerald" : "tag-neutral"} mono">${esc(st.actor || "超级个体")}</span>
+          </div>
+          <div class="journey-stage-detail">
+            <div style="margin-bottom:4px;">${esc(narrative)}</div>
+            ${actionsHtml ? `<ul style="margin:4px 0 6px;padding-left:18px;font-size:12.2px;">${actionsHtml}</ul>` : ""}
+            ${
+              st.completion_check
+                ? `<div style="font-size:12px;color:var(--emerald-700);font-weight:600;">✓ 就绪验收标准：${esc(st.completion_check)}</div>`
+                : ""
+            }
+          </div>
+          ${
+            st.blocker_and_fallback
+              ? `<div class="journey-fallback-tip"><strong>⚡ 卡点与零门槛绕行预案：</strong>${esc(st.blocker_and_fallback)}</div>`
+              : ""
+          }
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function bindUserJourneyCheckboxes(rootEl, onAfterToggle) {
+  if (!rootEl) return;
+  rootEl.querySelectorAll("[data-journey-fp][data-journey-phase]").forEach((chk) => {
+    chk.onchange = () => {
+      const fp = chk.dataset.journeyFp;
+      const phaseNo = Number(chk.dataset.journeyPhase);
+      const nextState = api.toggleJourneyStageCheck(fp, phaseNo, chk.checked);
+      const card = chk.closest(".journey-stage-card");
+      if (card) card.classList.toggle("done", chk.checked);
+
+      const studioBadge = document.getElementById("studio-journey-progress-badge");
+      if (studioBadge && state.studioSelectedFp === fp) {
+        studioBadge.textContent = `就绪 ${nextState.completed_count} / 7 阶 (${nextState.progress_pct}%)`;
+      }
+      if (typeof onAfterToggle === "function") {
+        onAfterToggle(nextState);
+      }
+      showToast(`端到端旅程准备度已更新：就绪 ${nextState.completed_count} / 7 阶 (${nextState.progress_pct}%)`);
+    };
+  });
+}
+
+function renderStudioJourneyPanel(item) {
+  const container = document.getElementById("studio-journey-container");
+  const badge = document.getElementById("studio-journey-progress-badge");
+  if (!container || !item) return;
+  const checkState = api.getJourneyChecklistState(item.fingerprint);
+  if (badge) {
+    badge.textContent = `就绪 ${checkState.completed_count} / 7 阶 (${checkState.progress_pct}%)`;
+  }
+  container.innerHTML = renderUserJourneyStagesHtml(item, "studio-uj");
+  bindUserJourneyCheckboxes(container, (nextState) => {
+    if (badge) {
+      badge.textContent = `就绪 ${nextState.completed_count} / 7 阶 (${nextState.progress_pct}%)`;
+    }
+  });
+}
+
+async function renderStudioFeedbackPanel(fingerprint) {
+  const listEl = document.getElementById("studio-feedback-list");
+  const badgeEl = document.getElementById("studio-feedback-badge");
+  if (!listEl || !fingerprint) return;
+
+  try {
+    const res = await api.getFeedbacks(fingerprint);
+    const items = res.feedbacks || [];
+    if (badgeEl) {
+      badgeEl.textContent = `${res.open_count || 0} 待优化 / ${res.applied_count || 0} 已落地`;
+    }
+    if (!items.length) {
+      listEl.innerHTML = `<div style="font-size:12.5px;color:var(--ink-muted);padding:6px 0;">暂无交付后客户反馈记录。首单或试阅包交付后，把买方真实反馈录入上方表单即可派生改进项并反哺次日 Agent 2 进化。</div>`;
+      return;
+    }
+
+    listEl.innerHTML = items
+      .map((f) => {
+        const meta = FEEDBACK_TYPE_META[f.feedback_type] || FEEDBACK_TYPE_META.feature_request;
+        const isApplied = f.status === "applied";
+        return `
+          <div class="feedback-item-card ${isApplied ? "applied" : ""}" data-feedback-id="${esc(f.feedback_id)}">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;">
+                <span class="tag ${meta.cls}">${esc(meta.label)}</span>
+                <span class="tag tag-neutral">${esc(f.customer_source || "实盘买方")}</span>
+                <span class="tag ${isApplied ? "tag-emerald" : "tag-amber"} mono">${
+                  isApplied ? "✅ 已落地优化" : "⏳ 待落地改进"
+                }</span>
+              </div>
+              <span class="mono" style="font-size:11.5px;color:var(--ink-muted);">${esc(f.created_at || "")}</span>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:var(--ink-primary);">客户原话/现象：${esc(f.content)}</div>
+            <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.55;">
+              <strong>🔧 派生改进动作：</strong>${esc(f.action_item)}
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;">
+              <button
+                type="button"
+                class="btn ${isApplied ? "btn-secondary" : "btn-emerald"} btn-sm"
+                data-resolve-fbk-id="${esc(f.feedback_id)}"
+                data-resolve-fbk-next="${isApplied ? "open" : "applied"}"
+              >
+                ${isApplied ? "重新打开改进项" : "✓ 标记优化已落地"}
+              </button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    listEl.querySelectorAll("[data-resolve-fbk-id]").forEach((btn) => {
+      btn.onclick = async () => {
+        const fbkId = btn.dataset.resolveFbkId;
+        const nextStatus = btn.dataset.resolveFbkNext || "applied";
+        btn.disabled = true;
+        try {
+          await api.resolveFeedbackEntry(fbkId, { status: nextStatus });
+          await renderStudioFeedbackPanel(fingerprint);
+          showToast(
+            nextStatus === "applied"
+              ? "✅ 已标记改进项落地！同步云端后次日 Agent 2 将沿用优化后策略"
+              : "已重新打开该客户反馈改进项"
+          );
+        } catch (err) {
+          btn.disabled = false;
+          showToast(err.message || "更新反馈状态失败");
+        }
+      };
+    });
+  } catch (err) {
+    listEl.innerHTML = `<div style="font-size:12.5px;color:var(--crimson-700);">${esc(err.message || "加载客户反馈失败")}</div>`;
+  }
+}
+
+async function handleSubmitStudioFeedback(e) {
+  e.preventDefault();
+  if (!state.studioSelectedFp) return;
+  const ftype = document.getElementById("feedback-type-select")?.value || "feature_request";
+  const source = (document.getElementById("feedback-source-input")?.value || "").trim() || "实盘交付买方";
+  const contentEl = document.getElementById("feedback-content-input");
+  const actionEl = document.getElementById("feedback-action-input");
+  const content = (contentEl?.value || "").trim();
+  const actionItem = (actionEl?.value || "").trim();
+
+  if (content.length < 2) {
+    showToast("请输入至少 2 个字符的客户反馈原话或实测现象");
+    return;
+  }
+
+  const btn = document.getElementById("btn-submit-feedback");
+  if (btn) btn.disabled = true;
+  try {
+    await api.addFeedbackEntry({
+      fingerprint: state.studioSelectedFp,
+      feedback_type: ftype,
+      customer_source: source,
+      content,
+      action_item: actionItem,
+    });
+    if (contentEl) contentEl.value = "";
+    if (actionEl) actionEl.value = "";
+    await renderStudioFeedbackPanel(state.studioSelectedFp);
+    showToast("已沉淀客户 Feedback 与优化改进项！可通过左侧「同步至 GitHub 云端飞轮」反哺 Agent 2");
+  } catch (err) {
+    showToast(err.message || "保存客户反馈失败");
+  } finally {
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -1534,25 +1750,27 @@ async function handleImportLedgerFile(e) {
 }
 
 async function openCloudLedgerSyncDrawer() {
-  const [payload, crmPayload] = await Promise.all([
+  const [payload, crmPayload, feedbacksPayload] = await Promise.all([
     api.exportLedgerJsonPayload(),
     api.exportLeadsCrmJsonPayload(),
+    api.exportFeedbacksJsonPayload(),
   ]);
   const compactJson = JSON.stringify(payload);
   const compactCrmJson = JSON.stringify(crmPayload);
+  const compactFeedbacksJson = JSON.stringify(feedbacksPayload);
   const selectedFp = state.studioSelectedFp || "<opportunity_fingerprint>";
   const workflowUrl = "https://github.com/my-ai-test/AI-opportunity/actions/workflows/record_ledger.yml";
   const html = `
     <div style="font-size:13.5px;color:var(--ink-secondary);line-height:1.65;margin-bottom:14px;">
-      在 GitHub Pages 零成本静态托管场景下，本机浏览器记录的实盘盈亏与买单线索跟单状态可通过以下受权通道<strong>一键回写云端仓库 <code>frontend/data/{ledger,leads_crm}.json</code></strong>，确保跨手机/电脑同步，且次日凌晨云端 <code>Agent 2</code> 真实读取你的盈利赢家与止损预警专案：
+      在 GitHub Pages 零成本静态托管场景下，本机浏览器记录的实盘盈亏、买单线索跟单状态与客户交付后 Feedback 可通过以下受权通道<strong>一键回写云端仓库 <code>frontend/data/{ledger,leads_crm,feedbacks}.json</code></strong>，确保跨手机/电脑同步，且次日凌晨云端 <code>Agent 2</code> 真实吸收你的盈利赢家、止损预警与买方反馈改进项：
     </div>
 
     <div class="detail-section" style="margin-top:0;">
       <h4>方式一：GitHub Actions 云端一键同步（推荐手机端操作）</h4>
       <ol style="margin:0 0 10px;padding-left:18px;font-size:13px;color:var(--ink-secondary);line-height:1.65;">
-        <li>点击下方复制「完整账本 JSON」或「线索跟单 CRM JSON」；</li>
+        <li>点击下方复制「完整账本 JSON」、「线索跟单 CRM JSON」或「客户反馈 JSON」；</li>
         <li>打开仓库 <strong>Record Live Revenue &amp; Sync Ledger to Cloud Flywheel</strong> 工作流，点击 <strong>Run workflow</strong>；</li>
-        <li>粘贴至 <code>import_ledger_json</code> / <code>import_leads_crm_json</code> 运行，30 秒自动回写仓库并重部署看板。</li>
+        <li>粘贴至 <code>import_ledger_json</code> / <code>import_leads_crm_json</code> / <code>import_feedbacks_json</code> 运行，30 秒自动回写仓库并重部署看板。</li>
       </ol>
       <div style="display:flex;flex-wrap:wrap;gap:8px;">
         <button type="button" class="btn btn-emerald btn-sm" id="drawer-btn-copy-ledger-json">
@@ -1561,23 +1779,29 @@ async function openCloudLedgerSyncDrawer() {
         <button type="button" class="btn btn-secondary btn-sm" id="drawer-btn-copy-leads-crm-json">
           复制线索跟单 CRM JSON
         </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="drawer-btn-copy-feedbacks-json">
+          复制客户反馈 JSON (${feedbacksPayload.count || 0})
+        </button>
         <a href="${workflowUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm" style="text-decoration:none;">
-          ↗ 打开 GitHub 云端记账 Workflow
+          ↗ 打开 GitHub 云端同步 Workflow
         </a>
       </div>
     </div>
 
     <div class="detail-section">
-      <h4>方式二：本地终端 CLI 记账或批量合并提交</h4>
+      <h4>方式二：本地终端 CLI 记账、跟单或录入客户反馈</h4>
       <pre class="code-block-pre" style="padding:10px 12px;border-radius:8px;font-size:12px;">python3 -m backend.cli ledger record \\
   --fingerprint ${esc(selectedFp)} \\
   --type revenue --amount 399 --channel "小红书/闲鱼商单" \\
   --ext-id order_001
 
-python3 -m backend.cli lead update --lead-id &lt;LEAD_ID&gt; --status won --fingerprint ${esc(selectedFp)} --deal-amount 399</pre>
+python3 -m backend.cli feedback record \\
+  --fingerprint ${esc(selectedFp)} \\
+  --type feature_request --source "飞书试阅客户" \\
+  --content "希望多维表增加招标预算金额列并剔除招聘噪音"</pre>
     </div>
   `;
-  openDrawer("☁ 静态-云端实盘账本与线索 CRM 同步", html);
+  openDrawer("☁ 静态-云端实盘账本、CRM 与客户反馈同步", html);
   const copyBtn = document.getElementById("drawer-btn-copy-ledger-json");
   if (copyBtn) {
     copyBtn.onclick = async () => {
@@ -1590,6 +1814,13 @@ python3 -m backend.cli lead update --lead-id &lt;LEAD_ID&gt; --status won --fing
     copyCrmBtn.onclick = async () => {
       await safeCopyText(compactCrmJson);
       showToast("线索跟单 CRM JSON 已复制，可直接粘贴到 GitHub Actions import_leads_crm_json！");
+    };
+  }
+  const copyFbkBtn = document.getElementById("drawer-btn-copy-feedbacks-json");
+  if (copyFbkBtn) {
+    copyFbkBtn.onclick = async () => {
+      await safeCopyText(compactFeedbacksJson);
+      showToast("客户反馈 JSON 已复制，可直接粘贴到 GitHub Actions import_feedbacks_json！");
     };
   }
 }
@@ -1789,6 +2020,16 @@ function openMarketplaceDrawer(item) {
     </div>
 
     <div class="detail-section">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+        <h4 style="margin:0;">零、七阶端到端商业用户旅程全景（开户 → 认证 → 载体 → 收款账期 → 交付 → Feedback → 迭代）</h4>
+        <span class="tag tag-cobalt mono" id="drawer-journey-progress-badge">就绪 ${
+          api.getJourneyChecklistState(item.fingerprint).completed_count
+        } / 7 阶 (${api.getJourneyChecklistState(item.fingerprint).progress_pct}%)</span>
+      </div>
+      <div id="drawer-journey-stages-box" class="journey-stages-list">${renderUserJourneyStagesHtml(item, "drawer-uj")}</div>
+    </div>
+
+    <div class="detail-section">
       <h4>一、自动化交付流水线拆解 (SOP)</h4>
       <div style="background:var(--bg-elevated);padding:4px 14px;border-radius:var(--radius-md);">${stepsHtml}</div>
     </div>
@@ -1822,6 +2063,16 @@ function openMarketplaceDrawer(item) {
   `;
 
   openDrawer("机会市场档案与 SDD 立项流转", html);
+
+  bindUserJourneyCheckboxes(document.getElementById("drawer-journey-stages-box"), (nextState) => {
+    const drawerBadge = document.getElementById("drawer-journey-progress-badge");
+    if (drawerBadge) {
+      drawerBadge.textContent = `就绪 ${nextState.completed_count} / 7 阶 (${nextState.progress_pct}%)`;
+    }
+    if (state.studioSelectedFp === item.fingerprint) {
+      renderStudioJourneyPanel(item);
+    }
+  });
 
   document.getElementById("drawer-btn-open-sandbox").onclick = () => {
     closeDrawer();
@@ -1869,7 +2120,7 @@ function openMarketplaceDrawer(item) {
   const copyBtn = document.getElementById("btn-copy-sdd-spec");
   if (copyBtn) {
     copyBtn.onclick = async () => {
-      await navigator.clipboard.writeText(item.sdd_spec_draft);
+      await safeCopyText(item.sdd_spec_draft);
       showToast("openSDD 规格书 Markdown 已复制到剪贴板！");
     };
   }
@@ -2195,6 +2446,9 @@ async function refreshReportsAndLoad(targetId = "latest") {
     api.getMarketplace(),
     api.getSandboxPresets(),
     api.getLedgerSummary().catch(() => null),
+    api.exportLeadsCrmJsonPayload().catch(() => null),
+    api.getCloudDeliveries().catch(() => null),
+    api.getFeedbacks().catch(() => null),
   ]);
 
   state.reportsList = reportsList;
@@ -2393,6 +2647,8 @@ function wireEvents() {
   if (cloudExecBtn) cloudExecBtn.onclick = openCloudDeepSeekDeliveryDrawer;
   document.getElementById("btn-download-exec-artifact").onclick = handleDownloadLiveExecArtifact;
   document.getElementById("btn-copy-proof-pitch").onclick = handleCopyProofPitch;
+  const fbkForm = document.getElementById("form-studio-feedback");
+  if (fbkForm) fbkForm.onsubmit = handleSubmitStudioFeedback;
 
   // Drawer close
   document.getElementById("drawer-close-btn").onclick = closeDrawer;

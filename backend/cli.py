@@ -102,11 +102,42 @@ def build_parser() -> argparse.ArgumentParser:
     p_l3 = mkt_sub.add_parser("promote-l3", help="Auto-promote multi-occurrence S-tier verified opportunities to L3")
     p_l3.add_argument("--max-count", type=int, default=3, help="Maximum total L3 flagship slots")
 
-    # FD-010: End-to-End Zero-Gap Monetization Readiness Auditor CLI
-    aud_p = sub.add_parser("audit", help="Run 8-invariant end-to-end monetization readiness & zero-gap audit")
+    # FD-010/011: End-to-End Zero-Gap Monetization Readiness Auditor CLI
+    aud_p = sub.add_parser("audit", help="Run 9-invariant end-to-end monetization readiness & zero-gap audit")
     aud_p.add_argument("--strict", action="store_true", help="Exit with code 1 if any readiness gap remains")
     aud_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
     aud_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+
+    # FD-011: Post-Delivery Customer Feedback & Optimization Loop CLI
+    fbk_p = sub.add_parser("feedback", help="Manage post-delivery customer feedbacks & optimization actions")
+    fbk_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
+    fbk_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+    fbk_sub = fbk_p.add_subparsers(dest="feedback_action", required=True)
+
+    f_rec = fbk_sub.add_parser("record", help="Record a new customer feedback & derived optimization action")
+    f_rec.add_argument("--fingerprint", required=True, help="Target opportunity fingerprint (opp_xxxx)")
+    f_rec.add_argument(
+        "--type",
+        dest="feedback_type",
+        choices=["positive", "bug_or_noise", "feature_request", "churn_risk"],
+        default="feature_request",
+    )
+    f_rec.add_argument("--source", default="实盘交付买方", help="Customer or channel source")
+    f_rec.add_argument("--content", required=True, help="Customer feedback content")
+    f_rec.add_argument("--action", default="", help="Derived optimization action item")
+
+    f_res = fbk_sub.add_parser("resolve", help="Mark a feedback optimization item as applied or update action")
+    f_res.add_argument("--feedback-id", required=True, help="Target feedback ID (fbk_xxxx)")
+    f_res.add_argument("--status", choices=["open", "applied"], default="applied")
+    f_res.add_argument("--action", default=None, help="Optional updated optimization action item")
+
+    f_imp = fbk_sub.add_parser("import-json", help="Idempotently import/merge feedbacks.json payload")
+    f_imp.add_argument("--file", default="", help="Path to exported feedbacks.json")
+    f_imp.add_argument("--json-str", default="", help="Inline feedbacks JSON string")
+
+    f_lst = fbk_sub.add_parser("list", help="List customer feedbacks")
+    f_lst.add_argument("--fingerprint", default="", help="Filter by opportunity fingerprint")
+    f_lst.add_argument("--status", default="", help="Filter by status (open | applied)")
 
     return parser
 
@@ -476,6 +507,94 @@ async def _async_run_audit_cli(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_feedback_cli(args: argparse.Namespace) -> int:
+    from backend.journey.service import FeedbackOptimizationService
+    from backend.models import FeedbackCreateRequest, FeedbackUpdateRequest
+
+    db_path = Path(args.db_path) if args.db_path else DB_PATH
+    static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    db = Database(db_path=db_path, static_dir=static_dir)
+    db.sync_from_static_dir(static_dir)
+    svc = FeedbackOptimizationService(db)
+
+    if args.feedback_action == "record":
+        entry = svc.record_feedback(
+            FeedbackCreateRequest(
+                fingerprint=args.fingerprint.strip(),
+                customer_source=args.source.strip(),
+                feedback_type=args.feedback_type,
+                content=args.content.strip(),
+                action_item=args.action.strip(),
+            )
+        )
+        db.export_static_snapshots(static_dir)
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "action": "feedback_record",
+                    "feedback_id": entry.feedback_id,
+                    "fingerprint": entry.fingerprint,
+                    "status": entry.status,
+                    "action_item": entry.action_item,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if args.feedback_action == "resolve":
+        entry = svc.update_feedback(
+            args.feedback_id.strip(),
+            FeedbackUpdateRequest(status=args.status, action_item=args.action),
+        )
+        db.export_static_snapshots(static_dir)
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "action": "feedback_resolve",
+                    "feedback_id": entry.feedback_id,
+                    "status": entry.status,
+                    "resolved_at": entry.resolved_at,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    if args.feedback_action == "import-json":
+        if args.json_str.strip():
+            payload = json.loads(args.json_str)
+        elif args.file.strip():
+            payload = json.loads(Path(args.file).read_text(encoding="utf-8"))
+        else:
+            raise ValueError("必须提供 --file 或 --json-str")
+        raw_items = (
+            payload
+            if isinstance(payload, list)
+            else (payload.get("feedbacks") if isinstance(payload, dict) else [])
+        ) or []
+        imported, skipped = svc.import_feedbacks_payload(raw_items)
+        db.export_static_snapshots(static_dir)
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "action": "feedback_import_json",
+                    "imported_count": imported,
+                    "skipped_count": skipped,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+
+    entries = svc.list_feedbacks(fingerprint=args.fingerprint, status=args.status)
+    print(json.dumps([e.model_dump() for e in entries], ensure_ascii=False, indent=2))
+    return 0
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -491,6 +610,8 @@ def main() -> None:
         sys.exit(_run_market_cli(args))
     if args.command == "audit":
         sys.exit(asyncio.run(_async_run_audit_cli(args)))
+    if args.command == "feedback":
+        sys.exit(_run_feedback_cli(args))
 
 
 if __name__ == "__main__":

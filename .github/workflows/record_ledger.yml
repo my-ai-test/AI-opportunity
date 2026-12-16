@@ -57,6 +57,11 @@ on:
         required: false
         default: ""
         type: string
+      import_feedbacks_json:
+        description: "批量合并前端导出的 feedbacks.json 内容 (可选，同步售后客户反馈与优化项反哺次日 Agent 2)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -97,6 +102,7 @@ jobs:
           IN_TARGET: ${{ github.event.inputs.monthly_target_yuan }}
           IN_JSON: ${{ github.event.inputs.import_ledger_json }}
           IN_CRM_JSON: ${{ github.event.inputs.import_leads_crm_json }}
+          IN_FBK_JSON: ${{ github.event.inputs.import_feedbacks_json }}
         run: |
           if [ -n "$IN_TARGET" ]; then
             python3 -m backend.cli ledger target --amount "$IN_TARGET"
@@ -106,6 +112,9 @@ jobs:
           fi
           if [ -n "$IN_CRM_JSON" ]; then
             python3 -m backend.cli lead import-json --json-str "$IN_CRM_JSON"
+          fi
+          if [ -n "$IN_FBK_JSON" ]; then
+            python3 -m backend.cli feedback import-json --json-str "$IN_FBK_JSON"
           fi
           if [ -n "$IN_FP" ]; then
             python3 -m backend.cli ledger record \

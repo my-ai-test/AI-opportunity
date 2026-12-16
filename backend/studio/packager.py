@@ -252,6 +252,9 @@ class ExecutionStudioService:
         env_example = self._render_env_example(item, params, max_unit_cost)
         storefront_md = self._render_storefront_markdown(item, tiers, outreach, matched_leads)
         settlement_md = self._render_settlement_markdown(item, tiers)
+        from backend.journey.service import render_user_journey_playbook_markdown
+
+        journey_md = render_user_journey_playbook_markdown(item)
         sample_path, sample_lang, sample_content = self._render_sample_deliverable(item)
         readme_md = self._render_readme_markdown(item, slug, max_unit_cost, sample_path)
 
@@ -263,8 +266,14 @@ class ExecutionStudioService:
                 content=readme_md,
             ),
             StudioArtifactFile(
+                path="user_journey_playbook.md",
+                description="七阶端到端用户旅程：开户注册、认证绕行、飞书多维表建表Schema、收款与T+N账期、售后Feedback迭代SOP",
+                language="markdown",
+                content=journey_md,
+            ),
+            StudioArtifactFile(
                 path="pipeline_runner.py",
-                description="v3 商用交付脚本：内置真机 LLM、站点补丁/3:4套卡生成、增量去重 Webhook 直推与 Token 硬熔断",
+                description="v4 商用交付脚本：内置真机 LLM、飞书多维表格 OpenAPI 直连同步、增量去重 Webhook 直推与 Token 硬熔断",
                 language="python",
                 content=runner_py,
             ),
@@ -282,7 +291,7 @@ class ExecutionStudioService:
             ),
             StudioArtifactFile(
                 path=".env.example",
-                description="环境变量、Token 单价与实盘账本 Webhook 签名密钥配置模板",
+                description="环境变量、飞书多维表格 OpenAPI 凭证、Token 单价与实盘账本 Webhook 配置模板",
                 language="ini",
                 content=env_example,
             ),
@@ -294,7 +303,7 @@ class ExecutionStudioService:
             ),
             StudioArtifactFile(
                 path="SDD/spec.md",
-                description="符合 openSDD V5 规范的独立演进特性规格书",
+                description="符合 openSDD V5 规范的独立演进特性规格书（含七阶端到端用户旅程基线）",
                 language="markdown",
                 content=sdd_spec,
             ),
@@ -337,6 +346,11 @@ class ExecutionStudioService:
             "LLM_OUTPUT_PRICE_PER_1M_YUAN=8.0\n\n"
             f"# 单次任务算力成本硬熔断上限（人民币 ¥，超出立即中止防亏损）\n"
             f"MAX_UNIT_COST_YUAN={max_unit_cost}\n\n"
+            "# 飞书多维表格（Feishu Bitable）OpenAPI 自动建记录与增量更新配置（配合 --sync-feishu-bitable）\n"
+            "FEISHU_APP_ID=\n"
+            "FEISHU_APP_SECRET=\n"
+            "FEISHU_BITABLE_APP_TOKEN=\n"
+            "FEISHU_BITABLE_TABLE_ID=\n\n"
             "# 实盘收支自动对账 Webhook（指向 AI 机会雷达 /api/ledger/webhook，支持可选签名密钥）\n"
             "RADAR_LEDGER_WEBHOOK_URL=http://localhost:8000/api/ledger/webhook\n"
             "RADAR_LEDGER_WEBHOOK_SECRET=\n"
@@ -738,6 +752,67 @@ def build_deliverable(
     }}
 
 
+def sync_delta_to_feishu_bitable(delta_items: list[dict]) -> int:
+    """Writes newly detected monitoring items directly into a Feishu Bitable table via OpenAPI batch_create."""
+    if not delta_items:
+        return 0
+    app_id = os.getenv("FEISHU_APP_ID", "").strip()
+    app_secret = os.getenv("FEISHU_APP_SECRET", "").strip()
+    app_token = os.getenv("FEISHU_BITABLE_APP_TOKEN", "").strip()
+    table_id = os.getenv("FEISHU_BITABLE_TABLE_ID", "").strip()
+    if not (app_id and app_secret and app_token and table_id):
+        print("[WARN] 未配置完整 FEISHU_APP_ID/SECRET/BITABLE_APP_TOKEN/TABLE_ID，跳过飞书多维表格直连写入")
+        return 0
+
+    auth_req = urllib.request.Request(
+        "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal",
+        data=json.dumps({{"app_id": app_id, "app_secret": app_secret}}).encode("utf-8"),
+        headers={{"Content-Type": "application/json; charset=utf-8"}},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(auth_req, timeout=8) as resp:
+            token_data = json.loads(resp.read().decode("utf-8"))
+        tenant_token = token_data.get("tenant_access_token", "")
+        if not tenant_token:
+            print(f"[WARN] 获取飞书 tenant_access_token 失败: {{token_data}}")
+            return 0
+
+        now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
+        records = []
+        for it in delta_items[:20]:
+            rec_key = hashlib.sha1(f"{{it.get('title', '')}}::{{it.get('url', '')}}".encode("utf-8")).hexdigest()[:16]
+            records.append({{
+                "fields": {{
+                    "异动标题": str(it.get("title") or "")[:200],
+                    "优先级别": "P0高优",
+                    "结构化商业摘要": f"来自自动巡检管线（{{OPPORTUNITY_TITLE[:24]}}），建议核查并跟进。",
+                    "原始出处链接": {{"text": "查看原始信源", "link": str(it.get("url") or "https://feishu.cn")}},
+                    "去重主键": rec_key,
+                    "捕获时间": now_ms,
+                }}
+            }})
+
+        api_url = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{{app_token}}/tables/{{table_id}}/records/batch_create"
+        write_req = urllib.request.Request(
+            api_url,
+            data=json.dumps({{"records": records}}, ensure_ascii=False).encode("utf-8"),
+            headers={{
+                "Content-Type": "application/json; charset=utf-8",
+                "Authorization": f"Bearer {{tenant_token}}",
+            }},
+            method="POST",
+        )
+        with urllib.request.urlopen(write_req, timeout=10) as w_resp:
+            w_data = json.loads(w_resp.read().decode("utf-8"))
+        if w_data.get("code") == 0:
+            return len(records)
+        print(f"[WARN] 飞书多维表格写入返回异常: {{w_data}}")
+    except Exception as exc:
+        print(f"[WARN] 飞书多维表格 OpenAPI 同步失败: {{exc}}")
+    return 0
+
+
 def post_cost_to_radar_ledger(run_id: str, spent_yuan: float, note: str) -> None:
     webhook = os.getenv("RADAR_LEDGER_WEBHOOK_URL", "").strip()
     if not webhook:
@@ -769,6 +844,7 @@ def main() -> int:
     parser.add_argument("--output-dir", default="./output", help="成品交付包输出目录")
     parser.add_argument("--state-file", default="", help="增量监控去重状态文件路径（默认 <output-dir>/seen_state.json）")
     parser.add_argument("--push-webhook", default="", help="飞书/企微/自定义订阅群 Webhook URL（仅当存在新增异动时推送）")
+    parser.add_argument("--sync-feishu-bitable", action="store_true", help="通过飞书 OpenAPI 将新增异动直接写入飞书多维表格")
     parser.add_argument("--html-cards", action="store_true", help="同时导出小红书 6 页 3:4 视觉杂志套卡 HTML")
     parser.add_argument("--max-cost", type=float, default=MAX_UNIT_COST_YUAN, help="单次算力成本硬熔断阈值 (¥)")
     parser.add_argument("--dry-run", action="store_true", help="离线安全干跑自检模式")
@@ -793,6 +869,11 @@ def main() -> int:
         pushed = push_delta_to_webhook(args.push_webhook, result.get("delta_items") or [])
     result["webhook_pushed"] = pushed
 
+    feishu_synced = 0
+    if args.sync_feishu_bitable and not args.dry_run and result.get("new_delta_count", 0) > 0:
+        feishu_synced = sync_delta_to_feishu_bitable(result.get("delta_items") or [])
+    result["feishu_bitable_synced_count"] = feishu_synced
+
     if TRACK == "social_content_matrix" or args.html_cards:
         cards_file = out_dir / "deliverable_cards.html"
         cards_file.write_text(render_social_cards_html(args.input), encoding="utf-8")
@@ -808,7 +889,7 @@ def main() -> int:
 
     print(
         f"[OK] 交付物已生成: {{md_file}} | LLM真机调用: {{result['llm_invoked']}} | "
-        f"新增异动: {{result['new_delta_count']}} | Webhook推送: {{pushed}} | "
+        f"新增异动: {{result['new_delta_count']}} | Webhook推送: {{pushed}} | 飞书入表: {{feishu_synced}} | "
         f"实耗成本: ¥{{result['spent_cost_yuan']}} / 熔断上限 ¥{{result['cost_ceiling_yuan']}}"
     )
     print(f"[HUMAN CHECKPOINT] {{HUMAN_CHECKPOINT}}")
@@ -935,27 +1016,30 @@ if __name__ == "__main__":
         mvp_lines = "\n".join(f"{idx}. {step}" for idx, step in enumerate(item.mvp_48h_plan, start=1))
         return f"""# AI Venture Kit — `{slug}`：{item.title}
 
-本工程包由 **AI 机会雷达 · L3 投产交付工坊** 自动导出，旨在帮助独立超级个体在 **1 小时内** 完成从「验证可行」到「真实上架获客与收款记账」的商业闭环。
+本工程包由 **AI 机会雷达 · L3 投产交付工坊** 自动导出，旨在帮助独立超级个体在 **1 小时内** 完成从「账号注册与资质认证 → 载体搭建 → 收款配置 → 真机交付 → 售后 Feedback 迭代」的端到端商业闭环。
 
-## 目录结构
-- `pipeline_runner.py`：v3 商用生产脚本（内置 `MAX_UNIT_COST_YUAN=¥{max_unit_cost}` 硬熔断、站点补丁/3:4套卡生成、增量去重 `--push-webhook` 直推）
+## 目录结构（8 大商用标准件）
+- `user_journey_playbook.md`：**必读！七阶端到端用户旅程作战手册**（含开户入口、无执照冷启动绕行、飞书多维表格 7 列建表 Schema、收款方式与 T+N 到账周期、售后 Feedback 问卷模板）
+- `pipeline_runner.py`：v4 商用生产脚本（内置 `MAX_UNIT_COST_YUAN=¥{max_unit_cost}` 硬熔断、站点补丁/3:4套卡生成、飞书多维表格 `--sync-feishu-bitable` 直连写入、增量去重 `--push-webhook` 直推）
 - `storefront_and_outreach.md`：三级梯度定价表、闲鱼/小红书/Fiverr 商品标题与首单破冰私信话术
 - `settlement_and_delivery.md`：首单收款结算单、自动发货/Algora 认领口令配置与防扯皮边界条款
 - `{sample_path}`：可直接发给种子客户预览的首批实测样稿
-- `.env.example`：API 密钥与实盘对账 Webhook 配置模板
-- `SDD/spec.md`：符合 `openSDD` V5 规范的独立特性立项规格书
+- `.env.example`：API 密钥、飞书多维表格 OpenAPI 凭证与实盘对账 Webhook 配置模板
+- `SDD/spec.md`：符合 `openSDD` V5 规范的独立特性立项规格书（含端到端用户旅程基线）
 
-## 快速启动（3 步跑通首单）
+## 快速启动（4 步跑通端到端闭环）
 
 ```bash
+# 0. 先打开 user_journey_playbook.md 按第1-4阶完成开户、认证、飞书建表/店铺与收款绑定
+
 # 1. 本地安全干跑自检（零外部开销，验证交付物产出与成本熔断器）
 python3 pipeline_runner.py --dry-run --input "首单种子客户目标"
 
 # 2. 查看 output/deliverable_output.md 与 settlement_and_delivery.md，完成商品上架或发送带证据破冰信
 
-# 3. 正式交付（监控类可加 --push-webhook 秒级增量推群）并自动将算力成本回传至实盘账本
+# 3. 正式交付（监控类可同时加 --sync-feishu-bitable 自动写入飞书多维表格 + --push-webhook 推群）
 cp .env.example .env
-python3 pipeline_runner.py --input "真实客户URL或监控源" --report-ledger
+python3 pipeline_runner.py --input "真实客户URL或监控源" --sync-feishu-bitable --report-ledger
 ```
 
 ## 48 小时首单现金流行动清单

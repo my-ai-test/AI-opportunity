@@ -175,8 +175,32 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 - **响应 `200 OK`**：`{ "count": int, "deliveries": list[CloudDeliveryRecord] }`
 
 ### 8.2 `GET /api/audit/readiness`
-- **功能**：运行 `MonetizationReadinessAuditor` 八维端到端变现闭环不变量自检，返回当前系统与静态快照是否达到零 Gap 收敛状态。
+- **功能**：运行 `MonetizationReadinessAuditor` 九维端到端变现闭环不变量自检（含 `CHK_E2E_USER_JOURNEY`），返回当前系统与静态快照是否达到零 Gap 收敛状态。
 - **响应 `200 OK`**：`MonetizationReadinessReport` JSON 对象
+
+## 9. 售后客户反馈采集与产品持续优化闭环端点契约（FD-011）
+
+### 9.1 `GET /api/feedback`
+- **功能**：查询售后客户反馈与待落地产品优化改进项列表（支持可选 `?fingerprint=` 与 `?status=open|applied` 过滤）。
+- **响应 `200 OK`**：`{ "count": int, "open_count": int, "applied_count": int, "feedbacks": list[OpportunityFeedbackEntry] }`
+
+### 9.2 `POST /api/feedback`
+- **功能**：为指定专案记录一条真实买方反馈（好评续费信号、误报噪音/缺陷、新需求或流失预警）及派生的改进动作（`action_item`），自动刷新 `frontend/data/feedbacks.json` 以供次日 `Agent 2` 读取进化。
+- **请求体**：`FeedbackCreateRequest`（`fingerprint`、`customer_source`、`feedback_type`、`content`、`action_item`）
+- **错误码**：`404 Not Found`（目标 `fingerprint` 不存在，`detail.errorCode = "errorcode.radar.feedback.opportunityNotFound"`）
+- **响应 `200 OK`**：`{ "feedback": OpportunityFeedbackEntry, "open_count": int, "applied_count": int }`
+
+### 9.3 `PATCH /api/feedback/{feedback_id}`
+- **功能**：更新指定客户反馈的改进落地状态（`"open" -> "applied"` 或修订 `action_item`）。
+- **请求体**：`FeedbackUpdateRequest`（`status`、`action_item` 可选）
+- **错误码**：`404 Not Found`（`feedback_id` 不存在，`detail.errorCode = "errorcode.radar.feedback.feedbackNotFound"`）
+- **响应 `200 OK`**：`{ "feedback": OpportunityFeedbackEntry }`
+
+### 9.4 `POST /api/feedback/import`
+- **功能**：批量幂等导入合并纯静态前端导出的 `feedbacks.json` 记录数组并刷新静态快照。
+- **请求体**：`FeedbackImportRequest`（`feedbacks: list[dict]`）
+- **响应 `200 OK`**：`{ "imported_count": int, "skipped_count": int }`
+
 
 
 

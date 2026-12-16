@@ -475,8 +475,19 @@
               </div>
             </div>
 
-            <!-- Right Column: Matched Buyer Leads, 3-Tier Pricing & Turnkey Code Package Viewer -->
+            <!-- Right Column: 7-Stage E2E User Journey, Matched Buyer Leads, Live Exec, Pricing, Code & Feedback Loop -->
             <div style="min-width:0;">
+              <div class="settings-panel" id="studio-journey-panel" style="margin-bottom:14px;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <h3 style="margin:0;font-size:15.5px;">零、🗺️ 七阶端到端变现用户旅程与准备度清单</h3>
+                  <span class="tag tag-cobalt mono" id="studio-journey-progress-badge">就绪 0 / 7 阶</span>
+                </div>
+                <p class="settings-desc" style="margin-bottom:10px;">
+                  从<strong>账号注册 → 额外认证与无执照绕行 → 交付载体建置（如飞书多维表建表） → 收款方式配置与 T+N 到账时间 → 交付验收 → 客户 Feedback 回收 → 持续改进扩品</strong>全链路拆解，勾选即可保存准备进度：
+                </p>
+                <div id="studio-journey-container" class="journey-stages-list"></div>
+              </div>
+
               <div class="settings-panel" style="margin-bottom:14px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
                   <h3 style="margin:0;font-size:15.5px;">一、实时匹配买方悬赏与急迫痛点线索（按首单可抢度精筛）</h3>
@@ -533,15 +544,54 @@
                 <div id="studio-pricing-container" class="pricing-tier-grid"></div>
               </div>
 
-              <div class="settings-panel">
+              <div class="settings-panel" style="margin-bottom:14px;">
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-                  <h3 style="margin:0;font-size:15.5px;">四、投产工程包源码与结算合同预览</h3>
+                  <h3 style="margin:0;font-size:15.5px;">四、投产工程包源码与端到端旅程手册预览 (8文件)</h3>
                   <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-studio-file">复制当前文件</button>
                 </div>
                 <div class="studio-file-tabs" id="studio-files-tabs"></div>
                 <div class="artifact-preview-frame" style="max-height:430px;overflow-y:auto;">
                   <pre class="code-block-pre" id="studio-file-viewer">正在构建商业投产工程包...</pre>
                 </div>
+              </div>
+
+              <div class="settings-panel" id="studio-feedback-panel">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
+                  <h3 style="margin:0;font-size:15.5px;">五、🔄 售中售后客户 Feedback 与持续优化迭代台</h3>
+                  <span class="tag tag-emerald mono" id="studio-feedback-badge">0 待优化 / 0 已落地</span>
+                </div>
+                <p class="settings-desc" style="margin-bottom:10px;">
+                  闭环不止于收款：记录买方交付后的真实使用反馈（误报噪音、新增监控源需求、部署卡点或好评续费信号）并生成改进动作，同步云端后次日 <code>Agent 2</code> 将自动吸收进化：
+                </p>
+                <form id="form-studio-feedback" class="form-grid" style="gap:10px;" novalidate>
+                  <div class="form-grid two-col" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+                    <div>
+                      <label class="field-label" for="feedback-type-select">反馈信号类型</label>
+                      <select id="feedback-type-select" class="select-control">
+                        <option value="feature_request">💡 新增需求 / 扩品线索</option>
+                        <option value="bug_or_noise">⚠️ 误报噪音 / 交付卡点</option>
+                        <option value="positive">👍 客户认可 / 续费信号</option>
+                        <option value="churn_risk">🚨 退订 / 差评风险预警</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="field-label" for="feedback-source-input">反馈客户 / 渠道来源</label>
+                      <input type="text" id="feedback-source-input" class="input-control" placeholder="如：飞书试阅群客户 / 闲鱼首单买家" value="飞书订阅/闲鱼买方" />
+                    </div>
+                  </div>
+                  <div>
+                    <label class="field-label" for="feedback-content-input">客户原话或实测反馈现象</label>
+                    <input type="text" id="feedback-content-input" class="input-control" placeholder="例如：希望多维表增加招标预算金额列，且剔除招聘类无关噪音" />
+                  </div>
+                  <div>
+                    <label class="field-label" for="feedback-action-input">派生的产品优化改进点（留空自动推导）</label>
+                    <input type="text" id="feedback-action-input" class="input-control" placeholder="例如：在抓取脚本增加预算提取正则并把招聘词加入黑名单" />
+                  </div>
+                  <button type="submit" class="btn btn-primary btn-sm" id="btn-submit-feedback" style="width:100%;">
+                    ＋ 沉淀客户 Feedback 与优化改进项
+                  </button>
+                </form>
+                <div id="studio-feedback-list" class="feedback-items-list"></div>
               </div>
             </div>
           </div>

@@ -379,8 +379,8 @@ def test_ac_fd010_003_strict_zero_gap_auditor_cli_and_api(tmp_path: Path, monkey
     audit_payload = json.loads(strict_proc.stdout)
     assert audit_payload["passed"] is True
     assert audit_payload["score"] == 100
-    assert audit_payload["total_checks"] == 8
-    assert audit_payload["passed_checks"] == 8
+    assert audit_payload["total_checks"] >= 8
+    assert audit_payload["passed_checks"] == audit_payload["total_checks"]
     assert audit_payload["gaps"] == []
 
     # Verify FastAPI endpoints `/api/audit/readiness` and `/api/studio/deliveries`

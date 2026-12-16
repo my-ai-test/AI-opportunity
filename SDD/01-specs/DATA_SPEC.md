@@ -108,7 +108,23 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 ### 2.11 `CloudDeliveryRecord` 与 `MonetizationReadinessReport`（云端交付库与端到端零 Gap 审计，FD-010）
 - `StageTransitionRecord.trigger` 扩展支持 `"auto_gate2"`（跨多期印证或实盘盈利的 S 级已验证机会自动晋升 `L3_HIGH_VALUE`）
 - 静态云端交付快照 `frontend/data/deliveries/index.json` 与 `CloudDeliveryRecord`：`run_id`、`fingerprint`、`opportunity_title`、`track`、`target_input`、`artifact_filename`、`artifact_language`、`artifact_rel_path`、`evidence_summary`、`llm_invoked`、`unit_cost_yuan`、`proof_based_pitch_subject`、`proof_based_pitch_body`、`generated_at`
-- `MonetizationReadinessReport`：`passed`、`score`（0-100）、`total_checks`、`passed_checks`、`gaps`、`checks`（`list[ReadinessCheckItem]`，覆盖八大端到端闭环不变量）
+- `MonetizationReadinessReport`：`passed`、`score`（0-100）、`total_checks`、`passed_checks`、`gaps`、`checks`（`list[ReadinessCheckItem]`，覆盖端到端闭环不变量）
+
+### 2.12 `EndToEndUserJourney` 与 `OpportunityFeedbackEntry`（全场景七阶端到端用户旅程与反馈进化闭环，FD-011）
+- `UserJourneyStage`：`phase_no`（`1..7`）、`phase_code`、`phase_title`、`actor`、`actions`（`list[str]`）、`blocker_and_fallback`（受阻绕行与零门槛冷启动方案）、`completion_check`（阶段完成判据）
+- `EndToEndUserJourney`（挂载于每条 `MonetizationOpportunity.user_journey` 与 `MarketplaceOpportunity.user_journey`）：
+  - `account_and_registration`：平台账号注册类型、入口与工作空间初始化要求
+  - `kyc_and_certification`：实名/保证金/等级/执照/税务表要求、审核耗时与无执照个人冷启动绕行方案
+  - `workspace_and_asset_provisioning`：交付载体初始化建置（如飞书多维表格标准字段 Schema 与 OpenAPI 权限、店铺自动发货商品卡配置）
+  - `payment_and_settlement`：收款渠道配置、触发动作、**资金到账周期（`T+0` / `T+3~7` / `Net-30`）与平台费率**
+  - `delivery_and_acceptance_journey`：获客破冰、试阅样稿、正式交付与防扯皮验收路径
+  - `feedback_collection_mechanism`：售中售后客户反馈采集触点与关键质量指标
+  - `iteration_and_expansion_loop`：基于客户反馈的规则/Prompt 优化点、续费留存动作与高客单扩品路径
+  - `stages`：长度为 `7` 的 `list[UserJourneyStage]`
+- SQLite `opportunity_feedbacks` 表与静态快照 `frontend/data/feedbacks.json`：
+  - `OpportunityFeedbackEntry`：`feedback_id`、`fingerprint`、`opportunity_title`、`track`、`customer_source`、`feedback_type`（`"positive" | "bug_or_noise" | "feature_request" | "churn_risk"`）、`content`、`action_item`（派生的产品改进优化点）、`status`（`"open" | "applied"`）、`created_at`、`resolved_at`
+- `StudioPackage.files` 扩展至 8 份核心文件：新增 `user_journey_playbook.md`，且 `pipeline_runner.py` v4 内置飞书多维表格字段定义与 `--sync-feishu-bitable` OpenAPI 自动建记录/增量更新能力。
+
 
 
 

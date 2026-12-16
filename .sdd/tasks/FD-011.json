@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-011",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-011-end-to-end-commercial-user-journey/spec.md",
+      "acs": [
+        "AC-FD011-001",
+        "AC-FD011-002",
+        "AC-FD011-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/database.py",
+    "backend/journey/__init__.py",
+    "backend/journey/service.py",
+    "backend/agents/monetization_agent.py",
+    "backend/agents/orchestrator.py",
+    "backend/marketplace/service.py",
+    "backend/studio/packager.py",
+    "backend/auditor.py",
+    "backend/cli.py",
+    "backend/main.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-011-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_end_to_end_commercial_user_journey.py",
+      "acs": [
+        "AC-FD011-001",
+        "AC-FD011-002",
+        "AC-FD011-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-011-end-to-end-commercial-user-journey/spec.md": "d2e5b2bde182d0bdeb2c232fdb0b9fcf927a588278a313b08fa53c7ff1143f4c",
+      "SDD/02-plans/FD-011-test-design.md": "63ca0a7cd2885e4974925e341bc526a4ac1195b35e1e2efcec7169800ffd02dd"
+    },
+    "digest": "0bea52c203d89dfe2fe61f6e17de71ee7660be27b96edbee41b22c016030238d",
+    "generation": "b9fcc7c4-8c2a-4b42-964c-49652d9d3958",
+    "at": "2026-12-16T00:23:21.617Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "d6bae156e9b7dcff5ed48a151b84610b0288895410234fc50af7529185870505",
+    "at": "2026-12-16T01:06:37.910Z"
+  }
+}

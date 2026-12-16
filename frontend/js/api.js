@@ -8,6 +8,8 @@ const LOCAL_STATES_KEY = "ai_opportunity_radar_states_v1";
 const LOCAL_MARKET_OVERLAY_KEY = "ai_opportunity_radar_market_v2";
 const LOCAL_LEDGER_KEY = "ai_opportunity_radar_ledger_v1";
 const LOCAL_LEADS_CRM_KEY = "ai_opportunity_radar_leads_crm_v1";
+const LOCAL_JOURNEY_CHECKLIST_KEY = "ai_opportunity_radar_journey_checks_v1";
+const LOCAL_FEEDBACKS_KEY = "ai_opportunity_radar_feedbacks_v1";
 
 const STAGE_NAMES = {
   L0_CANDIDATE: "L0 洞察候选池",
@@ -583,15 +585,21 @@ export class RadarApiClient {
         return data.deliveries || [];
       }
     }
-    try {
-      const resp = await fetch("./data/deliveries/index.json", { cache: "no-store" });
-      if (!resp.ok) return [];
-      const raw = await resp.json();
-      const list = Array.isArray(raw) ? raw : Array.isArray(raw?.deliveries) ? raw.deliveries : [];
-      return fingerprint ? list.filter((r) => r && r.fingerprint === fingerprint) : list;
-    } catch {
-      return [];
+    if (!this.cachedStaticDeliveries) {
+      try {
+        const resp = await fetch("./data/deliveries/index.json", { cache: "no-store" });
+        if (resp.ok) {
+          const raw = await resp.json();
+          this.cachedStaticDeliveries = Array.isArray(raw) ? raw : Array.isArray(raw?.deliveries) ? raw.deliveries : [];
+        } else {
+          this.cachedStaticDeliveries = [];
+        }
+      } catch {
+        this.cachedStaticDeliveries = [];
+      }
     }
+    const list = this.cachedStaticDeliveries;
+    return fingerprint ? list.filter((r) => r && r.fingerprint === fingerprint) : list;
   }
 
   async getPayableLeads(track = "ALL") {
@@ -1325,6 +1333,188 @@ export class RadarApiClient {
       summary: await this._computeStaticLedgerSummary(),
     };
   }
+
+  // ------------------------- FD-011: 7-Stage E2E Journey Checklist & Customer Feedback Loop -------------------------
+  getJourneyChecklistState(fingerprint) {
+    const all = loadJsonStorage(LOCAL_JOURNEY_CHECKLIST_KEY);
+    const arr = Array.isArray(all[fingerprint]) ? all[fingerprint] : [];
+    const checked = [...new Set(arr.map((n) => Number(n)).filter((n) => n >= 1 && n <= 7))].sort((a, b) => a - b);
+    return {
+      fingerprint,
+      checked_phases: checked,
+      completed_count: checked.length,
+      total_count: 7,
+      progress_pct: Math.round((checked.length / 7) * 100),
+    };
+  }
+
+  toggleJourneyStageCheck(fingerprint, phaseNo, checked) {
+    const all = loadJsonStorage(LOCAL_JOURNEY_CHECKLIST_KEY);
+    const cur = new Set(Array.isArray(all[fingerprint]) ? all[fingerprint].map((n) => Number(n)) : []);
+    const p = Number(phaseNo);
+    if (p >= 1 && p <= 7) {
+      if (checked) cur.add(p);
+      else cur.delete(p);
+    }
+    const next = [...cur].sort((a, b) => a - b);
+    all[fingerprint] = next;
+    saveJsonStorage(LOCAL_JOURNEY_CHECKLIST_KEY, all);
+    return this.getJourneyChecklistState(fingerprint);
+  }
+
+  async _loadBaseStaticFeedbacks() {
+    if (!this.cachedStaticFeedbacks) {
+      try {
+        const resp = await fetch("./data/feedbacks.json", { cache: "no-store" });
+        this.cachedStaticFeedbacks = resp.ok ? await resp.json() : { feedbacks: [] };
+      } catch {
+        this.cachedStaticFeedbacks = { feedbacks: [] };
+      }
+    }
+    return Array.isArray(this.cachedStaticFeedbacks?.feedbacks) ? this.cachedStaticFeedbacks.feedbacks : [];
+  }
+
+  async getFeedbacks(fingerprint = "") {
+    if (this.isServerMode) {
+      const qs = fingerprint ? `?fingerprint=${encodeURIComponent(fingerprint)}` : "";
+      const resp = await fetch(`./api/feedback${qs}`, { cache: "no-store" });
+      if (resp.ok) return await resp.json();
+    }
+    const baseList = await this._loadBaseStaticFeedbacks();
+    const localObj = loadJsonStorage(LOCAL_FEEDBACKS_KEY);
+    const localEntries = Array.isArray(localObj.entries) ? localObj.entries : [];
+    const overrides = localObj.overrides || {};
+
+    const seen = new Set();
+    const merged = [];
+    for (const item of [...localEntries, ...baseList]) {
+      if (!item || !item.feedback_id || seen.has(item.feedback_id)) continue;
+      seen.add(item.feedback_id);
+      const ov = overrides[item.feedback_id];
+      merged.push(ov ? { ...item, ...ov } : item);
+    }
+    const filtered = fingerprint ? merged.filter((f) => f.fingerprint === fingerprint) : merged;
+    return {
+      count: filtered.length,
+      open_count: filtered.filter((f) => f.status === "open").length,
+      applied_count: filtered.filter((f) => f.status === "applied").length,
+      feedbacks: filtered,
+    };
+  }
+
+  async addFeedbackEntry(payload) {
+    if (this.isServerMode) {
+      const resp = await fetch("./api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        const msg = typeof err.detail === "object" ? err.detail?.message : err.detail;
+        throw new Error(msg || "保存客户反馈失败");
+      }
+      return await resp.json();
+    }
+
+    const market = await this._loadStaticMarketplace();
+    const item = (market.items || []).find((i) => i.fingerprint === payload.fingerprint);
+    if (!item) throw new Error("未在机会市场中找到对应专案");
+    const content = String(payload.content || "").trim();
+    if (content.length < 2) throw new Error("请输入至少 2 个字符的真实客户反馈内容");
+
+    const defaultActions = {
+      positive: "提炼该客户认可的核心卖点写入破冰话术，并在到期前推进续费或扩品推荐",
+      bug_or_noise: "将该误报/卡点样本加入过滤规则与交付前自检断言，修正后向客户补发验证",
+      feature_request: "评估将该扩展诉求封装为高客单定制档增值模块，同步反哺 Agent 2 方案进化",
+      churn_risk: "24h 内一对一响应排障并补充使用指引，必要时调整切口降低交付摩擦",
+    };
+    const ftype = payload.feedback_type || "feature_request";
+    const nowBj = new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 19) + " (UTC+8)";
+    const entry = {
+      feedback_id: `fbk_local_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+      fingerprint: item.fingerprint,
+      opportunity_title: item.title,
+      track: item.track,
+      customer_source: String(payload.customer_source || "实盘交付买方").trim(),
+      feedback_type: ftype,
+      content,
+      action_item: String(payload.action_item || "").trim() || defaultActions[ftype] || defaultActions.feature_request,
+      status: "open",
+      created_at: nowBj,
+      resolved_at: "",
+    };
+
+    const localObj = loadJsonStorage(LOCAL_FEEDBACKS_KEY);
+    const localEntries = Array.isArray(localObj.entries) ? localObj.entries : [];
+    localEntries.unshift(entry);
+    localObj.entries = localEntries;
+    saveJsonStorage(LOCAL_FEEDBACKS_KEY, localObj);
+
+    const cur = await this.getFeedbacks(item.fingerprint);
+    return {
+      feedback: entry,
+      open_count: cur.open_count,
+      applied_count: cur.applied_count,
+    };
+  }
+
+  async resolveFeedbackEntry(feedbackId, payload) {
+    if (this.isServerMode) {
+      const resp = await fetch(`./api/feedback/${encodeURIComponent(feedbackId)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        const msg = typeof err.detail === "object" ? err.detail?.message : err.detail;
+        throw new Error(msg || "更新改进项状态失败");
+      }
+      return await resp.json();
+    }
+
+    const localObj = loadJsonStorage(LOCAL_FEEDBACKS_KEY);
+    const localEntries = Array.isArray(localObj.entries) ? localObj.entries : [];
+    const overrides = localObj.overrides || {};
+    const nowBj = new Date(Date.now() + 8 * 3600 * 1000).toISOString().replace("T", " ").slice(0, 19) + " (UTC+8)";
+    const nextStatus = payload.status || "applied";
+    const resolvedAt = nextStatus === "applied" ? nowBj : "";
+
+    let updated = null;
+    for (const e of localEntries) {
+      if (e && e.feedback_id === feedbackId) {
+        e.status = nextStatus;
+        e.resolved_at = resolvedAt;
+        if (payload.action_item != null && String(payload.action_item).trim()) {
+          e.action_item = String(payload.action_item).trim();
+        }
+        updated = e;
+        break;
+      }
+    }
+    if (!updated) {
+      overrides[feedbackId] = {
+        ...(overrides[feedbackId] || {}),
+        status: nextStatus,
+        resolved_at: resolvedAt,
+        ...(payload.action_item != null && String(payload.action_item).trim()
+          ? { action_item: String(payload.action_item).trim() }
+          : {}),
+      };
+      localObj.overrides = overrides;
+    }
+    localObj.entries = localEntries;
+    saveJsonStorage(LOCAL_FEEDBACKS_KEY, localObj);
+
+    const all = await this.getFeedbacks();
+    const found = all.feedbacks.find((f) => f.feedback_id === feedbackId) || updated || { feedback_id: feedbackId, status: nextStatus };
+    return { feedback: found };
+  }
+
+  async exportFeedbacksJsonPayload() {
+    return await this.getFeedbacks();
+  }
 }
 
 /* ==========================================================================
@@ -1611,7 +1801,7 @@ python3 pipeline_runner.py --dry-run
 随后打开 \`storefront_and_outreach.md\` 复制上架文案与私信话术触达下方实单买方线索。
 `;
 
-  const envExample = `LLM_BASE_URL=https://api.deepseek.com/v1\nLLM_MODEL=deepseek-chat\nLLM_API_KEY=sk-your-key-here\nLLM_INPUT_PRICE_PER_1M_YUAN=2.0\nLLM_OUTPUT_PRICE_PER_1M_YUAN=8.0\nMAX_UNIT_COST_YUAN=${budgetCap}\nRADAR_LEDGER_WEBHOOK_URL=http://localhost:8000/api/ledger/webhook\nRADAR_LEDGER_WEBHOOK_SECRET=\n`;
+  const envExample = `LLM_BASE_URL=https://api.deepseek.com/v1\nLLM_MODEL=deepseek-chat\nLLM_API_KEY=sk-your-key-here\nLLM_INPUT_PRICE_PER_1M_YUAN=2.0\nLLM_OUTPUT_PRICE_PER_1M_YUAN=8.0\nMAX_UNIT_COST_YUAN=${budgetCap}\nFEISHU_APP_ID=\nFEISHU_APP_SECRET=\nFEISHU_BITABLE_APP_TOKEN=\nFEISHU_BITABLE_TABLE_ID=\nRADAR_LEDGER_WEBHOOK_URL=http://localhost:8000/api/ledger/webhook\nRADAR_LEDGER_WEBHOOK_SECRET=\n`;
   const entryTier = tiers[0];
   const stdTier = tiers[1] || tiers[0];
   const settlementMd = `# 《${item.title}》首单收款结算单、自动发货配置与防扯皮边界合同
@@ -1622,6 +1812,19 @@ python3 pipeline_runner.py --dry-run
 - **客观验收红线**：${item.acceptance_and_settlement}
 - **唯一人工终审（30秒）**：${item.human_checkpoint}
 `;
+
+  const uj = ensureClientUserJourney(item);
+  const journeyStagesMd = (uj.stages || [])
+    .map(
+      (st) =>
+        `### 阶段 ${st.phase_no}：${st.phase_title} (\`${st.phase_code}\`)\n- **参与方**：${st.actor}\n${(st.actions || []).map((a) => `  - [ ] ${a}`).join("\n")}\n- **卡点绕行预案**：${st.blocker_and_fallback}\n- **完成判据**：✅ ${st.completion_check}\n`
+    )
+    .join("\n");
+  const feishuTableMd =
+    item.track === "micro_saas_arbitrage" || /飞书|feishu|多维表格|notion/i.test(`${item.title} ${platforms}`)
+      ? `\n## 二、飞书多维表格（Feishu Bitable）标准 7 列建表 Schema 与自动同步\n| 字段列名 | 类型 | 说明 |\n|---|---|---|\n| \`异动标题\` | 多行文本 | 监控捕获核心标题 |\n| \`优先级别\` | 单选 (P0高优/P1常规) | 触发机器人高亮提醒 |\n| \`结构化商业摘要\` | 多行文本 | AI 提炼预算与动作 |\n| \`原始出处链接\` | 超链接 | 一手信源核验 |\n| \`去重主键\` | 多行文本 (record_key) | SHA1 幂等防重键 |\n| \`捕获时间\` | 日期时间 | 北京时间巡检戳 |\n| \`客户反馈标记\` | 单选 (👍高价值/⚠️误报噪音/💡申请加源) | 客户一键回传信噪比反馈 |\n\n在飞书开放平台开通 \`bitable:app\` 权限并在多维表格右上角「添加文档应用」授权后，配置 \`.env\` 中的 \`FEISHU_APP_ID / FEISHU_BITABLE_APP_TOKEN / TABLE_ID\` 即可自动写入。\n`
+      : "";
+  const userJourneyPlaybookMd = `# 《${item.title}》七阶端到端商业用户旅程与收款/反馈全闭环手册\n\n## 一、端到端七大核心维度速览\n1. **账号注册与空间开通**：${uj.account_and_registration}\n2. **资质认证与冷启动绕行**：${uj.kyc_and_certification}\n3. **交付载体初始化建置**：${uj.workspace_and_asset_provisioning}\n4. **收款配置、触发与到账周期（T+N）**：${uj.payment_and_settlement}\n5. **获客破冰与防扯皮验收**：${uj.delivery_and_acceptance_journey}\n6. **售中售后客户 Feedback 回收**：${uj.feedback_collection_mechanism}\n7. **产品改进优化与续费扩品**：${uj.iteration_and_expansion_loop}\n${feishuTableMd}\n## 三、分阶段端到端执行核对清单\n\n${journeyStagesMd}`;
 
   return {
     fingerprint: item.fingerprint,
@@ -1635,15 +1838,54 @@ python3 pipeline_runner.py --dry-run
     cold_outreach_script: `你好！看到你正在寻找【${item.title}】相关解决方案，我已跑出前置预览样稿（见 deliverables/），无需定金可先核验效果。`,
     matched_leads: leads.slice(0, 5),
     files: [
-      { path: "pipeline_runner.py", language: "python", description: "v3 商用投产脚本（算力熔断 + 增量去重 Webhook 直推）", content: runnerPy },
+      { path: "README.md", language: "markdown", description: "1小时冷启动投产与首单收款作战手册", content: readmeMd },
+      { path: "user_journey_playbook.md", language: "markdown", description: "七阶端到端用户旅程：开户、认证绕行、飞书建表Schema、收款T+N账期与售后Feedback手册", content: userJourneyPlaybookMd },
+      { path: "pipeline_runner.py", language: "python", description: "v4 商用投产脚本（算力熔断 + 飞书多维表格同步 + 增量 Webhook 直推）", content: runnerPy },
       { path: "storefront_and_outreach.md", language: "markdown", description: "商品上架详情文案、三层定价表与买方私信破冰话术", content: storefrontMd },
       { path: "settlement_and_delivery.md", language: "markdown", description: "首单收款结算单、自动发货口令与防扯皮边界条款", content: settlementMd },
-      { path: "README.md", language: "markdown", description: "3 分钟快速启动与变现投产 SOP", content: readmeMd },
       { path: `deliverables/sample_deliverable.${sampleExt}`, language: sampleExt, description: "用于私信破冰展示的前置真实交付样稿", content: sampleContent },
-      { path: ".env.example", language: "dotenv", description: "环境变量与单任务算力熔断阈值模板", content: envExample },
+      { path: ".env.example", language: "dotenv", description: "环境变量、飞书多维表凭证与单任务算力熔断阈值模板", content: envExample },
       { path: "SDD/spec.md", language: "markdown", description: "openSDD 持续迭代权威特性规格书", content: sddSpec },
     ],
   };
+}
+
+export function ensureClientUserJourney(item) {
+  if (item && item.user_journey && Array.isArray(item.user_journey.stages) && item.user_journey.stages.length === 7) {
+    return item.user_journey;
+  }
+  const title = String(item?.title || "AI 自动变现专案");
+  const platforms = (item?.target_platforms || []).join(" / ") || item?.track_name || "目标平台";
+  const isFeishu = item?.track === "micro_saas_arbitrage" || /飞书|feishu|多维表格|notion/i.test(`${title} ${platforms}`);
+  const uj = {
+    account_and_registration: isFeishu
+      ? "注册飞书账号并免费创建团队组织空间（解锁 OpenAPI 权限），在 open.feishu.cn 创建企业自建应用获取 App ID/Secret 并配置订阅群自定义机器人 Webhook。"
+      : `注册 ${platforms} 创作者/开发者账号并开通基础交付空间（主收款号与测试环境分离）。`,
+    kyc_and_certification: isFeishu
+      ? "飞书内部自建应用开通多维表格读写权限（bitable:app）支持免审自批（无需营业执照）；无需上架应用商店，直接用外部只读多维表视图+付费群推送当天即可开张。"
+      : "个人身份证/护照实名即可启动；若触及千粉或企业执照门槛，先用闲鱼0押金担保自动发货或海外个人联盟通道完成零门槛冷启动。",
+    workspace_and_asset_provisioning: isFeishu
+      ? "新建飞书多维表格配置7列标准字段（异动标题/优先级别/结构化商业摘要/原始出处链接/去重主键/捕获时间/客户反馈标记），添加自建应用可编辑权限并提取 app_token 与 table_id。"
+      : "使用投产工坊初始化标准交付母版、前置预览样稿与拍下自动发卡/单测验收流水线。",
+    payment_and_settlement:
+      "国内配闲鱼担保交易（买家确认后 T+0 秒到支付宝，服务费 0.6%）或知识星球/小报童（T+3~T+7 提现）；海外悬赏/联盟配 Stripe Express / PayPal（Algora PR合并后 3-7 工作日到账，联盟佣金 Net-30 月结）。",
+    delivery_and_acceptance_journey: `先发工坊真机前置样稿零风险破冰 → 买方锁定体验档或托管订单 → 完成人工终审（${item?.human_checkpoint || "2分钟核验"}）后正式交付验收。`,
+    feedback_collection_mechanism:
+      "在交付产物底部嵌入「👍有用 / ⚠️误报噪音 / 💡新增需求」一键反馈触点，并在交付 48h 后回访采集上手卡点录入工坊反馈迭代台。",
+    iteration_and_expansion_loop:
+      "按客户反馈派生的改进项优化过滤规则与交付模板，试阅到期前推送价值战报促成包年续费，并向高粘性客户推销企业私有定制档（反哺 Agent 2 进化）。",
+    stages: [
+      { phase_no: 1, phase_code: "P1_ACCOUNT_SETUP", phase_title: "账号注册与基础空间开通", actor: "运营者 × 目标平台", actions: [`开通 ${platforms} 账号与工作空间`, "获取 API / Webhook 或店铺后台入口"], blocker_and_fallback: "主业务号绑定实名手机，避免临时小号限流", completion_check: "账号与空间已激活" },
+      { phase_no: 2, phase_code: "P2_KYC_CERTIFICATION", phase_title: "资质认证核验与零门槛冷启动绕行", actor: "运营者 × 平台审核", actions: ["完成个人实名 / W-8BEN 税务声明", "若遇执照/高粉门槛立即切换个人担保替代通道"], blocker_and_fallback: "免执照优先走闲鱼担保 / 外部共享视图 / B2B定制单", completion_check: "交付与收款准入已打通" },
+      { phase_no: 3, phase_code: "P3_WORKSPACE_PROVISION", phase_title: "交付载体初始化建置", actor: "运营者 × 工坊脚本", actions: ["按模板建好飞书多维表 / 自动发货商品卡 / 测试沙箱", "执行首次端到端自测验证"], blocker_and_fallback: "严禁手工临时拼凑，先跑通 1 次自动化自测", completion_check: "交付载体自测通过" },
+      { phase_no: 4, phase_code: "P4_PAYMENT_SETTLEMENT", phase_title: "收款渠道绑定与 T+N 账期对齐", actor: "运营者 × 支付托管平台", actions: ["绑定支付宝/微信收款/Stripe Express/PayPal", "配置体验款与主力款链接并确认 T+0/T+7/Net-30 到账时间"], blocker_and_fallback: "未锁单托管前仅发带水印/前2项预览样稿防白嫖", completion_check: "收款链接可正常支付结算" },
+      { phase_no: 5, phase_code: "P5_ACQUISITION_DELIVERY", phase_title: "买单线索破冰、真机交付与验收", actor: "运营者 × 买方客户", actions: ["向高可抢度线索投递前置样稿破冰", "人工终审后交付成品并记入实盘账本"], blocker_and_fallback: "用 ¥9.9 试阅或免费诊断摘要降低首次成交阻力", completion_check: "首单验收回款入账" },
+      { phase_no: 6, phase_code: "P6_FEEDBACK_COLLECTION", phase_title: "售中售后客户 Feedback 采集", actor: "买方客户 × 运营者", actions: ["通过卡片底部触点或 48h 回访收集客户评价与误报/新需求", "录入工坊客户反馈迭代台"], blocker_and_fallback: "遇到负面卡点 24h 内快速修正补发，防止差评流失", completion_check: "沉淀结构化客户反馈" },
+      { phase_no: 7, phase_code: "P7_OPTIMIZATION_EXPANSION", phase_title: "产品改进优化与续费扩品飞轮", actor: "运营者 × Agent 2", actions: ["落地改进项并标记已应用", "推进老客包年续费/企业定制扩品并同步云端反哺 Agent 2"], blocker_and_fallback: "对持续负反馈切口果断止损，聚焦好评复购赢家", completion_check: "形成反馈驱动复利闭环" },
+    ],
+  };
+  if (item) item.user_journey = uj;
+  return uj;
 }
 
 async function buildClientLiveExecution(item, payload) {

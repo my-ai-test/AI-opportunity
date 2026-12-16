@@ -83,6 +83,9 @@ class DualAgentOrchestrator:
         existing_inventory = market.get_active_inventory_memory()
         proven_winners = market.get_proven_winners_memory()
         stoploss_warnings = market.get_stoploss_warnings_memory()
+        from backend.journey.service import FeedbackOptimizationService
+
+        customer_feedbacks = FeedbackOptimizationService(self.db).get_agent2_feedback_memory()
 
         _notify_progress("collecting", 15, "正在并发采集 HuggingFace、ArXiv、GitHub、HN 与实时买单需求线索...")
         collector = MultiSourceCollector()
@@ -92,7 +95,7 @@ class DualAgentOrchestrator:
         agent1 = TechInsightAgent(llm)
         tech_insights, exec_summary, takeaways, engine_mode = await agent1.analyze(signals)
 
-        _notify_progress("agent2_evaluating", 65, "Agent 2 正在结合实盘盈利飞轮、存量账本与证伪避坑库评估六大变现赛道...")
+        _notify_progress("agent2_evaluating", 65, "Agent 2 正在结合实盘盈利飞轮、客户反馈优化点与证伪避坑库评估六大变现赛道...")
         agent2 = MonetizationResearchAgent(llm)
         opportunities = await agent2.research(
             tech_insights,
@@ -102,6 +105,7 @@ class DualAgentOrchestrator:
             existing_inventory=existing_inventory,
             proven_winners=proven_winners,
             stoploss_warnings=stoploss_warnings,
+            customer_feedbacks=customer_feedbacks,
         )
 
         _notify_progress("sandbox_verifying", 80, "正在同步归并机会市场并对高优候选执行沙箱自动冒烟实验 (Gate 1)...")
