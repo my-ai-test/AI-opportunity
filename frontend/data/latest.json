@@ -2502,23 +2502,11 @@
       "channel": "email_smtp",
       "kind": "digest",
       "status": "sent",
-      "detail": "已发送至 ya***01@qq.com, ya***01@vip.qq.com, 82***87@qq.com（共 3 个收件邮箱）"
+      "detail": "已发送至 ya***01@qq.com, ya***01@vip.qq.com, 82***87@qq.com（共 3 个收件邮箱） [SSL:465]"
     },
     {
       "channel": "serverchan",
       "kind": "digest",
-      "status": "sent",
-      "detail": "Server酱微信消息已送达"
-    },
-    {
-      "channel": "email_smtp",
-      "kind": "high_roi_alert",
-      "status": "sent",
-      "detail": "已发送至 ya***01@qq.com, ya***01@vip.qq.com, 82***87@qq.com（共 3 个收件邮箱）"
-    },
-    {
-      "channel": "serverchan",
-      "kind": "high_roi_alert",
       "status": "sent",
       "detail": "Server酱微信消息已送达"
     }
