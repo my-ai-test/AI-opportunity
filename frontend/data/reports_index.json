@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261217_085336_be71",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-17)",
+    "period_type": "daily",
+    "generated_at": "2026-12-17 08:53 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 5,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号显示 AI 产业正从模型能力竞赛转入 Agent 工程化与推理经济学阶段：底层 DiT 一次性剪枝与端侧本地 Agent 协同设计推动单次推理成本继续下探并变得可事前测算；中层 MCP 工具链与并行真机测试沙箱让 Agent 具备可自动判定、可回归的交付能力；上层代码化视频/游戏生产与嵌入式场景 Agent 已跑通发布与付费链路。变现的关键变量已从模型是否够强，转为验收闭环与分发通道是否就位。"
+  },
+  {
     "id": "rep_20261216_092541_2fae",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-16)",
     "period_type": "daily",
