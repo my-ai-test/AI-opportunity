@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-018",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-018-feishu-wiki-bitable-resolution-and-code-check/spec.md",
+      "acs": [
+        "AC-FD018-001",
+        "AC-FD018-002",
+        "AC-FD018-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/beachhead/service.py",
+    "backend/omnichannel/feishu_suite.py",
+    "backend/cli.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-018-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_feishu_wiki_bitable_and_api_code_guard.py",
+      "acs": [
+        "AC-FD018-001",
+        "AC-FD018-002",
+        "AC-FD018-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-018-feishu-wiki-bitable-resolution-and-code-check/spec.md": "80418aa10c40e425cc42ea7a2d08d1e6fd595536dd4ea92e7653f812d29baf29",
+      "SDD/02-plans/FD-018-test-design.md": "df6cf61160339d96556507bbdb4c7473f96e54ce0fd1bc4a2f0954cf4c511450"
+    },
+    "digest": "3482f7a26e308e1566f06cda1d2de2929b5f1f3b124544af36a115c0982af87e",
+    "generation": "3a2b60af-dbe8-4674-9b11-e1b093d089fd",
+    "at": "2026-12-17T09:00:03.626Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "ae70d9735be99ae0ede0ba355d7d4bbddef05558224af59e789ea9b7a3c4826f",
+    "at": "2026-12-17T09:04:01.696Z"
+  }
+}

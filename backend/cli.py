@@ -857,24 +857,28 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
             if wid in report.wedges:
                 all_records.extend(report.wedges[wid].records)
         use_warroom = bool(getattr(args, "warroom_schema", False))
-        if args.sync_feishu_bitable:
-            feishu_result = await sync_records_to_feishu_bitable(
-                all_records,
-                app_id,
-                app_secret,
-                app_token,
-                table_id,
-                init_schema=bool(args.init_feishu_schema),
-                include_cross_border_warroom=use_warroom,
-            )
-        elif args.init_feishu_schema:
-            feishu_result = await ensure_feishu_bitable_schema(
-                app_id,
-                app_secret,
-                app_token,
-                table_id,
-                include_cross_border_warroom=use_warroom,
-            )
+        try:
+            if args.sync_feishu_bitable:
+                feishu_result = await sync_records_to_feishu_bitable(
+                    all_records,
+                    app_id,
+                    app_secret,
+                    app_token,
+                    table_id,
+                    init_schema=bool(args.init_feishu_schema),
+                    include_cross_border_warroom=use_warroom,
+                )
+            elif args.init_feishu_schema:
+                feishu_result = await ensure_feishu_bitable_schema(
+                    app_id,
+                    app_secret,
+                    app_token,
+                    table_id,
+                    include_cross_border_warroom=use_warroom,
+                )
+        except Exception as exc:
+            logging.error("飞书多维表格同步失败: %s", exc)
+            feishu_result = {"ok": False, "error": str(exc)}
 
     target_wedges = (
         ["med_gov_tender", "cross_border_ecom"]

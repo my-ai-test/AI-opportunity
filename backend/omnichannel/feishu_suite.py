@@ -175,22 +175,36 @@ class FeishuLivingDocxPublisher:
                 raise RuntimeError(f"创建飞书在线文档未返回 document_id: {create_resp.text}")
 
             perm_policy = TRIAL_ANTI_COPY_PERMISSION_POLICY if trial_anti_copy else VIP_ANNUAL_PERMISSION_POLICY
+            perm_warning = ""
             perm_resp = await http_client.patch(
                 f"https://open.feishu.cn/open-apis/drive/v2/permissions/{doc_id}/public",
                 headers=headers,
                 params={"type": "docx"},
                 json=perm_policy,
             )
-            perm_resp.raise_for_status()
+            perm_json: dict[str, Any] = {}
+            try:
+                perm_json = perm_resp.json()
+            except Exception:
+                perm_json = {}
+
+            if perm_resp.status_code >= 400 or int(perm_json.get("code", 0) or 0) != 0:
+                perm_warning = (
+                    f"外部公开防复制链接权限未自动开启 (HTTP {perm_resp.status_code}, "
+                    f"body={perm_resp.text[:180]})；文档已正常创建，可在飞书内手动点右上角『分享』开启互联网链接可读"
+                )
 
             doc_url = f"https://feishu.cn/docx/{doc_id}"
-            return {
+            result: dict[str, Any] = {
                 "ok": True,
                 "document_id": doc_id,
                 "url": doc_url,
                 "trial_anti_copy": trial_anti_copy,
                 "permission_policy": perm_policy,
             }
+            if perm_warning:
+                result["permission_warning"] = perm_warning
+            return result
         finally:
             if owns_client:
                 await http_client.aclose()

@@ -1389,6 +1389,141 @@ async def push_feishu_interactive_card(
             await http_client.aclose()
 
 
+class FeishuOpenApiError(RuntimeError):
+    """Raised when Feishu OpenAPI returns non-2xx HTTP status or non-zero business `code`."""
+
+    def __init__(self, action: str, status_code: int, code: int, msg: str, hint: str = "") -> None:
+        self.action = action
+        self.status_code = status_code
+        self.code = code
+        self.feishu_msg = msg
+        self.hint = hint
+        full_msg = f"{action}失败 (HTTP {status_code}, code={code}, msg={msg})"
+        if hint:
+            full_msg = f"{full_msg} ｜ 排障建议：{hint}"
+        super().__init__(full_msg)
+
+
+def sanitize_feishu_bitable_identifiers(raw_app_token: str, raw_table_id: str) -> tuple[str, str, bool]:
+    """
+    Cleans user-pasted Feishu Bitable `app_token` and `table_id`:
+    - Supports full `/base/<token>?table=tblXXX&view=vewYYY` or `/wiki/<node_token>?table=tblXXX` URLs;
+    - Strips accidental `&view=vew...` or `?view=...` suffixes from `table_id` and `app_token`.
+    Returns `(clean_token, clean_table_id, is_wiki_url_hint)`.
+    """
+    from urllib.parse import parse_qs
+
+    token_in = (raw_app_token or "").strip()
+    table_in = (raw_table_id or "").strip()
+    is_wiki_hint = False
+    url_table_id = ""
+
+    if "://" in token_in or token_in.startswith("/"):
+        parsed = urlparse(token_in)
+        path_parts = [p for p in (parsed.path or "").split("/") if p]
+        if "wiki" in path_parts:
+            idx = path_parts.index("wiki")
+            if idx + 1 < len(path_parts):
+                token_in = path_parts[idx + 1]
+                is_wiki_hint = True
+        elif "base" in path_parts:
+            idx = path_parts.index("base")
+            if idx + 1 < len(path_parts):
+                token_in = path_parts[idx + 1]
+        elif path_parts:
+            token_in = path_parts[-1]
+        qs = parse_qs(parsed.query or "")
+        if qs.get("table"):
+            url_table_id = qs["table"][0].strip()
+
+    token_in = re.split(r"[?&#/\s]", token_in)[0].strip()
+
+    if not table_in and url_table_id:
+        table_in = url_table_id
+    else:
+        m_tbl = re.search(r"(tbl[A-Za-z0-9]+)", table_in)
+        if m_tbl:
+            table_in = m_tbl.group(1)
+        else:
+            table_in = re.split(r"[?&#/\s]", table_in.lstrip("?"))[0].strip()
+            if table_in.startswith("table="):
+                table_in = table_in[len("table=") :].strip()
+
+    return token_in, table_in, is_wiki_hint
+
+
+def _diagnose_feishu_error_hint(status_code: int, code: int, msg: str) -> str:
+    lower_msg = (msg or "").lower()
+    if code in {99991672, 131006} or "permission" in lower_msg and "scope" in lower_msg:
+        return (
+            "飞书自建应用缺少接口权限：若您的多维表格建在『知识库 (/wiki/)』内，请到飞书开放平台『权限管理』搜索开通 "
+            "`wiki:wiki:readonly`（查看知识库）并点击顶部『创建版本并发布』；或者直接在飞书『云盘』新建独立多维表格 (/base/)"
+        )
+    if status_code == 403 or code in {91403, 1254302, 131005, 1770032} or "forbidden" in lower_msg:
+        return (
+            "多维表格尚未授权给该自建应用：请打开飞书多维表格 → 点击右上角『···』→『更多』→『添加文档应用』→ "
+            "搜索您的应用（如：鹰眼商业情报雷达）并授予『可编辑』权限"
+        )
+    if code in {91402, 1254002, 1254003, 1254004} or "notexist" in lower_msg:
+        return (
+            "未找到对应的多维表格或数据表：若该表格位于飞书『知识库 (/wiki/)』下，请确认应用已开通 `wiki:wiki:readonly` 权限"
+            "且已在表格右上角『··· → 更多 → 添加文档应用』中添加该应用"
+        )
+    return ""
+
+
+def _parse_and_check_feishu_json(resp: httpx.Response, action: str) -> dict[str, Any]:
+    try:
+        payload = resp.json()
+    except Exception:
+        resp.raise_for_status()
+        raise FeishuOpenApiError(action, resp.status_code, -1, resp.text[:240])
+
+    if not isinstance(payload, dict):
+        raise FeishuOpenApiError(action, resp.status_code, -1, str(payload)[:240])
+
+    raw_code = payload.get("code", 0)
+    code = int(raw_code) if isinstance(raw_code, (int, str)) and str(raw_code).lstrip("-").isdigit() else -1
+    msg = str(payload.get("msg") or payload.get("message") or resp.reason_phrase or "unknown_error")
+
+    if resp.status_code >= 400 or code != 0:
+        hint = _diagnose_feishu_error_hint(resp.status_code, code, msg)
+        raise FeishuOpenApiError(action, resp.status_code, code, msg, hint=hint)
+
+    return payload
+
+
+async def _resolve_wiki_node_to_bitable_token(
+    node_token: str,
+    headers: dict[str, str],
+    http_client: httpx.AsyncClient,
+) -> str:
+    wiki_resp = await http_client.get(
+        "https://open.feishu.cn/open-apis/wiki/v2/spaces/get_node",
+        headers=headers,
+        params={"token": node_token},
+    )
+    payload = _parse_and_check_feishu_json(wiki_resp, f"解析飞书知识库(/wiki/{node_token})多维表格节点")
+    node = (payload.get("data") or {}).get("node") or {}
+    obj_token = str(node.get("obj_token") or "").strip()
+    obj_type = str(node.get("obj_type") or "").strip().lower()
+    if not obj_token:
+        raise FeishuOpenApiError(
+            "解析飞书知识库节点",
+            wiki_resp.status_code,
+            -1,
+            f"知识库节点未返回 obj_token: {node}",
+        )
+    if obj_type and obj_type != "bitable":
+        raise FeishuOpenApiError(
+            "解析飞书知识库节点",
+            wiki_resp.status_code,
+            -1,
+            f"该知识库节点类型为 '{obj_type}' 而非多维表格 ('bitable')",
+        )
+    return obj_token
+
+
 async def _get_feishu_tenant_token(
     app_id: str,
     app_secret: str,
@@ -1398,8 +1533,7 @@ async def _get_feishu_tenant_token(
         "https://open.feishu.cn/open-apis/auth/v3/tenant_access_token/internal",
         json={"app_id": app_id, "app_secret": app_secret},
     )
-    resp.raise_for_status()
-    data = resp.json()
+    data = _parse_and_check_feishu_json(resp, "获取飞书 tenant_access_token")
     token = str(data.get("tenant_access_token") or "").strip()
     if not token:
         raise RuntimeError(f"获取飞书 tenant_access_token 失败: {data}")
@@ -1415,7 +1549,11 @@ async def ensure_feishu_bitable_schema(
     include_cross_border_warroom: bool = False,
     client: httpx.AsyncClient | None = None,
 ) -> dict[str, Any]:
-    """Idempotently inspects a Feishu Bitable table and auto-creates missing standard (7 or 15) columns."""
+    """
+    Idempotently inspects a Feishu Bitable table (supporting both `/base/` app_token and `/wiki/` node_token),
+    validates `code == 0`, and auto-creates missing standard (7 or 15) columns.
+    """
+    clean_token, clean_table_id, is_wiki_hint = sanitize_feishu_bitable_identifiers(app_token, table_id)
     target_specs = (
         FEISHU_CROSS_BORDER_WARROOM_FIELD_SPECS
         if include_cross_border_warroom
@@ -1426,11 +1564,37 @@ async def ensure_feishu_bitable_schema(
     try:
         token = await _get_feishu_tenant_token(app_id, app_secret, http_client)
         headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=utf-8"}
-        fields_url = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{app_token}/tables/{table_id}/fields"
 
+        resolved_app_token = clean_token
+        resolved_via_wiki = False
+        if is_wiki_hint:
+            resolved_app_token = await _resolve_wiki_node_to_bitable_token(clean_token, headers, http_client)
+            resolved_via_wiki = True
+
+        fields_url = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{resolved_app_token}/tables/{clean_table_id}/fields"
         list_resp = await http_client.get(fields_url, headers=headers, params={"page_size": 100})
-        list_resp.raise_for_status()
-        items = (list_resp.json().get("data") or {}).get("items") or []
+
+        try:
+            list_payload = _parse_and_check_feishu_json(list_resp, "读取飞书多维表格字段列表")
+        except FeishuOpenApiError as first_err:
+            # Automatic fallback: user supplied a bare `/wiki/<node_token>` in FEISHU_BITABLE_APP_TOKEN!
+            if not resolved_via_wiki and (
+                first_err.status_code in {400, 404}
+                or first_err.code in {91402, 1254001, 1254002, 1254003, 1254004}
+                or "notexist" in first_err.feishu_msg.lower()
+                or "invalid" in first_err.feishu_msg.lower()
+            ):
+                resolved_app_token = await _resolve_wiki_node_to_bitable_token(clean_token, headers, http_client)
+                resolved_via_wiki = True
+                fields_url = (
+                    f"https://open.feishu.cn/open-apis/bitable/v1/apps/{resolved_app_token}/tables/{clean_table_id}/fields"
+                )
+                list_resp = await http_client.get(fields_url, headers=headers, params={"page_size": 100})
+                list_payload = _parse_and_check_feishu_json(list_resp, "读取飞书知识库多维表格字段列表")
+            else:
+                raise
+
+        items = (list_payload.get("data") or {}).get("items") or []
         existing_names = {str(f.get("field_name") or "").strip() for f in items if isinstance(f, dict)}
 
         created_fields: list[str] = []
@@ -1442,11 +1606,14 @@ async def ensure_feishu_bitable_schema(
             if "property" in spec:
                 payload["property"] = spec["property"]
             create_resp = await http_client.post(fields_url, headers=headers, json=payload)
-            create_resp.raise_for_status()
+            _parse_and_check_feishu_json(create_resp, f"创建飞书多维表格字段[{fname}]")
             created_fields.append(fname)
 
         return {
             "ok": True,
+            "resolved_app_token": resolved_app_token,
+            "clean_table_id": clean_table_id,
+            "resolved_via_wiki": resolved_via_wiki,
             "existing_fields": sorted(existing_names),
             "created_fields": created_fields,
             "total_required": len(target_specs),
@@ -1467,11 +1634,13 @@ async def sync_records_to_feishu_bitable(
     include_cross_border_warroom: bool = False,
     client: httpx.AsyncClient | None = None,
 ) -> dict[str, Any]:
-    """Auto-initializes missing Bitable columns and writes new deduplicated records by `去重主键`."""
+    """Auto-initializes missing Bitable columns (including `/wiki/` Bitables) and writes deduplicated records with `code == 0` check."""
+    clean_token, clean_table_id, is_wiki_hint = sanitize_feishu_bitable_identifiers(app_token, table_id)
     owns_client = client is None
     http_client = client or httpx.AsyncClient(timeout=12.0)
     try:
         schema_res: dict[str, Any] = {}
+        resolved_app_token = clean_token
         if init_schema:
             schema_res = await ensure_feishu_bitable_schema(
                 app_id,
@@ -1481,22 +1650,45 @@ async def sync_records_to_feishu_bitable(
                 include_cross_border_warroom=include_cross_border_warroom,
                 client=http_client,
             )
+            resolved_app_token = str(schema_res.get("resolved_app_token") or clean_token)
+
         token = await _get_feishu_tenant_token(app_id, app_secret, http_client)
         headers = {"Authorization": f"Bearer {token}", "Content-Type": "application/json; charset=utf-8"}
-        rec_base = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{app_token}/tables/{table_id}/records"
+
+        if not init_schema and is_wiki_hint:
+            resolved_app_token = await _resolve_wiki_node_to_bitable_token(clean_token, headers, http_client)
+
+        rec_base = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{resolved_app_token}/tables/{clean_table_id}/records"
 
         existing_keys: set[str] = set()
         existing_resp = await http_client.get(rec_base, headers=headers, params={"page_size": 200})
-        if existing_resp.status_code == 200:
-            for row in ((existing_resp.json().get("data") or {}).get("items") or []):
-                val = (row.get("fields") or {}).get("去重主键")
-                if isinstance(val, str) and val.strip():
-                    existing_keys.add(val.strip())
+        try:
+            existing_payload = _parse_and_check_feishu_json(existing_resp, "查询飞书多维表格已有记录")
+        except FeishuOpenApiError as rec_err:
+            if not init_schema and (
+                rec_err.status_code in {400, 404}
+                or rec_err.code in {91402, 1254001, 1254002, 1254003, 1254004}
+            ):
+                resolved_app_token = await _resolve_wiki_node_to_bitable_token(clean_token, headers, http_client)
+                rec_base = (
+                    f"https://open.feishu.cn/open-apis/bitable/v1/apps/{resolved_app_token}/tables/{clean_table_id}/records"
+                )
+                existing_resp = await http_client.get(rec_base, headers=headers, params={"page_size": 200})
+                existing_payload = _parse_and_check_feishu_json(existing_resp, "查询飞书知识库多维表格已有记录")
+            else:
+                raise
+
+        for row in ((existing_payload.get("data") or {}).get("items") or []):
+            val = (row.get("fields") or {}).get("去重主键")
+            if isinstance(val, str) and val.strip():
+                existing_keys.add(val.strip())
 
         fresh_records = [r for r in records if r.record_key not in existing_keys]
         if not fresh_records:
             return {
                 "ok": True,
+                "resolved_app_token": resolved_app_token,
+                "clean_table_id": clean_table_id,
                 "inserted_count": 0,
                 "skipped_duplicates": len(records),
                 "schema": schema_res,
@@ -1512,10 +1704,13 @@ async def sync_records_to_feishu_bitable(
             headers=headers,
             json={"records": bitable_rows},
         )
-        batch_resp.raise_for_status()
+        batch_payload = _parse_and_check_feishu_json(batch_resp, "批量写入飞书多维表格记录")
+        actual_created = ((batch_payload.get("data") or {}).get("records") or bitable_rows)
         return {
             "ok": True,
-            "inserted_count": len(bitable_rows),
+            "resolved_app_token": resolved_app_token,
+            "clean_table_id": clean_table_id,
+            "inserted_count": len(actual_created),
             "skipped_duplicates": len(records) - len(bitable_rows),
             "schema": schema_res,
         }
