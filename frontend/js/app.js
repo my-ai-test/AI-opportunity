@@ -26,6 +26,8 @@ const state = {
   omnichannelReport: null,
   selectedOmniPlatform: "feishu",
   selectedXhsCardIdx: 0,
+  acquisitionKit: null,
+  selectedAcqTab: "personas",
   deferredInstallPrompt: null,
 };
 
@@ -820,6 +822,7 @@ async function renderStudioSubpanel() {
   renderStudioValuationPanel(currentItem);
   renderStudioBeachheadPanel(currentItem);
   renderStudioOmnichannelPanel(currentItem);
+  renderStudioAcquisitionPanel(currentItem);
   renderStudioJourneyPanel(currentItem);
 
   const token = ++studioRenderToken;
@@ -989,6 +992,7 @@ async function renderStudioBeachheadPanel(item) {
       state.selectedBeachheadWedge = btn.dataset.bhWedge;
       renderStudioBeachheadPanel(item);
       renderStudioOmnichannelPanel(item);
+      renderStudioAcquisitionPanel(item);
     };
   });
 
@@ -1535,6 +1539,302 @@ async function renderStudioOmnichannelPanel(item) {
       showToast("预置小红书千帆个人店 Ark OpenAPI 双规格 SPU 上架负载已复制（开店配置密钥后即自动激活）！");
     };
   }
+}
+
+async function renderStudioAcquisitionPanel(item) {
+  const panel = document.getElementById("studio-acquisition-panel");
+  const container = document.getElementById("studio-acquisition-container");
+  const badge = document.getElementById("studio-acquisition-badge");
+  if (!panel || !container) return;
+
+  if (!item || item.fingerprint !== "opp_0f180db43a15") {
+    panel.hidden = true;
+    return;
+  }
+
+  panel.hidden = false;
+  let kit = state.acquisitionKit;
+  if (!kit) {
+    kit = await api.getAcquisitionKit().catch(() => null);
+    state.acquisitionKit = kit;
+  }
+  const activeWedgeId = state.selectedBeachheadWedge || "med_gov_tender";
+  const playbook = kit?.wedges?.[activeWedgeId];
+  if (!playbook) {
+    container.innerHTML = `<div class="risk-box">正在加载目标买单人群鱼塘画像与搜索截流矩阵...</div>`;
+    return;
+  }
+
+  const personas = playbook.personas || [];
+  const skus = playbook.seo_sku_matrix || [];
+  const posts = playbook.community_posts || [];
+  const snipers = playbook.outbound_snipers || [];
+  const days = playbook.seven_day_calendar || [];
+  const funnel = playbook.funnel_projection || {};
+  const urls = playbook.buyer_landing_urls || {};
+  const tab = state.selectedAcqTab || "personas";
+
+  if (badge) {
+    badge.textContent = `${activeWedgeId === "cross_border_ecom" ? "1B 跨境卖家鱼塘" : "1A 医械代理鱼塘"} · ${skus.length}套SEO卡`;
+  }
+
+  const localPreviewUrl = `./buyer.html?wedge=${encodeURIComponent(activeWedgeId)}&utm_source=wearesellers`;
+
+  let tabContentHtml = "";
+  if (tab === "personas") {
+    tabContentHtml = `
+      ${personas
+        .map(
+          (p) => `
+        <div class="acq-card-box">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+            <span class="tag tag-emerald">${esc(p.priority_badge)}</span>
+            <span class="mono" style="font-size:11px;color:var(--ink-muted);">${esc(p.company_scale_and_region)}</span>
+          </div>
+          <div style="font-size:13.8px;font-weight:800;margin-bottom:6px;">${esc(p.role_title)}</div>
+          <div style="font-size:12.4px;color:var(--ink-secondary);line-height:1.55;margin-bottom:8px;">
+            <strong>🩸 付费流血痛点：</strong>${esc(p.bleeding_pain_trigger)}
+          </div>
+          <div style="font-size:12px;background:#FFF6F5;border:1px solid #F3D1CE;border-radius:8px;padding:7px 9px;margin-bottom:6px;">
+            <div style="color:var(--crimson-700);margin-bottom:3px;"><strong>❌ 严禁使用的供给侧错位词：</strong>${esc(p.wrong_tech_keyword)}</div>
+            <div style="color:var(--emerald-700);"><strong>✅ 买家真实搜索词：</strong>${(p.real_buyer_search_keywords || []).map((k) => `<code>${esc(k)}</code>`).join(" ")}</div>
+          </div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:4px;">
+            <strong>🎣 高密度聚集鱼塘：</strong>${esc((p.fishpond_channels || []).join(" ｜ "))}
+          </div>
+          <div style="font-size:12px;color:var(--cobalt-700);font-weight:700;">
+            💰 决策与付费锚点：${esc(p.wtp_anchor_and_cycle)}
+          </div>
+        </div>
+      `
+        )
+        .join("")}
+      <div class="acq-card-box" style="border-color:#C6E3D4;background:#F5FBF8;">
+        <div style="font-size:12.5px;font-weight:800;color:var(--emerald-700);margin-bottom:5px;">📈 首月零广告费冷启动转化漏斗测算</div>
+        <ul style="margin:0;padding-left:17px;font-size:12px;color:var(--ink-secondary);line-height:1.58;">
+          ${Object.values(funnel)
+            .map((line) => `<li>${esc(line)}</li>`)
+            .join("")}
+        </ul>
+      </div>
+    `;
+  } else if (tab === "seo_skus") {
+    tabContentHtml = skus
+      .map(
+        (s, idx) => `
+      <div class="acq-card-box">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+          <strong style="font-size:12.6px;color:var(--emerald-700);">${esc(s.sku_angle)}</strong>
+          <span class="tag tag-neutral mono">零违禁词 · ${esc(String((s.sanitized_title || "").length))}/30字</span>
+        </div>
+        <div style="font-size:11.6px;color:var(--ink-muted);margin-bottom:6px;">
+          截流热搜词：${(s.target_search_keywords || []).map((k) => `<code>${esc(k)}</code>`).join(" ")}
+        </div>
+        <div style="font-size:13.4px;font-weight:800;margin-bottom:5px;">📌 标题：${esc(s.sanitized_title)}</div>
+        <pre class="code-block-pre" style="padding:8px 10px;border-radius:8px;font-size:11.8px;max-height:130px;overflow-y:auto;margin-bottom:6px;">${esc(s.sanitized_body)}</pre>
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <span style="font-size:11.5px;color:var(--ink-secondary);">💡 转化逻辑：${esc(s.why_it_converts)}</span>
+          <button type="button" class="btn btn-emerald btn-sm" data-copy-acq-sku="${idx}">
+            📋 一键复制第 ${idx + 1} 套标题+正文
+          </button>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  } else if (tab === "community") {
+    tabContentHtml = posts
+      .map(
+        (cp, idx) => `
+      <div class="acq-card-box">
+        <div style="font-size:12px;font-weight:700;color:var(--cobalt-700);margin-bottom:4px;">${esc(cp.community_name)}</div>
+        <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:6px;">人群浓度：${esc(cp.target_audience_density)}</div>
+        <div style="font-size:13.8px;font-weight:800;margin-bottom:6px;">📝 帖子标题：${esc(cp.post_title)}</div>
+        <pre class="code-block-pre" style="padding:9px 10px;border-radius:8px;font-size:12px;max-height:180px;overflow-y:auto;margin-bottom:8px;">${esc(cp.post_markdown)}</pre>
+        <div style="font-size:12px;background:#EEF5FF;border:1px solid #C8D9F0;border-radius:8px;padding:8px 10px;margin-bottom:8px;">
+          <strong>📌 一楼置顶防删帖钩子（引导点开免登样表页）：</strong><br/>${esc(cp.pinned_comment_hook)}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <button type="button" class="btn btn-emerald btn-sm" data-copy-acq-post="${idx}" style="flex:1;min-width:140px;">
+            📋 复制零硬广干货主帖
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" data-copy-acq-comment="${idx}" style="flex:1;min-width:140px;">
+            📌 复制一楼置顶引导评论
+          </button>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+  } else {
+    tabContentHtml = `
+      ${snipers
+        .map(
+          (sp, idx) => `
+        <div class="acq-card-box">
+          <div style="font-size:12.5px;font-weight:800;color:var(--emerald-700);margin-bottom:4px;">🎯 信号触发 1v1 靶向狙击包</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:4px;"><strong>当期触发证据：</strong>${esc(sp.signal_trigger_summary)}</div>
+          <div style="font-size:12px;color:var(--ink-secondary);margin-bottom:8px;"><strong>最高转化狙击对象：</strong>${esc(sp.target_prospect_profile)}</div>
+          <div style="margin-bottom:8px;">
+            <div style="font-size:12px;font-weight:700;margin-bottom:5px;">🔍 一键布尔检索精准找人（Boolean Search Dorks）：</div>
+            ${(sp.boolean_search_dorks || [])
+              .map(
+                (d, dIdx) => `
+              <div style="background:#FFFFFF;border:1px solid var(--border-hairline);border-radius:8px;padding:7px 9px;margin-bottom:6px;">
+                <div style="font-size:11.8px;font-weight:700;margin-bottom:3px;">${esc(d.label)}</div>
+                <code style="display:block;font-size:11px;color:var(--cobalt-700);margin-bottom:5px;word-break:break-all;">${esc(d.query)}</code>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                  <a href="${esc(d.search_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" style="text-decoration:none;font-size:11.5px;">
+                    ↗ 打开 Google 找人结果
+                  </a>
+                  <button type="button" class="btn btn-secondary btn-sm" data-copy-dork="${idx}-${dIdx}" style="font-size:11.5px;">
+                    复制检索指令
+                  </button>
+                </div>
+              </div>
+            `
+              )
+              .join("")}
+          </div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:4px;">✉️ 带当期真数据实证的 1v1 破冰私信：</div>
+          <pre class="code-block-pre" style="padding:8px 10px;border-radius:8px;font-size:11.8px;max-height:150px;overflow-y:auto;margin-bottom:7px;">${esc(sp.sniper_subject + "\n\n" + sp.sniper_dm_body)}</pre>
+          <button type="button" class="btn btn-emerald btn-sm" data-copy-sniper-dm="${idx}" style="width:100%;">
+            📋 一键复制 1v1 靶向狙击破冰信（内嵌免登自测链接）
+          </button>
+        </div>
+      `
+        )
+        .join("")}
+      <div class="acq-card-box">
+        <div style="font-size:12.8px;font-weight:800;margin-bottom:6px;">📅 7 天每日 30 分钟零成本冷启动获客 SOP</div>
+        ${days
+          .map(
+            (d) => `
+          <div style="border-top:1px dashed var(--border-hairline);padding-top:7px;margin-top:7px;">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;font-size:12.2px;font-weight:800;">
+              <span>${esc(d.day_label)} · ${esc(d.channel_focus)}</span>
+              <span class="tag tag-neutral mono">${esc(d.time_budget)}</span>
+            </div>
+            <ul style="margin:4px 0;padding-left:17px;font-size:11.8px;color:var(--ink-secondary);">
+              ${(d.concrete_actions || []).map((act) => `<li>${esc(act)}</li>`).join("")}
+            </ul>
+            <div style="font-size:11.5px;color:var(--emerald-700);font-weight:700;">🎯 里程碑：${esc(d.expected_milestone)}</div>
+          </div>
+        `
+          )
+          .join("")}
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <div class="acq-utm-bar">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="font-size:12.4px;font-weight:800;color:var(--emerald-700);">
+          🔗 外部买方免登录交互自测着陆页（零卖家后台术语 · 支持真数据筛选 &amp; 免费导出前3条Excel样表）
+        </div>
+        <a href="${localPreviewUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-emerald btn-sm" style="text-decoration:none;">
+          ↗ 打开买方免登诊断页预览 (buyer.html)
+        </a>
+      </div>
+      <div class="acq-utm-grid">
+        <button type="button" class="btn btn-secondary btn-sm" data-copy-utm-url="${esc(urls.idlefish || "")}">
+          📋 闲鱼 UTM
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-copy-utm-url="${esc(urls.xiaohongshu || "")}">
+          📋 小红书群 UTM
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-copy-utm-url="${esc(urls.community || "")}">
+          📋 社区神帖 UTM
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" data-copy-utm-url="${esc(urls.outbound_dm || "")}">
+          📋 1v1 私信 UTM
+        </button>
+      </div>
+    </div>
+
+    <div class="acq-subtabs" role="tablist">
+      <button type="button" class="acq-subtab-btn ${tab === "personas" ? "active" : ""}" data-acq-tab="personas">
+        👥 买单人群&amp;鱼塘 (${personas.length})
+      </button>
+      <button type="button" class="acq-subtab-btn ${tab === "seo_skus" ? "active" : ""}" data-acq-tab="seo_skus">
+        🐟 闲鱼5套SEO截流卡 (${skus.length})
+      </button>
+      <button type="button" class="acq-subtab-btn ${tab === "community" ? "active" : ""}" data-acq-tab="community">
+        📣 社区防删干货帖 (${posts.length})
+      </button>
+      <button type="button" class="acq-subtab-btn ${tab === "sniper" ? "active" : ""}" data-acq-tab="sniper">
+        🎯 1v1狙击&amp;7天SOP
+      </button>
+    </div>
+
+    <div>${tabContentHtml}</div>
+  `;
+
+  container.querySelectorAll("[data-acq-tab]").forEach((btn) => {
+    btn.onclick = () => {
+      state.selectedAcqTab = btn.dataset.acqTab || "personas";
+      renderStudioAcquisitionPanel(item);
+    };
+  });
+
+  container.querySelectorAll("[data-copy-utm-url]").forEach((btn) => {
+    btn.onclick = async () => {
+      const u = btn.dataset.copyUtmUrl || "";
+      await safeCopyText(u);
+      showToast(`已复制带渠道归因参数的买方免登诊断着陆页链接：${u}`);
+    };
+  });
+
+  container.querySelectorAll("[data-copy-acq-sku]").forEach((btn) => {
+    btn.onclick = async () => {
+      const idx = Number(btn.dataset.copyAcqSku || 0);
+      const s = skus[idx];
+      if (!s) return;
+      await safeCopyText(`${s.sanitized_title}\n\n${s.sanitized_body}`);
+      showToast(`已复制第 ${idx + 1} 套闲鱼零违禁 SEO 截流商品标题 + 正文！`);
+    };
+  });
+
+  container.querySelectorAll("[data-copy-acq-post]").forEach((btn) => {
+    btn.onclick = async () => {
+      const idx = Number(btn.dataset.copyAcqPost || 0);
+      const cp = posts[idx];
+      if (!cp) return;
+      await safeCopyText(`${cp.post_title}\n\n${cp.post_markdown}`);
+      showToast(`已复制《${cp.community_name}》零硬广实盘复盘主帖！`);
+    };
+  });
+
+  container.querySelectorAll("[data-copy-acq-comment]").forEach((btn) => {
+    btn.onclick = async () => {
+      const idx = Number(btn.dataset.copyAcqComment || 0);
+      const cp = posts[idx];
+      if (!cp) return;
+      await safeCopyText(cp.pinned_comment_hook || "");
+      showToast("已复制一楼置顶防删帖免登样表引导评论！");
+    };
+  });
+
+  container.querySelectorAll("[data-copy-dork]").forEach((btn) => {
+    btn.onclick = async () => {
+      const [sIdx, dIdx] = (btn.dataset.copyDork || "0-0").split("-").map(Number);
+      const d = snipers[sIdx]?.boolean_search_dorks?.[dIdx];
+      if (!d) return;
+      await safeCopyText(d.query || "");
+      showToast("已复制靶向准客户 Google 布尔找人检索指令！");
+    };
+  });
+
+  container.querySelectorAll("[data-copy-sniper-dm]").forEach((btn) => {
+    btn.onclick = async () => {
+      const idx = Number(btn.dataset.copySniperDm || 0);
+      const sp = snipers[idx];
+      if (!sp) return;
+      await safeCopyText(`${sp.sniper_subject}\n\n${sp.sniper_dm_body}`);
+      showToast("已复制带当期真实异动证据与免登自测链接的 1v1 狙击破冰信！");
+    };
+  });
 }
 
 function renderCommercialValuationHtml(item) {
@@ -3274,7 +3574,7 @@ async function handleTestNotification() {
    ========================================================================== */
 
 async function refreshReportsAndLoad(targetId = "latest") {
-  const [reportsList, report, marketplace, presets, ledgerSummary, , , , beachheadPatrol, omnichannelReport] = await Promise.all([
+  const [reportsList, report, marketplace, presets, ledgerSummary, , , , beachheadPatrol, omnichannelReport, acquisitionKit] = await Promise.all([
     api.getReportsList(),
     api.getReport(targetId),
     api.getMarketplace(),
@@ -3285,6 +3585,7 @@ async function refreshReportsAndLoad(targetId = "latest") {
     api.getFeedbacks().catch(() => null),
     api.getBeachheadPatrol().catch(() => null),
     api.getOmnichannelPackages().catch(() => null),
+    api.getAcquisitionKit().catch(() => null),
   ]);
 
   state.reportsList = reportsList;
@@ -3294,6 +3595,7 @@ async function refreshReportsAndLoad(targetId = "latest") {
   if (ledgerSummary) state.ledgerSummary = ledgerSummary;
   if (beachheadPatrol) state.beachheadPatrol = beachheadPatrol;
   if (omnichannelReport) state.omnichannelReport = omnichannelReport;
+  if (acquisitionKit) state.acquisitionKit = acquisitionKit;
 
   const sel = document.getElementById("select-report-history");
   if (state.reportsList.length) {

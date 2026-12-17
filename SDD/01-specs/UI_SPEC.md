@@ -58,6 +58,10 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
 - **飞书活文档双向交互 × 闲鱼双模 × 小红书 L1+L2 全渠道自动化中枢（FD-015）**：
   - 在投产工坊内提供 `#studio-omnichannel-panel` 三标签工作台（「📘 飞书交互 & 活文档」「🐟 闲鱼双模 & 1:1首图」「📕 小红书 L1唤起 & L2脚本」）；
   - 支持在手机端浏览器通过 HTML5 `<canvas>` 将 `1080×1080` 闲鱼今日实盘首图 SVG 与 `1080×1440`（`3:4`）小红书杂志首图一键离线渲染导出为高清 `.png`，支持一键复制/下载 Cloudflare Worker 边缘回调网关 `feishu_cf_worker_gateway.js` 与本机住宅 IP 创作者草稿脚本 `xhs_creator_cdp_drafter.py`，并支持在前端直接模拟飞书按钮点击回传验证闭环，严格保持 `375x812` 竖屏零横向溢出。
+- **外部买方免登录交互诊断着陆页 (`frontend/buyer.html`) 与主看板获客增长控制台 (`#studio-acquisition-panel`)（FD-017）**：
+  - 独立提供面向外部准客户的零后台术语交互式诱饵着陆页 `buyer.html`（支持 `?wedge=&q=&utm_source=`），提供双垂域实时情报自测检索、前 3 条 UTF-8 BOM Excel 样表免费下载、剩余 P0 紧急情报模糊付费墙、交互式止损/抢标 ROI 算账器与带 UTM 渠道归因码的 `¥9.9` 试阅开通口令复制；
+  - 在主看板投产工坊新增 `#studio-acquisition-panel` 四标签获客控制台（「🎯 买单人群 & 鱼塘」「🔍 闲鱼5套SEO截流卡」「📝 知无不言/社区神帖」「🎯 1v1信号狙击 & 7天日历」），支持一键生成并预览不同渠道 UTM 的外部 `buyer.html` 获客链接，且双页面在 `375x812` 手机竖屏下均严格保持零横向溢出。
+
 
 
 

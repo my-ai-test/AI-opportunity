@@ -676,6 +676,20 @@ async def handle_goofish_order_webhook(request: Request) -> dict[str, Any]:
 
 
 # ==============================================================================
+# FD-017: Customer Acquisition Growth Engine & Buyer Lead-Magnet Kit Endpoint
+# ==============================================================================
+
+
+@app.get("/api/acquisition/kit")
+async def get_customer_acquisition_kit() -> dict[str, Any]:
+    from backend.acquisition.service import CustomerAcquisitionService
+
+    svc = CustomerAcquisitionService(static_dir=db.static_dir)
+    rep = await svc.load_or_build(allow_network=False)
+    return rep.model_dump()
+
+
+# ==============================================================================
 # Pipeline Run Trigger & Settings Endpoints
 # ==============================================================================
 

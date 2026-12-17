@@ -184,7 +184,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/data/beachhead_patrol.json frontend/data/omnichannel_packages.json frontend/data/beachhead_sources.json frontend/data/feedbacks.json frontend/data/deliveries/
+          git add frontend/data/beachhead_patrol.json frontend/data/omnichannel_packages.json frontend/data/acquisition_kit.json frontend/data/beachhead_sources.json frontend/data/feedbacks.json frontend/data/deliveries/
           if ! git diff --staged --quiet; then
             git commit -m "chore(omnichannel): update ${TARGET_WEDGE} patrol & storefront assets ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git pull --rebase origin main

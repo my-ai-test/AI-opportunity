@@ -179,10 +179,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_l3.add_argument("--max-count", type=int, default=3, help="Maximum total L3 flagship slots")
 
     # FD-010/011: End-to-End Zero-Gap Monetization Readiness Auditor CLI
-    aud_p = sub.add_parser("audit", help="Run 9-invariant end-to-end monetization readiness & zero-gap audit")
+    aud_p = sub.add_parser("audit", help="Run 13-invariant end-to-end monetization readiness & zero-gap audit")
     aud_p.add_argument("--strict", action="store_true", help="Exit with code 1 if any readiness gap remains")
     aud_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
     aud_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+    aud_p.add_argument("--project-root", default="", help="Optional custom project root directory")
 
     # FD-011: Post-Delivery Customer Feedback & Optimization Loop CLI
     fbk_p = sub.add_parser("feedback", help="Manage post-delivery customer feedbacks & optimization actions")
@@ -260,6 +261,18 @@ def build_parser() -> argparse.ArgumentParser:
     om_xhs = omni_sub.add_parser("xhs-ark-sync", help="Create dual-tier SPU in Xiaohongshu Qianfan OpenAPI")
     om_xhs.add_argument("--wedge", choices=["med_gov_tender", "cross_border_ecom"], default="cross_border_ecom")
     om_xhs.add_argument("--image-url", required=True, help="750~1242px compliant main product image URL")
+
+    # FD-017: Zero-CAC Customer Acquisition & Buyer Lead-Magnet CLI
+    acq_p = sub.add_parser("acquisition", help="Generate persona fishpond maps, 5x2 SEO SKUs, community posts & 1v1 sniper kits")
+    acq_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+    acq_sub = acq_p.add_subparsers(dest="acq_action", required=True)
+
+    acq_gen = acq_sub.add_parser("generate", help="Build & export frontend/data/acquisition_kit.json")
+    acq_gen.add_argument(
+        "--public-site-base",
+        default="https://my-ai-test.github.io/AI-opportunity",
+        help="Public GitHub Pages base URL for buyer.html UTM links",
+    )
 
     return parser
 
@@ -700,16 +713,17 @@ async def _async_run_audit_cli(args: argparse.Namespace) -> int:
     from backend.auditor import MonetizationReadinessAuditor
 
     static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    project_root = Path(args.project_root) if getattr(args, "project_root", "") else None
     if args.db_path:
         db = Database(db_path=Path(args.db_path), static_dir=static_dir)
         db.sync_from_static_dir(static_dir)
-        auditor = MonetizationReadinessAuditor(db, static_dir=static_dir)
+        auditor = MonetizationReadinessAuditor(db, static_dir=static_dir, project_root=project_root)
         report = await auditor.run_full_audit()
     else:
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp_db = Database(db_path=Path(tmpdir) / "audit.sqlite3", static_dir=static_dir)
             tmp_db.sync_from_static_dir(static_dir)
-            auditor = MonetizationReadinessAuditor(tmp_db, static_dir=static_dir)
+            auditor = MonetizationReadinessAuditor(tmp_db, static_dir=static_dir, project_root=project_root)
             report = await auditor.run_full_audit()
 
     print(json.dumps(report.model_dump(), ensure_ascii=False, indent=2))
@@ -1127,6 +1141,41 @@ async def _async_run_omnichannel_cli(args: argparse.Namespace) -> int:
     return 1
 
 
+async def _async_run_acquisition_cli(args: argparse.Namespace) -> int:
+    from backend.acquisition.service import CustomerAcquisitionService
+
+    static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
+    svc = CustomerAcquisitionService(
+        static_dir=static_dir,
+        public_site_base=getattr(args, "public_site_base", "https://my-ai-test.github.io/AI-opportunity"),
+    )
+    if args.acq_action == "generate":
+        rep = await svc.build_and_export(allow_network=False, export_snapshot=True)
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "snapshot_path": str(svc.snapshot_path),
+                    "public_buyer_landing_base": rep.public_buyer_landing_base,
+                    "wedges": {
+                        k: {
+                            "personas": len(v.personas),
+                            "seo_skus": len(v.seo_sku_matrix),
+                            "community_posts": len(v.community_posts),
+                            "outbound_snipers": len(v.outbound_snipers),
+                            "calendar_days": len(v.seven_day_calendar),
+                        }
+                        for k, v in rep.wedges.items()
+                    },
+                    "generated_at": rep.generated_at,
+                },
+                ensure_ascii=False,
+            )
+        )
+        return 0
+    return 1
+
+
 def main() -> None:
     parser = build_parser()
     args = parser.parse_args()
@@ -1150,6 +1199,8 @@ def main() -> None:
         sys.exit(asyncio.run(_async_run_beachhead_cli(args)))
     if args.command == "omnichannel":
         sys.exit(asyncio.run(_async_run_omnichannel_cli(args)))
+    if args.command == "acquisition":
+        sys.exit(asyncio.run(_async_run_acquisition_cli(args)))
 
 
 if __name__ == "__main__":

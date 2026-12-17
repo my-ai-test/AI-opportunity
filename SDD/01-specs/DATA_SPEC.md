@@ -157,5 +157,14 @@ constitution_ref: "SDD/00-constitution/CONSTITUTION.md v1.0"
   - `idlefish`: 包含 Stage A `cover_svg_1080`（`1080×1080` 今日实盘首图）、`sanitized_title`、`sanitized_body`、`auto_delivery_card_msg` 与 Stage B 闲管家 `goofish_create_payload`
   - `xiaohongshu`: 包含 `shop_opened` 状态、未开店安全群聊/置顶评论钩子、预置千帆 `ark_spu_payload`、L1 6 页 `1080×1440` `cards_3x4_svgs` + 0 违禁词 `note_title` / `note_body` / `hashtags` 以及 L2 `l2_cdp_drafter_py` 本机住宅 IP 创作者草稿箱脚本源码
 
+## 11. 目标人群鱼塘雷达、SEO 搜索截流矩阵与买方转化漏斗数据契约（FD-017）
+- 静态全渠道获客弹药快照 `frontend/data/acquisition_kit.json`（对应 `CustomerAcquisitionReport`）：
+  - `BuyerPersonaSegment`：细分买单决策人画像（`segment_id`、`role_title`、`company_scale_and_region`、`bleeding_pain_trigger`、`wrong_tech_keyword`、`real_buyer_search_keywords`、`fishpond_channels`、`wtp_anchor_and_cycle`）
+  - `SearchInterceptSkuCard`：闲鱼/搜索端一品多挂 SEO 截流商品卡（`sku_angle`、`target_search_keywords`、`sanitized_title`、`sanitized_body`、`why_it_converts`）
+  - `CommunityAuthorityPost`：高浓度垂直社区（知无不言 `wearesellers.com` / 医械同行圈 / V2EX 出海）零硬广干货引流神帖（`community_name`、`post_title`、`post_markdown`、`pinned_comment_hook`）
+  - `SignalOutboundSniperPack`：基于当期真实断货/废标信号的 1v1 靶向狙击破冰包（`target_prospect_profile`、`boolean_search_dorks`、`sniper_subject`、`sniper_dm_body`）
+  - `WedgeAcquisitionPlaybook`：单切口完整获客作战包（含 `personas`、`seo_sku_matrix` `>=5` 套、`community_posts`、`outbound_snipers`、`seven_day_calendar`、`funnel_projection` 及带 `utm_source` 的 `buyer_landing_urls`）
+
+
 
 

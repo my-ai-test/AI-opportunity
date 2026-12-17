@@ -854,3 +854,77 @@ class OmnichannelDistributionReport(BaseModel):
     wedges: dict[str, WedgeOmnichannelBundle] = Field(default_factory=dict)
 
 
+# ==============================================================================
+# FD-017: Customer Acquisition Engine (Personas × SEO Matrix × Sniper × Landing)
+# ==============================================================================
+
+
+class BuyerPersonaSegment(BaseModel):
+    segment_id: str
+    priority_badge: str
+    role_title: str
+    company_scale_and_region: str
+    bleeding_pain_trigger: str
+    wrong_tech_keyword: str
+    real_buyer_search_keywords: list[str] = Field(default_factory=list)
+    fishpond_channels: list[str] = Field(default_factory=list)
+    wtp_anchor_and_cycle: str
+
+
+class SearchInterceptSkuCard(BaseModel):
+    sku_id: str
+    sku_angle: str
+    target_search_keywords: list[str] = Field(default_factory=list)
+    sanitized_title: str
+    sanitized_body: str
+    why_it_converts: str
+
+
+class CommunityAuthorityPost(BaseModel):
+    community_id: str
+    community_name: str
+    target_audience_density: str
+    post_title: str
+    post_markdown: str
+    pinned_comment_hook: str
+
+
+class SignalOutboundSniperPack(BaseModel):
+    sniper_id: str
+    signal_trigger_summary: str
+    target_prospect_profile: str
+    boolean_search_dorks: list[dict[str, str]] = Field(default_factory=list)
+    sniper_subject: str
+    sniper_dm_body: str
+
+
+class ColdStartDayPlan(BaseModel):
+    day_label: str
+    time_budget: str
+    channel_focus: str
+    concrete_actions: list[str] = Field(default_factory=list)
+    expected_milestone: str
+
+
+class WedgeAcquisitionPlaybook(BaseModel):
+    wedge_id: BeachheadWedgeId
+    wedge_title: str
+    generated_at: str
+    buyer_landing_urls: dict[str, str] = Field(default_factory=dict)
+    personas: list[BuyerPersonaSegment] = Field(default_factory=list)
+    seo_sku_matrix: list[SearchInterceptSkuCard] = Field(default_factory=list)
+    community_posts: list[CommunityAuthorityPost] = Field(default_factory=list)
+    outbound_snipers: list[SignalOutboundSniperPack] = Field(default_factory=list)
+    seven_day_calendar: list[ColdStartDayPlan] = Field(default_factory=list)
+    funnel_projection: dict[str, str] = Field(default_factory=dict)
+
+
+class CustomerAcquisitionReport(BaseModel):
+    fingerprint: str = "opp_0f180db43a15"
+    generated_at: str
+    public_buyer_landing_base: str
+    core_diagnosis_principle: str
+    wedges: dict[str, WedgeAcquisitionPlaybook] = Field(default_factory=dict)
+
+
+

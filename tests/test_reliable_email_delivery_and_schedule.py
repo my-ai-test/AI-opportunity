@@ -399,6 +399,6 @@ def test_ac_fd016_003_beachhead_patrol_delta_email_alert_and_workflow_audit_gate
     payload = json.loads(audit_proc.stdout)
     assert payload["passed"] is True
     assert payload["score"] == 100
-    assert payload["total_checks"] == 12
-    assert payload["passed_checks"] == 12
+    assert payload["total_checks"] >= 12
+    assert payload["passed_checks"] == payload["total_checks"]
     assert payload["gaps"] == []

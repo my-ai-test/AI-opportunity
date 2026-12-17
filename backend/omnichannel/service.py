@@ -106,6 +106,12 @@ class OmnichannelDistributionService:
                 json.dumps(report.model_dump(), ensure_ascii=False, indent=2),
                 encoding="utf-8",
             )
+            from backend.acquisition.service import CustomerAcquisitionService
+
+            await CustomerAcquisitionService(static_dir=self.static_dir).build_and_export(
+                allow_network=False,
+                export_snapshot=True,
+            )
         return report
 
     async def load_or_build(self, *, allow_network: bool = False) -> OmnichannelDistributionReport:

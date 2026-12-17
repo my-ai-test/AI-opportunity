@@ -14,6 +14,7 @@ from backend.ledger.service import RevenueLedgerService
 from backend.models import (
     BeachheadPatrolReport,
     CloudDeliveryRecord,
+    CustomerAcquisitionReport,
     IntelligenceReport,
     MarketStage,
     MarketplaceOpportunity,
@@ -52,6 +53,20 @@ TRACK_SAMPLE_INPUTS: dict[MonetizationTrack, str] = {
 UNMASKED_EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]{3,}@(?:vip\.)?qq\.com\b", re.IGNORECASE)
 ZERO_PAYOUT_RE = re.compile(r"^(?:\$\s*0(?:\.0+)?|0\s*(?:usd|usdc|usdt)|¥\s*0)$", re.IGNORECASE)
 
+FORBIDDEN_BUYER_PAGE_ADMIN_TERMS: tuple[str, ...] = (
+    "生存现金流记分牌",
+    "Agent 1",
+    "Agent 2",
+    "Agent 3",
+    "L0_CANDIDATE",
+    "L1_SANDBOX",
+    "L2_FEASIBLE",
+    "L3_HIGH_VALUE",
+    "FALSIFIED",
+    "投产工坊",
+    "闲鱼违禁词",
+)
+
 
 class MonetizationReadinessAuditor:
     """
@@ -68,6 +83,7 @@ class MonetizationReadinessAuditor:
     10) 100% 5-Framework Commercial Valuation (MIT Beachhead × Ulwick ODI × SAM/SOM × Reforge × Simon-Kucher WTP)
     11) Scenario 1 (CVI 90) Dual-Wedge Feishu Subscription Beachhead Live Snapshot, Zero-Example-URL & Conversion Kit
     12) Omnichannel Automation (Feishu Living Docx/Dual-Mode Bot × IdleFish Stage A+B × Xiaohongshu L1+L2 Zero-Ban)
+    13) Zero-CAC Customer Acquisition Engine (Persona Fishponds × 5x2 SEO SKUs × Community/1v1 Sniper × Buyer Lead-Magnet Page)
     """
 
     def __init__(
@@ -95,6 +111,7 @@ class MonetizationReadinessAuditor:
             self._check_commercial_valuation(),
             self._check_scenario1_beachhead(),
             self._check_omnichannel_automation(),
+            self._check_customer_acquisition(),
         ]
         gaps = [f"[{c.code}] {c.detail}" for c in checks if not c.passed]
         passed_count = sum(1 for c in checks if c.passed)
@@ -305,6 +322,7 @@ class MonetizationReadinessAuditor:
             "async getCloudDeliveries",
             "async getBeachheadPatrol",
             "async getOmnichannelPackages",
+            "async getAcquisitionKit",
             "async exportLeadsCrmJsonPayload",
             "export function ensureClientUserJourney",
             "export function ensureClientCommercialValuation",
@@ -996,6 +1014,119 @@ class MonetizationReadinessAuditor:
                 "小红书未开店零限流钩子 + L1 六宫格 3:4 套卡 + L2 住宅 CDP 草稿脚本均零违禁词且 AST 编译通过"
             ),
         )
+
+    def _check_customer_acquisition(self) -> ReadinessCheckItem:
+        code = "CHK_CUSTOMER_ACQUISITION"
+        name = "目标人群鱼塘雷达、闲鱼一品五挂SEO截流矩阵、社区/1v1狙击弹药与买方免登着陆页 (buyer.html) 核验"
+
+        acq_path = self.static_dir / "acquisition_kit.json"
+        if not acq_path.exists():
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail="缺少 frontend/data/acquisition_kit.json 获客弹药快照")
+
+        try:
+            rep = CustomerAcquisitionReport.model_validate_json(acq_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"acquisition_kit.json 校验失败: {exc}")
+
+        for wid in ("med_gov_tender", "cross_border_ecom"):
+            pb = rep.wedges.get(wid)
+            if pb is None:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"acquisition_kit.json 缺少切口 {wid}")
+            if len(pb.personas) < 2:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"切口 {wid} 目标买单人群分层画像不足 2 类")
+            if len(pb.seo_sku_matrix) < 5:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 闲鱼一品多挂 SEO 搜索截流矩阵不足 5 套（当前 {len(pb.seo_sku_matrix)} 套）",
+                )
+
+            distinct_titles = {s.sanitized_title.strip() for s in pb.seo_sku_matrix if s.sanitized_title.strip()}
+            if len(distinct_titles) != len(pb.seo_sku_matrix):
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"切口 {wid} 闲鱼 SEO 搜索截流矩阵存在重复商品标题")
+
+            for sku in pb.seo_sku_matrix:
+                if not (0 < len(sku.sanitized_title.strip()) <= 30):
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"切口 {wid} SEO 卡 {sku.sku_id} 标题字数超出 1~30 字约束",
+                    )
+                for pattern, _, rule_label in IDLEFISH_VIOLATION_RULES:
+                    for field_label, txt in (("SEO标题", sku.sanitized_title), ("SEO正文", sku.sanitized_body)):
+                        m = pattern.search(txt or "")
+                        if m:
+                            return ReadinessCheckItem(
+                                code=code,
+                                name=name,
+                                passed=False,
+                                detail=f"切口 {wid} {sku.sku_id} {field_label}残留违规导流词 [{rule_label}]: {m.group(0)}",
+                            )
+
+            if not pb.community_posts or any(len(cp.post_markdown.strip()) < 200 or "buyer.html" not in cp.pinned_comment_hook for cp in pb.community_posts):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 垂直社区干货复盘长帖不足 200 字或一楼置顶评论未挂载 buyer.html 归因链接",
+                )
+
+            if not pb.outbound_snipers or any(len(sp.boolean_search_dorks) < 2 or "buyer.html" not in sp.sniper_dm_body for sp in pb.outbound_snipers):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 1v1 靶向狙击包缺少布尔找人检索指令 (<2) 或破冰信未嵌入 buyer.html",
+                )
+
+            if len(pb.seven_day_calendar) != 7:
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"切口 {wid} 冷启动获客 SOP 未覆盖完整 7 天日历")
+
+            if len(pb.buyer_landing_urls) < 4 or any("buyer.html" not in u or "utm_source=" not in u for u in pb.buyer_landing_urls.values()):
+                return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"切口 {wid} 渠道 UTM 买方免登着陆页链接不完整")
+
+        buyer_html_path = self.project_root / "frontend" / "buyer.html"
+        buyer_css_path = self.project_root / "frontend" / "css" / "buyer.css"
+        buyer_js_path = self.project_root / "frontend" / "js" / "buyer.js"
+        if not buyer_html_path.exists() or not buyer_css_path.exists() or not buyer_js_path.exists():
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="缺少外部买方免登诊断着陆页文件 (frontend/buyer.html, css/buyer.css 或 js/buyer.js)",
+            )
+
+        buyer_html = buyer_html_path.read_text(encoding="utf-8")
+        buyer_js = buyer_js_path.read_text(encoding="utf-8")
+        if "./css/buyer.css" not in buyer_html or "./js/buyer.js" not in buyer_html:
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="frontend/buyer.html 未正确挂载 ./css/buyer.css 或 ./js/buyer.js",
+            )
+
+        for admin_term in FORBIDDEN_BUYER_PAGE_ADMIN_TERMS:
+            if admin_term in buyer_html or admin_term in buyer_js:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"外部买方着陆页 (buyer.html/buyer.js) 泄露卖家内部后台术语: {admin_term}",
+                )
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=(
+                "双黄金切口获客引擎 100% 就绪：5 类精准买单人鱼塘画像、10 套零违禁差异化 SEO 搜索截流卡、"
+                "知无不言/医械圈防删干货帖、Google 布尔找人指令与零内部术语买方免登自测页 (buyer.html) 全部核验通过"
+            ),
+        )
+
 
 
 

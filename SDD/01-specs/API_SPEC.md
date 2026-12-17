@@ -228,4 +228,11 @@ data_spec_ref: "SDD/01-specs/DATA_SPEC.md v2.0"
 - **错误码**：`401 Unauthorized`（签名不匹配）
 - **响应 `200 OK`**：`{ "ok": true, "order_no": str, "delivery_message": str, "ledger_recorded": bool }`
 
+## 12. 目标人群鱼塘雷达与全渠道获客增长引擎端点契约（FD-017）
+
+### 12.1 `GET /api/acquisition/kit`
+- **功能**：读取双黄金切口（`cross_border_ecom` / `med_gov_tender`）全渠道精准获客弹药包（`CustomerAcquisitionReport`：包含目标买单人群分层画像与鱼塘地图、每个切口 5 套 SEO 搜索截流商品卡、知无不言/垂直社区实盘干货复盘长帖、靶向准客户布尔检索指令 + 1v1 狙击破冰信、7 天每日 30 分钟冷启动作战表及外部买方免登诊断着陆页 `buyer.html` 各渠道 UTM 追踪链接）。
+- **响应 `200 OK`**：`CustomerAcquisitionReport` JSON 对象
+
+
 

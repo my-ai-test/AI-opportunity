@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF8F3" />
+  <title>鹰眼垂直商业情报专线 · 免登录真数据自测与7天飞书试阅</title>
+  <link rel="icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/buyer.css" />
+</head>
+<body>
+  <header class="buyer-topbar">
+    <div class="buyer-container topbar-inner">
+      <div class="brand-lockup">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <div class="brand-name">鹰眼商业情报专线</div>
+          <div class="brand-sub">飞书在线活文档实时热更新 · 100% 官方原链可核验</div>
+        </div>
+      </div>
+      <div class="live-status-pill mono" id="buyer-live-timestamp">实时巡检在线</div>
+    </div>
+  </header>
+
+  <main class="buyer-container buyer-main">
+    <div class="utm-welcome-strip" id="buyer-utm-banner" hidden></div>
+
+    <!-- Wedge Switcher -->
+    <section class="wedge-switcher-section" aria-label="选择垂直行业情报专线">
+      <div class="wedge-tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          class="wedge-tab active"
+          id="tab-wedge-ecom"
+          data-buyer-wedge="cross_border_ecom"
+          aria-selected="true"
+        >
+          <span class="wedge-tab-title">🌎 跨境竞品 18 维断货与清尾货雷达</span>
+          <span class="wedge-tab-sub">补盲 Keepa/卖家精灵独立站盲区 · 防误降亚马逊 30 天参考价</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          class="wedge-tab"
+          id="tab-wedge-med"
+          data-buyer-wedge="med_gov_tender"
+          aria-selected="false"
+        >
+          <span class="wedge-tab-title">🏥 医疗设备/高校仪器招采锁标雷达</span>
+          <span class="wedge-tab-sub">提前 30-90 天锁定采购意向 · 废标流标二次重招极速捡漏</span>
+        </button>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-eyebrow" id="buyer-hero-eyebrow">专为亚马逊 + Shopify 精品卖家打造</div>
+        <h1 class="hero-headline" id="buyer-hero-headline">
+          别让对手「单色清尾货」骗你自砍主销款价格，也别错过竞品断货 48 小时抢单黄金窗
+        </h1>
+        <p class="hero-desc" id="buyer-hero-desc">
+          每 4 小时卡点美西午夜调价窗与欧洲大促前夕自动巡检，穿透变体级真实库存比、后台隐藏促销暗标与生命周期，仅在价格或库存实质跳变时秒推飞书。
+        </p>
+        <div class="hero-metrics-grid">
+          <div class="hero-metric">
+            <span class="metric-label">自动巡检班次</span>
+            <strong class="metric-val mono" id="buyer-metric-cadence">每 4 小时卡点</strong>
+          </div>
+          <div class="hero-metric">
+            <span class="metric-label">当期实抓高优样本</span>
+            <strong class="metric-val mono emerald" id="buyer-metric-count">-- 条真数据</strong>
+          </div>
+          <div class="hero-metric">
+            <span class="metric-label">官方原链可核验率</span>
+            <strong class="metric-val mono">100% 零伪造</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Interactive Free Diagnostic & CSV Sample Lead Magnet -->
+    <section class="diagnostic-card" aria-labelledby="diag-heading">
+      <div class="section-header-row">
+        <div>
+          <span class="step-pill">STEP 1 · 免登录真数据自测</span>
+          <h2 id="diag-heading" class="section-title">输入品牌 / 品类 / 省市词，5 秒查验当期一手抓获样本</h2>
+        </div>
+        <button type="button" class="btn-outline-emerald" id="btn-buyer-download-sample-csv">
+          ⬇ 免费下载前 3 条 Excel 样表 (.csv)
+        </button>
+      </div>
+
+      <div class="search-bar-wrap">
+        <input
+          type="search"
+          id="buyer-search-input"
+          class="buyer-input"
+          placeholder="输入品牌、SKU、暗标或省市医院关键词即时筛选..."
+          aria-label="筛选当期真实情报样本"
+        />
+      </div>
+      <div class="quick-chips-row" id="buyer-quick-chips"></div>
+
+      <div class="match-summary-bar" id="buyer-match-summary">正在加载当期实时巡检快照...</div>
+
+      <div class="records-stack" id="buyer-free-records-list"></div>
+
+      <!-- Blurred Paywall Lock Card -->
+      <div class="paywall-card" id="buyer-paywall-card">
+        <div class="paywall-blur-skeleton" aria-hidden="true">
+          <div class="skel-line skel-w80"></div>
+          <div class="skel-line skel-w60"></div>
+          <div class="skel-line skel-w90"></div>
+        </div>
+        <div class="paywall-overlay">
+          <div class="paywall-badge" id="buyer-paywall-title">
+            🔒 本期其余高优异动与每 4 小时飞书秒推提醒已锁定
+          </div>
+          <p class="paywall-sub" id="buyer-paywall-desc">
+            支持填入您最关心的 3-5 个竞争对手独立站或主营省份科室词，仅需 ¥9.9 即可开通 7 天专属飞书在线活文档实时试阅。
+          </p>
+          <a href="#trial-activation-section" class="btn-solid-emerald">
+            ⚡ 9.9 元解锁全部实时异动 + 定制盯盘 7 天 →
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Interactive Stop-Loss & Deal-Win ROI Calculator -->
+    <section class="roi-card" aria-labelledby="roi-heading">
+      <span class="step-pill">STEP 2 · 止损与抢单回报测算</span>
+      <h2 id="roi-heading" class="section-title">算一笔账：一年只要帮您避开 1 次误降价或抢下 1 单，回报是多少？</h2>
+
+      <div class="roi-control-box">
+        <div class="roi-slider-header">
+          <label for="buyer-roi-slider" id="buyer-roi-slider-label">
+            每月识破对手清尾货防误降 / 趁断货抢位成功次数：
+          </label>
+          <strong class="roi-slider-val mono" id="buyer-roi-slider-val">2 次 / 月</strong>
+        </div>
+        <input
+          type="range"
+          id="buyer-roi-slider"
+          class="roi-range"
+          min="1"
+          max="10"
+          step="1"
+          value="2"
+        />
+        <div class="roi-hint" id="buyer-roi-unit-hint">
+          按行业保守均值测算：单次保住亚马逊 30 天最低参考价（免丢 Prime 秒杀资格）或断货截流净增毛利约 ¥2,200
+        </div>
+      </div>
+
+      <div class="roi-kpi-grid">
+        <div class="roi-kpi">
+          <span class="roi-kpi-label">预计年化止损 / 增收毛利</span>
+          <strong class="roi-kpi-num emerald mono" id="buyer-roi-annual-gain">¥52,800</strong>
+        </div>
+        <div class="roi-kpi">
+          <span class="roi-kpi-label">包年订阅日均成本</span>
+          <strong class="roi-kpi-num mono" id="buyer-roi-daily-cost">¥1.37 / 天</strong>
+        </div>
+        <div class="roi-kpi">
+          <span class="roi-kpi-label">预估净投入产出比 (ROI)</span>
+          <strong class="roi-kpi-num cobalt mono" id="buyer-roi-multiple">105x 回报</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 3-Tier Pricing & 30-Second ¥9.9 Custom 7-Day Trial Activation -->
+    <section class="activation-card" id="trial-activation-section" aria-labelledby="act-heading">
+      <span class="step-pill">STEP 3 · 零风险 7 天定制试阅开通</span>
+      <h2 id="act-heading" class="section-title">先花 ¥9.9 盯您自己的死对头 7 天，抓不到有效异动不升年费</h2>
+
+      <div class="tier-grid" id="buyer-tier-grid">
+        <div class="tier-box featured">
+          <div class="tier-badge">零门槛破冰首选</div>
+          <div class="tier-name">7 天专属定制试阅卡</div>
+          <div class="tier-price mono">¥9.9 <span class="tier-unit">/ 7天</span></div>
+          <ul class="tier-list">
+            <li>支持自选 3-5 个竞品独立站或目标省份器械词</li>
+            <li>开通永久链接飞书在线活文档实时阅览权限</li>
+            <li>含完整历史抓获台账与行动指南</li>
+          </ul>
+        </div>
+        <div class="tier-box">
+          <div class="tier-badge neutral">高续费主力档</div>
+          <div class="tier-name">包年标准实时订阅版</div>
+          <div class="tier-price mono" id="buyer-annual-price">¥499 <span class="tier-unit">/ 年</span></div>
+          <ul class="tier-list">
+            <li>全库完整开放 + 自由导出 Excel / CSV 报表</li>
+            <li>专属飞书群机器人每 4 小时差分秒推卡片</li>
+            <li>支持群内一键屏蔽无关型号或自助加源</li>
+          </ul>
+        </div>
+        <div class="tier-box">
+          <div class="tier-badge neutral">团队私有部署</div>
+          <div class="tier-name">企业多席位私有源定制</div>
+          <div class="tier-price mono" id="buyer-vip-price">¥1,680 <span class="tier-unit">/ 年</span></div>
+          <ul class="tier-list">
+            <li>支持 20+ 私有竞品站 / 全国重点科室定向监控</li>
+            <li>独立私有飞书多维表格工作区隔离交付</li>
+            <li>1 对 1 定制过滤规则与高优预警阈值</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="activation-form">
+        <div class="field-block">
+          <label class="buyer-label" for="buyer-custom-targets" id="buyer-targets-label">
+            填写您想重点盯防的 3-5 个竞品品牌/独立站域名（选填，留空默认开通全标杆库）：
+          </label>
+          <input
+            type="text"
+            id="buyer-custom-targets"
+            class="buyer-input"
+            placeholder="例如：anker.com, ugreen.com, ecoflow.com 或便携储能品类"
+          />
+        </div>
+        <div class="field-block">
+          <label class="buyer-label" for="buyer-contact-note">
+            您的业务角色或特别关注点（选填，方便为您校准高优告警阈值）：
+          </label>
+          <input
+            type="text"
+            id="buyer-contact-note"
+            class="buyer-input"
+            placeholder="例如：深圳亚马逊+独立站3C运营，重点防误降参考价与盯新品"
+          />
+        </div>
+
+        <button type="button" class="btn-primary-full" id="btn-buyer-copy-activation">
+          ⚡ 一键生成并复制 ¥9.9 专属 7 天试阅开通口令
+        </button>
+
+        <div class="activation-ticket-box" id="buyer-activation-box" hidden>
+          <div class="ticket-header">
+            <strong>✅ 专属试阅开通口令已复制到剪贴板</strong>
+            <span class="mono" id="buyer-ticket-code"></span>
+          </div>
+          <pre class="ticket-pre" id="buyer-activation-preview"></pre>
+          <p class="ticket-guide">
+            下一步：将上方已复制的口令直接粘贴发送至<strong>闲鱼商品订单留言</strong>、<strong>小红书主页置顶官方粉丝群</strong>或<strong>顾问对话窗</strong>，系统将在 3 分钟内为您挂载专属监控源并发送飞书在线活文档链接！
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="buyer-footer">
+    <div class="buyer-container">
+      鹰眼垂直商业情报专线 · 数据均源自公开官方站点与法定公示平台实时结构化清洗，仅供商业竞争研判与招采合规参考
+    </div>
+  </footer>
+
+  <div class="buyer-toast" id="buyer-toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/buyer.js"></script>
+</body>
+</html>

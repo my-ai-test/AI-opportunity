@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-017",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-017-customer-acquisition-engine-and-buyer-landing/spec.md",
+      "acs": [
+        "AC-FD017-001",
+        "AC-FD017-002",
+        "AC-FD017-003",
+        "AC-FD017-004"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/acquisition/__init__.py",
+    "backend/acquisition/service.py",
+    "backend/omnichannel/service.py",
+    "backend/cli.py",
+    "backend/main.py",
+    "backend/auditor.py",
+    "frontend/index.html",
+    "frontend/css/index.css",
+    "frontend/css/buyer.css",
+    "frontend/js/api.js",
+    "frontend/js/app.js",
+    "frontend/js/buyer.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-017-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_customer_acquisition_engine.py",
+      "acs": [
+        "AC-FD017-001",
+        "AC-FD017-002",
+        "AC-FD017-003",
+        "AC-FD017-004"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-017-customer-acquisition-engine-and-buyer-landing/spec.md": "76076bbcab49fe578e767edd7c8d38d4e8a427234fe8fee0671277b6eb90737f",
+      "SDD/02-plans/FD-017-test-design.md": "28b2cb1b965b5895fcc9555e179abb138de46abee2b4ea1645578f7e6ec3e7ee"
+    },
+    "digest": "143e83d4962da6933ca540abd9a639215dd2d0a4b20167cacf71996cbd47a36e",
+    "generation": "10b148ce-6835-4c0f-b4eb-c3f4c8229cb5",
+    "at": "2026-12-17T01:20:23.487Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "02ca917a416f193e7534661a4f222d15371c08343049e9c32c7916aa98bd18cd",
+    "at": "2026-12-17T01:44:27.326Z"
+  }
+}

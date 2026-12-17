@@ -693,6 +693,27 @@ export class RadarApiClient {
     return base;
   }
 
+  async getAcquisitionKit() {
+    if (this.isServerMode) {
+      const resp = await fetch("./api/acquisition/kit", { cache: "no-store" }).catch(() => null);
+      if (resp && resp.ok) {
+        this.cachedAcquisitionKit = await resp.json();
+        return this.cachedAcquisitionKit;
+      }
+    }
+    if (!this.cachedAcquisitionKit) {
+      try {
+        const resp = await fetch("./data/acquisition_kit.json", { cache: "no-store" });
+        if (resp.ok) {
+          this.cachedAcquisitionKit = await resp.json();
+        }
+      } catch {
+        this.cachedAcquisitionKit = null;
+      }
+    }
+    return this.cachedAcquisitionKit || { fingerprint: "opp_0f180db43a15", wedges: {} };
+  }
+
   async simulateFeishuCallback(payload) {
     if (this.isServerMode) {
       const resp = await fetch("./api/omnichannel/feishu/callback", {

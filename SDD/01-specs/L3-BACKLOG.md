@@ -18,6 +18,7 @@
 | FD-014 | P0 | DONE | 1B跨境竞品18维运营总监级情报矩阵、清尾货鉴别与欧美黄金时区每4小时状态差分巡检引擎 | `SDD/01-specs/features/FD-014-cross-border-warroom-csv-and-cadence/spec.md` |
 | FD-015 | P0 | DONE | 飞书活文档双向交互（Worker+WS双模）× 闲鱼双模上架秒发 × 小红书 L1+L2 合规种草全自动打通引擎 | `SDD/01-specs/features/FD-015-omnichannel-feishu-idlefish-xhs-automation/spec.md` |
 | FD-016 | P0 | DONE | QQ邮箱RFC5322防拦截投递、非零点双档错峰早报看门狗与场景1巡检异动邮件联动引擎 | `SDD/01-specs/features/FD-016-reliable-email-delivery-and-dual-slot-schedule/spec.md` |
+| FD-017 | P0 | DONE | 目标人群鱼塘雷达、一品五挂SEO搜索截流矩阵、信号驱动1v1狙击破冰与外部买方免登诊断着陆页（buyer.html） | `SDD/01-specs/features/FD-017-customer-acquisition-engine-and-buyer-landing/spec.md` |
 
 
 
