@@ -27,9 +27,9 @@ on:
         default: ""
         type: string
       only_on_change:
-        description: "only_on_change · 状态差分静默推送 (首次测试请取消勾选以强制推送卡片)"
+        description: "only_on_change · 仅当发生新异动时才推送飞书群 (手动测试默认不勾选=立即推送；定时跑批自动防刷屏)"
         required: false
-        default: true
+        default: false
         type: boolean
       sync_feishu_bitable:
         description: "sync_feishu_bitable · 自动补齐字段并增量同步至飞书多维表格与在线文档"
@@ -60,9 +60,9 @@ jobs:
       # Tier 1: Secrets
       FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
       FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
-      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
-      FEISHU_MED_WEBHOOK_URL: ${{ secrets.FEISHU_MED_WEBHOOK_URL }}
-      FEISHU_ECOM_WEBHOOK_URL: ${{ secrets.FEISHU_ECOM_WEBHOOK_URL }}
+      FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL || vars.FEISHU_WEBHOOK_URL }}
+      FEISHU_MED_WEBHOOK_URL: ${{ secrets.FEISHU_MED_WEBHOOK_URL || vars.FEISHU_MED_WEBHOOK_URL }}
+      FEISHU_ECOM_WEBHOOK_URL: ${{ secrets.FEISHU_ECOM_WEBHOOK_URL || vars.FEISHU_ECOM_WEBHOOK_URL }}
       WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
       GOOFISH_APP_KEY: ${{ secrets.GOOFISH_APP_KEY }}
       GOOFISH_APP_SECRET: ${{ secrets.GOOFISH_APP_SECRET }}
@@ -121,7 +121,7 @@ jobs:
           DISPATCH_WEDGE: ${{ github.event.client_payload.wedge_id || '' }}
           IN_WEDGE: ${{ github.event.inputs.wedge || '' }}
           IN_QUERY: ${{ github.event.inputs.custom_query || env.BEACHHEAD_CUSTOM_QUERY || '' }}
-          IN_ONLY_ON_CHANGE: ${{ github.event.inputs.only_on_change || 'true' }}
+          IN_ONLY_ON_CHANGE: ${{ github.event.inputs.only_on_change || 'false' }}
           IN_SYNC_BITABLE: ${{ github.event.inputs.sync_feishu_bitable || 'true' }}
           IN_PUSH_CARD: ${{ github.event.inputs.push_feishu_card || 'true' }}
         run: |
