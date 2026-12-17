@@ -95,24 +95,24 @@ jobs:
           if [ "$IN_RESEND_ONLY" = "true" ]; then
             python -m backend.cli notify --latest --strict
             python -m backend.cli audit --strict
-            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            echo "should_deploy=DEPLOY_NOW" >> "$GITHUB_OUTPUT"
           elif [ "$EVENT_NAME" = "schedule" ]; then
             python -m backend.cli run --period daily --export-static --skip-if-sent-today | tee /tmp/radar_out.log
             if grep -q '"already_sent_today"' /tmp/radar_out.log; then
               echo "Watchdog confirmed today's morning report was already delivered; skipping duplicate rebuild."
-              echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+              echo "should_deploy=SKIP_DEPLOY" >> "$GITHUB_OUTPUT"
             else
               python -m backend.cli audit --strict
-              echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+              echo "should_deploy=DEPLOY_NOW" >> "$GITHUB_OUTPUT"
             fi
           else
             python -m backend.cli run --period "$IN_PERIOD" --export-static
             python -m backend.cli audit --strict
-            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            echo "should_deploy=DEPLOY_NOW" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Commit latest static intelligence snapshots
-        if: steps.pipeline_step.outputs.should_deploy == 'true'
+        if: steps.pipeline_step.outputs.should_deploy == 'DEPLOY_NOW'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -124,18 +124,18 @@ jobs:
           fi
 
       - name: Setup GitHub Pages
-        if: steps.pipeline_step.outputs.should_deploy == 'true'
+        if: steps.pipeline_step.outputs.should_deploy == 'DEPLOY_NOW'
         uses: actions/configure-pages@v5
 
       - name: Upload PWA Frontend Artifact
-        if: steps.pipeline_step.outputs.should_deploy == 'true'
+        if: steps.pipeline_step.outputs.should_deploy == 'DEPLOY_NOW'
         uses: actions/upload-pages-artifact@v4
         with:
           path: "./frontend"
 
   deploy-pages:
     needs: run-agents-and-build
-    if: needs.run-agents-and-build.outputs.should_deploy == 'true'
+    if: needs.run-agents-and-build.outputs.should_deploy == 'DEPLOY_NOW'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

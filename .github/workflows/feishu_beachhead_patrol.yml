@@ -151,10 +151,10 @@ jobs:
             FLAGS+=("--push-webhook" "$FEISHU_WEBHOOK_URL")
           fi
           python3 -m backend.cli beachhead patrol "${FLAGS[@]}" | tee /tmp/patrol_out.json
-          HAS_DELTA=$(python3 -c 'import json; d=json.load(open("/tmp/patrol_out.json")); print("true" if any(d.get("has_material_delta", {}).values()) else "false")')
+          HAS_DELTA=$(python3 -c 'import json; d=json.load(open("/tmp/patrol_out.json")); print("DELTA_YES" if any(d.get("has_material_delta", {}).values()) else "DELTA_NO")')
 
           # Auto-refresh Feishu Living Online Docx when FEISHU_APP_ID & FEISHU_APP_SECRET are configured
-          if [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_APP_SECRET" ] && { [ "$HAS_DELTA" = "true" ] || [ "$EVENT_NAME" != "schedule" ]; }; then
+          if [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_APP_SECRET" ] && { [ "$HAS_DELTA" = "DELTA_YES" ] || [ "$EVENT_NAME" != "schedule" ]; }; then
             DOC_FLAGS=("--wedge" "$TARGET_WEDGE")
             if [ -n "$FEISHU_DOCX_ID" ] && [ "$TARGET_WEDGE" != "all" ]; then
               DOC_FLAGS+=("--docx-id" "$FEISHU_DOCX_ID")
@@ -177,9 +177,9 @@ jobs:
           HAS_DELTA: ${{ steps.patrol_exec.outputs.has_delta }}
           TARGET_WEDGE: ${{ steps.patrol_exec.outputs.target_wedge }}
         run: |
-          if [ "$EVENT_NAME" = "schedule" ] && [ "$HAS_DELTA" != "true" ]; then
+          if [ "$EVENT_NAME" = "schedule" ] && [ "$HAS_DELTA" != "DELTA_YES" ]; then
             echo "No material stock/price delta detected in this 4-hour shift; skipping noisy commit & Pages rebuild."
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "pushed=SKIP_DEPLOY" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
@@ -189,24 +189,24 @@ jobs:
             git commit -m "chore(omnichannel): update ${TARGET_WEDGE} patrol & storefront assets ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git pull --rebase origin main
             git push
-            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            echo "pushed=DEPLOY_NOW" >> "$GITHUB_OUTPUT"
           else
-            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            echo "pushed=SKIP_DEPLOY" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Setup GitHub Pages
-        if: steps.commit_step.outputs.pushed == 'true'
+        if: steps.commit_step.outputs.pushed == 'DEPLOY_NOW'
         uses: actions/configure-pages@v5
 
       - name: Upload PWA Frontend Artifact
-        if: steps.commit_step.outputs.pushed == 'true'
+        if: steps.commit_step.outputs.pushed == 'DEPLOY_NOW'
         uses: actions/upload-pages-artifact@v4
         with:
           path: "./frontend"
 
   deploy-pages:
     needs: patrol-beachhead
-    if: needs.patrol-beachhead.outputs.should_deploy == 'true'
+    if: needs.patrol-beachhead.outputs.should_deploy == 'DEPLOY_NOW'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
