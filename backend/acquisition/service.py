@@ -10,6 +10,8 @@ from backend.config import STATIC_DATA_DIR
 from backend.models import (
     BeachheadWedgeSnapshot,
     BuyerPersonaSegment,
+    BuyerPreviewReport,
+    BuyerPreviewWedge,
     ColdStartDayPlan,
     CommunityAuthorityPost,
     CustomerAcquisitionReport,
@@ -616,6 +618,10 @@ class CustomerAcquisitionService:
     def snapshot_path(self) -> Path:
         return self.static_dir / "acquisition_kit.json"
 
+    @property
+    def buyer_preview_path(self) -> Path:
+        return self.static_dir / "buyer_preview.json"
+
     async def build_and_export(
         self,
         *,
@@ -653,6 +659,27 @@ class CustomerAcquisitionService:
             self.static_dir.mkdir(parents=True, exist_ok=True)
             self.snapshot_path.write_text(
                 json.dumps(report.model_dump(), ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            preview_wedges: dict[str, BuyerPreviewWedge] = {}
+            for wid in ("med_gov_tender", "cross_border_ecom"):
+                snap = patrol.wedges[wid]
+                total_n = len(snap.records)
+                free_top3 = snap.records[:3]
+                preview_wedges[wid] = BuyerPreviewWedge(
+                    wedge_id=wid,  # type: ignore[arg-type]
+                    wedge_title=snap.wedge_title,
+                    total_count=total_n,
+                    locked_count=max(0, total_n - len(free_top3)),
+                    records=free_top3,
+                )
+            preview_rep = BuyerPreviewReport(
+                fingerprint=BEACHHEAD_FINGERPRINT,
+                generated_at=patrol.generated_at or now_str,
+                wedges=preview_wedges,
+            )
+            self.buyer_preview_path.write_text(
+                json.dumps(preview_rep.model_dump(), ensure_ascii=False, indent=2),
                 encoding="utf-8",
             )
         return report

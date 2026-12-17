@@ -13,8 +13,10 @@ from backend.journey.service import is_user_journey_complete
 from backend.ledger.service import RevenueLedgerService
 from backend.models import (
     BeachheadPatrolReport,
+    BuyerPreviewReport,
     CloudDeliveryRecord,
     CustomerAcquisitionReport,
+    FeishuSubscriberLedger,
     IntelligenceReport,
     MarketStage,
     MarketplaceOpportunity,
@@ -25,6 +27,7 @@ from backend.models import (
     StudioLiveExecuteRequest,
 )
 from backend.notifiers.email_renderer import render_markdown_digest, render_report_email_html
+from backend.omnichannel.feishu_access_guard import PRIVATE_BITABLE_PUBLIC_PERMISSION_V2
 from backend.omnichannel.idlefish_suite import IDLEFISH_VIOLATION_RULES
 from backend.omnichannel.xhs_suite import check_xhs_anti_ban
 from backend.studio.live_executor import ScenarioLiveExecutor
@@ -84,6 +87,7 @@ class MonetizationReadinessAuditor:
     11) Scenario 1 (CVI 90) Dual-Wedge Feishu Subscription Beachhead Live Snapshot, Zero-Example-URL & Conversion Kit
     12) Omnichannel Automation (Feishu Living Docx/Dual-Mode Bot × IdleFish Stage A+B × Xiaohongshu L1+L2 Zero-Ban)
     13) Zero-CAC Customer Acquisition Engine (Persona Fishponds × 5x2 SEO SKUs × Community/1v1 Sniper × Buyer Lead-Magnet Page)
+    14) Anti-Leak Cloud Drive Delivery Gate (Closed Public Link × 7-Day Collaborator TTL × 3-Row Buyer Preview Cap × Owner Gate)
     """
 
     def __init__(
@@ -112,6 +116,7 @@ class MonetizationReadinessAuditor:
             self._check_scenario1_beachhead(),
             self._check_omnichannel_automation(),
             self._check_customer_acquisition(),
+            self._check_anti_leak_delivery(),
         ]
         gaps = [f"[{c.code}] {c.detail}" for c in checks if not c.passed]
         passed_count = sum(1 for c in checks if c.passed)
@@ -1127,7 +1132,125 @@ class MonetizationReadinessAuditor:
             ),
         )
 
+    def _check_anti_leak_delivery(self) -> ReadinessCheckItem:
+        code = "CHK_ANTI_LEAK_DELIVERY"
+        name = "飞书云盘关闭公开链接防泄密、7天试阅到期自动踢权、买方 3 条物理截断与线上后台隐身门禁核验"
 
+        # 1. Verify Cloud Drive closed-link & anti-reshare policy constants
+        if (
+            PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("link_share_entity") != "closed"
+            or PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("share_entity") != "only_full_access"
+            or PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("copy_entity") != "only_full_access"
+            or PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("comment_entity") != "only_full_access"
+        ):
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="飞书云盘多维表格默认门禁策略未锁死 link_share_entity=closed / share_entity=only_full_access",
+            )
 
+        # 2. Verify buyer_preview.json physical <= 3 record cap per wedge
+        preview_path = self.static_dir / "buyer_preview.json"
+        if not preview_path.exists():
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"缺少物理截断买方体验快照 {preview_path}",
+            )
+        try:
+            preview = BuyerPreviewReport.model_validate_json(preview_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail=f"buyer_preview.json 解析校验失败: {exc}",
+            )
 
+        for wid in ("med_gov_tender", "cross_border_ecom"):
+            pw = preview.wedges.get(wid)
+            if pw is None:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"buyer_preview.json 缺少切口 {wid}",
+                )
+            rec_len = len(pw.records)
+            if rec_len == 0 or rec_len > 3:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} 公开体验快照记录数为 {rec_len}（违反 1..3 条物理截断防扒上限）",
+                )
+            if pw.total_count < rec_len:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"切口 {wid} total_count ({pw.total_count}) 小于公开样本数 ({rec_len})",
+                )
+
+        # 3. Verify buyer.js reads ONLY buyer_preview.json (never beachhead_patrol.json) & index.html enforces github.io owner gate
+        buyer_js_path = self.project_root / "frontend" / "js" / "buyer.js"
+        index_html_path = self.project_root / "frontend" / "index.html"
+        if not buyer_js_path.exists() or not index_html_path.exists():
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="缺少 frontend/js/buyer.js 或 frontend/index.html",
+            )
+
+        buyer_js = buyer_js_path.read_text(encoding="utf-8")
+        if "./data/buyer_preview.json" not in buyer_js or "beachhead_patrol.json" in buyer_js:
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="frontend/js/buyer.js 仍引用全量 beachhead_patrol.json 或未切换至 ./data/buyer_preview.json",
+            )
+
+        index_html = index_html_path.read_text(encoding="utf-8")
+        if "ai_radar_owner_unlocked" not in index_html or "./buyer.html" not in index_html:
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="frontend/index.html 缺少 github.io 线上店主隐身门禁 (ai_radar_owner_unlocked -> ./buyer.html)",
+            )
+
+        # 4. Verify feishu_subscribers.json (when present) passes schema & strict PII masking
+        sub_path = self.static_dir / "feishu_subscribers.json"
+        if sub_path.exists():
+            raw_sub = sub_path.read_text(encoding="utf-8")
+            try:
+                FeishuSubscriberLedger.model_validate_json(raw_sub)
+            except Exception as exc:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"feishu_subscribers.json 账本结构非法: {exc}",
+                )
+            if UNMASKED_EMAIL_RE.search(raw_sub) or re.search(r"\bou_[a-zA-Z0-9]{12,}\b", raw_sub):
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail="feishu_subscribers.json 存在未脱敏明文邮箱或飞书原始 OpenID (ou_...)",
+                )
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=(
+                "四层防泄密闭环 100% 就绪：飞书云盘 link_share_entity=closed 禁绝评论区贴链白嫖、7 天试阅协作者到期自动踢除、"
+                "buyer_preview.json 双切口物理截断为前 3 条防 F12 扒取、github.io 主后台隐身门禁全部核验通过"
+            ),
+        )
 

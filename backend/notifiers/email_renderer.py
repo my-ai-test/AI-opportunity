@@ -198,7 +198,7 @@ def render_report_email_html(
       {opps_html}
 
       <div style="text-align:center;margin-top:26px;padding-top:18px;border-top:1px solid #E6E3DC;">
-        <a href="{_esc(app_url)}" style="display:inline-block;background:#141413;color:#FFFFFF;text-decoration:none;padding:12px 26px;border-radius:8px;font-size:14px;font-weight:600;">
+        <a href="{_esc(_owner_dashboard_url(app_url))}" style="display:inline-block;background:#141413;color:#FFFFFF;text-decoration:none;padding:12px 26px;border-radius:8px;font-size:14px;font-weight:600;">
           打开交互看板下载 .zip 投产包 & 实盘记账
         </a>
       </div>
@@ -206,6 +206,14 @@ def render_report_email_html(
   </div>
 </body>
 </html>"""
+
+
+def _owner_dashboard_url(app_url: str) -> str:
+    clean = (app_url or "").strip()
+    if not clean or "owner=" in clean:
+        return clean
+    sep = "&" if "?" in clean else "?"
+    return f"{clean}{sep}owner=hawkeye"
 
 
 def render_high_roi_alert_html(
@@ -239,7 +247,7 @@ def render_high_roi_alert_html(
     <div style="padding:20px;">
       {cards}
       <div style="text-align:center;margin-top:18px;">
-        <a href="{_esc(app_url)}" style="display:inline-block;background:#141413;color:#FFFFFF;text-decoration:none;padding:11px 22px;border-radius:8px;font-size:14px;font-weight:600;">
+        <a href="{_esc(_owner_dashboard_url(app_url))}" style="display:inline-block;background:#141413;color:#FFFFFF;text-decoration:none;padding:11px 22px;border-radius:8px;font-size:14px;font-weight:600;">
           立即在手机端查看完整流水线与风控要点
         </a>
       </div>
@@ -297,7 +305,7 @@ def render_markdown_digest(
         )
 
     lines.append("")
-    lines.append(f"[点击在手机端打开交互看板下载投产包 & 记账]({app_url})")
+    lines.append(f"[点击在手机端打开交互看板下载投产包 & 记账]({_owner_dashboard_url(app_url)})")
     return "\n".join(lines)
 
 
@@ -318,5 +326,5 @@ def render_high_roi_markdown(
             f"- **适用平台**：{' / '.join(opp.target_platforms[:3])}\n"
             f"- **48h 首步行动**：{first_step}\n"
         )
-    lines.append(f"[在手机端查看完整 SOP 与风控细则]({app_url})")
+    lines.append(f"[在手机端查看完整 SOP 与风控细则]({_owner_dashboard_url(app_url)})")
     return "\n".join(lines)

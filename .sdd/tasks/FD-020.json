@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-020",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-020-anti-leak-cloud-drive-bitable-and-ttl-guard/spec.md",
+      "acs": [
+        "AC-FD020-001",
+        "AC-FD020-002",
+        "AC-FD020-003",
+        "AC-FD020-004"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/models.py",
+    "backend/omnichannel/feishu_access_guard.py",
+    "backend/acquisition/service.py",
+    "backend/cli.py",
+    "backend/notifiers/email_renderer.py",
+    "backend/auditor.py",
+    "frontend/index.html",
+    "frontend/js/buyer.js",
+    "frontend/sw.js"
+  ],
+  "testPlan": "SDD/02-plans/FD-020-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_anti_leak_bitable_and_ttl_guard.py",
+      "acs": [
+        "AC-FD020-001",
+        "AC-FD020-002",
+        "AC-FD020-003",
+        "AC-FD020-004"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-020-anti-leak-cloud-drive-bitable-and-ttl-guard/spec.md": "3e0a5b1e991aaf8bd5ffa62b08fbb17d7d94016bfcb89002dd5402ed7860a229",
+      "SDD/02-plans/FD-020-test-design.md": "679a208f9c743f69563589d2ee4a1f8f7aeba48d73a8c1d2564875b286f681f5"
+    },
+    "digest": "53805bf5255612746c62b4176d06aa1d282117d95b916a89ee7e01ea9c7d1ba4",
+    "generation": "41884e9f-7df9-4b1c-bf83-110a35e6fe97",
+    "at": "2026-12-17T10:16:55.343Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "489cf761c995f1babd8ede8e319704d1023f123710c5c6252c9f7db2d83a1da7",
+    "at": "2026-12-17T10:31:53.333Z"
+  }
+}

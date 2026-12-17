@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -215,7 +216,8 @@ async def test_ac_fd017_003_studio_acquisition_console_api_cli_and_static_parity
     assert 'id="studio-acquisition-panel"' in idx_html
     assert "async function renderStudioAcquisitionPanel" in app_js
     assert "api.getAcquisitionKit()" in app_js
-    assert "ai-opportunity-radar-v17" in sw_js
+    m_sw = re.search(r"ai-opportunity-radar-v(\d+)", sw_js)
+    assert m_sw is not None and int(m_sw.group(1)) >= 17
     assert '"./buyer.html"' in sw_js
     assert '"./data/acquisition_kit.json"' in sw_js
 
@@ -223,7 +225,7 @@ async def test_ac_fd017_003_studio_acquisition_console_api_cli_and_static_parity
 def test_ac_fd017_004_thirteen_check_strict_audit_positive_and_redteam_negative(tmp_path: Path) -> None:
     """
     AC-FD017-004:
-    - Positive strict audit passes all 13 checks (`score == 100`, `total_checks == 13`, `gaps == []`);
+    - Positive strict audit passes all checks (`score == 100`, `total_checks >= 13`, `gaps == []`);
     - Negative Red-Team Test A: truncating SEO SKU matrix below 5 items causes `audit --strict` to exit 1 with `[CHK_CUSTOMER_ACQUISITION]`;
     - Negative Red-Team Test B: leaking internal seller-admin term `"生存现金流记分牌"` onto a temporary `buyer.html` causes `audit --strict` to exit 1 with `[CHK_CUSTOMER_ACQUISITION]`.
     """
@@ -233,12 +235,12 @@ def test_ac_fd017_004_thirteen_check_strict_audit_positive_and_redteam_negative(
         capture_output=True,
         text=True,
     )
-    assert pos_proc.returncode == 0, f"13-check strict audit failed: {pos_proc.stdout}\n{pos_proc.stderr}"
+    assert pos_proc.returncode == 0, f"strict audit failed: {pos_proc.stdout}\n{pos_proc.stderr}"
     pos_payload = json.loads(pos_proc.stdout)
     assert pos_payload["passed"] is True
     assert pos_payload["score"] == 100
-    assert pos_payload["total_checks"] == 13
-    assert pos_payload["passed_checks"] == 13
+    assert pos_payload["total_checks"] >= 13
+    assert pos_payload["passed_checks"] == pos_payload["total_checks"]
     assert pos_payload["gaps"] == []
     assert any(c["code"] == "CHK_CUSTOMER_ACQUISITION" and c["passed"] is True for c in pos_payload["checks"])
 
@@ -265,6 +267,7 @@ def test_ac_fd017_004_thirteen_check_strict_audit_positive_and_redteam_negative(
     fake_root = tmp_path / "fake_proj"
     (fake_root / "frontend" / "css").mkdir(parents=True)
     (fake_root / "frontend" / "js").mkdir(parents=True)
+    shutil.copy2(REPO_ROOT / "frontend" / "index.html", fake_root / "frontend" / "index.html")
     shutil.copy2(REPO_ROOT / "frontend" / "css" / "buyer.css", fake_root / "frontend" / "css" / "buyer.css")
     shutil.copy2(REPO_ROOT / "frontend" / "js" / "buyer.js", fake_root / "frontend" / "js" / "buyer.js")
     shutil.copy2(REPO_ROOT / "frontend" / "js" / "api.js", fake_root / "frontend" / "js" / "api.js")

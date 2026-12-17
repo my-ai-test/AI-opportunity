@@ -78,6 +78,9 @@ jobs:
       FEISHU_ECOM_BITABLE_APP_TOKEN: ${{ vars.FEISHU_ECOM_BITABLE_APP_TOKEN || secrets.FEISHU_ECOM_BITABLE_APP_TOKEN }}
       FEISHU_ECOM_BITABLE_TABLE_ID: ${{ vars.FEISHU_ECOM_BITABLE_TABLE_ID || secrets.FEISHU_ECOM_BITABLE_TABLE_ID }}
       FEISHU_DOCX_ID: ${{ vars.FEISHU_DOCX_ID }}
+      FEISHU_ANNUAL_VIP_MEMBERS: ${{ vars.FEISHU_ANNUAL_VIP_MEMBERS }}
+      FEISHU_REVOKED_BLACKLIST: ${{ vars.FEISHU_REVOKED_BLACKLIST }}
+      FEISHU_TRIAL_DAYS: ${{ vars.FEISHU_TRIAL_DAYS || '7' }}
       GOOFISH_PRODUCT_ID: ${{ vars.GOOFISH_PRODUCT_ID }}
       BEACHHEAD_CUSTOM_QUERY: ${{ vars.BEACHHEAD_CUSTOM_QUERY }}
       EMAIL_ENABLED: ${{ vars.EMAIL_ENABLED || secrets.EMAIL_ENABLED }}
@@ -159,6 +162,11 @@ jobs:
           python3 -m backend.cli beachhead patrol "${FLAGS[@]}" | tee /tmp/patrol_out.json
           HAS_DELTA=$(python3 -c 'import json; d=json.load(open("/tmp/patrol_out.json")); print("DELTA_YES" if any(d.get("has_material_delta", {}).values()) else "DELTA_NO")')
 
+          # FD-020: Enforce Feishu Cloud Drive closed public link & 7-day trial collaborator auto-revocation
+          if [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_APP_SECRET" ] && { [ -n "$FEISHU_BITABLE_APP_TOKEN" ] || [ -n "$FEISHU_MED_BITABLE_APP_TOKEN" ] || [ -n "$FEISHU_ECOM_BITABLE_APP_TOKEN" ]; }; then
+            python3 -m backend.cli omnichannel feishu-guard --wedge "$TARGET_WEDGE" | tee /tmp/guard_out.json || echo "[WARN] Feishu subscriber TTL guard skipped"
+          fi
+
           # Auto-refresh Feishu Living Online Docx when FEISHU_APP_ID & FEISHU_APP_SECRET are configured
           if [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_APP_SECRET" ] && { [ "$HAS_DELTA" = "DELTA_YES" ] || [ "$EVENT_NAME" != "schedule" ]; }; then
             DOC_FLAGS=("--wedge" "$TARGET_WEDGE")
@@ -176,23 +184,30 @@ jobs:
           echo "has_delta=$HAS_DELTA" >> "$GITHUB_OUTPUT"
           echo "target_wedge=$TARGET_WEDGE" >> "$GITHUB_OUTPUT"
 
-      - name: Commit updated beachhead, omnichannel & feedback snapshots
+      - name: Commit updated beachhead, omnichannel, preview & subscriber snapshots
         id: commit_step
         env:
           EVENT_NAME: ${{ github.event_name }}
           HAS_DELTA: ${{ steps.patrol_exec.outputs.has_delta }}
           TARGET_WEDGE: ${{ steps.patrol_exec.outputs.target_wedge }}
         run: |
-          if [ "$EVENT_NAME" = "schedule" ] && [ "$HAS_DELTA" != "DELTA_YES" ]; then
-            echo "No material stock/price delta detected in this 4-hour shift; skipping noisy commit & Pages rebuild."
+          SUB_CHANGED="NO"
+          if [ -f frontend/data/feishu_subscribers.json ] && [ -n "$(git status --porcelain frontend/data/feishu_subscribers.json)" ]; then
+            SUB_CHANGED="YES"
+          fi
+          if [ "$EVENT_NAME" = "schedule" ] && [ "$HAS_DELTA" != "DELTA_YES" ] && [ "$SUB_CHANGED" != "YES" ]; then
+            echo "No material stock/price delta or subscriber TTL change detected in this 4-hour shift; skipping noisy commit & Pages rebuild."
             echo "pushed=SKIP_DEPLOY" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add frontend/data/beachhead_patrol.json frontend/data/omnichannel_packages.json frontend/data/acquisition_kit.json frontend/data/beachhead_sources.json frontend/data/feedbacks.json frontend/data/deliveries/
+          git add frontend/data/beachhead_patrol.json frontend/data/buyer_preview.json frontend/data/omnichannel_packages.json frontend/data/acquisition_kit.json frontend/data/beachhead_sources.json frontend/data/feedbacks.json frontend/data/deliveries/
+          if [ -f frontend/data/feishu_subscribers.json ]; then
+            git add frontend/data/feishu_subscribers.json
+          fi
           if ! git diff --staged --quiet; then
-            git commit -m "chore(omnichannel): update ${TARGET_WEDGE} patrol & storefront assets ($(date -u +'%Y-%m-%d %H:%M UTC'))"
+            git commit -m "chore(omnichannel): update ${TARGET_WEDGE} patrol, preview & subscriber guard ($(date -u +'%Y-%m-%d %H:%M UTC'))"
             git pull --rebase origin main
             git push
             echo "pushed=DEPLOY_NOW" >> "$GITHUB_OUTPUT"

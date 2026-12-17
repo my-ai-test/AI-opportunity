@@ -20,6 +20,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search || "");
+        if (params.get("owner")) {
+          localStorage.setItem("ai_radar_owner_unlocked", "1");
+          params.delete("owner");
+          var qs = params.toString();
+          window.history.replaceState(
+            null,
+            "",
+            window.location.pathname + (qs ? "?" + qs : "") + window.location.hash
+          );
+          return;
+        }
+        var host = (window.location.hostname || "").toLowerCase();
+        if (host.endsWith(".github.io") && localStorage.getItem("ai_radar_owner_unlocked") !== "1") {
+          window.location.replace("./buyer.html");
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./css/index.css" />
 </head>
 <body>

@@ -114,6 +114,21 @@ function getActiveWedgeRecords() {
   return Array.isArray(snap?.records) ? snap.records : [];
 }
 
+function getActiveWedgeTotalCount() {
+  const snap = buyerState.patrol?.wedges?.[buyerState.wedge];
+  const recs = getActiveWedgeRecords();
+  const total = Number(snap?.total_count || 0);
+  return total >= recs.length && total > 0 ? total : recs.length;
+}
+
+function getActiveWedgeLockedCount(displayedFreeCount) {
+  const snap = buyerState.patrol?.wedges?.[buyerState.wedge];
+  if (snap && snap.locked_count != null && !buyerState.query) {
+    return Math.max(0, Number(snap.locked_count) || 0);
+  }
+  return Math.max(0, getActiveWedgeTotalCount() - displayedFreeCount);
+}
+
 function filterRecords(records, q) {
   const kw = (q || "").trim().toLowerCase();
   if (!kw || kw === "全部") return records;
@@ -151,7 +166,7 @@ function renderUtmWelcome() {
 
 function renderWedgeHeaderAndChips() {
   const cfg = WEDGE_UI_CONFIG[buyerState.wedge] || WEDGE_UI_CONFIG.cross_border_ecom;
-  const allRecs = getActiveWedgeRecords();
+  const totalCount = getActiveWedgeTotalCount();
 
   document.querySelectorAll("[data-buyer-wedge]").forEach((btn) => {
     const active = btn.dataset.buyerWedge === buyerState.wedge;
@@ -168,7 +183,7 @@ function renderWedgeHeaderAndChips() {
   document.getElementById("buyer-hero-headline").textContent = cfg.headline;
   document.getElementById("buyer-hero-desc").textContent = cfg.desc;
   document.getElementById("buyer-metric-cadence").textContent = cfg.cadenceShort;
-  document.getElementById("buyer-metric-count").textContent = `${allRecs.length} 条真数据`;
+  document.getElementById("buyer-metric-count").textContent = `${totalCount} 条真数据`;
 
   const searchInput = document.getElementById("buyer-search-input");
   if (searchInput) {
@@ -205,15 +220,16 @@ function renderWedgeHeaderAndChips() {
 
 function renderDiagnosticRecords() {
   const allRecs = getActiveWedgeRecords();
+  const totalCount = getActiveWedgeTotalCount();
   const matched = filterRecords(allRecs, buyerState.query);
   const freeSlice = matched.slice(0, 3);
-  const lockedCount = Math.max(0, allRecs.length - freeSlice.length);
+  const lockedCount = getActiveWedgeLockedCount(freeSlice.length);
 
   const summaryEl = document.getElementById("buyer-match-summary");
   if (summaryEl) {
     summaryEl.innerHTML = buyerState.query
-      ? `关键词「<strong>${esc(buyerState.query)}</strong>」共命中 <strong>${matched.length}</strong> 条当期真实异动（下方免费完整展示前 ${freeSlice.length} 条）：`
-      : `当期巡检共抓获 <strong>${allRecs.length}</strong> 条高信噪比异动（下方免费开放前 ${freeSlice.length} 条完整情报字段与原链核验）：`;
+      ? `关键词「<strong>${esc(buyerState.query)}</strong>」在公开前 3 条体验样本中命中 <strong>${matched.length}</strong> 条（完整全库共 ${totalCount} 条实时异动）：`
+      : `当期巡检共抓获 <strong>${totalCount}</strong> 条高信噪比异动（本页仅物理开放前 ${freeSlice.length} 条体验样本，其余 ${lockedCount} 条锁于私密飞书云盘多维表）：`;
   }
 
   const listEl = document.getElementById("buyer-free-records-list");
@@ -405,7 +421,7 @@ async function handleGenerateActivationTicket() {
   const ticketId = `TRY-${buyerState.wedge === "cross_border_ecom" ? "CB" : "MED"}-${Date.now().toString(36).toUpperCase().slice(-5)}`;
   const targetLine =
     customTargets ||
-    (buyerState.query ? `检索关注词：${buyerState.query}` : "默认开通全行业标杆监控源（含实时热更新飞书活文档）");
+    (buyerState.query ? `检索关注词：${buyerState.query}` : "默认开通全行业标杆监控源（飞书云盘私密多维表一对一实名授权）");
 
   const ticketText = [
     `【鹰眼情报 · ¥9.9 专属 7 天试阅开通口令】`,
@@ -414,7 +430,7 @@ async function handleGenerateActivationTicket() {
     `- 定制盯盘目标：${targetLine}`,
     note ? `- 业务角色与偏好：${note}` : null,
     `- 渠道归因码：UTM_${buyerState.utmSource.toUpperCase()}`,
-    `（请直接发送本口令，3 分钟内为您挂载监控源并开通飞书在线活文档实时试阅权限）`,
+    `（请直接发送本口令，我们将发送私密多维表入口供您点击「申请访问权限」，3 分钟内为您挂载监控源并一对一开通 7 天飞书实名试阅授权）`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -433,13 +449,13 @@ async function initBuyerLanding() {
   parseUrlParams();
   renderUtmWelcome();
 
-  const [patrolResp, acqResp] = await Promise.all([
-    fetch("./data/beachhead_patrol.json", { cache: "no-store" }).catch(() => null),
+  const [previewResp, acqResp] = await Promise.all([
+    fetch("./data/buyer_preview.json", { cache: "no-store" }).catch(() => null),
     fetch("./data/acquisition_kit.json", { cache: "no-store" }).catch(() => null),
   ]);
 
-  if (patrolResp && patrolResp.ok) {
-    buyerState.patrol = await patrolResp.json().catch(() => null);
+  if (previewResp && previewResp.ok) {
+    buyerState.patrol = await previewResp.json().catch(() => null);
   }
   if (acqResp && acqResp.ok) {
     buyerState.acqKit = await acqResp.json().catch(() => null);

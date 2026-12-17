@@ -927,4 +927,46 @@ class CustomerAcquisitionReport(BaseModel):
     wedges: dict[str, WedgeAcquisitionPlaybook] = Field(default_factory=dict)
 
 
+# ==============================================================================
+# FD-020: Anti-Leak Feishu Cloud Drive Gate, 7-Day TTL Guard & Buyer Preview Cap
+# ==============================================================================
+
+
+class FeishuSubscriberEntry(BaseModel):
+    member_key_hash: str
+    wedge_id: str
+    member_type: str = "openid"
+    masked_member_id: str
+    masked_name: str = ""
+    plan: Literal["trial_7d", "annual_vip"] = "trial_7d"
+    status: Literal["active", "expired_revoked", "blacklist_revoked"] = "active"
+    first_seen_at: str
+    first_seen_epoch: int
+    expires_at: str
+    expires_epoch: int
+    revoked_at: str = ""
+
+
+class FeishuSubscriberLedger(BaseModel):
+    updated_at: str
+    trial_days_default: int = 7
+    subscribers: list[FeishuSubscriberEntry] = Field(default_factory=list)
+
+
+class BuyerPreviewWedge(BaseModel):
+    wedge_id: BeachheadWedgeId
+    wedge_title: str
+    total_count: int
+    locked_count: int
+    records: list[BeachheadAlertRecord] = Field(default_factory=list)
+
+
+class BuyerPreviewReport(BaseModel):
+    fingerprint: str = "opp_0f180db43a15"
+    generated_at: str
+    note: str = "Public teaser snapshot strictly capped at top 3 records per wedge; full live feed gated in locked Feishu Cloud Drive Bitable."
+    wedges: dict[str, BuyerPreviewWedge] = Field(default_factory=dict)
+
+
+
 

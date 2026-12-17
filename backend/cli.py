@@ -262,6 +262,14 @@ def build_parser() -> argparse.ArgumentParser:
     om_xhs.add_argument("--wedge", choices=["med_gov_tender", "cross_border_ecom"], default="cross_border_ecom")
     om_xhs.add_argument("--image-url", required=True, help="750~1242px compliant main product image URL")
 
+    om_grd = omni_sub.add_parser(
+        "feishu-guard",
+        help="Lock Feishu Cloud Drive (/base/) Bitable public link & auto-revoke expired 7-day trial collaborators",
+    )
+    om_grd.add_argument("--wedge", choices=["all", "med_gov_tender", "cross_border_ecom"], default="all")
+    om_grd.add_argument("--trial-days", type=int, default=7, help="Trial expiration days for view-only collaborators")
+    om_grd.add_argument("--no-lock-link", action="store_true", help="Skip enforcing link_share_entity=closed")
+
     # FD-017: Zero-CAC Customer Acquisition & Buyer Lead-Magnet CLI
     acq_p = sub.add_parser("acquisition", help="Generate persona fishpond maps, 5x2 SEO SKUs, community posts & 1v1 sniper kits")
     acq_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
@@ -1013,9 +1021,13 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
         merged = new_delivery_entries + cleaned_existing
         index_path.write_text(json.dumps(merged[:30], ensure_ascii=False, indent=2), encoding="utf-8")
 
+    from backend.acquisition.service import CustomerAcquisitionService
     from backend.omnichannel.service import OmnichannelDistributionService
 
     await OmnichannelDistributionService(static_dir=static_dir).build_and_export(
+        allow_network=False, export_snapshot=True
+    )
+    await CustomerAcquisitionService(static_dir=static_dir).build_and_export(
         allow_network=False, export_snapshot=True
     )
 
@@ -1057,13 +1069,13 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
                             f"<div style='margin-top:5px;'><a href='{html.escape(rec.source_url)}' style='color:#1D4D8B;font-size:12px;font-weight:700;'>核验原链接 ↗</a></div>"
                             f"</div>"
                         )
-                md_lines.append(f"\n👉 在线全渠道工作台（闲鱼1:1首图 / 小红书套卡 / 飞书活文档）：{app_url}/")
+                md_lines.append(f"\n👉 在线全渠道工作台（闲鱼1:1首图 / 小红书套卡 / 飞书活文档）：{app_url}/?owner=hawkeye")
                 html_alert = (
                     f"<div style='font-family:PingFang SC,-apple-system,sans-serif;max-width:680px;margin:0 auto;padding:16px;color:#161615;'>"
                     f"<h2 style='margin:0 0 6px;color:#156646;font-size:18px;'>🎯 场景 1 抢滩专线捕获 {total_changed} 条实质新异动</h2>"
                     f"<p style='margin:0 0 12px;font-size:13px;color:#5A574F;'>巡检时间：{html.escape(report.generated_at)} ｜ 无变化班次自动静默，仅在价格/库存/标讯发生实质跳变时推送</p>"
                     f"{''.join(html_cards)}"
-                    f"<p style='margin-top:14px;'><a href='{html.escape(app_url)}/' style='display:inline-block;background:#161615;color:#FFFFFF;"
+                    f"<p style='margin-top:14px;'><a href='{html.escape(app_url)}/?owner=hawkeye' style='display:inline-block;background:#161615;color:#FFFFFF;"
                     f"text-decoration:none;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:700;'>打开 AI 机会雷达全渠道工作台 →</a></p>"
                     f"</div>"
                 )
@@ -1098,6 +1110,8 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
 
 async def _async_run_omnichannel_cli(args: argparse.Namespace) -> int:
     import os
+    from backend.beachhead.service import resolve_wedge_bitable_targets
+    from backend.omnichannel.feishu_access_guard import FeishuSubscriberAccessGuard
     from backend.omnichannel.feishu_suite import FeishuLongConnBotRunner, process_feishu_interactive_event
     from backend.omnichannel.idlefish_suite import GoofishOpenApiClient
     from backend.omnichannel.service import OmnichannelDistributionService
@@ -1193,6 +1207,38 @@ async def _async_run_omnichannel_cli(args: argparse.Namespace) -> int:
         ark = XiaohongshuArkClient(x_id, x_sec, x_tok)
         out = await ark.create_dual_tier_spu(args.wedge, bundle.wedge_title, [args.image_url])
         print(json.dumps(out, ensure_ascii=False))
+        return 0
+
+    if args.omni_action == "feishu-guard":
+        app_id = os.getenv("FEISHU_APP_ID", "").strip()
+        app_secret = os.getenv("FEISHU_APP_SECRET", "").strip()
+        if not app_id or not app_secret:
+            raise SystemExit("缺少 FEISHU_APP_ID 或 FEISHU_APP_SECRET 环境变量")
+        wedge_targets = resolve_wedge_bitable_targets(os.environ)
+        targets = ["med_gov_tender", "cross_border_ecom"] if args.wedge == "all" else [args.wedge]
+        guard = FeishuSubscriberAccessGuard(app_id, app_secret, static_dir=static_dir)
+        annual_raw = os.getenv("FEISHU_ANNUAL_VIP_MEMBERS", "")
+        blacklist_raw = os.getenv("FEISHU_REVOKED_BLACKLIST", "")
+        trial_days = int(os.getenv("FEISHU_TRIAL_DAYS", str(args.trial_days)) or args.trial_days)
+        seen_tokens: set[str] = set()
+        guard_results: dict[str, Any] = {}
+        for wid in targets:
+            pair = wedge_targets.get(wid)
+            if not pair:
+                continue
+            w_app, _ = pair
+            if w_app in seen_tokens:
+                continue
+            seen_tokens.add(w_app)
+            guard_results[wid] = await guard.enforce_table_collaborator_ttl(
+                wid,
+                w_app,
+                trial_days=trial_days,
+                annual_vip_raw=annual_raw,
+                revoked_blacklist_raw=blacklist_raw,
+                lock_public_link=not args.no_lock_link,
+            )
+        print(json.dumps({"ok": True, "guarded": guard_results}, ensure_ascii=False))
         return 0
 
     return 1
