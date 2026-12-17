@@ -17,6 +17,7 @@
 | FD-013 | P0 | DONE | 场景1飞书高续费订阅抢滩专线：双黄金垂域实时巡检、多维表免建表直连与VIP试阅转化闭环 | `SDD/01-specs/features/FD-013-feishu-high-renewal-subscription-beachhead/spec.md` |
 | FD-014 | P0 | DONE | 1B跨境竞品18维运营总监级情报矩阵、清尾货鉴别与欧美黄金时区每4小时状态差分巡检引擎 | `SDD/01-specs/features/FD-014-cross-border-warroom-csv-and-cadence/spec.md` |
 | FD-015 | P0 | DONE | 飞书活文档双向交互（Worker+WS双模）× 闲鱼双模上架秒发 × 小红书 L1+L2 合规种草全自动打通引擎 | `SDD/01-specs/features/FD-015-omnichannel-feishu-idlefish-xhs-automation/spec.md` |
+| FD-016 | P0 | DONE | QQ邮箱RFC5322防拦截投递、非零点双档错峰早报看门狗与场景1巡检异动邮件联动引擎 | `SDD/01-specs/features/FD-016-reliable-email-delivery-and-dual-slot-schedule/spec.md` |
 
 
 

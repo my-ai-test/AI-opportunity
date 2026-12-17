@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-016",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-016-reliable-email-delivery-and-dual-slot-schedule/spec.md",
+      "acs": [
+        "AC-FD016-001",
+        "AC-FD016-002",
+        "AC-FD016-003"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/notifiers/dispatcher.py",
+    "backend/agents/orchestrator.py",
+    "backend/cli.py",
+    "backend/auditor.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-016-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_reliable_email_delivery_and_schedule.py",
+      "acs": [
+        "AC-FD016-001",
+        "AC-FD016-002",
+        "AC-FD016-003"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-016-reliable-email-delivery-and-dual-slot-schedule/spec.md": "c7bb080f924c36a7dacbb1f82d31fb6a980d95be5c298c2bc71e4f2ba9fdba3e",
+      "SDD/02-plans/FD-016-test-design.md": "3edc60014ff1a0f5fee4e3e5ad6b6037aeb0d9024b9aba72b9eccba582692894"
+    },
+    "digest": "162019377f73ce9186ec1396c8a9e09b2809e0303b27623878514377c40b9a6e",
+    "generation": "ba374983-f4f3-4879-9255-c0d5420c7aad",
+    "at": "2026-12-17T00:33:59.950Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "754d6fa3957816ca9bad68f49b4b9b02fe6df114aa42b99b8d35095a224fdad6",
+    "at": "2026-12-17T00:46:43.934Z"
+  }
+}

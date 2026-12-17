@@ -170,6 +170,15 @@ class DualAgentOrchestrator:
                 payable_leads=payable_leads,
             )
             report.notification_results = notif_results
+            for nr in notif_results:
+                log_fn = logger.error if nr.get("status") == "error" else logger.info
+                log_fn(
+                    "[NOTIFY] channel=%s | kind=%s | status=%s | detail=%s",
+                    nr.get("channel"),
+                    nr.get("kind"),
+                    nr.get("status"),
+                    nr.get("detail"),
+                )
             if newly_alerted:
                 self.db.record_alerts(newly_alerted)
 

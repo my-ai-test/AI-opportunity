@@ -2,8 +2,12 @@ name: AI Opportunity Radar (Dual-Agent Schedule & Pages)
 
 on:
   schedule:
-    # 每天北京时间 08:17 (UTC 00:17) 错峰启动（避开 GitHub 00:00/00:30 UTC 全球半点洪峰排队与丢包，确保 08:30 前准时送达）
-    - cron: "17 0 * * *"
+    # FD-016 非零点双档错峰早报看门狗（彻底避开 GitHub Actions 00:00~00:45 UTC 全球零点排队洪峰与丢调）：
+    # 1) 主早报档：每天北京时间 06:42 (UTC 22:42)，确保 07:15~08:00 前准时送达 QQ 邮箱收件箱
+    - cron: "42 22 * * *"
+    # 2) 兜底看门狗档：每天北京时间 07:38 (UTC 23:38)，通过 --skip-if-sent-today 幂等检查：
+    #    若主档已成功送达则 2 秒零成本退出；若主档被 GitHub 偶发丢调或邮件异常则自动接管补发
+    - cron: "38 23 * * *"
   workflow_dispatch:
     inputs:
       period:
@@ -15,6 +19,11 @@ on:
           - daily
           - weekly
           - manual
+      resend_only:
+        description: "仅秒级补发最新一期早报邮件（不重新调用 LLM，5 秒直达收件箱核验）"
+        required: false
+        default: false
+        type: boolean
       extra_email_to:
         description: "临时额外追加收件邮箱（可选，常规列表请在 Repository variables -> EMAIL_TO 编辑）"
         required: false
@@ -33,6 +42,8 @@ concurrency:
 jobs:
   run-agents-and-build:
     runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.pipeline_step.outputs.should_deploy }}
     env:
       # --- Tier 1: 高敏凭证（仅存放于 Repository secrets，加密只写） ---
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -74,13 +85,34 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Run Dual-Agent Pipeline (Collect -> Agent 1 -> Agent 2 -> Notify -> Static Export)
+      - name: Run Dual-Agent Pipeline or Instant Email Resend
+        id: pipeline_step
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          IN_PERIOD: ${{ github.event.inputs.period || 'daily' }}
+          IN_RESEND_ONLY: ${{ github.event.inputs.resend_only || 'false' }}
         run: |
-          PERIOD="${{ github.event.inputs.period || 'daily' }}"
-          python -m backend.cli run --period "$PERIOD" --export-static
-          python -m backend.cli audit --strict
+          if [ "$IN_RESEND_ONLY" = "true" ]; then
+            python -m backend.cli notify --latest --strict
+            python -m backend.cli audit --strict
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT_NAME" = "schedule" ]; then
+            python -m backend.cli run --period daily --export-static --skip-if-sent-today | tee /tmp/radar_out.log
+            if grep -q '"already_sent_today"' /tmp/radar_out.log; then
+              echo "Watchdog confirmed today's morning report was already delivered; skipping duplicate rebuild."
+              echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            else
+              python -m backend.cli audit --strict
+              echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            python -m backend.cli run --period "$IN_PERIOD" --export-static
+            python -m backend.cli audit --strict
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Commit latest static intelligence snapshots
+        if: steps.pipeline_step.outputs.should_deploy == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -92,15 +124,18 @@ jobs:
           fi
 
       - name: Setup GitHub Pages
+        if: steps.pipeline_step.outputs.should_deploy == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload PWA Frontend Artifact
+        if: steps.pipeline_step.outputs.should_deploy == 'true'
         uses: actions/upload-pages-artifact@v4
         with:
           path: "./frontend"
 
   deploy-pages:
     needs: run-agents-and-build
+    if: needs.run-agents-and-build.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

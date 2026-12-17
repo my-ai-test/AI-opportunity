@@ -64,12 +64,24 @@ jobs:
       WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
       GOOFISH_APP_KEY: ${{ secrets.GOOFISH_APP_KEY }}
       GOOFISH_APP_SECRET: ${{ secrets.GOOFISH_APP_SECRET }}
+      SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
+      PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
       # Tier 2: Repository Variables (easy to view & update)
       FEISHU_BITABLE_APP_TOKEN: ${{ vars.FEISHU_BITABLE_APP_TOKEN || secrets.FEISHU_BITABLE_APP_TOKEN }}
       FEISHU_BITABLE_TABLE_ID: ${{ vars.FEISHU_BITABLE_TABLE_ID || secrets.FEISHU_BITABLE_TABLE_ID }}
       FEISHU_DOCX_ID: ${{ vars.FEISHU_DOCX_ID }}
       GOOFISH_PRODUCT_ID: ${{ vars.GOOFISH_PRODUCT_ID }}
       BEACHHEAD_CUSTOM_QUERY: ${{ vars.BEACHHEAD_CUSTOM_QUERY }}
+      EMAIL_ENABLED: ${{ vars.EMAIL_ENABLED || secrets.EMAIL_ENABLED }}
+      SMTP_HOST: ${{ vars.SMTP_HOST || secrets.SMTP_HOST }}
+      SMTP_PORT: ${{ vars.SMTP_PORT || secrets.SMTP_PORT }}
+      SMTP_USERNAME: ${{ vars.SMTP_USERNAME || secrets.SMTP_USERNAME }}
+      EMAIL_FROM: ${{ vars.EMAIL_FROM || secrets.EMAIL_FROM }}
+      EMAIL_TO: ${{ vars.EMAIL_TO || secrets.EMAIL_TO }}
+      EMAIL_TO_EXTRA: ${{ vars.EMAIL_TO_EXTRA }}
+      PUBLIC_APP_URL: ${{ vars.PUBLIC_APP_URL || secrets.PUBLIC_APP_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
 
     steps:
       - name: Checkout repository
@@ -120,7 +132,7 @@ jobs:
             TARGET_WEDGE="${IN_WEDGE:-all}"
           fi
 
-          FLAGS=("--wedge" "$TARGET_WEDGE" "--archive-deliveries")
+          FLAGS=("--wedge" "$TARGET_WEDGE" "--archive-deliveries" "--notify-on-delta")
           if [ "$EVENT_NAME" = "schedule" ] || [ "$IN_ONLY_ON_CHANGE" = "true" ]; then
             if [ "$EVENT_NAME" != "repository_dispatch" ]; then
               FLAGS+=("--only-on-change")

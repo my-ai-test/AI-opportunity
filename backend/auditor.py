@@ -413,6 +413,23 @@ class MonetizationReadinessAuditor:
             if "upload-pages-artifact@v3" in txt:
                 return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"{wf_name} 仍使用已弃用的 upload-pages-artifact@v3")
 
+        radar_txt = (wf_dir / "ai_opportunity_radar.yml").read_text(encoding="utf-8")
+        if re.search(r'cron:\s*["\']\d+\s+0\s+\*', radar_txt):
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="ai_opportunity_radar.yml 仍处于 00:xx UTC 全球零点拥堵/丢调高危区，必须采用非零点早间错峰调度",
+            )
+        for radar_marker in ("--skip-if-sent-today", "resend_only", "backend.cli notify --latest"):
+            if radar_marker not in radar_txt:
+                return ReadinessCheckItem(
+                    code=code,
+                    name=name,
+                    passed=False,
+                    detail=f"ai_opportunity_radar.yml 缺少双档早报幂等看门狗或秒级补发能力: {radar_marker}",
+                )
+
         exec_txt = (wf_dir / "execute_delivery.yml").read_text(encoding="utf-8")
         if "backend.cli deliver" not in exec_txt or "LLM_API_KEY" not in exec_txt:
             return ReadinessCheckItem(code=code, name=name, passed=False, detail="execute_delivery.yml 未正确绑定 backend.cli deliver 或 LLM_API_KEY")
@@ -423,6 +440,9 @@ class MonetizationReadinessAuditor:
             "deploy-pages@v4",
             "47 3,7,11,15,19,23 * * *",
             "--only-on-change",
+            "--notify-on-delta",
+            "SMTP_PASSWORD",
+            "EMAIL_TO",
             "feishu_interactive_action",
             "omnichannel feishu-event",
         ):
@@ -431,7 +451,7 @@ class MonetizationReadinessAuditor:
                     code=code,
                     name=name,
                     passed=False,
-                    detail=f"feishu_beachhead_patrol.yml 缺少欧美4小时分频、差分门禁或飞书双向回调配置: {bh_marker}",
+                    detail=f"feishu_beachhead_patrol.yml 缺少欧美4小时分频、异动邮件联动或飞书双向回调配置: {bh_marker}",
                 )
 
         led_txt = (wf_dir / "record_ledger.yml").read_text(encoding="utf-8")
@@ -443,12 +463,14 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="六大 GitHub Actions 云端工作流（定时研报、Pages v4、账本/CRM/Feedback 同步、云端DeepSeek交付、场景1飞书日巡检、SDD门禁）全部就绪",
+            detail="六大 GitHub Actions 云端工作流（非零点双档幂等早报、Pages v4、账本/CRM/Feedback 同步、云端DeepSeek交付、场景1异动邮件联动、SDD门禁）全部就绪",
         )
 
     def _check_digest_and_privacy(self) -> ReadinessCheckItem:
+        from backend.notifiers.dispatcher import build_rfc5322_mime_message
+
         code = "CHK_DIGEST_AND_PRIVACY"
-        name = "早报现金流/实单速递渲染与公开静态快照邮箱隐私零泄露核验"
+        name = "早报现金流/实单速递渲染、QQ邮箱RFC5322双层MIME与公开静态快照隐私零泄露核验"
         rep = self.db.get_latest_report()
         if rep is None:
             return ReadinessCheckItem(code=code, name=name, passed=False, detail="数据库中未能加载最新研报")
@@ -461,6 +483,22 @@ class MonetizationReadinessAuditor:
             return ReadinessCheckItem(code=code, name=name, passed=False, detail="HTML 邮件早报缺少生存现金流记分牌或买单实单速递模块")
         if "生存现金流" not in md_out or "实单线索" not in md_out:
             return ReadinessCheckItem(code=code, name=name, passed=False, detail="IM Markdown 早报缺少生存现金流或实单线索模块")
+
+        mime_sample = build_rfc5322_mime_message(
+            subject=f"【AI机会雷达】{rep.title}",
+            sender_addr="sender@qq.com",
+            recipient_addr="rcpt@qq.com",
+            html_body=html_out,
+            plain_body=md_out,
+        )
+        part_types = {p.get_content_type() for p in mime_sample.walk()}
+        if not mime_sample.get("Message-ID") or not mime_sample.get("Date") or not {"text/plain", "text/html"}.issubset(part_types):
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="SMTP MIME 报文缺少 RFC 5322 Message-ID/Date 头或 text/plain + text/html 双层防垃圾结构",
+            )
 
         for json_file in self.static_dir.rglob("*.json"):
             content = json_file.read_text(encoding="utf-8", errors="ignore")
@@ -477,7 +515,7 @@ class MonetizationReadinessAuditor:
             code=code,
             name=name,
             passed=True,
-            detail="邮件/IM 早报完整内嵌生存现金流与买单实单速递，且全部公开 JSON 快照零明文收件邮箱泄露",
+            detail="邮件/IM 早报完整内嵌生存现金流与实单速递、符合 QQ 邮箱 RFC 5322 双层 MIME 防拦截规范，且全部公开 JSON 快照零明文收件邮箱泄露",
         )
 
     def _check_delivery_archive(self) -> ReadinessCheckItem:

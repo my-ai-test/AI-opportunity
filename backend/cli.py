@@ -12,7 +12,7 @@ import tempfile
 from typing import Any
 
 from backend.agents.orchestrator import DualAgentOrchestrator
-from backend.config import DB_PATH, STATIC_DATA_DIR
+from backend.config import DB_PATH, STATIC_DATA_DIR, get_default_raw_settings
 from backend.database import Database
 from backend.ledger.service import RevenueLedgerService
 from backend.marketplace.service import MarketplaceService
@@ -25,12 +25,73 @@ from backend.models import (
 from backend.notifiers.dispatcher import NotificationDispatcher
 from backend.studio.lead_crm import LeadConversionService
 from backend.studio.live_executor import ScenarioLiveExecutor
+from backend.studio.packager import ExecutionStudioService
 
 BEIJING_TZ = timezone(timedelta(hours=8))
 
 
 def _now_bj_str() -> str:
     return datetime.now(BEIJING_TZ).strftime("%Y-%m-%d %H:%M:%S (UTC+8)")
+
+
+def has_report_been_sent_today(
+    static_dir: Path,
+    *,
+    now_bj: datetime | None = None,
+) -> tuple[bool, dict[str, Any]]:
+    """
+    Idempotent morning watchdog guard:
+    Returns `(True, meta)` iff `static_dir / "latest.json"` was already generated on today's Beijing date
+    (`YYYY-MM-DD`), has at least one `status == "sent"` external delivery receipt, and has zero email errors.
+    """
+    today_str = (now_bj or datetime.now(BEIJING_TZ)).strftime("%Y-%m-%d")
+    latest_path = static_dir / "latest.json"
+    if not latest_path.exists():
+        return False, {"today_bj": today_str, "reason": "latest_json_missing"}
+
+    try:
+        payload = json.loads(latest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        return False, {"today_bj": today_str, "reason": f"latest_json_corrupt:{exc}"}
+
+    gen_at = str(payload.get("generated_at") or "").strip()
+    if not gen_at.startswith(today_str):
+        return False, {"today_bj": today_str, "latest_generated_at": gen_at, "reason": "not_generated_today"}
+
+    results = payload.get("notification_results") or []
+    sent_channels = [
+        str(r.get("channel") or "")
+        for r in results
+        if isinstance(r, dict) and r.get("status") == "sent"
+    ]
+    email_errors = [
+        str(r.get("detail") or "")
+        for r in results
+        if isinstance(r, dict)
+        and str(r.get("channel") or "").startswith("email_")
+        and r.get("status") == "error"
+    ]
+    if email_errors:
+        return False, {
+            "today_bj": today_str,
+            "report_id": payload.get("id"),
+            "latest_generated_at": gen_at,
+            "reason": "previous_email_delivery_errored",
+        }
+    if not sent_channels:
+        return False, {
+            "today_bj": today_str,
+            "report_id": payload.get("id"),
+            "latest_generated_at": gen_at,
+            "reason": "no_sent_channel_recorded",
+        }
+
+    return True, {
+        "today_bj": today_str,
+        "report_id": payload.get("id"),
+        "latest_generated_at": gen_at,
+        "sent_channels": list(dict.fromkeys(sent_channels)),
+    }
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -43,6 +104,21 @@ def build_parser() -> argparse.ArgumentParser:
     run_p.add_argument("--period", choices=["daily", "weekly", "manual"], default="daily")
     run_p.add_argument("--no-notify", action="store_true", help="Skip external email/webhook notifications")
     run_p.add_argument("--export-static", action="store_true", default=True, help="Export static JSON for GitHub Pages")
+    run_p.add_argument(
+        "--skip-if-sent-today",
+        action="store_true",
+        help="Idempotently exit 0 if today's Beijing-date morning report was already generated and sent",
+    )
+    run_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
+    run_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
+
+    # FD-016: Fast Email/IM Diagnostic & Instant Resend CLI
+    ntf_p = sub.add_parser("notify", help="Send or resend latest intelligence report digest / test email immediately")
+    ntf_p.add_argument("--latest", action="store_true", help="Resend the latest report digest and update delivery receipt")
+    ntf_p.add_argument("--test", action="store_true", help="Send a live diagnostic test notification across configured channels")
+    ntf_p.add_argument("--strict", action="store_true", help="Exit with code 1 if no channel succeeded or email errored")
+    ntf_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
+    ntf_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
 
     led_p = sub.add_parser("ledger", help="Manage live revenue/cost ledger and sync static GitHub Pages snapshots")
     led_p.add_argument("--db-path", default="", help="Optional custom SQLite DB path")
@@ -152,6 +228,7 @@ def build_parser() -> argparse.ArgumentParser:
     bh_pat.add_argument("--warroom-schema", action="store_true", help="Include 15-column cross-border war-room fields in Feishu Bitable")
     bh_pat.add_argument("--sync-feishu-bitable", action="store_true", help="Idempotently upsert delta records to Feishu Bitable")
     bh_pat.add_argument("--only-on-change", action="store_true", help="Skip Feishu webhook push if no material stock/price delta occurred")
+    bh_pat.add_argument("--notify-on-delta", action="store_true", help="Dispatch Email/IM alert when material delta is captured")
     bh_pat.add_argument("--push-webhook", default="", help="Optional Feishu/WeCom webhook URL (falls back to FEISHU_WEBHOOK_URL)")
     bh_pat.add_argument("--archive-deliveries", action="store_true", help="Archive dual-wedge VIP sample editions to deliveries/")
 
@@ -189,7 +266,19 @@ def build_parser() -> argparse.ArgumentParser:
 
 async def _async_run_pipeline(args: argparse.Namespace) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
-    db = Database()
+    db_path = Path(args.db_path) if getattr(args, "db_path", "") else DB_PATH
+    static_dir = Path(args.static_dir) if getattr(args, "static_dir", "") else STATIC_DATA_DIR
+
+    if getattr(args, "skip_if_sent_today", False):
+        already_sent, meta = has_report_been_sent_today(static_dir)
+        if already_sent:
+            logging.info("[WATCHDOG] 今日北京时间早报已成功投递 (%s)，兜底档幂等跳过。", meta)
+            print(json.dumps({"ok": True, "skipped": True, "reason": "already_sent_today", **meta}, ensure_ascii=False))
+            return 0
+        logging.info("[WATCHDOG] 今日早报尚未成功送达 (%s)，立即执行早报生成与推送...", meta)
+
+    db = Database(db_path=db_path, static_dir=static_dir)
+    db.sync_from_static_dir(static_dir)
     orchestrator = DualAgentOrchestrator(db)
 
     def _log_step(stage: str, pct: int, msg: str) -> None:
@@ -208,6 +297,83 @@ async def _async_run_pipeline(args: argparse.Namespace) -> int:
         len(report.opportunities),
         report.high_roi_count,
     )
+    return 0
+
+
+async def _async_run_notify_cli(args: argparse.Namespace) -> int:
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
+    db_path = Path(args.db_path) if getattr(args, "db_path", "") else DB_PATH
+    static_dir = Path(args.static_dir) if getattr(args, "static_dir", "") else STATIC_DATA_DIR
+    db = Database(db_path=db_path, static_dir=static_dir)
+    db.sync_from_static_dir(static_dir)
+
+    report = db.get_latest_report()
+    if report is None:
+        print(json.dumps({"ok": False, "reason": "no_latest_report"}, ensure_ascii=False))
+        return 1
+
+    raw_settings = db.get_raw_settings()
+    dispatcher = NotificationDispatcher(raw_settings)
+    channels = dispatcher.configured_channels()
+    if not channels:
+        out = {
+            "ok": False,
+            "report_id": report.id,
+            "channels": [],
+            "results": [],
+            "message": "未检测到有效外部邮件或 IM 推送配置（请核对 EMAIL_ENABLED=true、EMAIL_TO、SMTP_USERNAME/SMTP_PASSWORD）",
+        }
+        print(json.dumps(out, ensure_ascii=False))
+        return 1 if args.strict else 0
+
+    is_test = bool(args.test and not args.latest)
+    already_fps = set() if is_test else db.get_alerted_fingerprints()
+    ledger_summary = RevenueLedgerService(db).get_summary()
+    payable_leads = ExecutionStudioService(db).list_payable_leads("ALL")[:5]
+
+    results, newly_alerted = await dispatcher.dispatch_report(
+        report,
+        already_alerted_fps=already_fps,
+        force_test=is_test,
+        ledger_summary=ledger_summary,
+        payable_leads=payable_leads,
+    )
+    for nr in results:
+        logging.info(
+            "[NOTIFY-CLI] channel=%s | kind=%s | status=%s | detail=%s",
+            nr.get("channel"),
+            nr.get("kind"),
+            nr.get("status"),
+            nr.get("detail"),
+        )
+
+    if not is_test:
+        report.notification_results = results
+        if newly_alerted:
+            db.record_alerts(newly_alerted)
+        db.save_report(report)
+        db.export_static_snapshots(static_dir)
+
+    any_sent = any(r.get("status") == "sent" for r in results)
+    email_errored = any(
+        str(r.get("channel") or "").startswith("email_") and r.get("status") == "error"
+        for r in results
+    )
+    ok = any_sent and not email_errored
+    print(
+        json.dumps(
+            {
+                "ok": ok,
+                "mode": "test" if is_test else "latest_resend",
+                "report_id": report.id,
+                "channels": channels,
+                "results": results,
+            },
+            ensure_ascii=False,
+        )
+    )
+    if args.strict and not ok:
+        return 1
     return 0
 
 
@@ -782,6 +948,61 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
         allow_network=False, export_snapshot=True
     )
 
+    email_im_notifications: list[dict[str, Any]] = []
+    if getattr(args, "notify_on_delta", False):
+        changed_wedges = [
+            wid
+            for wid in target_wedges
+            if report.wedges.get(wid) and report.wedges[wid].has_material_delta
+        ]
+        if changed_wedges:
+            raw_settings = get_default_raw_settings()
+            dispatcher = NotificationDispatcher(raw_settings)
+            if dispatcher.configured_channels():
+                app_url = (raw_settings.get("public_app_url") or "https://my-ai-test.github.io/AI-opportunity/").rstrip("/")
+                total_changed = sum(report.wedges[w].delta_changed_count for w in changed_wedges)
+                wedge_labels = " + ".join(report.wedges[w].wedge_title for w in changed_wedges)
+                subject = f"🎯【场景1实时异动快讯】捕获 {total_changed} 条新断货/调价/招采异动（{wedge_labels[:22]}）"
+
+                md_lines = [
+                    f"### 🎯 场景 1 飞书高续费订阅专线 · 跨期实质异动快讯",
+                    f"- 巡检时间：{report.generated_at}",
+                    f"- 异动切口：{wedge_labels}（共 {total_changed} 条新增/状态变化）",
+                    "",
+                ]
+                html_cards: list[str] = []
+                for wid in changed_wedges:
+                    snap = report.wedges[wid]
+                    md_lines.append(f"#### 🔹 {snap.wedge_title}（本班变化 {snap.delta_changed_count} 条）")
+                    for rec in snap.records[:3]:
+                        md_lines.append(f"- **[{rec.priority} · {rec.signal_tag}]** {rec.title}（{rec.buyer_or_brand}） -> {rec.source_url}")
+                        html_cards.append(
+                            f"<div style='background:#FAF8F3;border:1px solid #DCD7CA;border-left:4px solid #156646;"
+                            f"padding:10px 12px;border-radius:8px;margin-bottom:8px;'>"
+                            f"<div style='font-size:12px;color:#156646;font-weight:700;'>{html.escape(rec.priority)} · {html.escape(rec.signal_tag)} ｜ {html.escape(snap.wedge_title)}</div>"
+                            f"<div style='font-size:14px;font-weight:700;color:#161615;margin:4px 0;'>{html.escape(rec.title)}</div>"
+                            f"<div style='font-size:12.5px;color:#4E4B44;'>主体/品牌：{html.escape(rec.buyer_or_brand)} ｜ 指标：{html.escape(rec.region_or_price)}</div>"
+                            f"<div style='font-size:12.5px;color:#156646;margin-top:4px;'>⚡ {html.escape(rec.win_action)}</div>"
+                            f"<div style='margin-top:5px;'><a href='{html.escape(rec.source_url)}' style='color:#1D4D8B;font-size:12px;font-weight:700;'>核验原链接 ↗</a></div>"
+                            f"</div>"
+                        )
+                md_lines.append(f"\n👉 在线全渠道工作台（闲鱼1:1首图 / 小红书套卡 / 飞书活文档）：{app_url}/")
+                html_alert = (
+                    f"<div style='font-family:PingFang SC,-apple-system,sans-serif;max-width:680px;margin:0 auto;padding:16px;color:#161615;'>"
+                    f"<h2 style='margin:0 0 6px;color:#156646;font-size:18px;'>🎯 场景 1 抢滩专线捕获 {total_changed} 条实质新异动</h2>"
+                    f"<p style='margin:0 0 12px;font-size:13px;color:#5A574F;'>巡检时间：{html.escape(report.generated_at)} ｜ 无变化班次自动静默，仅在价格/库存/标讯发生实质跳变时推送</p>"
+                    f"{''.join(html_cards)}"
+                    f"<p style='margin-top:14px;'><a href='{html.escape(app_url)}/' style='display:inline-block;background:#161615;color:#FFFFFF;"
+                    f"text-decoration:none;padding:9px 16px;border-radius:8px;font-size:13px;font-weight:700;'>打开 AI 机会雷达全渠道工作台 →</a></p>"
+                    f"</div>"
+                )
+                email_im_notifications = await dispatcher.dispatch_custom_message(
+                    subject=subject,
+                    html_body=html_alert,
+                    md_body="\n".join(md_lines),
+                    kind="beachhead_patrol_delta",
+                )
+
     print(
         json.dumps(
             {
@@ -796,6 +1017,7 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
                 "archived_deliveries": archived_files,
                 "feishu_bitable": feishu_result,
                 "webhook_pushes": webhook_results,
+                "email_im_notifications": email_im_notifications,
             },
             ensure_ascii=False,
         )
@@ -910,6 +1132,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.command == "run":
         sys.exit(asyncio.run(_async_run_pipeline(args)))
+    if args.command == "notify":
+        sys.exit(asyncio.run(_async_run_notify_cli(args)))
     if args.command == "ledger":
         sys.exit(_run_ledger_cli(args))
     if args.command == "deliver":
