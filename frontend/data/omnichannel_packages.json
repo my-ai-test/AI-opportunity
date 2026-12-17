@@ -1,6 +1,6 @@
 {
   "fingerprint": "opp_0f180db43a15",
-  "generated_at": "2026-12-17 17:40:36 (UTC+8)",
+  "generated_at": "2026-12-17 18:38:22 (UTC+8)",
   "source_registry": {
     "updated_at": "2026-12-16 20:52:58 (UTC+8)",
     "custom_cross_border_domains": [],
@@ -17,7 +17,7 @@
     "med_gov_tender": {
       "wedge_id": "med_gov_tender",
       "wedge_title": "医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达",
-      "generated_at": "2026-12-17 17:40:36 (UTC+8)",
+      "generated_at": "2026-12-17 18:38:22 (UTC+8)",
       "feishu": {
         "callback_modes_enabled": [
           "cloudflare_worker_serverless",
@@ -246,7 +246,7 @@
     "cross_border_ecom": {
       "wedge_id": "cross_border_ecom",
       "wedge_title": "跨境精品卖家「变体断货 · 清尾货鉴别 · 大幅降价/Bundle · 后台暗标」18维飞书高频雷达",
-      "generated_at": "2026-12-17 17:40:36 (UTC+8)",
+      "generated_at": "2026-12-17 18:38:22 (UTC+8)",
       "feishu": {
         "callback_modes_enabled": [
           "cloudflare_worker_serverless",
@@ -280,7 +280,7 @@
                 "tag": "div",
                 "text": {
                   "tag": "lark_md",
-                  "content": "**本期捕获 `8` 条高价值异动（其中 `6` 条 P0 紧急窗口 ｜ 本班状态变化 `0` 条）**\n订阅方案：¥9.9 / 7天试阅 → ¥499/年（10竞品每4h标准版） / ¥1,280/年（30竞品15min高频战时版）\n巡检节律：云端标准版：每 4 小时 1 班（每日 6 班卡死美东/美西零点 Deal 改价与欧美晚高峰断货窗，仅状态变化推群免打扰） ｜ 企业/Prime Day 战时档：pipeline_runner.py --interval-minutes 15~30 高频秒巡"
+                  "content": "**本期捕获 `8` 条高价值异动（其中 `6` 条 P0 紧急窗口 ｜ 本班状态变化 `1` 条）**\n订阅方案：¥9.9 / 7天试阅 → ¥499/年（10竞品每4h标准版） / ¥1,280/年（30竞品15min高频战时版）\n巡检节律：云端标准版：每 4 小时 1 班（每日 6 班卡死美东/美西零点 Deal 改价与欧美晚高峰断货窗，仅状态变化推群免打扰） ｜ 企业/Prime Day 战时档：pipeline_runner.py --interval-minutes 15~30 高频秒巡"
                 }
               },
               {
