@@ -233,6 +233,14 @@ def build_parser() -> argparse.ArgumentParser:
     bh_pat.add_argument("--push-webhook", default="", help="Optional Feishu/WeCom webhook URL (falls back to FEISHU_WEBHOOK_URL)")
     bh_pat.add_argument("--archive-deliveries", action="store_true", help="Archive dual-wedge VIP sample editions to deliveries/")
 
+    bh_ver = bh_sub.add_parser(
+        "verify-links",
+        help="Perform live HTTP 200 & direct-origin hygiene verification on all source_url entries in beachhead_patrol.json",
+    )
+    bh_ver.add_argument("--wedge", choices=["all", "med_gov_tender", "cross_border_ecom"], default="all")
+    bh_ver.add_argument("--timeout", type=float, default=7.0, help="Per-URL HTTP verification timeout in seconds")
+    bh_ver.add_argument("--strict", action="store_true", help="Exit with code 1 if any link fails live HTTP 200 or direct-origin check")
+
     # FD-015: Omnichannel Automation CLI (Feishu Living Docx/Bot × IdleFish × Xiaohongshu)
     omni_p = sub.add_parser("omnichannel", help="Manage Feishu Living Docx/Bot, IdleFish Stage A+B, and Xiaohongshu L1+L2 automation")
     omni_p.add_argument("--static-dir", default="", help="Optional custom static data directory")
@@ -836,11 +844,25 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
         ensure_feishu_bitable_schema,
         push_feishu_interactive_card,
         sync_records_to_feishu_bitable,
+        verify_snapshot_links_live,
     )
     from backend.models import MonetizationTrack
 
     static_dir = Path(args.static_dir) if args.static_dir else STATIC_DATA_DIR
     svc = BeachheadSubscriptionService(static_dir=static_dir)
+
+    if args.beachhead_action == "verify-links":
+        loaded_rep = await svc.load_or_build_patrol(allow_network=False)
+        ver_out = await verify_snapshot_links_live(
+            loaded_rep,
+            wedge=args.wedge,
+            timeout=float(args.timeout or 7.0),
+        )
+        print(json.dumps(ver_out, ensure_ascii=False, indent=2))
+        if getattr(args, "strict", False) and not ver_out.get("ok"):
+            return 1
+        return 0
+
     report = await svc.run_patrol(
         wedge=args.wedge,
         custom_query=args.query.strip(),

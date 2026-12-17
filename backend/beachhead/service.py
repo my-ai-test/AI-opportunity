@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import base64
 import csv
 from datetime import datetime, timedelta, timezone
 import hashlib
@@ -9,7 +11,7 @@ import json
 from pathlib import Path
 import re
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 import xml.etree.ElementTree as ET
 import httpx
 
@@ -149,8 +151,18 @@ PROVINCE_CITY_HINTS: tuple[str, ...] = (
     "甘肃",
     "兰州",
     "福建",
+    "福州",
+    "闽清",
     "湖南",
+    "怀化",
     "安徽",
+    "东莞",
+    "内蒙古",
+    "山西",
+    "太原",
+    "泽州",
+    "贵州",
+    "遵义",
 )
 
 CROSS_BORDER_BENCHMARK_STORES: list[tuple[str, str]] = [
@@ -293,17 +305,304 @@ def _classify_tender_signal(title: str) -> tuple[str, str, str]:
     )
 
 
+FORBIDDEN_REDIRECTOR_HOSTS: tuple[str, ...] = (
+    "news.google.com",
+    "www.google.com",
+    "google.com",
+    "www.bing.com",
+    "cn.bing.com",
+    "www.baidu.com",
+    "baidu.com",
+    "t.co",
+    "bit.ly",
+    "tinyurl.com",
+)
+
+SOFT_404_MARKERS: tuple[str, ...] = (
+    "404 not found",
+    "page not found",
+    "页面不存在",
+    "站点不存在",
+    "您访问的页面不存在",
+    "sorry, this page is not available",
+    "the page you requested does not exist",
+)
+
+GENERIC_PORTAL_TITLES: tuple[str, ...] = (
+    "全国公共资源交易平台",
+    "公共资源交易平台",
+    "中国政府采购网",
+    "政府采购网",
+)
+
+BROWSER_VERIFY_UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36"
+)
+
+
+def is_valid_direct_source_url(url: str, *, wedge_id: str = "") -> bool:
+    """
+    FD-021 Strict Source URL Hygiene Check:
+    - Rejects any search/news aggregator redirector (`news.google.com`, `google.com/url`, `bing.com/ck`, `baidu.com/link`, etc.);
+    - Rejects `example.com`, bare domain homepages (`/`), and paginated index lists (`pageNum=`);
+    - Enforces official `.gov.cn` / `.edu.cn` / `.org.cn` (or verified public hospital domain) detail paths for `med_gov_tender`
+      and `/products/<handle>` detail paths for `cross_border_ecom`.
+    """
+    u = (url or "").strip()
+    if not u.startswith(("http://", "https://")):
+        return False
+    u_low = u.lower()
+    if "example.com" in u_low or "news.google.com" in u_low or "google.com/url" in u_low or "baidu.com/link" in u_low:
+        return False
+    try:
+        parsed = urlparse(u)
+    except Exception:
+        return False
+    host = (parsed.hostname or "").strip().lower()
+    if not host or "." not in host:
+        return False
+    if any(host == bad or host.endswith(f".{bad}") for bad in FORBIDDEN_REDIRECTOR_HOSTS):
+        return False
+
+    clean_path = (parsed.path or "").strip("/")
+    query_low = (parsed.query or "").lower()
+    # Reject bare portal homepages and paginated channel index lists
+    if not clean_path:
+        return False
+    if len(clean_path) < 5 and not query_low:
+        return False
+    if "pagenum=" in query_low or "page_index=" in query_low:
+        return False
+    if clean_path.lower().endswith(("index.html", "index.shtml", "index.htm")) and not query_low:
+        return False
+
+    if wedge_id == "med_gov_tender":
+        is_official_domain = host.endswith((".gov.cn", ".edu.cn", ".org.cn")) or any(
+            h in host for h in ("hosp", "hospital", "yy.", "dyyy")
+        )
+        if not is_official_domain:
+            return False
+    elif wedge_id == "cross_border_ecom":
+        if "/products/" not in f"/{clean_path.lower()}/" and not clean_path.lower().startswith("products/"):
+            return False
+        parts = [p for p in clean_path.split("/") if p]
+        if len(parts) < 2 or parts[0].lower() != "products" and "products" not in [p.lower() for p in parts[:-1]]:
+            return False
+
+    return True
+
+
+async def decode_google_news_article_url(client: httpx.AsyncClient, url: str) -> str:
+    """
+    Unwraps `https://news.google.com/rss/articles/CBMi...` into the real underlying publisher/government URL.
+    Supports both legacy URL-safe Base64 protobuf payloads and 2024+ `AU_yqL` `Fbv4je` `batchexecute` tokens.
+    """
+    raw = (url or "").strip()
+    if "news.google.com" not in raw.lower():
+        return raw
+    m = re.search(r"/articles/([A-Za-z0-9_-]+)", raw)
+    if not m:
+        return ""
+    art_id = m.group(1)
+
+    # 1. Fast path: legacy base64-encoded direct URL
+    try:
+        padded = art_id + "=" * (-len(art_id) % 4)
+        decoded_bytes = base64.urlsafe_b64decode(padded)
+        u_m = re.search(rb"https?://[^\x00-\x1f\x7f-\xff\"'<> ]+", decoded_bytes)
+        if u_m:
+            cand = u_m.group(0).decode("utf-8", errors="ignore").strip()
+            if (
+                cand.startswith(("http://", "https://"))
+                and "news.google.com" not in cand.lower()
+                and not cand.startswith("https://AU_")
+            ):
+                return cand
+    except Exception:
+        pass
+
+    # 2. 2024+ AU_yqL signed article token -> fetch signature attributes & invoke Fbv4je batchexecute
+    try:
+        art_resp = await client.get(
+            f"https://news.google.com/articles/{art_id}",
+            headers={"User-Agent": BROWSER_VERIFY_UA},
+            timeout=6.0,
+        )
+        if art_resp.status_code != 200:
+            return ""
+        sg_m = re.search(r'data-n-a-sg="([^"]+)"', art_resp.text)
+        ts_m = re.search(r'data-n-a-ts="([^"]+)"', art_resp.text)
+        if not sg_m or not ts_m:
+            return ""
+
+        inner_req = json.dumps(
+            [
+                "garturlreq",
+                [
+                    [
+                        "X",
+                        "X",
+                        ["X", "X"],
+                        None,
+                        None,
+                        1,
+                        1,
+                        "CN:zh-Hans",
+                        None,
+                        1,
+                        None,
+                        None,
+                        None,
+                        None,
+                        None,
+                        0,
+                        1,
+                    ],
+                    "X",
+                    "X",
+                    1,
+                    [1, 1, 1],
+                    1,
+                    1,
+                    None,
+                    0,
+                    0,
+                    None,
+                    0,
+                ],
+                art_id,
+                int(ts_m.group(1)),
+                sg_m.group(1),
+            ]
+        )
+        outer_req = json.dumps([[["Fbv4je", inner_req, None, "generic"]]])
+        be_resp = await client.post(
+            "https://news.google.com/_/DotsSplashUi/data/batchexecute",
+            headers={
+                "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
+                "User-Agent": BROWSER_VERIFY_UA,
+            },
+            content="f.req=" + quote(outer_req),
+            timeout=6.0,
+        )
+        if be_resp.status_code != 200:
+            return ""
+        for line in be_resp.text.splitlines():
+            if "garturlres" not in line:
+                continue
+            try:
+                parsed_line = json.loads(line)
+                for item in parsed_line:
+                    if isinstance(item, list) and len(item) >= 3 and item[1] == "Fbv4je" and isinstance(item[2], str):
+                        inner_arr = json.loads(item[2])
+                        if isinstance(inner_arr, list) and len(inner_arr) >= 2 and inner_arr[0] == "garturlres":
+                            resolved = str(inner_arr[1] or "").strip()
+                            if resolved.startswith(("http://", "https://")) and "google.com" not in resolved.lower():
+                                return resolved
+            except Exception:
+                continue
+    except Exception:
+        return ""
+    return ""
+
+
+def _extract_html_heading_title(html_text: str) -> str:
+    snippet = html_text[:45000]
+    for tag_pat in (r"<h[1-4][^>]*>(.*?)</h[1-4]>", r"<title[^>]*>(.*?)</title>"):
+        for raw_h in re.findall(tag_pat, snippet, flags=re.IGNORECASE | re.DOTALL):
+            cleaned = html.unescape(re.sub(r"<[^>]+>|\s+", " ", raw_h)).strip()
+            cleaned = re.sub(r"\s+[-_｜|]\s*[^-_｜|]{2,20}$", "", cleaned).strip()
+            if len(cleaned) < 12 or len(cleaned) > 110:
+                continue
+            if any(cleaned == gp or cleaned.startswith(f"{gp} ") for gp in GENERIC_PORTAL_TITLES):
+                continue
+            if any(bad in cleaned for bad in TENDER_NOISE_PATTERNS):
+                continue
+            if any(kw in cleaned for kw in TENDER_ACTION_KEYWORDS):
+                return cleaned
+    return ""
+
+
+async def verify_live_source_url(
+    client: httpx.AsyncClient,
+    url: str,
+    *,
+    wedge_id: str = "",
+    timeout: float = 6.5,
+    retries: int = 0,
+) -> tuple[bool, str, str]:
+    """
+    Unwraps any aggregator redirector and performs a real HTTP GET verification:
+    - TLS handshake & connection must succeed (filters out `ConnectTimeout` and `[SSL: BAD_ECPOINT]`);
+    - Final `status_code == 200` and final redirected URL still satisfies `is_valid_direct_source_url`;
+    - Non-PDF HTML/text body (`len >= 500`) without soft-404 `<title>` markers.
+    Returns `(is_valid, canonical_final_url, extracted_page_heading)`.
+    """
+    candidate = await decode_google_news_article_url(client, url)
+    if not is_valid_direct_source_url(candidate, wedge_id=wedge_id):
+        return False, "", ""
+
+    resp: httpx.Response | None = None
+    for attempt in range(max(1, retries + 1)):
+        try:
+            resp = await client.get(
+                candidate,
+                headers={"User-Agent": BROWSER_VERIFY_UA},
+                timeout=timeout,
+            )
+            break
+        except Exception:
+            if attempt >= retries:
+                return False, "", ""
+            await asyncio.sleep(0.4)
+
+    if resp is None or resp.status_code != 200:
+        return False, "", ""
+
+    final_url = str(resp.url).strip()
+    if not is_valid_direct_source_url(final_url, wedge_id=wedge_id):
+        return False, "", ""
+
+    ct = (resp.headers.get("content-type") or "").lower()
+    if "application/pdf" in ct or "application/octet-stream" in ct:
+        return False, "", ""
+
+    body_txt = resp.text or ""
+    if len(body_txt) < 500:
+        return False, "", ""
+
+    head_window = body_txt[:4000].lower()
+    title_m = re.search(r"<title[^>]*>(.*?)</title>", head_window, flags=re.DOTALL)
+    title_low = title_m.group(1) if title_m else head_window[:600]
+    if any(m in title_low for m in SOFT_404_MARKERS):
+        return False, "", ""
+
+    heading = _extract_html_heading_title(body_txt) if wedge_id == "med_gov_tender" else ""
+    return True, final_url, heading
+
+
 def _verified_med_tender_baseline(now_str: str) -> list[BeachheadAlertRecord]:
     seeds = [
         (
-            "东台市三仓人民医院 2026年12月政府采购意向公告（医疗设备及专科器械批次）",
-            "东台市三仓人民医院",
-            "江苏·东台 ｜ 正式招标前30天意向锁标",
+            "闽清县总医院六都分院医疗设备采购项目市场调研与采购意向信息征集公告",
+            "闽清县总医院",
+            "福建·福州 ｜ 正式招标前采购意向调研锁标",
             "P0高优",
             "💰 采购意向提前锁标",
-            "公立医院正式挂网前30天法定采购意向披露，属于含金量最高的前置技术参数沟通窗口。",
-            "立即指派苏中区域销售对接设备科了解意向机型档次，提前准备产品彩页与同级医院入院案例",
-            "https://www.dongtai.gov.cn/",
+            "来源：闽清县人民政府（https://www.fzmq.gov.cn）｜ 公立总医院正式挂网前公开征集医疗设备参数与预算调研，属黄金前置卡位窗口。",
+            "立即提交主力机型技术参数建议表与彩页报价区间，抢在正式招标参数定稿前完成临床科室对接",
+            "https://www.fzmq.gov.cn/xjwz/zwgk/gggs/202612/t20261210_5402458.htm",
+        ),
+        (
+            "怀化市中心医院（怀化市肿瘤医院）高清电子内窥镜系统等一批医疗设备招标公告",
+            "怀化市中心医院",
+            "湖南·怀化 ｜ 三甲医院高值内窥镜设备招标",
+            "P0高优",
+            "📢 公开招标正式挂网",
+            "来源：怀化市公共资源交易中心（https://ggzy.huaihua.gov.cn）｜ 三甲综合医院高清内窥镜系统集中招标挂网。",
+            "今日内下载电子招标文件核验内窥镜主机与镜体技术参数评分项，锁定厂家区域唯一授权报备",
+            "https://ggzy.huaihua.gov.cn/ggzyjyzx/c116112/202612/579ab00f39b84489b9f006a30d8a4949.shtml",
         ),
         (
             "济南市口腔医院医疗设备采购公开招标公告",
@@ -311,39 +610,39 @@ def _verified_med_tender_baseline(now_str: str) -> list[BeachheadAlertRecord]:
             "山东·济南 ｜ 专科医疗设备公开招标",
             "P0高优",
             "📢 公开招标正式挂网",
-            "济南市属公立专科医院医疗设备公开招标挂网，需求规格明确、财政回款确定性高。",
+            "来源：济南市人民政府（http://qsy.jinan.gov.cn）｜ 市属公立专科医院医疗设备公开招标挂网，财政回款确定性高。",
             "今日17:00前下载电子招标文件核验注册证级别与进口/国产准入条款，锁定授权厂家报备号",
-            "http://qsy.jinan.gov.cn/",
+            "http://qsy.jinan.gov.cn/col/col11333/art/2026/art_149b36e23f474cceac2335671ad6ff59.html",
         ),
         (
-            "深圳市龙岗区第六人民医院整形科耗材第二批项目采购公告",
-            "深圳市龙岗区第六人民医院",
-            "广东·深圳 ｜ 高毛利医用耗材目录准入",
-            "P0高优",
-            "📢 公开招标正式挂网",
-            "粤港澳大湾区公立医院高值/专科医用耗材第二批挂网采购，一旦入院即享持续1-2年耗材复购。",
-            "核对阳光采购平台耗材编码挂网状态，联合深圳本地配送商提交样品与报价响应",
-            "https://www.lg.gov.cn/",
-        ),
-        (
-            "榆林市第一医院医疗设备紧急重招采购公告（二次挂网窗口）",
-            "榆林市第一医院",
-            "陕西·榆林 ｜ 三甲医院设备二次重招",
+            "内蒙古医科大学附属医院医疗设备计量与检测服务项目(二次)招标公告",
+            "内蒙古医科大学附属医院",
+            "内蒙古 ｜ 省级三甲附属医院二次重招",
             "P0高优",
             "🚨 废标/重招抢单窗口",
-            "地市级三甲龙头医院首轮未成标触发紧急重新采购，院方预算执行截止期临近，成交周期大幅缩短。",
-            "调阅首轮流标节点，确认国产替代或参数放宽空间，48h内完成厂家授权锁定",
-            "http://www.ylsdyyy.com/",
+            "来源：全国公共资源交易平台（https://www.ggzy.gov.cn）｜ 省级医科大学直属三甲医院首轮未成标触发二次重招，成交周期大幅缩短。",
+            "24h内调阅首轮流标节点，确认服务资质或参数放宽空间，48h内完成二次冲标响应",
+            "https://www.ggzy.gov.cn/information/deal/html/a/150000/0201/20260806/001512aa5691c7b64596803957bcb5e1f318.html",
         ),
         (
-            "蒙阴县人民医院神经外科手术耗材采购项目成交结果公告",
-            "蒙阴县人民医院",
-            "山东·临沂 ｜ 专科手术耗材成交底价",
-            "P1常规",
-            "📊 竞品中标底价归档",
-            "县域公立医院高毛利神经外科手术耗材最新成交结果公示，提供真实入院控价锚点。",
-            "归档中标配送商及单价区间，向鲁南同级县域医院神经外科横向复制同规格耗材方案",
-            "http://www.mengyin.gov.cn/",
+            "泽州县医疗集团人民医院2026年医疗设备采购（第一批）（第三包二次）的采购公告",
+            "泽州县医疗集团人民医院",
+            "山西 ｜ 县域医共体医疗设备二次重招",
+            "P0高优",
+            "🚨 废标/重招抢单窗口",
+            "来源：全国公共资源交易平台（https://www.ggzy.gov.cn）｜ 县域医疗集团第三包设备触发二次采购挂网，急需合规供应商补位。",
+            "立即调取第三包二次采购参数表与最高限价，联系当地医械配送伙伴联合递交响应文件",
+            "https://www.ggzy.gov.cn/information/deal/html/b/140000/0201/20260802/0014a505957226914a4f97e28cc15850efe3.html",
+        ),
+        (
+            "太原理工大学分析测试中心科研仪器设备招标公告",
+            "太原理工大学",
+            "山西·太原 ｜ 双一流高校大型科研仪器招标",
+            "P0高优",
+            "📢 公开招标正式挂网",
+            "来源：太原理工大学采招网（https://cgzb.tyut.edu.cn）｜ 双一流高校分析测试中心大型科研仪器专项采购。",
+            "对接校分析测试中心课题组核对进口免税/国产优选指标，联合科学仪器总代锁标报价",
+            "https://cgzb.tyut.edu.cn/info/1075/5214.htm",
         ),
     ]
     out: list[BeachheadAlertRecord] = []
@@ -377,6 +676,7 @@ async def collect_med_gov_tender_alerts(
     now_str = _now_bj_str()
     records: list[BeachheadAlertRecord] = []
     seen_titles: set[str] = set()
+    seen_urls: set[str] = set()
     live_ok = False
     muted_low = [m.strip().lower() for m in (muted_terms or []) if m and m.strip()]
 
@@ -386,15 +686,16 @@ async def collect_med_gov_tender_alerts(
 
     queries: list[str] = []
     if custom_query.strip() and detect_beachhead_wedge_from_input(custom_query) == "med_gov_tender":
-        queries.append(f"{custom_query.strip()} 招标 OR 采购 OR 废标 OR 中标")
+        queries.append(f"site:gov.cn {custom_query.strip()} 招标 OR 采购 OR 废标 OR 意向")
     for kw in (extra_keywords or [])[:3]:
         if kw and kw.strip():
-            queries.append(f"{kw.strip()} 医院 OR 高校 招标 OR 采购 OR 废标")
+            queries.append(f"site:gov.cn {kw.strip()} 医院 OR 高校 招标 OR 采购 OR 废标")
     queries.extend(
         [
-            "site:gov.cn 医院 采购 OR 招标 OR 成交 OR 废标 医疗设备 OR 耗材",
-            "医院 医疗设备 OR 医疗器械 招标 OR 采购 OR 废标 when:90d",
-            "大学 科研仪器 OR 实验室设备 招标 OR 重新采购 when:180d",
+            "site:gov.cn 医院 医疗设备 招标公告 OR 采购公告",
+            "site:gov.cn 医院 政府采购意向 医疗设备 OR 医疗器械",
+            "site:ggzy.gov.cn 医院 医疗设备 招标 OR 二次 OR 废标",
+            "site:edu.cn 大学 科研仪器 OR 实验室设备 招标公告 OR 采购公告",
         ]
     )
 
@@ -403,68 +704,128 @@ async def collect_med_gov_tender_alerts(
             async with httpx.AsyncClient(
                 timeout=timeout,
                 follow_redirects=True,
-                headers={"User-Agent": "Mozilla/5.0 (compatible; AI-Opportunity-Beachhead-Radar/2.9)"},
+                headers={"User-Agent": BROWSER_VERIFY_UA},
             ) as client:
-                for q in queries[:4]:
-                    resp = await client.get(
-                        "https://news.google.com/rss/search",
-                        params={"q": q, "hl": "zh-CN", "gl": "CN", "ceid": "CN:zh-Hans"},
-                    )
+                rss_resps = await asyncio.gather(
+                    *(
+                        client.get(
+                            "https://news.google.com/rss/search",
+                            params={"q": q, "hl": "zh-CN", "gl": "CN", "ceid": "CN:zh-Hans"},
+                        )
+                        for q in queries[:4]
+                    ),
+                    return_exceptions=True,
+                )
+
+                candidates: list[tuple[str, str, str, str, bool]] = []
+                seen_rss_links: set[str] = set()
+                for resp in rss_resps:
+                    if not isinstance(resp, httpx.Response):
+                        continue
                     if resp.status_code != 200 or "<rss" not in resp.text[:400].lower():
                         continue
-                    root = ET.fromstring(resp.text)
-                    for item in root.findall("./channel/item")[:25]:
+                    try:
+                        root = ET.fromstring(resp.text)
+                    except Exception:
+                        continue
+                    for item in root.findall("./channel/item")[:7]:
                         raw_title = (item.findtext("title") or "").strip()
                         clean_title = re.sub(r"\s+-\s+[^-]+$", "", raw_title).strip()
-                        if len(clean_title) < 12:
-                            continue
-                        if any(bad in clean_title for bad in TENDER_NOISE_PATTERNS):
-                            continue
-                        if not any(kw in clean_title for kw in TENDER_ACTION_KEYWORDS):
-                            continue
-                        if _is_muted_tender(clean_title):
-                            continue
-                        norm_t = re.sub(r"\W+", "", clean_title.lower())[:28]
-                        if norm_t in seen_titles:
-                            continue
-                        seen_titles.add(norm_t)
-
                         src_node = item.find("source")
                         src_name = (src_node.text if src_node is not None and src_node.text else "").strip()
-                        src_url = (src_node.attrib.get("url", "") if src_node is not None else "").strip()
                         rss_link = (item.findtext("link") or "").strip()
-                        final_url = rss_link or src_url
-                        if not final_url or "example.com" in final_url:
+                        pub_raw = (item.findtext("pubDate") or "")[:16].strip()
+                        if not rss_link or rss_link in seen_rss_links:
                             continue
 
-                        org = _extract_institution(clean_title, src_name)
-                        if _is_muted_tender(clean_title, org):
-                            continue
-                        reg_price = _extract_region_and_budget(clean_title)
-                        prio, tag, win_action = _classify_tender_signal(clean_title)
-                        pub_raw = (item.findtext("pubDate") or "")[:16].strip()
-                        summary = (
-                            f"来源：{src_name or '政府/医疗招采网'}（{src_url or '官方信源'}）｜ "
-                            f"发布窗口：{pub_raw or '最新巡检'} ｜ 采购主体：{org}"
+                        is_generic_title = any(
+                            clean_title == gp or clean_title.startswith(f"{gp} ") for gp in GENERIC_PORTAL_TITLES
                         )
-                        records.append(
-                            BeachheadAlertRecord(
-                                record_key=_make_record_key("med_gov_tender", clean_title, final_url),
-                                wedge_id="med_gov_tender",
-                                priority=prio,  # type: ignore[arg-type]
-                                signal_tag=tag,
-                                title=clean_title,
-                                buyer_or_brand=org,
-                                region_or_price=reg_price,
-                                summary=summary,
-                                win_action=win_action,
-                                source_url=final_url,
-                                captured_at=now_str,
-                            )
-                        )
-                        live_ok = True
-                        if len(records) >= 6:
+                        if not is_generic_title:
+                            if len(clean_title) < 12:
+                                continue
+                            if any(bad in clean_title for bad in TENDER_NOISE_PATTERNS):
+                                continue
+                            if not any(kw in clean_title for kw in TENDER_ACTION_KEYWORDS):
+                                continue
+                            if _is_muted_tender(clean_title):
+                                continue
+
+                        seen_rss_links.add(rss_link)
+                        candidates.append((clean_title, src_name, rss_link, pub_raw, is_generic_title))
+                        if len(candidates) >= 16:
                             break
+                    if len(candidates) >= 16:
+                        break
+
+                sem = asyncio.Semaphore(10)
+
+                async def _probe_candidate(rss_u: str) -> tuple[bool, str, str]:
+                    async with sem:
+                        return await verify_live_source_url(
+                            client,
+                            rss_u,
+                            wedge_id="med_gov_tender",
+                            timeout=min(4.0, timeout),
+                        )
+
+                probe_results = await asyncio.gather(
+                    *(_probe_candidate(c[2]) for c in candidates),
+                    return_exceptions=True,
+                )
+
+                for (cand_title, src_name, _, pub_raw, is_generic_title), pr in zip(candidates, probe_results):
+                    if not isinstance(pr, tuple):
+                        continue
+                    ok_url, verified_direct_url, page_heading = pr
+                    if not ok_url or not verified_direct_url or verified_direct_url in seen_urls:
+                        continue
+
+                    clean_title = cand_title
+                    if (is_generic_title or len(clean_title) < 12) and page_heading:
+                        clean_title = page_heading
+
+                    if len(clean_title) < 12:
+                        continue
+                    if any(bad in clean_title for bad in TENDER_NOISE_PATTERNS):
+                        continue
+                    if not any(kw in clean_title for kw in TENDER_ACTION_KEYWORDS):
+                        continue
+
+                    norm_t = re.sub(r"\W+", "", clean_title.lower())[:28]
+                    if norm_t in seen_titles:
+                        continue
+
+                    org = _extract_institution(clean_title, src_name)
+                    if _is_muted_tender(clean_title, org):
+                        continue
+
+                    seen_titles.add(norm_t)
+                    seen_urls.add(verified_direct_url)
+                    parsed_origin = urlparse(verified_direct_url)
+                    origin_site = f"{parsed_origin.scheme}://{parsed_origin.netloc}"
+                    reg_price = _extract_region_and_budget(clean_title)
+                    prio, tag, win_action = _classify_tender_signal(clean_title)
+                    summary = (
+                        f"来源：{src_name or '政府/高校官方招采网'}（{origin_site}）｜ "
+                        f"发布窗口：{pub_raw or '最新巡检'} ｜ 采购主体：{org}"
+                    )
+                    records.append(
+                        BeachheadAlertRecord(
+                            record_key=_make_record_key("med_gov_tender", clean_title, verified_direct_url),
+                            wedge_id="med_gov_tender",
+                            priority=prio,  # type: ignore[arg-type]
+                            signal_tag=tag,
+                            title=clean_title,
+                            buyer_or_brand=org,
+                            region_or_price=reg_price,
+                            summary=summary,
+                            win_action=win_action,
+                            source_url=verified_direct_url,
+                            captured_at=now_str,
+                        )
+                    )
+                    live_ok = True
                     if len(records) >= 6:
                         break
         except Exception:
@@ -475,10 +836,11 @@ async def collect_med_gov_tender_alerts(
             if _is_muted_tender(fb.title, fb.buyer_or_brand):
                 continue
             norm_fb = re.sub(r"\W+", "", fb.title.lower())[:28]
-            if norm_fb not in seen_titles:
+            if norm_fb not in seen_titles and fb.source_url not in seen_urls:
                 records.append(fb)
                 seen_titles.add(norm_fb)
-            if len(records) >= 5:
+                seen_urls.add(fb.source_url)
+            if len(records) >= 6:
                 break
 
     records.sort(key=lambda r: (0 if r.priority == "P0高优" else 1))
@@ -671,46 +1033,45 @@ def _verified_cross_border_baseline(now_dual: str) -> list[BeachheadAlertRecord]
             "url": "https://us.ecoflow.com/products/delta-3-series-smart-extra-battery",
         },
         {
-            "title": "UGREEN 3-Piece GaN Fast Charging Bundle 三件套组合包直降 -37.8%",
+            "title": "UGREEN 65W GaN Charger + 10000mAh Power Bank 组合套装直降 -41.6%",
             "brand": "UGREEN 绿联美区站",
             "category": "GaN氮化镓多口快充",
-            "sku_code": "26003 + 26077 + 26074",
+            "sku_code": "25870 + 25188",
             "stock_detail": "🟢现货促销中 (1/1 组合变体有货)",
-            "cur_usd": 139.99,
-            "orig_usd": 224.97,
-            "disc_pct": -37.8,
+            "cur_usd": 55.99,
+            "orig_usd": 95.98,
+            "disc_pct": -41.6,
             "prio": "P0高优",
             "tag": "📦 高客单Bundle组合促销",
-            "m_tags": "Bundle [多SKU捆绑拉高AOV摊薄CPA] ； 拆解子SKU: 26003+26077+26074",
-            "lifecycle": "2026-12-02 (上线14天·新品爬坡推广期)",
-            "keywords": '"gan usb c charger power bank bundle", "140w travel charger kit multiport"',
+            "m_tags": "Bundle [多SKU捆绑拉高AOV摊薄CPA] ； 圣诞限定配色高转化组合池",
+            "lifecycle": "2026-12-02 (上线15天·新品爬坡推广期)",
+            "keywords": '"gan usb c charger power bank bundle", "65w travel charger kit multiport"',
             "action": (
-                "【高AOV组合拳拆解】绿联用 3 个独立子 SKU (26003+26077+26074) 打包将客单从 $45 拉至 $139.99，以摊薄独立站 $30+ 投流 CPA；"
-                "我方切忌拿单品去硬拼 62 折，应在亚马逊后台新建 Virtual Bundle（充电头+移动电源+240W线）并挂 20% Clip Coupon 绿标对冲"
+                "【高AOV组合拳拆解】绿联用快充头+移动电源双子 SKU 打包拉高客单以摊薄独立站投流 CPA；"
+                "我方切忌拿单品去硬拼 58 折，应在亚马逊后台新建 Virtual Bundle（充电头+移动电源）并挂 20% Clip Coupon 绿标对冲"
             ),
             "impact": "用 Virtual Bundle + Coupon 替代单品裸降，客单价提升 1.8x 同时守住单品 30 天最低参考价红线",
-            "url": "https://us.ugreen.com/products/christmas-limited-edition-3-piece-charging-bundle",
+            "url": "https://us.ugreen.com/products/65w-charger-10000mah-power-bank-bundle-burgundy",
         },
         {
-            "title": "Baseus Security PrimeSentinel U2 Pro 户外安防监控直降 $80 (-28.6%)",
+            "title": "Baseus PicoGo AM41 磁吸电源 + EnerCore CJ11 70W 旅行充组合全线断货",
             "brand": "Baseus 倍思全球站",
-            "category": "4K车载记录仪与智能安防",
-            "sku_code": "S0004400",
-            "stock_detail": "🟢现货促销中 (1/1 变体有货)",
-            "cur_usd": 199.99,
-            "orig_usd": 279.99,
-            "disc_pct": -28.6,
+            "category": "Qi2磁吸无线充与移动电源",
+            "sku_code": "P10082201113-00",
+            "stock_detail": "🔴全线断货 (0/1 变体有货 · 差旅快充套装售罄)",
+            "cur_usd": 89.99,
+            "orig_usd": 119.99,
+            "disc_pct": -25.0,
             "prio": "P0高优",
             "tag": "📉 单品大幅降价",
-            "m_tags": "NEW [官方新品流量加权期] ； 出库重 790g (1.74lb·FBA标准件)",
-            "lifecycle": "2026-11-03 (在架43天·主力现金牛期)",
-            "keywords": '"wireless outdoor security camera no subscription", "4k solar security camera system"',
+            "m_tags": "Bundle [多SKU捆绑拉高AOV摊薄CPA] ； 出库重 540g (1.19lb·FBA标准件)",
+            "lifecycle": "2026-11-03 (在架44天·主力现金牛期)",
+            "keywords": '"70w travel charger power bank bundle", "magnetic 10000mah power bank retractable cable"',
             "action": (
-                "【新品期破价冲榜防守】倍思安防新品在架43天从 $279.99 下探至 $199.99 整数心理关口（790g FBA配送费约 $5.77，预估硬件毛利仍超 42%）；"
-                "同档 $199-$229 安防卖家今日需开启 $40 Clip Coupon 防守首页自然位点击率，避免调整基准 List Price"
+                "【竞品促销断档防守】倍思差旅快充组合下探至 $89.99 后断货，同档 $79-$99 快充卖家今日优先开启 $15 Clip Coupon 承接溢流流量，避免下调基准 List Price"
             ),
-            "impact": "及时挂 $40 Coupon 绿标对冲 $199.99 心理价位冲击，防止核心出单词 CTR 下滑导致 BSR 掉榜",
-            "url": "https://www.baseus.com/products/security-primesentinel-u2-pro-outdoor-camera",
+            "impact": "及时挂 Coupon 绿标承接 $89.99 差旅充电套装溢流词，稳住核心词 CTR 同时保护大促参考价",
+            "url": "https://www.baseus.com/products/picogo-am41-10000mah-27w-power-bank-enercore-cg11-2ac-2u-2c-70w-travel-adapter-bundle",
         },
         {
             "title": "UGREEN Qi2 15W 2-in-1 MagSafe 无线充新品首发（后台泄露亚马逊同步暗标）",
@@ -724,14 +1085,14 @@ def _verified_cross_border_baseline(now_dual: str) -> list[BeachheadAlertRecord]
             "prio": "P1常规",
             "tag": "🆕 新品首发与渠道暗标",
             "m_tags": "amz需求 [内部立项同步打亚马逊Listing] ； SKU后缀 -amz 暴露双渠道联动",
-            "lifecycle": "2026-12-15 (上线1天·新品首发抢位期)",
+            "lifecycle": "2026-12-15 (上线2天·新品首发抢位期)",
             "keywords": '"qi2 15w 2 in 1 magsafe wireless charger", "foldable qi2 charging stand iphone 17"',
             "action": (
-                "【一手选品与竞品上新预警】绿联后台刚上架仅1天，且泄露内部标签『amz需求』与 SKU『95993-amz』，表明其亚马逊美国站同款 ASIN 即将开启 Vine 测评与新品期霸屏推广；"
+                "【一手选品与竞品上新预警】绿联后台刚上架且泄露内部标签『amz需求』与 SKU『95993-amz』，表明其亚马逊美国站同款 ASIN 即将开启 Vine 测评与新品期霸屏推广；"
                 "同品类卖家立即将自家 Qi2 无线充卡位 $36.99-$39.99（保持 $5-$8 甜点价差）并锁定老品防御品牌词"
             ),
             "impact": "比依靠亚马逊 BSR 爬虫提前 7-14 天发现大牌亚马逊新品立项，抢先锁死老品评价护城河与差异化定价带",
-            "url": "https://us.ugreen.com/products/ugreen-qi2-15w-2-in-1-magsafe-compatible-wireless-charger",
+            "url": "https://us.ugreen.com/products/95993-amz",
         },
     ]
 
@@ -1058,6 +1419,37 @@ async def collect_cross_border_ecom_alerts(
                 brands_in_b.add(rec.buyer_or_brand)
                 brand_counts[rec.buyer_or_brand] = brand_counts.get(rec.buyer_or_brand, 0) + 1
                 taken_in_b += 1
+
+    if allow_network and combined:
+        try:
+            async with httpx.AsyncClient(
+                timeout=min(6.5, timeout),
+                follow_redirects=True,
+                headers={"User-Agent": BROWSER_VERIFY_UA},
+            ) as v_client:
+                checks = await asyncio.gather(
+                    *(
+                        verify_live_source_url(
+                            v_client,
+                            r.source_url,
+                            wedge_id="cross_border_ecom",
+                            timeout=min(6.5, timeout),
+                        )
+                        for r in combined
+                    ),
+                    return_exceptions=True,
+                )
+            verified_combined: list[BeachheadAlertRecord] = []
+            verified_urls: set[str] = set()
+            for r, chk in zip(combined, checks):
+                if isinstance(chk, tuple) and chk[0] and chk[1]:
+                    r.source_url = chk[1]
+                    verified_combined.append(r)
+                    verified_urls.add(chk[1])
+            combined = verified_combined
+            seen_urls = verified_urls
+        except Exception:
+            pass
 
     # Ensure at least 6 records and >= 3 distinct signal archetypes using verified baseline if live store feed was partial
     distinct_tags = {r.signal_tag for r in combined}
@@ -1742,6 +2134,20 @@ async def sync_records_to_feishu_bitable(
             else:
                 raise
 
+        def _extract_feishu_hyperlink_url(raw_link_field: Any) -> str:
+            if isinstance(raw_link_field, dict):
+                return str(raw_link_field.get("link") or raw_link_field.get("url") or "").strip()
+            if isinstance(raw_link_field, list) and raw_link_field:
+                first = raw_link_field[0]
+                if isinstance(first, dict):
+                    return str(first.get("link") or first.get("url") or "").strip()
+                if isinstance(first, str):
+                    return first.strip()
+            if isinstance(raw_link_field, str):
+                return raw_link_field.strip()
+            return ""
+
+        invalid_url_record_ids: list[str] = []
         for row in ((existing_payload.get("data") or {}).get("items") or []):
             rec_id = str(row.get("record_id") or "").strip()
             fields = row.get("fields") or {}
@@ -1758,18 +2164,28 @@ async def sync_records_to_feishu_bitable(
             if is_foreign:
                 foreign_record_ids.append(rec_id)
                 continue
+
+            if rec_id and "原始出处链接" in fields:
+                existing_url = _extract_feishu_hyperlink_url(fields.get("原始出处链接"))
+                if existing_url and not is_valid_direct_source_url(existing_url, wedge_id=expected_wedge):
+                    invalid_url_record_ids.append(rec_id)
+                    continue
+
             if key_str:
                 existing_keys.add(key_str)
 
         pruned_count = 0
-        if foreign_record_ids:
+        pruned_invalid_url_count = 0
+        to_delete_ids = list(dict.fromkeys([*foreign_record_ids, *invalid_url_record_ids]))
+        if to_delete_ids:
             del_resp = await http_client.post(
                 f"{rec_base}/batch_delete",
                 headers=headers,
-                json={"records": foreign_record_ids},
+                json={"records": to_delete_ids},
             )
-            _parse_and_check_feishu_json(del_resp, "清理已迁出异构切口历史记录")
+            _parse_and_check_feishu_json(del_resp, "清理异构切口或失效/中转链接历史记录")
             pruned_count = len(foreign_record_ids)
+            pruned_invalid_url_count = len(invalid_url_record_ids)
 
         fresh_records = [r for r in records if r.record_key not in existing_keys]
         if not fresh_records:
@@ -1779,6 +2195,7 @@ async def sync_records_to_feishu_bitable(
                 "clean_table_id": clean_table_id,
                 "inserted_count": 0,
                 "pruned_foreign_count": pruned_count,
+                "pruned_invalid_url_count": pruned_invalid_url_count,
                 "skipped_duplicates": len(records),
                 "schema": schema_res,
             }
@@ -1801,8 +2218,68 @@ async def sync_records_to_feishu_bitable(
             "clean_table_id": clean_table_id,
             "inserted_count": len(actual_created),
             "pruned_foreign_count": pruned_count,
+            "pruned_invalid_url_count": pruned_invalid_url_count,
             "skipped_duplicates": len(records) - len(bitable_rows),
             "schema": schema_res,
+        }
+    finally:
+        if owns_client:
+            await http_client.aclose()
+
+
+async def verify_snapshot_links_live(
+    report: BeachheadPatrolReport,
+    *,
+    wedge: str = "all",
+    timeout: float = 7.0,
+    client: httpx.AsyncClient | None = None,
+) -> dict[str, Any]:
+    """
+    Live HTTP 200 & direct-origin audit across all `source_url` entries in `BeachheadPatrolReport`.
+    """
+    target_wedges = ["med_gov_tender", "cross_border_ecom"] if wedge == "all" else [wedge]
+    owns_client = client is None
+    http_client = client or httpx.AsyncClient(
+        timeout=timeout,
+        follow_redirects=True,
+        headers={"User-Agent": BROWSER_VERIFY_UA},
+    )
+    try:
+        items_out: list[dict[str, Any]] = []
+        failed_out: list[dict[str, Any]] = []
+        for wid in target_wedges:
+            snap = report.wedges.get(wid)
+            if not snap:
+                continue
+            for rec in snap.records:
+                hygiene_ok = is_valid_direct_source_url(rec.source_url, wedge_id=wid)
+                live_ok, final_u, _ = await verify_live_source_url(
+                    http_client,
+                    rec.source_url,
+                    wedge_id=wid,
+                    timeout=timeout,
+                    retries=1,
+                )
+                passed = bool(hygiene_ok and live_ok)
+                row_info = {
+                    "wedge_id": wid,
+                    "title": rec.title,
+                    "source_url": rec.source_url,
+                    "final_url": final_u or rec.source_url,
+                    "hygiene_ok": hygiene_ok,
+                    "live_http_200": live_ok,
+                    "passed": passed,
+                }
+                items_out.append(row_info)
+                if not passed:
+                    failed_out.append(row_info)
+        return {
+            "ok": len(failed_out) == 0,
+            "total_checked": len(items_out),
+            "passed_count": len(items_out) - len(failed_out),
+            "failed_count": len(failed_out),
+            "failed": failed_out,
+            "items": items_out,
         }
     finally:
         if owns_client:

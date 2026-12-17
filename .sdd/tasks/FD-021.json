@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-021",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-021-direct-origin-url-verification-and-feishu-link-hygiene/spec.md",
+      "acs": [
+        "AC-FD021-001",
+        "AC-FD021-002",
+        "AC-FD021-003",
+        "AC-FD021-004"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/beachhead/service.py",
+    "backend/cli.py",
+    "backend/auditor.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-021-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_direct_source_url_verification.py",
+      "acs": [
+        "AC-FD021-001",
+        "AC-FD021-002",
+        "AC-FD021-003",
+        "AC-FD021-004"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-021-direct-origin-url-verification-and-feishu-link-hygiene/spec.md": "816fa0cfde0318e4d277a65f0efc108fbc2d073d29dbd4b16134b3c1ab146fd2",
+      "SDD/02-plans/FD-021-test-design.md": "6efd029aac030581a0f1c7615dce4fda9e9d872a31183021c1360000e30bd2b2"
+    },
+    "digest": "b1fc8f51d6f7a54afe2db2a88e9ecf41263ed8a0a56a56545f280bd61ab2fc5e",
+    "generation": "2547c52b-95c1-44e5-96d3-416b4f332360",
+    "at": "2026-12-17T12:18:21.694Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "f0eaeda111b9e5abc2e10a240ae35bf8636153f396c3948c7f32ab7bfe73329f",
+    "at": "2026-12-17T12:36:42.022Z"
+  }
+}

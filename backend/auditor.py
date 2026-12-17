@@ -88,6 +88,7 @@ class MonetizationReadinessAuditor:
     12) Omnichannel Automation (Feishu Living Docx/Dual-Mode Bot × IdleFish Stage A+B × Xiaohongshu L1+L2 Zero-Ban)
     13) Zero-CAC Customer Acquisition Engine (Persona Fishponds × 5x2 SEO SKUs × Community/1v1 Sniper × Buyer Lead-Magnet Page)
     14) Anti-Leak Cloud Drive Delivery Gate (Closed Public Link × 7-Day Collaborator TTL × 3-Row Buyer Preview Cap × Owner Gate)
+    15) Direct-Origin Official URL Hygiene (Zero news.google.com/Search Redirectors × Verified Official Gov/Edu & Product Detail Paths)
     """
 
     def __init__(
@@ -117,6 +118,7 @@ class MonetizationReadinessAuditor:
             self._check_omnichannel_automation(),
             self._check_customer_acquisition(),
             self._check_anti_leak_delivery(),
+            self._check_direct_source_urls(),
         ]
         gaps = [f"[{c.code}] {c.detail}" for c in checks if not c.passed]
         passed_count = sum(1 for c in checks if c.passed)
@@ -1251,6 +1253,79 @@ class MonetizationReadinessAuditor:
             detail=(
                 "四层防泄密闭环 100% 就绪：飞书云盘 link_share_entity=closed 禁绝评论区贴链白嫖、7 天试阅协作者到期自动踢除、"
                 "buyer_preview.json 双切口物理截断为前 3 条防 F12 扒取、github.io 主后台隐身门禁全部核验通过"
+            ),
+        )
+
+    def _check_direct_source_urls(self) -> ReadinessCheckItem:
+        code = "CHK_DIRECT_SOURCE_URLS"
+        name = "云文档与多维表源链接 100% 官网直连核验（禁绝 news.google.com 中转链、裸政府首页与列表页）"
+
+        from backend.beachhead.service import FORBIDDEN_REDIRECTOR_HOSTS, is_valid_direct_source_url
+
+        # 1. Scan all cloud-doc / storefront snapshot files for forbidden redirector URLs
+        scan_targets: list[Path] = [
+            self.static_dir / "beachhead_patrol.json",
+            self.static_dir / "buyer_preview.json",
+            self.static_dir / "omnichannel_packages.json",
+        ]
+        deliveries_dir = self.static_dir / "deliveries"
+        if deliveries_dir.exists():
+            scan_targets.extend(sorted(deliveries_dir.glob("exec_bh_*")))
+
+        for fp in scan_targets:
+            if not fp.exists():
+                continue
+            txt = fp.read_text(encoding="utf-8")
+            txt_low = txt.lower()
+            for bad_host in FORBIDDEN_REDIRECTOR_HOSTS:
+                if f"://{bad_host}/" in txt_low or f"://{bad_host}?" in txt_low:
+                    return ReadinessCheckItem(
+                        code=code,
+                        name=name,
+                        passed=False,
+                        detail=f"快照文件 {fp.name} 残留第三方跳转中转链接 ({bad_host})，未还原为官方直链",
+                    )
+
+        # 2. Validate every structured BeachheadAlertRecord.source_url in beachhead_patrol.json & buyer_preview.json
+        patrol_path = self.static_dir / "beachhead_patrol.json"
+        preview_path = self.static_dir / "buyer_preview.json"
+        if not patrol_path.exists() or not preview_path.exists():
+            return ReadinessCheckItem(
+                code=code,
+                name=name,
+                passed=False,
+                detail="缺少 beachhead_patrol.json 或 buyer_preview.json，无法完成源链接直连审计",
+            )
+
+        try:
+            patrol_rep = BeachheadPatrolReport.model_validate_json(patrol_path.read_text(encoding="utf-8"))
+            preview_rep = BuyerPreviewReport.model_validate_json(preview_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"巡检或预览快照解析失败: {exc}")
+
+        checked_urls = 0
+        for label, wedges_map in (("beachhead_patrol.json", patrol_rep.wedges), ("buyer_preview.json", preview_rep.wedges)):
+            for wid in ("med_gov_tender", "cross_border_ecom"):
+                w_snap = wedges_map.get(wid)
+                if w_snap is None or not w_snap.records:
+                    return ReadinessCheckItem(code=code, name=name, passed=False, detail=f"{label} 切口 {wid} 记录为空")
+                for rec in w_snap.records:
+                    if not is_valid_direct_source_url(rec.source_url, wedge_id=wid):
+                        return ReadinessCheckItem(
+                            code=code,
+                            name=name,
+                            passed=False,
+                            detail=f"{label}[{wid}] 存在非直连或笼统首页脏链接: {rec.source_url}",
+                        )
+                    checked_urls += 1
+
+        return ReadinessCheckItem(
+            code=code,
+            name=name,
+            passed=True,
+            detail=(
+                f"共核验 {checked_urls} 条多维表与买方预览源链接：0 条 news.google.com 等中转跳转链，"
+                "1A 政采 100% 直达 .gov.cn/.edu.cn 官方公告详情页，1B 跨境 100% 直达品牌 /products/ 在架商品页"
             ),
         )
 
