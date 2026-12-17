@@ -1,6 +1,6 @@
 {
   "fingerprint": "opp_0f180db43a15",
-  "generated_at": "2026-12-17 16:52:07 (UTC+8)",
+  "generated_at": "2026-12-17 17:05:49 (UTC+8)",
   "source_registry": {
     "updated_at": "2026-12-16 20:52:58 (UTC+8)",
     "custom_cross_border_domains": [],
@@ -17,7 +17,7 @@
     "med_gov_tender": {
       "wedge_id": "med_gov_tender",
       "wedge_title": "医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达",
-      "generated_at": "2026-12-17 16:52:07 (UTC+8)",
+      "generated_at": "2026-12-17 17:05:49 (UTC+8)",
       "feishu": {
         "callback_modes_enabled": [
           "cloudflare_worker_serverless",
@@ -51,7 +51,7 @@
                 "tag": "div",
                 "text": {
                   "tag": "lark_md",
-                  "content": "**本期捕获 `6` 条高价值异动（其中 `6` 条 P0 紧急窗口 ｜ 本班状态变化 `2` 条）**\n订阅方案：¥9.9 / 7天试阅 → ¥699/年（单省标准版） / ¥1,980/年（多省+中标底价企业版）\n巡检节律：每日 2 班（北京时间 07:47 早会锁标班 + 15:47 午后挂网班）｜ 贴合国内公立医院与政采中心工作日白天挂网节奏"
+                  "content": "**本期捕获 `6` 条高价值异动（其中 `6` 条 P0 紧急窗口 ｜ 本班状态变化 `0` 条）**\n订阅方案：¥9.9 / 7天试阅 → ¥699/年（单省标准版） / ¥1,980/年（多省+中标底价企业版）\n巡检节律：每日 2 班（北京时间 07:47 早会锁标班 + 15:47 午后挂网班）｜ 贴合国内公立医院与政采中心工作日白天挂网节奏"
                 }
               },
               {
@@ -246,7 +246,7 @@
     "cross_border_ecom": {
       "wedge_id": "cross_border_ecom",
       "wedge_title": "跨境精品卖家「变体断货 · 清尾货鉴别 · 大幅降价/Bundle · 后台暗标」18维飞书高频雷达",
-      "generated_at": "2026-12-17 16:52:07 (UTC+8)",
+      "generated_at": "2026-12-17 17:05:49 (UTC+8)",
       "feishu": {
         "callback_modes_enabled": [
           "cloudflare_worker_serverless",
