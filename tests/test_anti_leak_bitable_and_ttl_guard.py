@@ -57,7 +57,8 @@ def test_ac_fd020_001_lock_cloud_drive_bitable_public_link_and_disable_buyer_res
     assert captured_v2[0]["body"]["link_share_entity"] == "closed"
     assert captured_v2[0]["body"]["share_entity"] == "only_full_access"
     assert captured_v2[0]["body"]["copy_entity"] == "only_full_access"
-    assert captured_v2[0]["body"]["comment_entity"] == "only_full_access"
+    assert captured_v2[0]["body"]["security_entity"] == "only_full_access"
+    assert "comment_entity" not in captured_v2[0]["body"]
 
     # Also verify graceful Drive v1 fallback when Drive v2 returns non-zero code
     captured_v1: list[dict] = []

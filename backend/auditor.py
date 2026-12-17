@@ -1138,18 +1138,19 @@ class MonetizationReadinessAuditor:
         code = "CHK_ANTI_LEAK_DELIVERY"
         name = "飞书云盘关闭公开链接防泄密、7天试阅到期自动踢权、买方 3 条物理截断与线上后台隐身门禁核验"
 
-        # 1. Verify Cloud Drive closed-link & anti-reshare policy constants
+        # 1. Verify Cloud Drive closed-link & anti-reshare policy constants (type=bitable schema-safe)
         if (
             PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("link_share_entity") != "closed"
             or PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("share_entity") != "only_full_access"
             or PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("copy_entity") != "only_full_access"
-            or PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("comment_entity") != "only_full_access"
+            or PRIVATE_BITABLE_PUBLIC_PERMISSION_V2.get("security_entity") != "only_full_access"
+            or "comment_entity" in PRIVATE_BITABLE_PUBLIC_PERMISSION_V2
         ):
             return ReadinessCheckItem(
                 code=code,
                 name=name,
                 passed=False,
-                detail="飞书云盘多维表格默认门禁策略未锁死 link_share_entity=closed / share_entity=only_full_access",
+                detail="飞书云盘多维表格默认门禁策略未锁死 link_share_entity=closed / share_entity=only_full_access 或包含不兼容字段",
             )
 
         # 2. Verify buyer_preview.json physical <= 3 record cap per wedge

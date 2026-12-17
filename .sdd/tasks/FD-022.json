@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-022",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-022-ssr-tender-content-gate-and-feishu-bitable-perm-fix/spec.md",
+      "acs": [
+        "AC-FD022-001",
+        "AC-FD022-002"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/beachhead/service.py",
+    "backend/omnichannel/feishu_access_guard.py",
+    "backend/auditor.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-022-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_direct_source_url_verification.py",
+      "acs": [
+        "AC-FD022-001",
+        "AC-FD022-002"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-022-ssr-tender-content-gate-and-feishu-bitable-perm-fix/spec.md": "36547d09567312d9e79f6bc024ea5fd233f51d3131e984e5d769bc6809a413f9",
+      "SDD/02-plans/FD-022-test-design.md": "318616ab1d281af9604e12e6137a7e2c8959b2c1d2df58f6ff966e62eb2238cb"
+    },
+    "digest": "ad16f1138716c8187339039283b102e123f35ce0d3674a4c89f149f9b7c729a6",
+    "generation": "4c4b1ea8-70bb-45ee-89ce-990c6a4d729a",
+    "at": "2026-12-17T12:42:55.977Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "6596e52a147be62b47a935b37d71db59a04775440d810cd45905878918b80287",
+    "at": "2026-12-17T12:46:05.777Z"
+  }
+}

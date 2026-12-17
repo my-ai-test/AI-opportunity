@@ -23,6 +23,7 @@
 | FD-019 | P0 | DONE | 双垂域飞书多维表格物理隔离路由（1A医疗招标7列表 vs 1B跨境15列总监表）与存量异构记录自动迁出 | `SDD/01-specs/features/FD-019-dual-bitable-wedge-isolation-and-auto-migration/spec.md` |
 | FD-020 | P0 | DONE | 飞书云盘（/base/）防泄密私密门禁、7天试阅到期自动踢权守护、买方预览物理截断与店主后台隐身门禁 | `SDD/01-specs/features/FD-020-anti-leak-cloud-drive-bitable-and-ttl-guard/spec.md` |
 | FD-021 | P0 | DONE | 云文档源链接直连脱壳、政府/高校官网详情页真实 HTTP 200 强核验与飞书存量中转脏链自动清扫引擎 | `SDD/01-specs/features/FD-021-direct-origin-url-verification-and-feishu-link-hygiene/spec.md` |
+| FD-022 | P0 | DONE | 政采详情页服务端直出正文强校验（过滤空白SPA壳与跨网阻断站）及飞书云盘多维表锁链字段兼容修复 | `SDD/01-specs/features/FD-022-ssr-tender-content-gate-and-feishu-bitable-perm-fix/spec.md` |
 
 
 

@@ -309,3 +309,80 @@ def test_ac_fd021_004_fifteen_check_strict_audit_positive_and_redirector_url_red
     neg_b_payload = json.loads(neg_b.stdout)
     assert neg_b_payload["passed"] is False
     assert any("CHK_DIRECT_SOURCE_URLS" in g for g in neg_b_payload["gaps"])
+
+
+def test_ac_fd022_001_reject_spa_shell_and_geo_flaky_henan_zfcg_urls_in_hygiene_and_live_verifier() -> None:
+    """
+    AC-FD022-001:
+    - `is_valid_direct_source_url` rejects `*.zfcg.henan.gov.cn` `/content?infoId=` empty SPA shell URLs;
+    - `verify_live_source_url` rejects `HTTP 200` pages whose `<title>` contains `欢迎访问` or whose HTML body
+      lacks real server-rendered tender content (`< 2` tender keywords).
+    """
+    assert (
+        is_valid_direct_source_url(
+            "https://puyang.zfcg.henan.gov.cn/puyang/content?infoId=2046211",
+            wedge_id="med_gov_tender",
+        )
+        is False
+    )
+
+    welcome_shell_url = "https://portal.test-city.gov.cn/zfcg/detail/20261217.html"
+    blank_spa_url = "https://portal.test-city.gov.cn/zfcg/detail/spa_only.html"
+    real_ssr_url = "https://portal.test-city.gov.cn/zfcg/detail/real_notice.html"
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        u = str(req.url)
+        if u == welcome_shell_url:
+            return httpx.Response(
+                200,
+                text="<html><head><title>您好，欢迎访问某市政府采购网！</title></head><body>"
+                + ("<div>招标采购医疗医院项目</div>" * 40)
+                + "</body></html>",
+            )
+        if u == blank_spa_url:
+            return httpx.Response(
+                200,
+                text="<html><head><title>公告详情</title></head><body><div id='app'></div>"
+                + ("<script>window.__CHUNK__=1;</script>" * 30)
+                + "</body></html>",
+            )
+        return httpx.Response(
+            200,
+            text="<html><head><title>市人民医院医疗设备采购公开招标公告</title></head><body>"
+            + ("<div>本项目采购预算120万元，欢迎合格供应商参与投标。</div>" * 30)
+            + "</body></html>",
+        )
+
+    async def _run() -> None:
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            ok_welcome, _, _ = await verify_live_source_url(client, welcome_shell_url, wedge_id="med_gov_tender")
+            assert ok_welcome is False
+
+            ok_spa, _, _ = await verify_live_source_url(client, blank_spa_url, wedge_id="med_gov_tender")
+            assert ok_spa is False
+
+            ok_real, final_u, _ = await verify_live_source_url(client, real_ssr_url, wedge_id="med_gov_tender")
+            assert ok_real is True and final_u == real_ssr_url
+
+    asyncio.run(_run())
+
+
+def test_ac_fd022_002_bitable_public_permission_payload_omits_invalid_comment_entity_and_passes_strict_audit() -> None:
+    """
+    AC-FD022-002:
+    Verify `PRIVATE_BITABLE_PUBLIC_PERMISSION_V2` omits `comment_entity` (preventing Feishu OpenAPI `code=99992402`
+    on `type=bitable`) while preserving `link_share_entity == "closed"`, `share_entity == "only_full_access"`,
+    `copy_entity == "only_full_access"`, and `security_entity == "only_full_access"`.
+    """
+    from backend.omnichannel.feishu_access_guard import (
+        PRIVATE_BITABLE_PUBLIC_PERMISSION_V1,
+        PRIVATE_BITABLE_PUBLIC_PERMISSION_V2,
+    )
+
+    assert "comment_entity" not in PRIVATE_BITABLE_PUBLIC_PERMISSION_V2
+    assert "comment_entity" not in PRIVATE_BITABLE_PUBLIC_PERMISSION_V1
+    assert PRIVATE_BITABLE_PUBLIC_PERMISSION_V2["link_share_entity"] == "closed"
+    assert PRIVATE_BITABLE_PUBLIC_PERMISSION_V2["share_entity"] == "only_full_access"
+    assert PRIVATE_BITABLE_PUBLIC_PERMISSION_V2["copy_entity"] == "only_full_access"
+    assert PRIVATE_BITABLE_PUBLIC_PERMISSION_V2["security_entity"] == "only_full_access"
+

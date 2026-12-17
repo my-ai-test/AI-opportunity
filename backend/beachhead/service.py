@@ -383,6 +383,10 @@ def is_valid_direct_source_url(url: str, *, wedge_id: str = "") -> bool:
         )
         if not is_official_domain:
             return False
+        if host.endswith(".zfcg.henan.gov.cn") or (
+            clean_path.lower().endswith("/content") and "infoid=" in query_low
+        ):
+            return False
     elif wedge_id == "cross_border_ecom":
         if "/products/" not in f"/{clean_path.lower()}/" and not clean_path.lower().startswith("products/"):
             return False
@@ -577,6 +581,17 @@ async def verify_live_source_url(
     title_low = title_m.group(1) if title_m else head_window[:600]
     if any(m in title_low for m in SOFT_404_MARKERS):
         return False, "", ""
+
+    if wedge_id == "med_gov_tender":
+        if "欢迎访问" in title_low:
+            return False, "", ""
+        ssr_kw_hits = sum(
+            1
+            for kw in ("招标", "采购", "公告", "项目", "供应商", "投标", "预算", "医疗", "医院", "仪器")
+            if kw in body_txt
+        )
+        if ssr_kw_hits < 2:
+            return False, "", ""
 
     heading = _extract_html_heading_title(body_txt) if wedge_id == "med_gov_tender" else ""
     return True, final_url, heading

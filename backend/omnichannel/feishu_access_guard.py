@@ -17,7 +17,6 @@ BEIJING_TZ = timezone(timedelta(hours=8))
 PRIVATE_BITABLE_PUBLIC_PERMISSION_V2: dict[str, Any] = {
     "external_access_entity": "open",
     "security_entity": "only_full_access",
-    "comment_entity": "only_full_access",
     "share_entity": "only_full_access",
     "link_share_entity": "closed",
     "copy_entity": "only_full_access",
@@ -26,7 +25,6 @@ PRIVATE_BITABLE_PUBLIC_PERMISSION_V2: dict[str, Any] = {
 PRIVATE_BITABLE_PUBLIC_PERMISSION_V1: dict[str, Any] = {
     "external_access": True,
     "security_entity": "only_full_access",
-    "comment_entity": "only_full_access",
     "share_entity": "only_full_access",
     "link_share_entity": "closed",
 }
@@ -260,7 +258,8 @@ class FeishuSubscriberAccessGuard:
                     "public_link_lock": lock_result,
                     "warning": (
                         f"读取协作者列表未成功 (HTTP {list_resp.status_code}, body={list_resp.text[:160]})。"
-                        "请确保表格位于飞书『云盘(/base/)』并在飞书开放平台开通 docs:permission.member（获取/移除云文档协作者）权限。"
+                        "请在该云盘多维表右上角『... -> 更多 -> 添加文档应用』中将『鹰眼商业情报雷达』权限从『可编辑』调为『可管理』，"
+                        "并在飞书开放平台开通 docs:permission.member 与 docs:permission.setting 权限。"
                     ),
                 }
 
