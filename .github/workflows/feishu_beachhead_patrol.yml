@@ -27,17 +27,17 @@ on:
         default: ""
         type: string
       only_on_change:
-        description: "状态差分静默推送：仅当价格/库存/新品发生实质跨期变化时推送飞书群卡片 (防刷屏)"
+        description: "only_on_change · 状态差分静默推送 (首次测试请取消勾选以强制推送卡片)"
         required: false
         default: true
         type: boolean
       sync_feishu_bitable:
-        description: "自动补齐字段Schema并增量同步至飞书多维表格与在线云文档 (需配置 FEISHU_APP_ID/SECRET)"
+        description: "sync_feishu_bitable · 自动补齐字段并增量同步至飞书多维表格与在线文档"
         required: false
         default: true
         type: boolean
       push_feishu_card:
-        description: "向飞书订阅群机器人推送实时 P0 富交互作战卡片 (需配置 FEISHU_WEBHOOK_URL)"
+        description: "push_feishu_card · 向飞书订阅群机器人推送实时 P0 富交互作战卡片"
         required: false
         default: true
         type: boolean
@@ -143,7 +143,7 @@ jobs:
           fi
           if [ "$IN_SYNC_BITABLE" = "true" ] && [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_BITABLE_APP_TOKEN" ]; then
             FLAGS+=("--init-feishu-schema" "--sync-feishu-bitable")
-            if [ "$TARGET_WEDGE" = "cross_border_ecom" ]; then
+            if [ "$TARGET_WEDGE" = "cross_border_ecom" ] || [ "$TARGET_WEDGE" = "all" ]; then
               FLAGS+=("--warroom-schema")
             fi
           fi
