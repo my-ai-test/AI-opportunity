@@ -61,6 +61,8 @@ jobs:
       FEISHU_APP_ID: ${{ secrets.FEISHU_APP_ID }}
       FEISHU_APP_SECRET: ${{ secrets.FEISHU_APP_SECRET }}
       FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+      FEISHU_MED_WEBHOOK_URL: ${{ secrets.FEISHU_MED_WEBHOOK_URL }}
+      FEISHU_ECOM_WEBHOOK_URL: ${{ secrets.FEISHU_ECOM_WEBHOOK_URL }}
       WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
       GOOFISH_APP_KEY: ${{ secrets.GOOFISH_APP_KEY }}
       GOOFISH_APP_SECRET: ${{ secrets.GOOFISH_APP_SECRET }}
@@ -68,9 +70,13 @@ jobs:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       SERVERCHAN_SENDKEY: ${{ secrets.SERVERCHAN_SENDKEY }}
       PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
-      # Tier 2: Repository Variables (easy to view & update)
+      # Tier 2: Repository Variables (easy to view & update; supports separate 1A Tender & 1B Ecom Bitables)
       FEISHU_BITABLE_APP_TOKEN: ${{ vars.FEISHU_BITABLE_APP_TOKEN || secrets.FEISHU_BITABLE_APP_TOKEN }}
       FEISHU_BITABLE_TABLE_ID: ${{ vars.FEISHU_BITABLE_TABLE_ID || secrets.FEISHU_BITABLE_TABLE_ID }}
+      FEISHU_MED_BITABLE_APP_TOKEN: ${{ vars.FEISHU_MED_BITABLE_APP_TOKEN || secrets.FEISHU_MED_BITABLE_APP_TOKEN }}
+      FEISHU_MED_BITABLE_TABLE_ID: ${{ vars.FEISHU_MED_BITABLE_TABLE_ID || secrets.FEISHU_MED_BITABLE_TABLE_ID }}
+      FEISHU_ECOM_BITABLE_APP_TOKEN: ${{ vars.FEISHU_ECOM_BITABLE_APP_TOKEN || secrets.FEISHU_ECOM_BITABLE_APP_TOKEN }}
+      FEISHU_ECOM_BITABLE_TABLE_ID: ${{ vars.FEISHU_ECOM_BITABLE_TABLE_ID || secrets.FEISHU_ECOM_BITABLE_TABLE_ID }}
       FEISHU_DOCX_ID: ${{ vars.FEISHU_DOCX_ID }}
       GOOFISH_PRODUCT_ID: ${{ vars.GOOFISH_PRODUCT_ID }}
       BEACHHEAD_CUSTOM_QUERY: ${{ vars.BEACHHEAD_CUSTOM_QUERY }}
@@ -141,14 +147,14 @@ jobs:
           if [ -n "$IN_QUERY" ]; then
             FLAGS+=("--query" "$IN_QUERY")
           fi
-          if [ "$IN_SYNC_BITABLE" = "true" ] && [ -n "$FEISHU_APP_ID" ] && [ -n "$FEISHU_BITABLE_APP_TOKEN" ]; then
+          if [ "$IN_SYNC_BITABLE" = "true" ] && [ -n "$FEISHU_APP_ID" ] && { [ -n "$FEISHU_BITABLE_APP_TOKEN" ] || [ -n "$FEISHU_MED_BITABLE_APP_TOKEN" ] || [ -n "$FEISHU_ECOM_BITABLE_APP_TOKEN" ]; }; then
             FLAGS+=("--init-feishu-schema" "--sync-feishu-bitable")
             if [ "$TARGET_WEDGE" = "cross_border_ecom" ] || [ "$TARGET_WEDGE" = "all" ]; then
               FLAGS+=("--warroom-schema")
             fi
           fi
-          if [ "$IN_PUSH_CARD" = "true" ] && [ -n "$FEISHU_WEBHOOK_URL" ]; then
-            FLAGS+=("--push-webhook" "$FEISHU_WEBHOOK_URL")
+          if [ "$IN_PUSH_CARD" = "true" ] && { [ -n "$FEISHU_WEBHOOK_URL" ] || [ -n "$FEISHU_MED_WEBHOOK_URL" ] || [ -n "$FEISHU_ECOM_WEBHOOK_URL" ]; }; then
+            FLAGS+=("--push-webhook" "${FEISHU_WEBHOOK_URL:-auto}")
           fi
           python3 -m backend.cli beachhead patrol "${FLAGS[@]}" | tee /tmp/patrol_out.json
           HAS_DELTA=$(python3 -c 'import json; d=json.load(open("/tmp/patrol_out.json")); print("DELTA_YES" if any(d.get("has_material_delta", {}).values()) else "DELTA_NO")')

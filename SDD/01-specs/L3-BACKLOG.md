@@ -20,6 +20,7 @@
 | FD-016 | P0 | DONE | QQ邮箱RFC5322防拦截投递、非零点双档错峰早报看门狗与场景1巡检异动邮件联动引擎 | `SDD/01-specs/features/FD-016-reliable-email-delivery-and-dual-slot-schedule/spec.md` |
 | FD-017 | P0 | DONE | 目标人群鱼塘雷达、一品五挂SEO搜索截流矩阵、信号驱动1v1狙击破冰与外部买方免登诊断着陆页（buyer.html） | `SDD/01-specs/features/FD-017-customer-acquisition-engine-and-buyer-landing/spec.md` |
 | FD-018 | P0 | DONE | 飞书知识库（/wiki/）多维表格自动寻址、参数容错清洗与OpenAPI业务码（code==0）强校验 | `SDD/01-specs/features/FD-018-feishu-wiki-bitable-resolution-and-code-check/spec.md` |
+| FD-019 | P0 | DONE | 双垂域飞书多维表格物理隔离路由（1A医疗招标7列表 vs 1B跨境15列总监表）与存量异构记录自动迁出 | `SDD/01-specs/features/FD-019-dual-bitable-wedge-isolation-and-auto-migration/spec.md` |
 
 
 

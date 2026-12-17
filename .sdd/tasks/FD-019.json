@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "FD-019",
+  "status": "closed",
+  "mode": "spec-change",
+  "specs": [
+    {
+      "path": "SDD/01-specs/features/FD-019-dual-bitable-wedge-isolation-and-auto-migration/spec.md",
+      "acs": [
+        "AC-FD019-001",
+        "AC-FD019-002"
+      ]
+    }
+  ],
+  "codePaths": [
+    "backend/beachhead/service.py",
+    "backend/cli.py"
+  ],
+  "testPlan": "SDD/02-plans/FD-019-test-design.md",
+  "tests": [
+    {
+      "path": "tests/test_feishu_dual_bitable_isolation.py",
+      "acs": [
+        "AC-FD019-001",
+        "AC-FD019-002"
+      ]
+    }
+  ],
+  "prepared": {
+    "files": {
+      "SDD/01-specs/features/FD-019-dual-bitable-wedge-isolation-and-auto-migration/spec.md": "c4f8b1789bbc5ab3356fe3caf98067803d1fd9ac13a63c9afb82aeab06130bc8",
+      "SDD/02-plans/FD-019-test-design.md": "41066d248f184860cacf22c6a74b290a0f2a6c7f61cfc41b8cc4d1f90172d6e7"
+    },
+    "digest": "5b0df80f54e9bb1c83014d4918cc7f2a5aefb43694a6f5c704dfe09baf2ca2ed",
+    "generation": "eaf8a532-c28e-403c-b981-9883a0b34d3f",
+    "at": "2026-12-17T09:10:13.736Z"
+  },
+  "verification": {
+    "command": {
+      "command": "python3",
+      "args": [
+        "-B",
+        "-m",
+        "pytest",
+        "-v"
+      ]
+    },
+    "exitCode": 0,
+    "snapshot": "12eed3014bf220c172484131124931845ab37284b6c0c51d7d857b9bec6f6681",
+    "at": "2026-12-17T09:15:17.494Z"
+  }
+}

@@ -1623,6 +1623,62 @@ async def ensure_feishu_bitable_schema(
             await http_client.aclose()
 
 
+MED_TENDER_TITLE_PREFIXES: tuple[str, ...] = (
+    "[📢 公开招标",
+    "[🎯 采购意向",
+    "[🔥 废标",
+    "[🏆 中标",
+)
+
+CROSS_BORDER_TITLE_PREFIXES: tuple[str, ...] = (
+    "[🚨 爆款全线断货",
+    "[⚠️ 主力变体缺货",
+    "[📉 爆款大幅降价",
+    "[🆕 竞品高潜新品",
+)
+
+
+def resolve_wedge_bitable_targets(env: Any) -> dict[str, tuple[str, str]]:
+    """
+    Resolves per-wedge `(app_token, table_id)` pairs from environment variables:
+    - `med_gov_tender` (1A 招标表): `FEISHU_MED_BITABLE_APP_TOKEN` + `FEISHU_MED_BITABLE_TABLE_ID`
+      (falls back to `FEISHU_BITABLE_APP_TOKEN` + `FEISHU_BITABLE_TABLE_ID` if unset; if only `FEISHU_MED_BITABLE_TABLE_ID`
+      is set, reuses `FEISHU_BITABLE_APP_TOKEN`; if `FEISHU_MED_BITABLE_APP_TOKEN` is a full URL containing `?table=tbl...`,
+      extracts both automatically!)
+    - `cross_border_ecom` (1B 跨境表): `FEISHU_ECOM_BITABLE_APP_TOKEN` + `FEISHU_ECOM_BITABLE_TABLE_ID`
+      (falls back to `FEISHU_BITABLE_APP_TOKEN` + `FEISHU_BITABLE_TABLE_ID` if unset).
+    """
+    base_app_raw = str(env.get("FEISHU_BITABLE_APP_TOKEN") or "").strip()
+    base_tbl_raw = str(env.get("FEISHU_BITABLE_TABLE_ID") or "").strip()
+    base_app, base_tbl, _ = sanitize_feishu_bitable_identifiers(base_app_raw, base_tbl_raw)
+
+    targets: dict[str, tuple[str, str]] = {}
+    for wid, prefix in (("med_gov_tender", "FEISHU_MED_BITABLE"), ("cross_border_ecom", "FEISHU_ECOM_BITABLE")):
+        w_app_raw = str(env.get(f"{prefix}_APP_TOKEN") or "").strip()
+        w_tbl_raw = str(env.get(f"{prefix}_TABLE_ID") or "").strip()
+        if w_app_raw or w_tbl_raw:
+            tok, tbl, _ = sanitize_feishu_bitable_identifiers(w_app_raw or base_app_raw, w_tbl_raw)
+            if not tbl and not w_app_raw:
+                tbl = base_tbl
+        else:
+            tok, tbl = base_app, base_tbl
+        if tok and tbl:
+            targets[wid] = (tok, tbl)
+    return targets
+
+
+def _is_foreign_wedge_bitable_row(fields: dict[str, Any], expected_wedge: str) -> bool:
+    key_val = str(fields.get("去重主键") or "").strip()
+    if not key_val:
+        return False
+    title_val = str(fields.get("异动标题") or "").strip()
+    if expected_wedge == "cross_border_ecom":
+        return any(title_val.startswith(p) for p in MED_TENDER_TITLE_PREFIXES)
+    if expected_wedge == "med_gov_tender":
+        return any(title_val.startswith(p) for p in CROSS_BORDER_TITLE_PREFIXES)
+    return False
+
+
 async def sync_records_to_feishu_bitable(
     records: list[BeachheadAlertRecord],
     app_id: str,
@@ -1632,9 +1688,14 @@ async def sync_records_to_feishu_bitable(
     *,
     init_schema: bool = True,
     include_cross_border_warroom: bool = False,
+    prune_foreign_keys: set[str] | None = None,
+    expected_wedge: str = "",
     client: httpx.AsyncClient | None = None,
 ) -> dict[str, Any]:
-    """Auto-initializes missing Bitable columns (including `/wiki/` Bitables) and writes deduplicated records with `code == 0` check."""
+    """
+    Auto-initializes missing Bitable columns (including `/wiki/` Bitables), optionally prunes foreign-wedge rows
+    after a single->dual table split, and writes deduplicated records with strict `code == 0` check.
+    """
     clean_token, clean_table_id, is_wiki_hint = sanitize_feishu_bitable_identifiers(app_token, table_id)
     owns_client = client is None
     http_client = client or httpx.AsyncClient(timeout=12.0)
@@ -1661,6 +1722,9 @@ async def sync_records_to_feishu_bitable(
         rec_base = f"https://open.feishu.cn/open-apis/bitable/v1/apps/{resolved_app_token}/tables/{clean_table_id}/records"
 
         existing_keys: set[str] = set()
+        foreign_record_ids: list[str] = []
+        foreign_key_set = prune_foreign_keys or set()
+
         existing_resp = await http_client.get(rec_base, headers=headers, params={"page_size": 200})
         try:
             existing_payload = _parse_and_check_feishu_json(existing_resp, "查询飞书多维表格已有记录")
@@ -1679,9 +1743,33 @@ async def sync_records_to_feishu_bitable(
                 raise
 
         for row in ((existing_payload.get("data") or {}).get("items") or []):
-            val = (row.get("fields") or {}).get("去重主键")
-            if isinstance(val, str) and val.strip():
-                existing_keys.add(val.strip())
+            rec_id = str(row.get("record_id") or "").strip()
+            fields = row.get("fields") or {}
+            val = fields.get("去重主键")
+            key_str = val.strip() if isinstance(val, str) else ""
+            is_foreign = bool(
+                rec_id
+                and key_str
+                and (
+                    key_str in foreign_key_set
+                    or (expected_wedge and _is_foreign_wedge_bitable_row(fields, expected_wedge))
+                )
+            )
+            if is_foreign:
+                foreign_record_ids.append(rec_id)
+                continue
+            if key_str:
+                existing_keys.add(key_str)
+
+        pruned_count = 0
+        if foreign_record_ids:
+            del_resp = await http_client.post(
+                f"{rec_base}/batch_delete",
+                headers=headers,
+                json={"records": foreign_record_ids},
+            )
+            _parse_and_check_feishu_json(del_resp, "清理已迁出异构切口历史记录")
+            pruned_count = len(foreign_record_ids)
 
         fresh_records = [r for r in records if r.record_key not in existing_keys]
         if not fresh_records:
@@ -1690,6 +1778,7 @@ async def sync_records_to_feishu_bitable(
                 "resolved_app_token": resolved_app_token,
                 "clean_table_id": clean_table_id,
                 "inserted_count": 0,
+                "pruned_foreign_count": pruned_count,
                 "skipped_duplicates": len(records),
                 "schema": schema_res,
             }
@@ -1711,6 +1800,7 @@ async def sync_records_to_feishu_bitable(
             "resolved_app_token": resolved_app_token,
             "clean_table_id": clean_table_id,
             "inserted_count": len(actual_created),
+            "pruned_foreign_count": pruned_count,
             "skipped_duplicates": len(records) - len(bitable_rows),
             "schema": schema_res,
         }

@@ -840,52 +840,104 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
         export_snapshot=True,
     )
 
-    feishu_result: dict[str, Any] = {}
-    app_id = os.getenv("FEISHU_APP_ID", "").strip()
-    app_secret = os.getenv("FEISHU_APP_SECRET", "").strip()
-    app_token = os.getenv("FEISHU_BITABLE_APP_TOKEN", "").strip()
-    table_id = os.getenv("FEISHU_BITABLE_TABLE_ID", "").strip()
-
-    if (args.init_feishu_schema or args.sync_feishu_bitable) and app_id and app_secret and app_token and table_id:
-        all_records = []
-        target_wedges = (
-            ["med_gov_tender", "cross_border_ecom"]
-            if args.wedge == "all"
-            else [args.wedge]
-        )
-        for wid in target_wedges:
-            if wid in report.wedges:
-                all_records.extend(report.wedges[wid].records)
-        use_warroom = bool(getattr(args, "warroom_schema", False))
-        try:
-            if args.sync_feishu_bitable:
-                feishu_result = await sync_records_to_feishu_bitable(
-                    all_records,
-                    app_id,
-                    app_secret,
-                    app_token,
-                    table_id,
-                    init_schema=bool(args.init_feishu_schema),
-                    include_cross_border_warroom=use_warroom,
-                )
-            elif args.init_feishu_schema:
-                feishu_result = await ensure_feishu_bitable_schema(
-                    app_id,
-                    app_secret,
-                    app_token,
-                    table_id,
-                    include_cross_border_warroom=use_warroom,
-                )
-        except Exception as exc:
-            logging.error("飞书多维表格同步失败: %s", exc)
-            feishu_result = {"ok": False, "error": str(exc)}
+    from backend.beachhead.service import resolve_wedge_bitable_targets
 
     target_wedges = (
         ["med_gov_tender", "cross_border_ecom"]
         if args.wedge == "all"
         else [args.wedge]
     )
-    webhook_url = (args.push_webhook or os.getenv("FEISHU_WEBHOOK_URL") or "").strip()
+
+    feishu_result: dict[str, Any] = {}
+    app_id = os.getenv("FEISHU_APP_ID", "").strip()
+    app_secret = os.getenv("FEISHU_APP_SECRET", "").strip()
+    wedge_targets = resolve_wedge_bitable_targets(os.environ)
+
+    if (args.init_feishu_schema or args.sync_feishu_bitable) and app_id and app_secret and wedge_targets:
+        use_warroom = bool(getattr(args, "warroom_schema", False))
+        med_target = wedge_targets.get("med_gov_tender")
+        ecom_target = wedge_targets.get("cross_border_ecom")
+        is_isolated = bool(med_target != ecom_target)
+
+        if is_isolated:
+            per_wedge_out: dict[str, Any] = {}
+            all_ok = True
+            for wid in target_wedges:
+                pair = wedge_targets.get(wid)
+                snap = report.wedges.get(wid)
+                if not pair or not snap:
+                    continue
+                w_app, w_tbl = pair
+                # 1A Tender table always uses clean 7-column tender schema; 1B Ecom uses 15-column warroom schema
+                w_warroom = bool(use_warroom and wid == "cross_border_ecom")
+                other_wid = "cross_border_ecom" if wid == "med_gov_tender" else "med_gov_tender"
+                other_keys = {
+                    r.record_key
+                    for r in (report.wedges.get(other_wid).records if report.wedges.get(other_wid) else [])
+                }
+                try:
+                    if args.sync_feishu_bitable:
+                        per_wedge_out[wid] = await sync_records_to_feishu_bitable(
+                            snap.records,
+                            app_id,
+                            app_secret,
+                            w_app,
+                            w_tbl,
+                            init_schema=bool(args.init_feishu_schema),
+                            include_cross_border_warroom=w_warroom,
+                            prune_foreign_keys=other_keys,
+                            expected_wedge=wid,
+                        )
+                    elif args.init_feishu_schema:
+                        per_wedge_out[wid] = await ensure_feishu_bitable_schema(
+                            app_id,
+                            app_secret,
+                            w_app,
+                            w_tbl,
+                            include_cross_border_warroom=w_warroom,
+                        )
+                except Exception as exc:
+                    logging.error("飞书多维表格 [%s] 同步失败: %s", wid, exc)
+                    per_wedge_out[wid] = {"ok": False, "error": str(exc)}
+                    all_ok = False
+            feishu_result = {"ok": all_ok, "mode": "dual_isolated_bitables", "wedges": per_wedge_out}
+        else:
+            shared_pair = med_target or ecom_target
+            assert shared_pair is not None
+            s_app, s_tbl = shared_pair
+            all_records = []
+            for wid in target_wedges:
+                if wid in report.wedges:
+                    all_records.extend(report.wedges[wid].records)
+            try:
+                if args.sync_feishu_bitable:
+                    feishu_result = await sync_records_to_feishu_bitable(
+                        all_records,
+                        app_id,
+                        app_secret,
+                        s_app,
+                        s_tbl,
+                        init_schema=bool(args.init_feishu_schema),
+                        include_cross_border_warroom=use_warroom,
+                    )
+                elif args.init_feishu_schema:
+                    feishu_result = await ensure_feishu_bitable_schema(
+                        app_id,
+                        app_secret,
+                        s_app,
+                        s_tbl,
+                        include_cross_border_warroom=use_warroom,
+                    )
+            except Exception as exc:
+                logging.error("飞书多维表格同步失败: %s", exc)
+                feishu_result = {"ok": False, "error": str(exc)}
+
+    raw_push_arg = (args.push_webhook or "").strip()
+    base_webhook = ("" if raw_push_arg == "auto" else raw_push_arg) or os.getenv("FEISHU_WEBHOOK_URL", "").strip()
+    wedge_webhooks = {
+        "med_gov_tender": (os.getenv("FEISHU_MED_WEBHOOK_URL", "").strip() or base_webhook),
+        "cross_border_ecom": (os.getenv("FEISHU_ECOM_WEBHOOK_URL", "").strip() or base_webhook),
+    }
     webhook_results: list[dict[str, Any]] = []
     webhook_skipped_no_delta: dict[str, bool] = {}
     for wid in target_wedges:
@@ -897,8 +949,9 @@ async def _async_run_beachhead_cli(args: argparse.Namespace) -> int:
             webhook_results.append({"wedge": wid, "ok": True, "skipped": True, "reason": "no_material_delta"})
             continue
         webhook_skipped_no_delta[wid] = False
-        if webhook_url and not args.offline:
-            res = await push_feishu_interactive_card(webhook_url, snap.feishu_interactive_card)
+        w_hook = wedge_webhooks.get(wid, base_webhook)
+        if w_hook and not args.offline:
+            res = await push_feishu_interactive_card(w_hook, snap.feishu_interactive_card)
             webhook_results.append({"wedge": wid, **res})
 
     archived_files: list[str] = []
