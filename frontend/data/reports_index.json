@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261218_094722_8c84",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-18)",
+    "period_type": "daily",
+    "generated_at": "2026-12-18 09:47 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 5,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号显示，AI 工程重心正从“模型能力”转向“执行闭环”：端侧模型与框架的协同优化（linger）和单步 GAN 生成，把推理成本推向近零；RoVeRSI 让 Agent 在带噪反馈下安全自迭代；OmniStage 把视频生成从提示词驱动升级为参考资产驱动。工具链侧，MCP 正演化为连接手机、浏览器与 3D 引擎的统一总线，真机多 Agent 并行验收让 QA 首次具备无人化交付条件。变现路径最清晰的是爆款内容重制（popost）带来的跨境流量套利，以及 GitHub 悬赏单上已明码标价的 Agent 接单市场。"
+  },
+  {
     "id": "rep_20261217_085336_be71",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-17)",
     "period_type": "daily",
