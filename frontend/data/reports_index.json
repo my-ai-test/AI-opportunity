@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261219_094142_796b",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-19)",
+    "period_type": "daily",
+    "generated_at": "2026-12-19 09:41 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 4,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号显示，AI 技术栈正从模型能力竞赛转向 Agent 工程化交付：端侧世界模型加速与嵌入降维压低推理成本，自改进搜索 Agent 突破长程研究边界，MCP 真机控制与多机并行测试把自动化推进到设备级，稀疏视角 360° 视频生成跨过空间一致性门槛，爆款内容重制与小游戏工厂已形成变现闭环。未来 3-6 个月，跨境内容电商与移动端自动化 QA 是红利最集中的两个落点。"
+  },
+  {
     "id": "rep_20261218_094722_8c84",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-18)",
     "period_type": "daily",
