@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261220_092721_51e8",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-20)",
+    "period_type": "daily",
+    "generated_at": "2026-12-20 09:27 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 5,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号显示，AI技术栈正从模型单点突破转向端侧世界模型、策略自改进Agent与MCP工具链协同成熟。边缘视频世界模型缓存加速降低推理成本，自改进搜索Agent提升长程证据整合能力；移动端多Agent并行测试、MCP原生3D建模与UI修复工具链，正把“感知—操作—验收”闭环推向可交付。上层爆款内容二创与AI游戏生成发布，已出现链接级输入到多平台分发的自动化变现雏形。整体判断：工具链与场景层存在A/S级窗口，模型与基建层处于B/A级卡位期。"
+  },
+  {
     "id": "rep_20261219_094142_796b",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-19)",
     "period_type": "daily",
