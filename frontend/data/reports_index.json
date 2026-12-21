@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261221_093447_5d12",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-21)",
+    "period_type": "daily",
+    "generated_at": "2026-12-21 09:34 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 7,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期重心从基座模型转向「可交付的 Agent 工具链」：底层以边缘视频世界模型缓存加速与端侧 Harness 压低常驻推理成本；中层自改进搜索智能体与 JEPA/AMoMo 世界模型强化长链路研究与具身后果预测；工具链侧 1.2MB Rust 3D 引擎内置 MCP、20 台真机并行 QA、浏览器可靠性平台，使 3D 建模、移动测试、爆款复刻首次具备无人化交付形态；上层 opengame、popost 直连小游戏与跨境内容变现。S 级机会集中于有明确交付物的自动化服务，红利窗口 3-6 个月。"
+  },
+  {
     "id": "rep_20261220_092721_51e8",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-20)",
     "period_type": "daily",
