@@ -1,13 +1,13 @@
 {
   "fingerprint": "opp_0f180db43a15",
-  "generated_at": "2026-12-22 04:28:35 (UTC+8)",
+  "generated_at": "2026-12-22 12:22:30 (UTC+8)",
   "public_buyer_landing_base": "https://my-ai-test.github.io/AI-opportunity/buyer.html",
   "core_diagnosis_principle": "严禁用『飞书自动化/AI多维表』等供给侧技术词找客；必须用买方正在焦虑搜索的『卖家精灵Keepa独立站补盲 / 亚马逊防误降30天参考价 / 千里马标讯平替 / 医院废标二次重招』做一品五挂搜索截流，并用免登录自测着陆页 buyer.html 完成 5 秒信任破冰。",
   "wedges": {
     "med_gov_tender": {
       "wedge_id": "med_gov_tender",
       "wedge_title": "医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达",
-      "generated_at": "2026-12-22 04:28:35 (UTC+8)",
+      "generated_at": "2026-12-22 12:22:30 (UTC+8)",
       "buyer_landing_urls": {
         "idlefish": "https://my-ai-test.github.io/AI-opportunity/buyer.html?wedge=med_gov_tender&utm_source=idlefish",
         "xiaohongshu": "https://my-ai-test.github.io/AI-opportunity/buyer.html?wedge=med_gov_tender&utm_source=xhs",
@@ -239,7 +239,7 @@
     "cross_border_ecom": {
       "wedge_id": "cross_border_ecom",
       "wedge_title": "跨境精品卖家「变体断货 · 清尾货鉴别 · 大幅降价/Bundle · 后台暗标」18维飞书高频雷达",
-      "generated_at": "2026-12-22 04:28:35 (UTC+8)",
+      "generated_at": "2026-12-22 12:22:30 (UTC+8)",
       "buyer_landing_urls": {
         "idlefish": "https://my-ai-test.github.io/AI-opportunity/buyer.html?wedge=cross_border_ecom&utm_source=idlefish",
         "xiaohongshu": "https://my-ai-test.github.io/AI-opportunity/buyer.html?wedge=cross_border_ecom&utm_source=xhs",
