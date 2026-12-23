@@ -1,6 +1,6 @@
 {
   "fingerprint": "opp_0f180db43a15",
-  "generated_at": "2026-12-23 11:41:44 (UTC+8)",
+  "generated_at": "2026-12-23 18:59:09 (UTC+8)",
   "source_registry": {
     "updated_at": "2026-12-16 20:52:58 (UTC+8)",
     "custom_cross_border_domains": [],
@@ -17,7 +17,7 @@
     "med_gov_tender": {
       "wedge_id": "med_gov_tender",
       "wedge_title": "医疗器械/高校科研政采「采购意向 · 招标挂网 · 废标重招 · 中标底价」飞书日更雷达",
-      "generated_at": "2026-12-23 11:41:44 (UTC+8)",
+      "generated_at": "2026-12-23 18:59:09 (UTC+8)",
       "feishu": {
         "callback_modes_enabled": [
           "cloudflare_worker_serverless",
@@ -246,7 +246,7 @@
     "cross_border_ecom": {
       "wedge_id": "cross_border_ecom",
       "wedge_title": "跨境精品卖家「变体断货 · 清尾货鉴别 · 大幅降价/Bundle · 后台暗标」18维飞书高频雷达",
-      "generated_at": "2026-12-23 11:41:44 (UTC+8)",
+      "generated_at": "2026-12-23 18:59:09 (UTC+8)",
       "feishu": {
         "callback_modes_enabled": [
           "cloudflare_worker_serverless",
@@ -280,7 +280,7 @@
                 "tag": "div",
                 "text": {
                   "tag": "lark_md",
-                  "content": "**本期捕获 `8` 条高价值异动（其中 `6` 条 P0 紧急窗口 ｜ 本班状态变化 `0` 条）**\n订阅方案：¥9.9 / 7天试阅 → ¥499/年（10竞品每4h标准版） / ¥1,280/年（30竞品15min高频战时版）\n巡检节律：云端标准版：每 4 小时 1 班（每日 6 班卡死美东/美西零点 Deal 改价与欧美晚高峰断货窗，仅状态变化推群免打扰） ｜ 企业/Prime Day 战时档：pipeline_runner.py --interval-minutes 15~30 高频秒巡"
+                  "content": "**本期捕获 `8` 条高价值异动（其中 `6` 条 P0 紧急窗口 ｜ 本班状态变化 `2` 条）**\n订阅方案：¥9.9 / 7天试阅 → ¥499/年（10竞品每4h标准版） / ¥1,280/年（30竞品15min高频战时版）\n巡检节律：云端标准版：每 4 小时 1 班（每日 6 班卡死美东/美西零点 Deal 改价与欧美晚高峰断货窗，仅状态变化推群免打扰） ｜ 企业/Prime Day 战时档：pipeline_runner.py --interval-minutes 15~30 高频秒巡"
                 }
               },
               {
@@ -311,7 +311,7 @@
                 "tag": "div",
                 "text": {
                   "tag": "lark_md",
-                  "content": "4. 🔴 **[P0 紧急]** **【变体缺货 2/24】EcoFlow 正浩出海站 EcoFlow DELTA 3 Plus Portable Power Station**\n• **主体/价格指标**：EcoFlow 正浩出海站（`$799.00 → $719.00 (-10.0%) ｜ 🟡主力变体缺货 (2/24 变体有货 · 缺货规格: DELTA 3 Plus/DELTA 3  Plus + 2 x 100W Rigid Solar Panel)`）\n• **SKU / 变体库存**：`EFDELTA3P-US / D3P-100RIGID-2` ｜ 🟡主力变体缺货 (2/24 变体有货 · 缺货规格: DELTA 3 Plus/DELTA 3  Plus + 2 x 100W Rigid Solar Panel)（`⏱️ 异动窗口持续中`）\n• **后台泄露暗标**：HOT [官方后台S级主推爆款标] ； Volume_discount [多件阶梯满减锁大单]\n• **PPC 截流词**：`\"ecoflow home backup power alternative\", \"portable power station lifepo4 fast ship\", \"extra battery expansion\"`\n• **打法与参考价防守**：【竞品主力规格缺口】竞品 22/24 个变体缺货导致买家选配受阻；立即在自家对应畅销颜色/容量变体开启精准词加价 +15% 承接弃单买家\n• 🔗 [点击核验一手原链接](https://us.ecoflow.com/products/delta-3-plus-portable-power-station) ｜ 去重键 `eb184de5dae18d`"
+                  "content": "4. 🔴 **[P0 紧急]** **【变体缺货 1/5】EcoFlow 正浩出海站 EcoFlow RIVER 2 Pro Portable Power Station**\n• **主体/价格指标**：EcoFlow 正浩出海站（`$529.00 → $369.00 (-30.2%) ｜ 🟡主力变体缺货 (1/5 变体有货 · 缺货规格: RIVER 2 Pro + Bag/RIVER 2 Pro + 220W)`）\n• **SKU / 变体库存**：`ZMR620-B-US / R2P-BAG` ｜ 🟡主力变体缺货 (1/5 变体有货 · 缺货规格: RIVER 2 Pro + Bag/RIVER 2 Pro + 220W)（`🔴断货→🟢刚补货上架`）\n• **后台泄露暗标**：Volume_discount [多件阶梯满减锁大单]\n• **PPC 截流词**：`\"ecoflow home backup power alternative\", \"portable power station lifepo4 fast ship\", \"extra battery expansion\"`\n• **打法与参考价防守**：【防误判清尾货·保亚马逊30天参考价】竞品 4 个主力变体已断货，当前 $369.00 (-30.2%) 属于剩余非主力变体清仓！切勿下调自家主销规格 Sale Price（否则会击穿亚马逊30天最低参考价 Was Price，导致丧失 Prime 专享折扣与秒杀提报资格）\n• 🔗 [点击核验一手原链接](https://us.ecoflow.com/products/river-2-pro-portable-power-station) ｜ 去重键 `0505be9576b094`"
                 }
               },
               {
