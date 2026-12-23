@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261223_105627_5c7e",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-23)",
+    "period_type": "daily",
+    "generated_at": "2026-12-23 10:56 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 4,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号显示，AI 技术栈正从『能力演示』集体转向『可交付工程』：底层以 StrideKV 与毫秒级 tinyVM 沙箱池压低了长上下文与 Agent 执行成本；模型层出现开源全双工实时 Computer-Use，以及视频/具身世界模型的物理先验内化；工具链层以可审计记忆、可靠性浏览器 harness 和 20 路并行真机验收补齐了可靠性地基。同时 3D 资产自动化与审美级质检成为新的能力原语，上层的内容与轻游戏赛道已出现『爆款解析→重制→分发』的完整变现闭环，成本下降与质量拐点同步到来。"
+  },
+  {
     "id": "rep_20261222_113234_9798",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-22)",
     "period_type": "daily",
