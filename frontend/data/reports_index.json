@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261224_105814_71db",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-24)",
+    "period_type": "daily",
+    "generated_at": "2026-12-24 10:58 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 6,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号的共同指向是：Agent 瓶颈已从“模型思考”转向“执行环境与验收闭环”。Sandswap 以计算-存储解耦的 tinyVM 池把沙箱冷启动压至 1.1-1.3 毫秒；mobile-agent-testers 用 20 路并行真机把回归验收做成可计费流水线；模型侧纯文本训练的流式全模态交互与递归自提升的医疗动作基础设施，表明能力原语正朝“该说才说”与“自建工具”演进。最确定的闭环出现在内容侧：popost 类链接逆向重制把跨境爆款复刻边际成本压向零，S 级机会明确。"
+  },
+  {
     "id": "rep_20261223_105627_5c7e",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-23)",
     "period_type": "daily",
