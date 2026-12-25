@@ -1,21 +1,21 @@
 {
-  "id": "rep_20261224_105814_71db",
-  "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-24)",
+  "id": "rep_20261225_104752_13d5",
+  "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-25)",
   "period_type": "daily",
-  "generated_at": "2026-12-24 10:58 (UTC+8)",
+  "generated_at": "2026-12-25 10:47 (UTC+8)",
   "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
-  "executive_summary": "本期信号的共同指向是：Agent 瓶颈已从“模型思考”转向“执行环境与验收闭环”。Sandswap 以计算-存储解耦的 tinyVM 池把沙箱冷启动压至 1.1-1.3 毫秒；mobile-agent-testers 用 20 路并行真机把回归验收做成可计费流水线；模型侧纯文本训练的流式全模态交互与递归自提升的医疗动作基础设施，表明能力原语正朝“该说才说”与“自建工具”演进。最确定的闭环出现在内容侧：popost 类链接逆向重制把跨境爆款复刻边际成本压向零，S 级机会明确。",
+  "executive_summary": "本期信号显示技术栈正沿「微型化」与「可验证化」双线收敛：底层出现 1.2MB 级零依赖的 Agent 原生 3D/渲染引擎，异步分离式 RL 同步压低后训练成本；模型层从纯文本迈向医疗体数据、地震信号、雷达等原生全模态，并以强化专家合并、循环深度换取零额外推理成本的能力叠加；工具链层真机并行验收与可执行轨迹验证首次让 Agent 交付可自动判分；场景层「链接→可编辑工程→批量分发」的爆款复刻流水线已成开源事实标准。瓶颈已从「能不能做」转为「能不能证明做对了」。",
   "key_takeaways": [
-    "Agent 的稀缺资源已从推理算力迁移到“毫秒级隔离环境 + 真人式验收”，这两块正被开源工具链标准化，可计费单元明确。",
-    "模型侧进入“低监督、自生长”阶段：纯文本训练换取流式全模态交互，递归自提升自建工具库，垂直行业无人化交付的模板正在成型。",
-    "最确定的变现闭环在内容与玩法层：爆款结构被自动抽成模板，重制-本地化-分发三步全自动，边际成本趋零，未来 1-6 个月为高红利窗口。"
+    "S 级机会集中在可机器判分的自动化交付：Popost 类爆款复刻流水线（★1.06万）与 20 个 Claude Code Agent 并行真机验收（★5369），把「生产+验收」两端同时自动化，最接近直接变现闭环。",
+    "L1/L2 的成本与能力拐点同步出现：1.25MB 单文件零依赖引擎 + 不增推理成本的多专家合并 + 原生全模态输入，使 3D、音视频、工业信号类内容生产的单位成本跨过个人与小团队可承受线。",
+    "警惕归因幻觉：实测表明 utm_source=chatgpt.com 并不证明页面被 ChatGPT 引用或链接，依赖该口径测算 GEO 变现回报存在系统性高估；1-3 个月信息差窗口真实存在，但度量必须下移到后缀转化而非来源标签。"
   ],
   "source_stats": {
     "huggingface": 8,
     "arxiv": 6,
     "github_repo": 8,
     "hackernews": 6,
-    "github_bounty": 7,
+    "github_bounty": 6,
     "hn_demand": 7
   },
   "layer_counts": {
@@ -25,892 +25,271 @@
     "L4": 1,
     "L5": 2
   },
-  "high_roi_count": 6,
-  "avg_automation_rate": 81,
+  "high_roi_count": 4,
+  "avg_automation_rate": 79,
   "tech_insights": [
     {
-      "id": "ins_7bd4c999",
+      "id": "ins_2bf9ec67",
       "layer": "L1_INFRA",
       "layer_code": "L1",
       "layer_name": "算力与底层基建层",
       "grade": "A",
       "grade_label": "A级 · 红利窗口（1-3月落地）",
-      "title": "计算-存储解耦的 tinyVM 池：Agent 沙箱冷启动压缩至 1.1-1.3 毫秒",
-      "summary": "Sandswap 给出裸机 Claude Code 追踪：单任务 54.31 秒消耗在 LLM 等待，独占工具执行仅 0.30 秒，而单步环境开销处于 1.1-1.3 毫秒量级。论文提出计算与磁盘解耦的微型虚拟机池化方案，把“秒级等待、毫秒级工作”的严重错配作为核心优化目标，让沙箱可高频复用与无限并行，而非维持长驻容器。",
-      "breakthrough_point": "沙箱实例化成本进入毫秒级，Agent 可“每步都开新环境”，彻底放弃长驻容器与状态清洗。",
-      "maturity_score": 62,
-      "cost_trend": "沙箱冷启动由秒级降至 1.1-1.3ms，单 Agent 并发执行环境成本下降约 2 个数量级",
+      "title": "1.2MB 零依赖 Agent 原生 3D/渲染引擎出现，资产生产依赖从 GB 级软件栈压到单文件",
+      "summary": "sculta（纯 Rust、1.2MB、★3.76万）与 bob（单文件 1.25MB、零依赖）同时把 B-rep 建模、布光与渲染做成 CLI 加 MCP 服务，直接替代 headless Blender 的进程级重型依赖，可塞进 CI 与 Serverless 环境冷启动。配套信号是异步分离式 RL 的节点均衡调度（arXiv 2612.39594）正在压低后训练阶段的 GPU 闲置，算力成本在推理侧与训练侧同步下探。",
+      "breakthrough_point": "Agent 调用 3D 建模与渲染不再需要预装 GB 级引擎，部署与冷启动成本趋近于零。",
+      "maturity_score": 74,
+      "cost_trend": "资产生产依赖从 GB 级软件栈降至 1.25MB 单文件，冷启动由分钟级降至秒级",
       "window_period": "未来 3-6 个月高红利期",
       "unlocked_capabilities": [
-        "按步隔离、即用即毁的执行沙箱，支持每任务独立环境与高并发试错重放",
-        "CLI/浏览器/编译等长尾工具调用可毫秒级回滚，形成自动化重试与并行验证闭环"
+        "Agent 在 CI/Serverless 内直接完成 3D 建模与出图渲染",
+        "MCP 化的 BIM/CAD/材质类工具接入自动化流水线",
+        "无外部依赖的本地化合规内容生产"
       ],
-      "opportunity_hint": "可直接把“毫秒级沙箱”做成按毫秒计费的基础设施单元，或内嵌进代码修复、爬取、自动化验收流水线，把并行度直接转化为毛利。",
+      "opportunity_hint": "把 sculta/bob 封装成按次计费的 3D 资产 API 或 MCP 托管服务，喂给上层的电商图、游戏与广告流水线；无须 GPU 调度的轻量资产环节最先出现价格差。",
       "sources": [
         {
-          "title": "Sandswap: Compute-Disk Decoupled tinyVM Pooling for Millisecond AI Agent Sandboxes",
-          "url": "https://huggingface.co/papers/2612.29884"
+          "title": "wrong-nebula/sculta：1.2MB 纯 Rust 3D 建模引擎，含 CLI 与 MCP server",
+          "url": "https://github.com/wrong-nebula/sculta"
+        },
+        {
+          "title": "Bndrwe/bob：单文件 1.25MB 零依赖 3D 建模/布光/渲染引擎",
+          "url": "https://github.com/Bndrwe/bob"
+        },
+        {
+          "title": "Asynchronous RL Done Right: Balance the Nodes Before Bounding Staleness",
+          "url": "https://huggingface.co/papers/2612.39594"
         }
       ]
     },
     {
-      "id": "ins_e1fadc2a",
+      "id": "ins_e854b4b2",
+      "layer": "L2_MODEL",
+      "layer_code": "L2",
+      "layer_name": "基座模型与架构层",
+      "grade": "A",
+      "grade_label": "A级 · 红利窗口（1-3月落地）",
+      "title": "Omni-Agent 把「任意模态」做成 Agent 原生输入：医疗体数据、地震信号、雷达、3D 扫描进入同一推理栈",
+      "summary": "Omni-Agent 提出原生全模态 Agent 框架，将医疗体数据、生理与地震信号、雷达、3D 扫描及其组合直接纳入统一推理，而不再走「先转写成文本再丢失信息」的中间链路。配套的 OmniSpeak 把说话人检测与定位合并，在真实场景中输出 who/where/when 的时空结构化结果。多模态研究重心已从「识别」转向「时空结构化输出」。",
+      "breakthrough_point": "非文本专业信号首次可跳过中间转写直连 Agent，长尾垂类数据孤岛被打开。",
+      "maturity_score": 62,
+      "cost_trend": "长尾模态接入成本由定制特征工程降至统一推理接口，接入周期从月级降到周级",
+      "window_period": "未来 3-6 个月技术卡位期",
+      "unlocked_capabilities": [
+        "音视频中说话人时空索引与自动切片、自动字幕说话人标注",
+        "工业传感器、地震、雷达数据的 Agent 直接问答与异常告警",
+        "医疗与工业体数据的结构化报告自动生成"
+      ],
+      "opportunity_hint": "优先切「有存量数据但没有标注团队」的长尾模态（安防雷达、设备声振、直播音视频），以垂直工单无人化交付的方式收费，避开已被大厂覆盖的通用图文。",
+      "sources": [
+        {
+          "title": "Omni-Agent: Harnessing Agents for Any Modality",
+          "url": "https://huggingface.co/papers/2612.35524"
+        },
+        {
+          "title": "OmniSpeak: Holistic Speaker Grounding of Who, Where, and When in the Wild",
+          "url": "https://huggingface.co/papers/2612.35372"
+        }
+      ]
+    },
+    {
+      "id": "ins_0ef81ff2",
       "layer": "L2_MODEL",
       "layer_code": "L2",
       "layer_name": "基座模型与架构层",
       "grade": "B",
       "grade_label": "B级 · 趋势演进（技术储备）",
-      "title": "纯文本训练即可获得流式全模态交互：SOIM 逐块决策“作答或沉默”",
-      "summary": "Imagining 提出流式全模态交互模型（SOIM），按块处理音频、视频、音视频与文本输入，每块之后自行决定输出文本还是保持沉默。关键在于“何时不说话”这一策略可由纯文本语料迁移学习得到，从而绕开昂贵的成对多模态时序标注，把实时交互的训练成本推到近零。",
-      "breakthrough_point": "无需多模态成对标注，仅靠文本训练即可学出实时打断与沉默判断，交互节流能力可商用。",
-      "maturity_score": 45,
-      "cost_trend": "多模态时序监督标注成本下降 90% 以上，训练数据构造成本趋近于零",
-      "window_period": "未来 12 个月进入可产品化阶段",
+      "title": "强化专家零成本合并：DESA 让多个 RL 专家合体而不增推理开销，循环深度模型提升单位参数能力",
+      "summary": "DESA 用交付能量谱分配机制重加权，把多个强化学习专家合并为单一模型，无需再训练且不增加推理成本，解决多专家 RL 落地「一路一模型」的部署困境；Polyphase Looped LM 以循环隐状态作为归纳偏置提升单位参数容量；《Did Your LLM Really Forget?》则提示后训练会削弱事实召回，合并与微调后必须做知识保持验收，否则上线后会出现集体幻觉。",
+      "breakthrough_point": "多专家能力可零额外推理成本叠加，模型层「单实例多租户能力复用」成立。",
+      "maturity_score": 55,
+      "cost_trend": "承载同等多专家能力的推理实例数从 N 个降到 1 个，服务侧显存占用显著下降",
+      "window_period": "未来 3-6 个月适合提前卡位",
       "unlocked_capabilities": [
-        "实时音视频流的自触发应答，替代唤醒词与 VAD 硬规则，实现自然打断与会话交接",
-        "直播监控、会议助手、AI 陪看等“该说才说”场景，按信息量触发输出以节省 Token 与算力"
+        "单模型承载多租户/多任务专家能力，降低服务切片成本",
+        "以低成本小模型组合出高性价比垂类基座",
+        "微调与合并后被遗忘事实的自动回归检测"
       ],
-      "opportunity_hint": "优先落地到长时在线、需要大量静默的陪伴与客服场景，用“按有效发言计费”替代“按时长计费”，把沉默成本转化为利润。",
+      "opportunity_hint": "为中小客户做「多任务专家合并 + 事实召回验收」的轻量模型代工，是低算力、高毛利的切口；交付物必须包含召回回归报告，这是可被单独定价的信任凭证。",
       "sources": [
         {
-          "title": "Imagining: Text-Only Training for Streaming Omni-Modal Interaction",
-          "url": "https://huggingface.co/papers/2612.38500"
+          "title": "DESA: Delivered-Energy Spectral Allocation for Merging Reinforced Experts",
+          "url": "https://huggingface.co/papers/2612.39741"
+        },
+        {
+          "title": "Polyphase Looped Language Models",
+          "url": "https://huggingface.co/papers/2612.39608"
+        },
+        {
+          "title": "Did Your LLM Really Forget? Measuring Factual Recall During LLM Post-Training",
+          "url": "https://huggingface.co/papers/2612.38888"
         }
       ]
     },
     {
-      "id": "ins_6b6b9c72",
-      "layer": "L2_MODEL",
-      "layer_code": "L2",
-      "layer_name": "基座模型与架构层",
-      "grade": "B",
-      "grade_label": "B级 · 趋势演进（技术储备）",
-      "title": "med-e1：递归自提升构建医疗 Agent 的“动作基础设施”",
-      "summary": "临床任务要求 Agent 查阅参考源并判断结论是否适用于当前患者，而知识源、可达工具与判断规则本身构成“动作基础设施”。med-e1 以递归自提升方式让模型自行生成、筛选并改进这套工具与知识链路，把人工写工具的工作外包给模型自身循环，是高引用、强审计类场景的通用范式。",
-      "breakthrough_point": "Agent 不再等人写 Tool，而是自建并自验证动作库，垂直行业工具供给瓶颈被解除。",
-      "maturity_score": 38,
-      "cost_trend": "行业知识源接入与工具开发人力成本下降 60% 以上，验证轮次成本随沙箱降价进一步下探",
-      "window_period": "未来 12-18 个月，适合提前卡位",
-      "unlocked_capabilities": [
-        "“自建工具+自验证”的动作库自生长流水线，可复制到法律、税务、合规等强引用型行业",
-        "每条结论强制回溯原始字节/原文的可审计链路，满足高监管场景的验收与留档要求"
-      ],
-      "opportunity_hint": "把“动作基础设施自生长”封装成垂直工单无人化交付模板，以可审计通过率作为结果计费依据。",
-      "sources": [
-        {
-          "title": "med-e1: Towards Building Action Infrastructure for Medical Agents by Recursive Self-Improvement",
-          "url": "https://huggingface.co/papers/2612.35112"
-        }
-      ]
-    },
-    {
-      "id": "ins_56fa05b6",
+      "id": "ins_50eb89b3",
       "layer": "L3_TOOLCHAIN",
       "layer_code": "L3",
       "layer_name": "框架、协议与工具链层",
       "grade": "A",
       "grade_label": "A级 · 红利窗口（1-3月落地）",
-      "title": "真机并行验收闭环：20 个 Coding Agent 在 20 台 iOS/Android 上按真人方式回归",
-      "summary": "mobile-agent-testers 用 20 个 Claude Code Agent 在 GitHub Actions 上并行驱动 20 台真机，像真人用户一样操作 App，上报断流、翻译缺失、布局与无障碍问题；同期 notte 强调浏览器 Agent 的可靠性工程化，peerd 则把 Agent harness 完全放进浏览器。三者共同指向“Agent 产出必须被真人式使用验证”这一缺口。",
-      "breakthrough_point": "代码生成之后的“像用户一样用一遍并出缺陷单”首次可自动、可并行、可持续触发。",
-      "maturity_score": 78,
-      "cost_trend": "单轮 20 机真机回归成本降至外包人工 QA 的 1/10，触发频率从按周升到按小时",
-      "window_period": "未来 1-3 个月高红利与信息差期",
+      "title": "20 个 Claude Code Agent 并行跑 20 台真机：移动端验收从人工点测变成 GitHub Actions 上的自动判分",
+      "summary": "mobile-agent-testers（★5369）在 GitHub Actions 上并行调度 20 个 Agent 于 iOS/Android 真机沿真实用户路径操作，自动上报流程断点、翻译错误、布局与无障碍缺陷；TraceCraft 则在可执行环境中合成并验证 Agent 轨迹，保证训练与验收数据可执行、可复现。两者合流，意味着「Agent 干的活可以自动被证明做对了」，验收环节首次可脱离人工抽检。",
+      "breakthrough_point": "自动化验收闭环开源可复用，Agent 交付从人工抽检升级为机器判分与截图取证。",
+      "maturity_score": 70,
+      "cost_trend": "单轮移动端回归测试人工工时从人天级降至并行流水线的分钟级",
+      "window_period": "未来 1-3 个月效率差与信息差红利显著",
       "unlocked_capabilities": [
-        "无人值守日更回归：断流/文案/布局/无障碍四类缺陷自动成单并附复现路径",
-        "以“AI 验收通过”作为交付里程碑，支撑结果计费（outcome-based pricing）而非工时计费"
+        "无人值守的发版前回归测试与缺陷取证报告",
+        "Agent 轨迹数据的自动合成与可执行性验证",
+        "失败用例自动转成修复工单并回流给编码 Agent"
       ],
-      "opportunity_hint": "把 QA 本身产品化为“验收即服务”：按通过的用例数与缺陷单计价，同时作为自营产品零 QA 人力的成本护城河。",
+      "opportunity_hint": "直接对标 QA 外包报价单：以「真机并行 + 缺陷报告交付」按次或按月订阅收费，先把中小 App 团队的月度回归包成标准化产品，再往上接修复环节扩客单价。",
       "sources": [
         {
-          "title": "pierridotite/mobile-agent-testers：20 路并行真机 AI 测试者",
+          "title": "pierridotite/mobile-agent-testers：20 个 Agent 在 20 台真机并行验收",
           "url": "https://github.com/pierridotite/mobile-agent-testers"
         },
         {
-          "title": "Show HN: Browser AI agent platform designed for reliability（notte）",
+          "title": "TraceCraft: Synthesizing and Verifying Agent Trajectories in Executable Environments",
+          "url": "http://arxiv.org/abs/2612.40269v1"
+        }
+      ]
+    },
+    {
+      "id": "ins_e532c07c",
+      "layer": "L3_TOOLCHAIN",
+      "layer_code": "L3",
+      "layer_name": "框架、协议与工具链层",
+      "grade": "B",
+      "grade_label": "B级 · 趋势演进（技术储备）",
+      "title": "MCP 成为默认接口：引擎、浏览器沙箱与长时自治 Agent 框架全面 MCP 化，可靠性与抗攻击成新战场",
+      "summary": "工具侧普遍内置 MCP：微型 3D 引擎自带 MCP server；notte 主打「为可靠性设计」的浏览器 Agent 平台，peerd 把 Agent harness 整体搬进浏览器端实现零安装，omega 提供长时自改进 Agent 团队框架；《Improving Attacks on Agents with Adversarial Decision Support》证明长程 Agent 可被对抗性决策支持诱导失败。协议标准化之后，工程缺口转移到可靠性与安全防护。",
+      "breakthrough_point": "MCP 从接入方式升级为事实标准，竞争焦点转为可靠性验证与抗攻击能力。",
+      "maturity_score": 68,
+      "cost_trend": "工具接入开发成本趋近于零，验证、沙箱与防护成为新增支出项",
+      "window_period": "未来 3-6 个月适合提前卡位",
+      "unlocked_capabilities": [
+        "浏览器端零安装的 Agent 执行与本地数据不出域",
+        "长时自治 Agent 团队编排与自改进循环",
+        "Agent 红队压测与失败注入基准"
+      ],
+      "opportunity_hint": "把「Agent 可靠性评测 + 对抗压测」做成标准化门禁报告卖给刚把 Agent 推上生产的中小团队；同时可借 REST 化可交互环境（如 SimCity 类沙盒）自建可复现的评测售卖场景。",
+      "sources": [
+        {
+          "title": "HSHow HN: Browser AI agent platform designed for reliability（notte）",
           "url": "https://github.com/nottelabs/notte"
         },
         {
           "title": "Show HN: peerd – AI agent harness that runs entirely in your browser",
           "url": "https://github.com/NotASithLord/peerd"
-        }
-      ]
-    },
-    {
-      "id": "ins_685edb71",
-      "layer": "L3_TOOLCHAIN",
-      "layer_code": "L3",
-      "layer_name": "框架、协议与工具链层",
-      "grade": "B",
-      "grade_label": "B级 · 趋势演进（技术储备）",
-      "title": "1.2MB 无依赖 3D 引擎 + MCP：Agent 原生 B-rep 建模取代 headless Blender",
-      "summary": "sculta 以 36.9k 星登顶，1.2MB 纯 Rust 提供 B-rep 建模、CLI 与 MCP server，明确对标 headless Blender；bob 则以 1.16MB 单文件覆盖建模、打光与渲染且零依赖。3D 生产环境被压缩成可随容器镜像秒级分发的轻组件，并以 MCP 标准协议对任意 Agent 暴露。",
-      "breakthrough_point": "3D 资产能力以 MCP 工具形态标准化输出，安装与运行开销降至容器镜像级别。",
-      "maturity_score": 70,
-      "cost_trend": "3D 资产生成环境的部署开销与单次建模调用成本趋近于零，无需 GPU 常驻",
-      "window_period": "未来 3-6 个月，工具生态位抢占期",
-      "unlocked_capabilities": [
-        "文本/参数直接驱动参数化 3D 资产批量出图与打光，用于电商商品图、家装与游戏美术素材",
-        "通过 MCP 让任意编码 Agent 获得“建模-渲染-回读校验”的完整工具闭环，无需 GUI 介入"
-      ],
-      "opportunity_hint": "构建批量素材工厂（电商棚拍替代、场景图），并与 L4 视频生成、小游戏模板组合成端到端美术外包替代方案。",
-      "sources": [
-        {
-          "title": "wrong-nebula/sculta：1.2MB 纯 Rust AI 原生 3D 建模引擎（含 MCP server）",
-          "url": "https://github.com/wrong-nebula/sculta"
         },
         {
-          "title": "Bndrwe/bob：1.16MB 单文件 3D 建模、打光与渲染引擎",
-          "url": "https://github.com/Bndrwe/bob"
-        }
-      ]
-    },
-    {
-      "id": "ins_ec4ef5a0",
-      "layer": "L4_CAPABILITY",
-      "layer_code": "L4",
-      "layer_name": "核心能力原语层",
-      "grade": "B",
-      "grade_label": "B级 · 趋势演进（技术储备）",
-      "title": "MemReVeil：带预测记忆与递归自提升的“视野外”视频生成",
-      "summary": "视频世界模型必须在场景暂时不可观测时仍保持身份与物理状态演化，现有生成器常把隐藏过程冻结或重置，MemReVeil 引入 agentic 预测式多模态记忆与递归自提升机制来维持隐藏状态推断。与之呼应，手术遮挡场景的跟踪引导多模态补全、4DCVS 高速 4D 前馈重建，都在解决“被遮挡/超帧率”下的连续性难题。",
-      "breakthrough_point": "长时一致性从“反复重采重绘”转为“记忆预测补全”，长镜头一次成片的成本结构被改写。",
-      "maturity_score": 42,
-      "cost_trend": "长时视频重生成与重绘次数显著下降，等效单分钟一致性视频生成成本可降至数元量级",
-      "window_period": "未来 6-12 个月，中长期卡位窗口",
-      "unlocked_capabilities": [
-        "长镜头与遮挡场景的一次成片：电商长视频、商品 360° 展示、AI 短剧的连贯叙事",
-        "可维护的“角色/资产一致性档案”，支撑矩阵账号的批量 IP 化内容量产"
-      ],
-      "opportunity_hint": "先做“一致性资产档案”这一中间层服务，向内容工厂收费；遮挡补全技术可平行迁移到工业与医疗影像场景。",
-      "sources": [
-        {
-          "title": "MemReVeil: Agentic Predictive Multimodal Memory with Recursive Self-Improvement for Out-of-Sight Video Generation",
-          "url": "http://arxiv.org/abs/2612.38307v1"
+          "title": "future-agi/omega：长时自改进自治 Agent 框架",
+          "url": "https://github.com/future-agi/omega"
         },
         {
-          "title": "Seeing through the instrument: Online reconstruction of occluded 3D surgical scenes",
-          "url": "http://arxiv.org/abs/2612.38309v1"
-        }
-      ]
-    },
-    {
-      "id": "ins_f547be82",
-      "layer": "L5_SCENARIO",
-      "layer_code": "L5",
-      "layer_name": "应用场景与产品形态层",
-      "grade": "S",
-      "grade_label": "S级 · 范式拐点（立即可抓）",
-      "title": "爆款逆向重制流水线：10+ 平台链接一键转可编辑工程，跨境内容复制进入零边际成本",
-      "summary": "popost 以 10k 星把 TikTok、Instagram、YouTube 等 10+ 平台链接解析为可编辑项目，内置 200+ 模板并支持接入 20+ Agent；opengame 用同构思路提供 100+ 爆款游戏 remix 模板。二者共同把“结构拆解—再生成—跨平台分发”三步全自动串联，爆款方法论首次被固化为可复用、可批量调用的模板资产。",
-      "breakthrough_point": "单条内容的复刻成本从数百元/数小时人工压到近零，分钟级出片，变现闭环无需再等模型进步。",
-      "maturity_score": 80,
-      "cost_trend": "单条爆款复刻成本趋近于零，分钟级产出；本地化与多尺寸适配的人工成本下降 90% 以上",
-      "window_period": "未来 3-6 个月为最高红利与信息差期",
-      "unlocked_capabilities": [
-        "爆款结构（钩子/分镜/文案/排版）自动抽取为可复用模板库，形成模板资产套利",
-        "多语言改写 + 平台差异化尺寸/字幕的批量重制与矩阵分发一体化流水线"
-      ],
-      "opportunity_hint": "直接用于跨境内容电商与矩阵带货；必须用原创增量（重配音、改写文案、替换素材）与平台查重对抗，并叠加 L3 的真机/浏览器验收，防止投流素材违规限流。",
-      "sources": [
-        {
-          "title": "PopostAI/popost：用 AI Agent 重制病毒式视频与图文（10+ 平台、200+ 模板）",
-          "url": "https://github.com/PopostAI/popost"
-        },
-        {
-          "title": "nexu-io/opengame：Super Game Agent，100+ 爆款游戏可 remix",
-          "url": "https://github.com/nexu-io/opengame"
-        }
-      ]
-    },
-    {
-      "id": "ins_d13774cc",
-      "layer": "L5_SCENARIO",
-      "layer_code": "L5",
-      "layer_name": "应用场景与产品形态层",
-      "grade": "A",
-      "grade_label": "A级 · 红利窗口（1-3月落地）",
-      "title": "小游戏从想法到上架数天交付：Agent 打通 Unity/Unreal 与 TapTap、微信小游戏发布",
-      "summary": "opengame（7.5k 星）为 20+ 编码 Agent（Claude Code、Codex、DeepSeek）封装 Unity/Unreal 工作流，提供 100+ 爆款游戏 remix 模板并支持一键发布到 TapTap 与微信生态；隔壁 SimCity 通过 REST API 被 Agent 直接游玩与操纵的 demo 则在验证“Agent 作为玩家/策划”的闭环。",
-      "breakthrough_point": "“创意—复刻—上架”链路被压缩到单人+单 Agent 的产能，小游戏试错成本低于投放预算量级。",
-      "maturity_score": 72,
-      "cost_trend": "小游戏首版交付周期从 2-3 人月压缩至数天，边际交付成本接近算力与素材费",
-      "window_period": "未来 1-3 个月窗口期",
-      "unlocked_capabilities": [
-        "爆款玩法 remix + 美术素材自动生成（联动 L3 轻量 3D 引擎与 L4 一致性视频）",
-        "小游戏矩阵化上架与广告变现的自动化 A/B 流水线，以数量换爆款概率"
-      ],
-      "opportunity_hint": "以“批量上架+买量投放”的矩阵模型变现；把每次上架的增量成本压到接近零，并借 REST API 化 Agent 玩家做自动平衡性回归。",
-      "sources": [
-        {
-          "title": "nexu-io/opengame：The Super Game Agent",
-          "url": "https://github.com/nexu-io/opengame"
+          "title": "Improving Attacks on Agents with Adversarial Decision Support",
+          "url": "http://arxiv.org/abs/2612.40277v1"
         },
         {
           "title": "Show HN: AI agents play SimCity through a REST API",
           "url": "https://hallucinatingsplines.com"
         }
       ]
-    }
-  ],
-  "opportunities": [
+    },
     {
-      "id": "opp_fc44e52c6cb2_1",
-      "fingerprint": "opp_fc44e52c6cb2",
-      "track": "video_generation",
-      "track_name": "AI 视频与内容生成变现",
-      "title": "TikTok Shop 家居小家电跨境短视频代码化混剪 2.0：长镜头一致性 + 爆款链接逆向重制多语种 A/B 素材包",
-      "tagline": "用 MemReVeil 保持商品 360° 出镜一致性，popost 把 10+ 平台爆款结构还原为模板，一次生成 12 语种×6 钩子素材，按周素材包月费结算。",
-      "target_platforms": [
-        "TikTok Shop",
-        "YouTube Shorts",
-        "Meta Ads",
-        "Amazon 商品视频"
+      "id": "ins_aebadbd8",
+      "layer": "L4_CAPABILITY",
+      "layer_code": "L4",
+      "layer_name": "核心能力原语层",
+      "grade": "A",
+      "grade_label": "A级 · 红利窗口（1-3月落地）",
+      "title": "字节级可验证反编译：zword 让 Agent 数秒拆完整二进制，每个结论都能回溯到原始字节",
+      "summary": "zword（纯 Rust、★6414）定位「为 Agent 构建的逆向工程引擎」，可在数秒内反编译整个二进制，且每条结论都与原始字节对齐、可回溯校验。这把逆向从专家手工阅读变成可审计的结构化查询，天然适配复杂故障根因分析、第三方 SDK 与供应链合规审查，以及无源码遗留系统的接口重建，输出结果具备被第三方信任的证据链。",
+      "breakthrough_point": "结论可溯源到字节，使自动逆向结果第一次达到商业交付所需的可信度门槛。",
+      "maturity_score": 66,
+      "cost_trend": "单次二进制根因分析从数人日降至分钟级可回溯查询",
+      "window_period": "未来 1-3 个月高信息差红利",
+      "unlocked_capabilities": [
+        "崩溃日志→二进制偏移→代码级根因的端到端自动链路",
+        "第三方 SDK 与供应链后门合规审计",
+        "无源码遗留系统的接口与协议重建"
       ],
-      "linked_insight_ids": [
-        "ins_ec4ef5a0",
-        "ins_f547be82"
-      ],
-      "linked_tech_summary": "MemReVeil 预测记忆与递归自提升减少长镜头重绘，保证商品与人物一致性；popost 爆款逆向重制把爆款链接拆为钩子/分镜/字幕模板，批量多语种多尺寸适配。",
-      "roi_score": 88,
-      "expected_monthly_revenue": "¥6,000 - ¥28,000 / 客户管线",
-      "startup_cost": "¥300 - ¥800/月（视频/LLM API + 轻量云）",
-      "payback_period": "10 - 18 天",
-      "gross_margin": "78% - 88%",
-      "difficulty_score": 5,
-      "difficulty_level": "中等工程化",
-      "automation_rate": 82,
-      "human_checkpoint": "发布前人工抽查 3 条成片的商品一致性、字幕与平台违禁词。",
-      "tech_stack_required": [
-        "MemReVeil 视频生成/一致性档案",
-        "popost 爆款逆向重制",
-        "FFmpeg 多尺寸转码",
-        "飞书多维表格"
-      ],
-      "workflow_steps": [
+      "opportunity_hint": "面向软硬件厂商与发行商做「按次根因报告」或「SDK 合规体检」，属不可外包的硬需求且客单价高；交付物需内置授权与取证链说明，规避灰区风险。",
+      "sources": [
         {
-          "step": 1,
-          "stage": "需求捕获",
-          "action": "客户在飞书表提交 SKU 卖点与爆款参考链接，Agent 自动抓取并解析钩子/分镜/字幕结构。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 2,
-          "stage": "生产执行",
-          "action": "生成多语种分镜脚本，调用 MemReVeil 出长镜头，popost 套模板混剪为竖版与横版素材。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 3,
-          "stage": "质检发布",
-          "action": "自动检查商品一致性/字幕/尺寸/违禁词，人工抽查 3 条后上传飞书与广告后台。",
-          "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "结算复盘",
-          "action": "回收 CTR/完播/转化数据，标记高表现钩子并回写模板库。",
-          "automation_mode": "全自动"
+          "title": "sai2fast/zword：为 AI Agent 构建的逆向工程引擎，结论回溯原始字节",
+          "url": "https://github.com/sai2fast/zword"
         }
+      ]
+    },
+    {
+      "id": "ins_35ff3d4e",
+      "layer": "L5_SCENARIO",
+      "layer_code": "L5",
+      "layer_name": "应用场景与产品形态层",
+      "grade": "S",
+      "grade_label": "S级 · 范式拐点（立即可抓）",
+      "title": "爆款复刻成为开源事实标准：Popost 把 10+ 平台链接变成可编辑工程，opengame 把同一套路搬进游戏发行",
+      "summary": "Popost（★1.06万）抓取 TikTok/Instagram/YouTube 等 10+ 平台爆款链接，解析为可编辑工程，配 200+ 模板并支持 Claude 等 20+ 编码 Agent 直接改写；opengame（★7655）以 100+ 爆款小游戏为 remix 底座，面向 20+ 编码 Agent 提供生产范式，并支持发布到 TapTap、微信等渠道。「复刻—改写—多语种本地化—批量分发」的闭环已在开源层跑通，边际生产成本趋近于零。",
+      "breakthrough_point": "内容与游戏复刻成本压到「一条链接 + 一个 Agent」，变现约束只剩渠道分发与投放效率。",
+      "maturity_score": 78,
+      "cost_trend": "单条爆款视频/图文复刻边际成本趋近于零；小游戏 remix 周期从数周降至天级",
+      "window_period": "未来 3-6 个月高红利，先发渠道占位窗口",
+      "unlocked_capabilities": [
+        "多平台爆款内容的结构解析与模板化重制",
+        "多 Agent 并行改写与多语种/本地化批量生产",
+        "小游戏一次生产、多渠道一键分发",
+        "同模版矩阵化批量试投以市场反馈筛选爆款"
       ],
-      "mvp_48h_plan": [
-        "选 1 个家居小家电 SKU，抓取 5 条 TikTok 爆款链接用 popost 拆模板。",
-        "生成 6 条不同钩子 + 3 语种短视频，保持商品 360° 出镜一致。",
-        "在 TikTok Shop 联盟/小额广告测试 CTR，拿到前后对比数据。",
-        "把测试结果做成飞书案例页，向 10 个跨境卖家群发试剪邀约。"
-      ],
-      "acceptance_and_settlement": "验收标准：每条视频无商品变形、字幕错位、品牌词与违禁词违规，交付 3 语种×6 钩子；按周素材包验收，预付 50% + 周结 50%，T+7 到账。",
-      "risk_warnings": [
-        "平台要求 AI 生成内容标识且版权素材易侵权，需使用商用授权素材并保留脚本与授权记录。",
-        "商品一致性抽检可能因长镜头漂移失败，需建立商品参考图档案并人工抽查 3 条。",
-        "广告账户可能因批量素材触发风控，应分账号小预算测试并避免夸大功效文案。"
-      ],
-      "reference_links": [
+      "opportunity_hint": "这是最直接的可变现闭环：一是跨境内容电商代运营，按复刻条数 + 多语种改写量计费；二是自建模板矩阵批量试投、以转化而非播放量结算收益；务必前置处理素材版权与平台规则，把可商用模板库做成壁垒。",
+      "sources": [
         {
-          "title": "popost 爆款逆向重制开源项目",
+          "title": "PopostAI/popost：把 10+ 平台爆款链接变可编辑工程，200+ 模板与 20+ Agent 支持",
           "url": "https://github.com/PopostAI/popost"
         },
         {
-          "title": "TikTok Shop 官方",
-          "url": "https://www.tiktok.com/shop"
+          "title": "nexu-io/opengame：Super Game Agent，100+ 爆款游戏 remix 并多渠道发行",
+          "url": "https://github.com/nexu-io/opengame"
         }
-      ],
-      "bookmarked": false,
-      "user_status": "new",
-      "user_note": "",
-      "is_high_roi_alert": true,
-      "matched_fingerprint": "opp_fc44e52c6cb2",
-      "sandbox_params_hint": {
-        "monthly_retainer_yuan": 6800,
-        "clients": 3,
-        "versions_per_sku_per_week": 24,
-        "ctr_lift_target": 0.15,
-        "target_url": "https://www.tiktok.com/shop"
-      },
-      "user_journey": {
-        "account_and_registration": "注册 TikTok Shop 联盟/广告账号、飞书企业免费版、视频生成与 LLM API；本地用轻量云跑批处理。",
-        "kyc_and_certification": "TikTok Shop 跨境店需营业执照与法人实名；个人冷启动可先做 TikTok Creator/独立站代运营合作，或挂靠服务商账号接素材包。",
-        "workspace_and_asset_provisioning": "飞书多维表格建 SKU/语种/钩子/成片链接/投放数据字段，授予自动写入权限；网盘按客户分目录存放成片与脚本。",
-        "payment_and_settlement": "Stripe/PayPal/对公收款，预付 50% 触发生产，周结 50% 验收后 T+7；跨境收款费率约 3%-5%。",
-        "delivery_and_acceptance_journey": "客户填 SKU 表并给爆款链接 -> 48 小时试剪 2 条 -> 确认风格后进入周素材包 -> 按验收清单确认无变形/无违规。",
-        "feedback_collection_mechanism": "飞书表单收集 CTR、完播率、差评与商品一致性问题，Agent 自动标注高表现钩子与失败镜头。",
-        "iteration_and_expansion_loop": "每两周更新钩子模板库与语种包，凭投放数据推包年框，并扩到新增 SKU 与 Amazon 商品视频。",
-        "stages": [
-          {
-            "phase_no": 1,
-            "phase_code": "P1_ACCOUNT_SETUP",
-            "phase_title": "账号注册与基础空间开通",
-            "actor": "超级个体运营者 × 目标平台",
-            "actions": [
-              "注册闲鱼/Fiverr 跨境短视频定制主页",
-              "报备分发账号或上架 3 条 9:16 竖屏高清行业样片集"
-            ],
-            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
-            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
-          },
-          {
-            "phase_no": 2,
-            "phase_code": "P2_KYC_CERTIFICATION",
-            "phase_title": "资质认证核验与零门槛冷启动绕行",
-            "actor": "运营者 × 平台审核中心",
-            "actions": [
-              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
-              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
-            ],
-            "blocker_and_fallback": "自营 TikTok 缺千粉开不了挂车 → 直接切入 B2B 卖铲子给跨境铺货卖家按套收 ¥199-¥999 素材制作费，或走 0 粉可申请的小说推文口令拉新",
-            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
-          },
-          {
-            "phase_no": 3,
-            "phase_code": "P3_WORKSPACE_PROVISION",
-            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
-            "actor": "运营者 × 投产工坊脚本",
-            "actions": [
-              "配置 FFmpeg 1080x1920 竖屏烧录流水线与多语种 TTS 配音参数",
-              "建立「带水印试看样片 → 结清尾款自动发无水印原片」标准交付夹"
-            ],
-            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
-            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
-          },
-          {
-            "phase_no": 4,
-            "phase_code": "P4_PAYMENT_SETTLEMENT",
-            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
-            "actor": "运营者 × 支付/担保托管平台",
-            "actions": [
-              "绑定实名支付宝/银行卡（闲鱼定制单 T+0 秒到 / 推文平台 T+3 周结提现）",
-              "上线 ¥199（3条测款体验档）与 ¥999/月（每周5条多语种包月档）定价卡"
-            ],
-            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
-            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
-          },
-          {
-            "phase_no": 5,
-            "phase_code": "P5_ACQUISITION_DELIVERY",
-            "phase_title": "买单线索破冰、真机交付与客户验收",
-            "actor": "运营者 × 目标买方客户",
-            "actions": [
-              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（发布前人工抽查 3 条成片的商品一致性、字幕与平台违禁词。），按验收标准完成交付并触发收款入账"
-            ],
-            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
-            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
-          },
-          {
-            "phase_no": 6,
-            "phase_code": "P6_FEEDBACK_COLLECTION",
-            "phase_title": "售中售后客户 Feedback 采集与风险预警",
-            "actor": "买方客户 × 运营者",
-            "actions": [
-              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
-              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
-            ],
-            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
-            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
-          },
-          {
-            "phase_no": 7,
-            "phase_code": "P7_OPTIMIZATION_EXPANSION",
-            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
-            "actor": "运营者 × Agent 2 进化飞轮",
-            "actions": [
-              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
-              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
-            ],
-            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
-            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
-          }
-        ]
-      },
-      "commercial_valuation": {
-        "methodology_stack": [
-          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
-          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
-          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
-          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
-          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
-        ],
-        "winning_vertical_wedge": "TikTok Shop 美区/英区 & 亚马逊站外引流「高退货痛点功能型小家电/家居五金（$25-$89 客单）」前 3 秒黄金反差钩子多语种 A/B 测款素材包月",
-        "why_this_wedge_wins": "跨境卖家在 TikTok Shop 投流死于「单条实拍剪辑贵（¥300-¥800/条）、素材 3 天即衰退疲劳（Ad Fatigue）」；切入高毛利功能型家居/工具品（视觉痛点直观、无需真人模特出镜），用代码化参数混剪一次直出 10 组前 3 秒不同钩子（英/西/德三语）供卖家跑千川/TikTok Ads 赛马，完美契合卖家高频消耗刚需。",
-        "success_case_archetype": "【成功案例】深圳某双人工作室专接「亚马逊/TikTok 美区汽配与厨房清洁小工具卖家」的 A/B 测款短视频包月（¥2,980/月交付 25 条不同前 3 秒反差开头成片），绑定卖家投流 ROAS 复盘，服务 8 家常驻卖家月稳定净利 ¥2.2万。",
-        "failure_anti_pattern": "【失败反例】做「美妆服饰穿搭 AI 视频」或「按 ¥30/条接零散个人小店单次剪辑」——服饰美妆极度依赖真人肤质穿搭信任（AI 塑料感导致 CTR 暴跌），零散低价单沟通改稿耗时远超剪辑本身，时薪跌破 ¥20。",
-        "target_buyer_persona": "深圳/广州/义乌/杭州年 GMV ¥300万-¥5,000万的 TikTok Shop / 独立站投放投手与跨境精品店铺老板（核心 JTBD：每周低成本补充 10-20 条不重样高完播测款广告素材对抗素材衰减）。",
-        "odi_importance_score": 9.1,
-        "odi_satisfaction_score": 3.9,
-        "odi_opportunity_score": 14.3,
-        "sam_user_volume": "中国出海活跃 TikTok Shop 跨境店与 Shopify 投流卖家约 15 万家，其中有周更广告素材预算的腰部卖家 SAM 约 4.2 万家",
-        "som_12m_target": "12 个月通过跨境卖家社群与带样片破冰触达 2,000 家 → 签约 6-12 家包月常驻卖家（¥2,480-¥3,980/月）→ 年化营收 ¥18万-¥35万",
-        "channel_persona_fit": "【高度匹配 · 85/100】知无不言跨境论坛、雨果网/AMZ123 卖家群、小红书「TikTok美区投流」搜索词精准聚集跨境老板与投手；用卖家正在卖的真实 ASIN 免费生成 15 秒前 3 秒反差样片私信，开信率极高。",
-        "channel_fit_score": 85,
-        "reach_and_conversion_funnel": "卖家社群干货帖/定向带同款样片私信触达率 ~60% → 样片播放审阅率 24% → ¥199（3条测款体验包）下单率 15% → 转 ¥2,980/月包月留存率 35%（每 100 次带样片定向触达约获 2.1 个体验客户、0.75 个包月大客户）",
-        "willingness_to_pay_analysis": "直接挂钩卖家广告投流预算（Marketing Spend 硬预算）：跨境卖家雇 1 名专职双语剪辑师月薪 ¥8,000-¥12,000，而 ¥2,980/月包月立省 70% 人力且出片速度提升 5 倍，投流测出 1 个爆款即可赚回全年服务费。",
-        "wtp_value_anchor": "专职双语剪辑师 ¥9,500/月 vs 代码化 A/B 素材包月 ¥2,980/月（硬成本直降 68%，价值锚点 4x-12x）",
-        "wtp_score": 88,
-        "cvi_score": 87,
-        "strategic_verdict": "主力抢滩直投"
-      }
+      ]
     },
     {
-      "id": "opp_a2b15b79a557_6",
-      "fingerprint": "opp_a2b15b79a557",
-      "track": "micro_saas_arbitrage",
-      "track_name": "微工具与信息差自动化服务",
-      "title": "B2B SaaS 的 AI 搜索引用可见性（GEO）每日巡检 + 竞品引用差距周报订阅",
-      "tagline": "长程 Agent 每日在 ChatGPT/Perplexity/秘塔/豆包问行业高商业问题，记录品牌被引用次数、竞品与来源页面，生成优化任务写入飞书，按品牌年费订阅。",
-      "target_platforms": [
-        "独立站订阅页（Stripe/Paddle）",
-        "飞书多维表格/机器人",
-        "LinkedIn/知乎",
-        "B2B SaaS 社群"
+      "id": "ins_6cad0a02",
+      "layer": "L5_SCENARIO",
+      "layer_code": "L5",
+      "layer_name": "应用场景与产品形态层",
+      "grade": "A",
+      "grade_label": "A级 · 红利窗口（1-3月落地）",
+      "title": "实测戳破 AI 渠道归因：utm_source=chatgpt.com 并不能证明页面被 ChatGPT 引用或链接带入",
+      "summary": "论文对单一站点 2026 年 12 月流量做实测，发现访问携带 utm_source=chatgpt.com 并不能证明该页面被 ChatGPT 用作信源、也不证明链接来自 ChatGPT 答案，该口径存在系统性高估。依赖此标签测算「GEO/AI 搜索红利」的团队可能高估回报；正确做法是把度量下移到对话会话标识、后链路转化与留存，而非来源标签。这同时意味着「被引用」本身仍是低竞争但难以度量的资产。",
+      "breakthrough_point": "AI 渠道归因首批实测数据出现，GEO 变现从看标签转向看后链路口径的竞争。",
+      "maturity_score": 58,
+      "cost_trend": "GEO 归因需自建埋点使度量成本上升，但以「被模型引用为源」做内容卡位的前期成本仍低",
+      "window_period": "未来 1-3 个月信息差窗口",
+      "unlocked_capabilities": [
+        "主流模型答案中的品牌提及与被引用监测",
+        "替代 utm 的会话级归因埋点与假阳性剔除",
+        "以被引用率驱动的结构化内容改写与投放"
       ],
-      "linked_insight_ids": [
-        "ins_6b6b9c72",
-        "ins_7bd4c999"
-      ],
-      "linked_tech_summary": "tinyVM 沙箱并行调用多模型问答并记录引用来源，毫秒级重放；可审计链路回溯每个品牌提及的来源 URL 与原文。",
-      "roi_score": 87,
-      "expected_monthly_revenue": "¥4,000 - ¥20,000 / 订阅管线",
-      "startup_cost": "¥300 - ¥700/月",
-      "payback_period": "10 - 20 天",
-      "gross_margin": "82% - 92%",
-      "difficulty_score": 5,
-      "difficulty_level": "中等工程化",
-      "automation_rate": 86,
-      "human_checkpoint": "周报发出前人工确认竞品归类与误报。",
-      "tech_stack_required": [
-        "多模型问答 API",
-        "浏览器 Agent",
-        "飞书多维表格",
-        "Stripe/Paddle"
-      ],
-      "workflow_steps": [
+      "opportunity_hint": "卖方工具优先：做「被主流模型引用/提及」的监测与内容改写服务最易结合；同时给 Agent 2 的变现测算立规矩——任何 AI 渠道 ROI 必须先扣除 utm 假阳性，否则投放扩量会踩空。",
+      "sources": [
         {
-          "step": 1,
-          "stage": "需求捕获",
-          "action": "客户填写品牌、竞品与行业高商业问题集。",
-          "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 2,
-          "stage": "生产执行",
-          "action": "Agent 每日多模型提问并记录品牌引用、竞品与来源 URL。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 3,
-          "stage": "质检发布",
-          "action": "自动生成可见性分数与差距任务，人工确认后飞书/邮件推送周报。",
-          "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "结算复盘",
-          "action": "按月/年订阅扣费，追踪续费与问题集更新。",
-          "automation_mode": "全自动"
+          "title": "What does utm_source=chatgpt.com on a visit prove? Measurements on one site",
+          "url": "https://huggingface.co/papers/2612.28568"
         }
-      ],
-      "mvp_48h_plan": [
-        "选 10 个 B2B SaaS 品牌做公开试测。",
-        "生成 1 份 AI 搜索引用可见性样本周报。",
-        "在 LinkedIn/知乎发“AI 搜索可见性体检”并卖 ¥299 试测。",
-        "把试测转 ¥2,999 年费订阅，验证 3 个付费。"
-      ],
-      "acceptance_and_settlement": "验收标准：报告含问题集、模型、引用 URL、品牌/竞品位次；按周更新，年费订阅；Stripe/Paddle T+7。",
-      "risk_warnings": [
-        "模型 API 价格与回答格式变化，需多模型冗余并锁定问题集版本。",
-        "引用误报会降低信任，周报需人工确认竞品归类。",
-        "平台对自动化查询有限流，需控制频率与缓存结果。"
-      ],
-      "reference_links": [
-        {
-          "title": "Perplexity",
-          "url": "https://www.perplexity.ai"
-        },
-        {
-          "title": "Stripe 订阅",
-          "url": "https://stripe.com"
-        }
-      ],
-      "bookmarked": false,
-      "user_status": "new",
-      "user_note": "",
-      "is_high_roi_alert": true,
-      "matched_fingerprint": "",
-      "sandbox_params_hint": {
-        "annual_price_yuan": 2999,
-        "paid_subscribers": 12,
-        "questions_per_brand": 120,
-        "target_url": "https://www.perplexity.ai"
-      },
-      "user_journey": {
-        "account_and_registration": "注册 Stripe/Paddle、飞书、多模型 API 与独立站；用邮件/飞书推送周报。",
-        "kyc_and_certification": "Stripe 个人可开通，Paddle 需企业资质；个人冷启动先用 Stripe + 独立站，企业客户可走对公。",
-        "workspace_and_asset_provisioning": "飞书表建品牌/问题/模型/引用 URL/竞品位次/优化任务字段；独立站建订阅页与样本报告。",
-        "payment_and_settlement": "Stripe/Paddle 订阅扣费，T+7 到账；年费可开发票，月费自动续订。",
-        "delivery_and_acceptance_journey": "客户填品牌与竞品 -> 免费试测 1 周 -> 样本周报确认 -> 年费订阅 -> 每周飞书/邮件推送。",
-        "feedback_collection_mechanism": "客户标注误报与新增问题，Agent 自动扩充问题集并调整竞品归类。",
-        "iteration_and_expansion_loop": "从单品牌扩到多产品线/多语言问题集，推年费续订与竞品对比加购包。",
-        "stages": [
-          {
-            "phase_no": 1,
-            "phase_code": "P1_ACCOUNT_SETUP",
-            "phase_title": "账号注册与基础空间开通",
-            "actor": "超级个体运营者 × 目标平台",
-            "actions": [
-              "注册飞书并免费创建团队组织空间（解锁 OpenAPI 权限）",
-              "在 open.feishu.cn 创建自建应用拿到 App ID / App Secret 及群机器人 Webhook",
-              "按需在 notion.so/my-integrations 创建 Notion Token"
-            ],
-            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
-            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
-          },
-          {
-            "phase_no": 2,
-            "phase_code": "P2_KYC_CERTIFICATION",
-            "phase_title": "资质认证核验与零门槛冷启动绕行",
-            "actor": "运营者 × 平台审核中心",
-            "actions": [
-              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
-              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
-            ],
-            "blocker_and_fallback": "若想上架飞书应用商店缺企业执照 → 直接采用「外部公开只读多维表格视图 + 付费专属群 Webhook」个人免执照模式即刻开售",
-            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
-          },
-          {
-            "phase_no": 3,
-            "phase_code": "P3_WORKSPACE_PROVISION",
-            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
-            "actor": "运营者 × 投产工坊脚本",
-            "actions": [
-              "新建飞书多维表格，建好 7 个标准字段列（含 record_key 与客户反馈标记列）",
-              "在多维表格右上角「添加文档应用」授权自建应用可编辑，提取 app_token 与 table_id",
-              "运行 pipeline_runner.py --sync-feishu-bitable 验证首条异动自动入表与群卡片提醒"
-            ],
-            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
-            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
-          },
-          {
-            "phase_no": 4,
-            "phase_code": "P4_PAYMENT_SETTLEMENT",
-            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
-            "actor": "运营者 × 支付/担保托管平台",
-            "actions": [
-              "开通闲鱼个人卖家自动发口令 或 知识星球/小报童年度订阅收款页",
-              "配置 ¥9.9（7天试阅引流档）与 ¥299/年（正式多维表格订阅档）双阶商品链接",
-              "确认结算账期（闲鱼 T+0 秒到支付宝 / 星球 T+3~7 提现）"
-            ],
-            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
-            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
-          },
-          {
-            "phase_no": 5,
-            "phase_code": "P5_ACQUISITION_DELIVERY",
-            "phase_title": "买单线索破冰、真机交付与客户验收",
-            "actor": "运营者 × 目标买方客户",
-            "actions": [
-              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（周报发出前人工确认竞品归类与误报。），按验收标准完成交付并触发收款入账"
-            ],
-            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
-            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
-          },
-          {
-            "phase_no": 6,
-            "phase_code": "P6_FEEDBACK_COLLECTION",
-            "phase_title": "售中售后客户 Feedback 采集与风险预警",
-            "actor": "买方客户 × 运营者",
-            "actions": [
-              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
-              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
-            ],
-            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
-            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
-          },
-          {
-            "phase_no": 7,
-            "phase_code": "P7_OPTIMIZATION_EXPANSION",
-            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
-            "actor": "运营者 × Agent 2 进化飞轮",
-            "actions": [
-              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
-              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
-            ],
-            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
-            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
-          }
-        ]
-      },
-      "commercial_valuation": {
-        "methodology_stack": [
-          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
-          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
-          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
-          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
-          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
-        ],
-        "winning_vertical_wedge": "面向中大型 B2B SaaS 市场负责人（已有 SEO 预算，关注 AI 搜索流量）。",
-        "why_this_wedge_wins": "新预算池、痛点新、年费可接受；可审计引用；本地化多模型覆盖；巨头工具不覆盖中文模型与本地问题集。",
-        "success_case_archetype": "参考 GEO 工具订阅 $99-$499/月；咨询公司 AI 搜索审计 $2,000+。",
-        "failure_anti_pattern": "只做排名截图无优化任务，续费低；问题集偏差导致报告不可信。",
-        "target_buyer_persona": "SaaS 市场/增长负责人，JTBD：知道 AI 回答里为什么推荐竞品并拿到优化清单。",
-        "odi_importance_score": 8.8,
-        "odi_satisfaction_score": 3.7,
-        "odi_opportunity_score": 13.9,
-        "sam_user_volume": "国内+出海 B2B SaaS 约 2 万，付费意愿约 5%。",
-        "som_12m_target": "12 个月 120 家×¥2,999≈¥36 万。",
-        "channel_persona_fit": "LinkedIn/知乎与 SaaS 市场负责人契合，样本报告易传播。",
-        "channel_fit_score": 82,
-        "reach_and_conversion_funnel": "曝光 1000 -> 回复 60 -> 试测 20 -> 付费 6。",
-        "willingness_to_pay_analysis": "增收型预算：SEO 工具 ¥1,000-3,000/月，咨询 ¥2 万/次；年费 ¥2,999 低决策成本。",
-        "wtp_value_anchor": "SEO 工具月费 ¥1,000-3,000，咨询 ¥2 万；年费 ¥2,999 价值价格比约 3x。",
-        "wtp_score": 84,
-        "cvi_score": 83,
-        "strategic_verdict": "主力抢滩直投"
-      }
-    },
-    {
-      "id": "opp_46aa983ae3d4_4",
-      "fingerprint": "opp_46aa983ae3d4",
-      "track": "qa_revenue_share",
-      "track_name": "问答平台答题与分红激励",
-      "title": "工业零部件“兼容替换型号”高商业意图问答长尾库 + 询盘按条分佣",
-      "tagline": "长程搜索 Agent 抓取轴承/传感器/连接器参数与替代关系，生成“XX 型号替代料号/参数对比/交期”问答页，铺 Google/知乎/行业论坛占位，导流合作供应商询盘按条分佣。",
-      "target_platforms": [
-        "Google SEO 独立站",
-        "知乎",
-        "LinkedIn",
-        "行业论坛/百度爱采购"
-      ],
-      "linked_insight_ids": [
-        "ins_6b6b9c72",
-        "ins_7bd4c999"
-      ],
-      "linked_tech_summary": "自建工具+可审计链路确保每个替代型号结论回溯原厂 Datasheet；tinyVM 并行抓取多供应商参数/价格并重放验证。",
-      "roi_score": 86,
-      "expected_monthly_revenue": "¥3,000 - ¥25,000 / 内容管线（佣金波动）",
-      "startup_cost": "¥150 - ¥400/月",
-      "payback_period": "20 - 40 天",
-      "gross_margin": "85% - 95%",
-      "difficulty_score": 5,
-      "difficulty_level": "中等工程化",
-      "automation_rate": 88,
-      "human_checkpoint": "发布前核对型号兼容性与供应商资质，避免错误替代。",
-      "tech_stack_required": [
-        "浏览器 Agent",
-        "Datasheet RAG",
-        "SEO 问答页生成",
-        "联盟/询盘追踪"
-      ],
-      "workflow_steps": [
-        {
-          "step": 1,
-          "stage": "选题捕获",
-          "action": "按细分品类抓取高商业问题（替代料号/参数对比/交期/认证）。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 2,
-          "stage": "生产执行",
-          "action": "长程抓取 Datasheet 与供应商报价，生成问答页、参数对比表和引用来源。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 3,
-          "stage": "质检发布",
-          "action": "自动核验参数引用，人工确认兼容性后发布独立站/知乎/LinkedIn 并挂询盘表单。",
-          "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "结算复盘",
-          "action": "追踪有效询盘，供应商确认后按月结算佣金，回写高转化问题。",
-          "automation_mode": "全自动"
-        }
-      ],
-      "mvp_48h_plan": [
-        "选 1 个品类（如接近开关/连接器）生成 20 个替代型号问答页。",
-        "在独立站 + 知乎发布，挂询盘表单与参数来源。",
-        "联系 3 家供应商签按有效询盘分佣协议。",
-        "30 天看索引与询盘，砍掉低质词并扩型号。"
-      ],
-      "acceptance_and_settlement": "验收标准：每页含参数来源、替代关系、询盘入口；有效询盘定义为公司邮箱+型号+数量，由供应商确认；佣金月结 T+15。",
-      "risk_warnings": [
-        "替代型号错误可能导致客户索赔，必须回溯原厂 Datasheet 并人工复核。",
-        "SEO 与平台流量波动，需多平台分发并沉淀独立站邮箱。",
-        "供应商可能绕过分佣，需用专属表单/电话追踪并签月度对账协议。"
-      ],
-      "reference_links": [
-        {
-          "title": "阿里巴巴国际站",
-          "url": "https://www.alibaba.com"
-        },
-        {
-          "title": "Google Search Console",
-          "url": "https://search.google.com/search-console"
-        }
-      ],
-      "bookmarked": false,
-      "user_status": "new",
-      "user_note": "",
-      "is_high_roi_alert": true,
-      "matched_fingerprint": "",
-      "sandbox_params_hint": {
-        "qa_pages_per_month": 60,
-        "organic_ctr": 0.035,
-        "lead_rate": 0.012,
-        "lead_commission_yuan": 80,
-        "target_url": "https://www.alibaba.com"
-      },
-      "user_journey": {
-        "account_and_registration": "注册独立站/Google Search Console、知乎、阿里国际站/百度爱采购账号；用飞书管理内容与询盘。",
-        "kyc_and_certification": "个人可先做内容与独立站；阿里国际站/供应商合作需营业执照，冷启动可用供应商白标与 PayPal 收款。",
-        "workspace_and_asset_provisioning": "飞书多维表格建型号/问题/来源/索引/询盘/佣金状态字段；独立站建问答模板与询盘表单。",
-        "payment_and_settlement": "供应商按月结算佣金 T+15；独立站广告/联盟用 PayPal/Stripe；需签分佣合同与有效询盘定义。",
-        "delivery_and_acceptance_journey": "内容上线 -> 用户搜索进入问答页 -> 提交型号/数量/公司邮箱 -> 转供应商 -> 供应商确认有效 -> 月结。",
-        "feedback_collection_mechanism": "供应商反馈询盘质量与成交型号，Agent 自动停低质词、扩高转化型号与语种。",
-        "iteration_and_expansion_loop": "从 1 个品类扩到 3 个品类与英文/西语问答页，推供应商年框内容包。",
-        "stages": [
-          {
-            "phase_no": 1,
-            "phase_code": "P1_ACCOUNT_SETUP",
-            "phase_title": "账号注册与基础空间开通",
-            "actor": "超级个体运营者 × 目标平台",
-            "actions": [
-              "注册 PartnerStack / Impact 联盟账号及知乎/百家号创作者后台",
-              "准备干净的静态评测专题页用于通过 SaaS 品牌联盟计划入驻审核"
-            ],
-            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
-            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
-          },
-          {
-            "phase_no": 2,
-            "phase_code": "P2_KYC_CERTIFICATION",
-            "phase_title": "资质认证核验与零门槛冷启动绕行",
-            "actor": "运营者 × 平台审核中心",
-            "actions": [
-              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
-              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
-            ],
-            "blocker_and_fallback": "知乎新号未满 Lv4 挂不了好物商品卡 → 先承接品牌方 ¥299/5篇 参数横评代写单即时回款 + 布局海外 PartnerStack 联盟链接，边赚钱边升 Lv4",
-            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
-          },
-          {
-            "phase_no": 3,
-            "phase_code": "P3_WORKSPACE_PROVISION",
-            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
-            "actor": "运营者 × 投产工坊脚本",
-            "actions": [
-              "搭建 1 分钟选购决策树 + 三档参数横评表标准 Markdown/HTML 母版",
-              "建立 Affiliate 追踪短链台账，发稿前逐条点击验证 Cookie 归因正常"
-            ],
-            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
-            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
-          },
-          {
-            "phase_no": 4,
-            "phase_code": "P4_PAYMENT_SETTLEMENT",
-            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
-            "actor": "运营者 × 支付/担保托管平台",
-            "actions": [
-              "PartnerStack 绑定 PayPal / Stripe（每月13日 Net-30 提现），代写单走闲鱼（T+0）",
-              "京东/淘宝联盟完成实名银行卡与税务信息绑定接收次月 20 日 CPS 佣金"
-            ],
-            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
-            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
-          },
-          {
-            "phase_no": 5,
-            "phase_code": "P5_ACQUISITION_DELIVERY",
-            "phase_title": "买单线索破冰、真机交付与客户验收",
-            "actor": "运营者 × 目标买方客户",
-            "actions": [
-              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（发布前核对型号兼容性与供应商资质，避免错误替代。），按验收标准完成交付并触发收款入账"
-            ],
-            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
-            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
-          },
-          {
-            "phase_no": 6,
-            "phase_code": "P6_FEEDBACK_COLLECTION",
-            "phase_title": "售中售后客户 Feedback 采集与风险预警",
-            "actor": "买方客户 × 运营者",
-            "actions": [
-              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
-              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
-            ],
-            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
-            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
-          },
-          {
-            "phase_no": 7,
-            "phase_code": "P7_OPTIMIZATION_EXPANSION",
-            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
-            "actor": "运营者 × Agent 2 进化飞轮",
-            "actions": [
-              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
-              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
-            ],
-            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
-            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
-          }
-        ]
-      },
-      "commercial_valuation": {
-        "methodology_stack": [
-          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
-          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
-          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
-          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
-          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
-        ],
-        "winning_vertical_wedge": "工业自动化零部件（传感器/连接器/PLC 模块）外贸与替代料号采购。",
-        "why_this_wedge_wins": "高客单、采购意图强，型号替代问答长尾竞争低；供应商愿按询盘付费；可审计引用建立信任；巨头不做细型号问答。",
-        "success_case_archetype": "参考工业目录站/知乎问答：替代型号问题带来高质量询盘，单条有效询盘佣金 ¥50-200。",
-        "failure_anti_pattern": "泛做消费品测评，佣金低且平台限流；型号错误导致退货与索赔。",
-        "target_buyer_persona": "工业零部件外贸经理/采购，JTBD：找到可替代且交期更快的型号。",
-        "odi_importance_score": 8.6,
-        "odi_satisfaction_score": 3.8,
-        "odi_opportunity_score": 13.4,
-        "sam_user_volume": "约 10 万工业零部件外贸企业，细分品类可自下而上计数。",
-        "som_12m_target": "12 个月 3 个品类×20 页/月，月询盘 300 条×¥80≈¥28.8 万/年。",
-        "channel_persona_fit": "Google SEO/行业论坛与采购决策人契合，内容可长期复利。",
-        "channel_fit_score": 78,
-        "reach_and_conversion_funnel": "曝光 1000 -> 点击 45 -> 询盘 12 -> 有效 3。",
-        "willingness_to_pay_analysis": "增收型硬预算：供应商获客成本 ¥100-300/询盘；按有效询盘分佣降低其风险。",
-        "wtp_value_anchor": "供应商获客成本 ¥100-300/询盘，建议分佣 ¥80，价值价格比约 1.5-3x。",
-        "wtp_score": 80,
-        "cvi_score": 80,
-        "strategic_verdict": "精准小切口试单"
-      }
-    },
+      ]
+    }
+  ],
+  "opportunities": [
     {
       "id": "opp_3e6b9c3c5c17_2",
       "fingerprint": "opp_3e6b9c3c5c17",
       "track": "auto_dev_delivery",
       "track_name": "自动承接开发任务并交付",
-      "title": "独立小游戏/出海 App 的 20 机并行真机回归按次交付 2.0：四类缺陷成单 + 修复 PR",
-      "tagline": "20 个 Coding Agent 在 20 台真机按真人路径日更回归，自动生成断流/文案/布局/无障碍缺陷单与复现路径，按“验收通过”里程碑结算。",
+      "title": "AI 真机回归测试与自动修复补丁按次交付（20 Agent 并行版）",
+      "tagline": "用20个Claude Code Agent在20台iOS/Android真机并行走关键用户路径，自动判分并生成缺陷取证、失败用例转修复PR，48小时交付回归报告+补丁。",
       "target_platforms": [
         "Upwork",
         "Fiverr",
@@ -918,71 +297,66 @@
         "移动应用外包商/小游戏发行群"
       ],
       "linked_insight_ids": [
-        "ins_56fa05b6",
-        "ins_7bd4c999"
+        "ins_50eb89b3",
+        "ins_e532c07c"
       ],
-      "linked_tech_summary": "真机并行验收闭环让无人值守日更回归成为标准品；tinyVM 1.1ms 沙箱回滚支持失败场景并行重放与验证补丁。",
-      "roi_score": 84,
-      "expected_monthly_revenue": "¥5,000 - ¥20,000 / 单管线",
-      "startup_cost": "¥400 - ¥900/月（真机云/设备农场 + API）",
-      "payback_period": "12 - 20 天",
-      "gross_margin": "70% - 82%",
+      "linked_tech_summary": "调用mobile-agent-testers多Agent真机并行执行与GitHub Actions自动判分，浏览器/MCP沙箱复现失败路径，失败用例自动转修复工单回流编码Agent。",
+      "roi_score": 86,
+      "expected_monthly_revenue": "¥4,000 - ¥18,000 / 月（3-5单）",
+      "startup_cost": "¥800 - ¥1,800/月（真机云、API、CI分钟）",
+      "payback_period": "14 - 25 天",
+      "gross_margin": "65% - 78%",
       "difficulty_score": 6,
       "difficulty_level": "中等工程化",
-      "automation_rate": 78,
-      "human_checkpoint": "缺陷分级与修复 PR 合并前人工确认 1 次。",
+      "automation_rate": 75,
+      "human_checkpoint": "发布前确认缺陷严重级、关键路径清单与客户验收范围",
       "tech_stack_required": [
         "mobile-agent-testers",
-        "tinyVM 沙箱",
-        "Appium/设备农场",
-        "GitHub Actions"
+        "GitHub Actions",
+        "Appium/Detox",
+        "Claude Code",
+        "飞书缺陷表"
       ],
       "workflow_steps": [
         {
           "step": 1,
           "stage": "需求捕获",
-          "action": "客户提交 APK/IPA 与核心用户路径（登录/支付/任务/断网恢复）。",
-          "automation_mode": "人工卡点确认"
+          "action": "客户提交TestFlight/APK、关键路径清单和验收环境，自动生成测试任务矩阵",
+          "automation_mode": "全自动"
         },
         {
           "step": 2,
           "stage": "生产执行",
-          "action": "20 个 Agent 在 20 台 iOS/Android 并行跑真人路径，自动录屏与抓日志。",
+          "action": "20台真机并行执行登录、下单、支付、分享等路径，录屏+日志+截图自动判分",
           "automation_mode": "全自动"
         },
         {
           "step": 3,
           "stage": "质检发布",
-          "action": "自动去重分级为断流/文案/布局/无障碍四类，附复现路径；人工确认误报与优先级。",
+          "action": "人工复核P0/P1缺陷，自动输出含复现视频的回归报告，并将可修复项生成PR/工单",
           "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "交付结算",
-          "action": "输出 GitHub Issue/飞书报告与修复 PR，按次或月维保验收结算。",
-          "automation_mode": "全自动"
         }
       ],
       "mvp_48h_plan": [
-        "选 1 款独立小游戏，配置 20 台云真机跑登录/首局/支付/断网恢复。",
-        "生成 10 条带录屏、日志、复现步骤的缺陷报告。",
-        "在 Upwork/Fiverr 挂“48h 20 机回归”标准包，标价 ¥1,500。",
-        "向 5 个小游戏发行群发免费 3 条缺陷试跑，拿首单。"
+        "第1步：找2个独立开发者App，免费跑一轮核心路径回归并承诺48小时出报告",
+        "第2步：配置GitHub Actions+真机云，接通mobile-agent-testers",
+        "第3步：产出第一份缺陷取证报告，在Upwork/Fiverr挂标准化¥2,800/轮",
+        "第4步：将高频失败节点做成修复模板，追加¥800/补丁报价"
       ],
-      "acceptance_and_settlement": "验收标准：每类缺陷附复现步骤/设备型号/录屏/日志，修复 PR 通过冒烟；按次验收后 T+7 收款，月维保预付。",
+      "acceptance_and_settlement": "按关键路径覆盖率和缺陷可复现视频验收；客户确认报告后平台托管放款或T+7结算，补丁按合并/确认修复后付尾款。",
       "risk_warnings": [
-        "设备云成本随机型与时长波动，需先收试跑费并限制单次时长。",
-        "iOS 签名与隐私数据采集需客户授权，避免真机留存敏感信息。",
-        "误报会快速消耗信任，需人工复核缺陷分级并公开误报率。"
+        "真机云和账号风控会产生波动，需保留备用设备和模拟器降级",
+        "客户包体含隐私数据，需签NDA并使用隔离环境",
+        "自动化测试会有flaky误报，交付前由人工复核严重级"
       ],
       "reference_links": [
         {
-          "title": "mobile-agent-testers 真机并行验收开源项目",
+          "title": "mobile-agent-testers开源项目",
           "url": "https://github.com/pierridotite/mobile-agent-testers"
         },
         {
-          "title": "GitHub Bounty 示例",
-          "url": "https://github.com/digitopia376-sketch/bounty-board/issues/107"
+          "title": "Upwork测试服务市场",
+          "url": "https://www.upwork.com/"
         }
       ],
       "bookmarked": false,
@@ -991,20 +365,19 @@
       "is_high_roi_alert": true,
       "matched_fingerprint": "opp_3e6b9c3c5c17",
       "sandbox_params_hint": {
-        "per_run_price_yuan": 1500,
-        "runs_per_month": 8,
-        "devices_per_run": 20,
-        "retainer_yuan": 3999,
+        "per_order_yuan": 2800,
+        "orders_per_month": 4,
+        "pass_rate": 0.82,
         "target_url": "https://github.com/pierridotite/mobile-agent-testers"
       },
       "user_journey": {
-        "account_and_registration": "注册 Upwork/Fiverr、GitHub、设备云与飞书；本地跑 Agent 调度。",
-        "kyc_and_certification": "Upwork 需实名与 W-8BEN 税务表，个人可接单；Fiverr 个人可开；GitHub Bounty 无需企业资质。",
-        "workspace_and_asset_provisioning": "飞书多维表格建缺陷表（设备/路径/类型/复现/状态），GitHub 建 Issue 模板与 PR 验收清单。",
-        "payment_and_settlement": "Upwork Escrow/PayPal/对公收款，验收后 T+7；月维保预付 50%，设备云按小时计费。",
-        "delivery_and_acceptance_journey": "客户填核心路径表 -> 24 小时试跑 3 条缺陷 -> 确认后跑全量 -> 交付报告与修复 PR -> 客户按冒烟通过验收。",
-        "feedback_collection_mechanism": "客户在飞书表标注误报/优先级，Agent 自动更新路径库与设备覆盖；统计缺陷命中率与复购率。",
-        "iteration_and_expansion_loop": "沉淀小游戏/工具 App 行业路径模板，推月维保与新增机型，扩到上架前截图与隐私清单检查。",
+        "account_and_registration": "注册GitHub、Upwork/Fiverr、真机云平台；个人开发者账号即可，企业版用于团队协作和私有仓库。",
+        "kyc_and_certification": "Upwork/Fiverr需实名和收款绑定，非美国个人可填W-8BEN；真机云需邮箱认证，无需营业执照。",
+        "workspace_and_asset_provisioning": "建GitHub Actions仓库和飞书多维表格缺陷表，字段含设备、路径、失败截图、日志、严重级、修复状态。",
+        "payment_and_settlement": "Upwork/Fiverr平台托管，验收后T+5至T+10放款；私域客户用Stripe/支付宝，预付50%。",
+        "delivery_and_acceptance_journey": "客户提交包体与路径→自动跑测→24小时出缺陷清单→客户确认关键缺陷→正式报告和PR交付。",
+        "feedback_collection_mechanism": "记录误报率、漏报路径、修复合并率；每单结束后让客户勾选下轮追加路径。",
+        "iteration_and_expansion_loop": "把高频行业路径做成模板包；从单次回归扩展到月度回归维保、发版前自动门禁和补丁订阅。",
         "stages": [
           {
             "phase_no": 1,
@@ -1061,7 +434,7 @@
             "actor": "运营者 × 目标买方客户",
             "actions": [
               "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（缺陷分级与修复 PR 合并前人工确认 1 次。），按验收标准完成交付并触发收款入账"
+              "执行唯一人工终审卡点（发布前确认缺陷严重级、关键路径清单与客户验收范围），按验收标准完成交付并触发收款入账"
             ],
             "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
             "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
@@ -1121,84 +494,78 @@
       }
     },
     {
-      "id": "opp_fb964b75fcb9_5",
-      "fingerprint": "opp_fb964b75fcb9",
-      "track": "social_content_matrix",
-      "track_name": "小红书等社媒图文发帖变现",
-      "title": "工业零部件 3D 参数化产品目录与 LinkedIn/Pinterest 视觉卡片矩阵 + 询盘自动交付",
-      "tagline": "sculta/bob 无依赖 3D 引擎按型号参数批量渲染白底图/爆炸图/装配 GIF，生成视觉卡片铺 LinkedIn/Pinterest/行业社区，导流询盘与目录包年费。",
+      "id": "opp_1717072f27f1_1",
+      "fingerprint": "opp_d46325b12f93",
+      "track": "video_generation",
+      "track_name": "AI 视频与内容生成变现",
+      "title": "播客/访谈长视频说话人切片与多语种短视频矩阵订阅",
+      "tagline": "上传2小时播客或访谈，Omni-Agent按说话人时空索引自动切出高光片段、双语字幕和竖版封面，批量分发TikTok/Shorts/小红书，按月度切片包收费。",
       "target_platforms": [
-        "LinkedIn",
-        "Pinterest",
-        "阿里巴巴国际站",
-        "行业论坛/独立站"
+        "TikTok",
+        "YouTube Shorts",
+        "小红书",
+        "播客主私域/飞书审片表"
       ],
       "linked_insight_ids": [
-        "ins_685edb71",
-        "ins_ec4ef5a0"
+        "ins_e854b4b2",
+        "ins_35ff3d4e"
       ],
-      "linked_tech_summary": "1.2MB 无依赖 3D 引擎+MCP 让编码 Agent 直接参数化建模、渲染、回读校验，无需 GPU 常驻；MemReVeil 辅助生成装配长镜头展示。",
-      "roi_score": 83,
-      "expected_monthly_revenue": "¥5,000 - ¥18,000 / 管线",
-      "startup_cost": "¥200 - ¥500/月",
-      "payback_period": "18 - 30 天",
-      "gross_margin": "80% - 90%",
-      "difficulty_score": 5,
-      "difficulty_level": "中等工程化",
-      "automation_rate": 80,
-      "human_checkpoint": "发布前人工确认型号尺寸参数与品牌 LOGO。",
+      "linked_tech_summary": "调用Omni-Agent说话人时空索引与自动切片、自动字幕说话人标注，叠加Popost爆款结构解析与多Agent并行改写，把长访谈转成多平台竖版切片。",
+      "roi_score": 84,
+      "expected_monthly_revenue": "¥3,000 - ¥12,000 / 单客户管线",
+      "startup_cost": "¥200 - ¥450/月（转写/多模态API、对象存储、轻量云）",
+      "payback_period": "10 - 18 天",
+      "gross_margin": "80% - 88%",
+      "difficulty_score": 4,
+      "difficulty_level": "低门槛快启动",
+      "automation_rate": 82,
+      "human_checkpoint": "发布前确认高光片段语义、敏感词与客户品牌露出授权",
       "tech_stack_required": [
-        "sculta/bob 3D 引擎",
-        "MCP 建模渲染",
-        "Canva/模板卡片",
-        "LinkedIn/Pinterest 定时发布"
+        "Omni-Agent多模态索引API或Whisper+pyannote",
+        "Popost结构解析模板",
+        "Remotion/FFmpeg竖版渲染",
+        "飞书多维表格审片流"
       ],
       "workflow_steps": [
         {
           "step": 1,
           "stage": "需求捕获",
-          "action": "客户提交型号参数表与 CAD/图片，Agent 解析尺寸、材质与螺纹/接口参数。",
+          "action": "监听飞书/邮箱上传链接，自动下载播客音视频并读取客户平台清单与禁用词表",
           "automation_mode": "全自动"
         },
         {
           "step": 2,
           "stage": "生产执行",
-          "action": "参数化建模渲染白底图、爆炸图、装配 GIF，套模板生成视觉卡片。",
+          "action": "说话人分离与时空索引，抽取高光段，生成双语字幕、竖版裁切和统一封面模板",
           "automation_mode": "全自动"
         },
         {
           "step": 3,
           "stage": "质检发布",
-          "action": "自动检查尺寸/LOGO/背景，人工确认后发布 LinkedIn/Pinterest/阿里与独立站目录。",
+          "action": "人工浏览审片表确认语义/敏感词后，自动排期发布到TikTok/Shorts/小红书并回填链接",
           "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "交付结算",
-          "action": "交付 SKU 目录包与询盘表单，按目录包验收结算。",
-          "automation_mode": "全自动"
         }
       ],
       "mvp_48h_plan": [
-        "选 1 家紧固件/连接器厂商 50 个 SKU。",
-        "用 sculta/bob 生成 3D 白底图、爆炸图与装配 GIF。",
-        "做 20 张 LinkedIn/Pinterest 视觉卡片并挂独立站询盘。",
-        "向厂商卖 ¥12,000 目录包，先免费试渲染 3 款。"
+        "第1步：找3位知识型播客主，免费试剪一条2分钟高光切片并输出双语字幕",
+        "第2步：搭Remotion竖版模板和飞书审片表，接入自动切片与字幕脚本",
+        "第3步：用试剪对比图在播客社群私信，首月¥899/30条切片包试卖",
+        "第4步：首单人工审片后自动发布，收集客户保留的片段类型作为模板迭代"
       ],
-      "acceptance_and_settlement": "验收标准：每 SKU 提供 3 角度渲染图+GIF+参数表，尺寸误差<1%；按 SKU 目录包验收，预付 50% + 交付 50% T+7。",
+      "acceptance_and_settlement": "按月度交付30条竖版切片+字幕文件+发布链接，客户在飞书审片表确认后自然月预付或后付；微信/支付宝/Stripe收款，首单可先付50%。",
       "risk_warnings": [
-        "参数错误会导致目录返工，需客户确认关键尺寸并保留回读校验。",
-        "品牌 LOGO 与产品图片版权需授权，避免盗用。",
-        "非标件建模精度风险高，应限定标准件/简化件范围。"
+        "版权与肖像授权必须由客户书面确认，避免切片被投诉搬运",
+        "平台对重复/低质切片限流，需加入人工语义审片和差异化封面",
+        "长视频转写与说话人分离偶发错标，首月需人工抽检"
       ],
       "reference_links": [
         {
-          "title": "sculta 轻量 3D 建模引擎",
-          "url": "https://github.com/wrong-nebula/sculta"
+          "title": "Popost爆款复刻开源项目",
+          "url": "https://github.com/PopostAI/popost"
         },
         {
-          "title": "bob 3D 建模渲染引擎",
-          "url": "https://github.com/Bndrwe/bob"
+          "title": "TikTok创作者平台",
+          "url": "https://www.tiktok.com/creators/"
         }
       ],
       "bookmarked": false,
@@ -1207,19 +574,20 @@
       "is_high_roi_alert": true,
       "matched_fingerprint": "",
       "sandbox_params_hint": {
-        "catalog_package_yuan": 12000,
-        "clients_per_year": 12,
-        "skus_per_month": 80,
-        "target_url": "https://github.com/wrong-nebula/sculta"
+        "monthly_price_yuan": 899,
+        "target_clients": 12,
+        "clips_per_client": 30,
+        "conversion_rate": 0.06,
+        "target_url": "https://github.com/PopostAI/popost"
       },
       "user_journey": {
-        "account_and_registration": "注册 LinkedIn/Pinterest 企业页、阿里国际站/独立站、飞书；本地跑 3D 渲染。",
-        "kyc_and_certification": "个人可运营 LinkedIn/Pinterest；阿里国际站需营业执照，冷启动用独立站+LinkedIn 个人号+PayPal 收款。",
-        "workspace_and_asset_provisioning": "飞书表建 SKU/参数/渲染链接/卡片状态；独立站建产品目录与询盘表单。",
-        "payment_and_settlement": "PayPal/Stripe/对公，预付 50% 触发，交付验收后 T+7 收尾款。",
-        "delivery_and_acceptance_journey": "客户填参数表 -> 试渲染 3 款 -> 确认风格与尺寸 -> 批量渲染全目录 -> 交付下载链接与视觉卡片。",
-        "feedback_collection_mechanism": "收集尺寸误差、风格偏好与询盘转化，Agent 更新渲染模板与参数校验规则。",
-        "iteration_and_expansion_loop": "从标准件扩到非标简化件与英文/西语目录，推年度目录更新与新增 SKU 包。",
+        "account_and_registration": "注册飞书企业空间用于审片表、TikTok/YouTube/小红书创作者账号；个人版即可开通，API通过云厂商控制台申请。",
+        "kyc_and_certification": "TikTok/小红书需实名认证，YouTube需验证手机号；个人冷启动先用客户自己的发布账号授权，避免平台主体限制。",
+        "workspace_and_asset_provisioning": "建立飞书多维表格字段：客户、源文件链接、说话人、片段ID、字幕、平台、审片状态、发布时间；授权云盘自动写入。",
+        "payment_and_settlement": "Stripe或微信/支付宝收款；月费在确认交付清单后触发，Stripe T+2至T+7到账，提现费率约2.9%-3.5%。",
+        "delivery_and_acceptance_journey": "客户上传长视频→48小时出首批10条试片→飞书确认风格→批量交付→按发布链接验收。",
+        "feedback_collection_mechanism": "审片表记录客户通过/驳回原因，采集各平台完播率、点赞、引流私信数，按片段类型周报反馈。",
+        "iteration_and_expansion_loop": "将高通过率片段结构写入模板；从单次切片包扩展为品牌账号代运营、多语种本地化和直播切片月费。",
         "stages": [
           {
             "phase_no": 1,
@@ -1227,8 +595,9 @@
             "phase_title": "账号注册与基础空间开通",
             "actor": "超级个体运营者 × 目标平台",
             "actions": [
-              "注册小红书升级个人专业号，并用实名支付宝开通闲鱼卖家自动发货页",
-              "开通面包多 / 小报童 / Gumroad & itch.io 数字作品自动发卡后台"
+              "注册飞书并免费创建团队组织空间（解锁 OpenAPI 权限）",
+              "在 open.feishu.cn 创建自建应用拿到 App ID / App Secret 及群机器人 Webhook",
+              "按需在 notion.so/my-integrations 创建 Notion Token"
             ],
             "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
             "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
@@ -1242,7 +611,7 @@
               "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
               "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
             ],
-            "blocker_and_fallback": "小红书未满千粉开不了蒲公英或千帆虚拟类目受限 → 先走闲鱼0押金自动发货 + 面包多/小报童收款，粉丝破千后再开蒲公英接品牌商单",
+            "blocker_and_fallback": "若想上架飞书应用商店缺企业执照 → 直接采用「外部公开只读多维表格视图 + 付费专属群 Webhook」个人免执照模式即刻开售",
             "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
           },
           {
@@ -1251,8 +620,9 @@
             "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
             "actor": "运营者 × 投产工坊脚本",
             "actions": [
-              "用工坊生成首批 3 组 6 页 3:4 高清视觉套卡与可复制飞书/Notion 交付母版",
-              "配置拍下自动回复提取链接与防外传水印说明，实测拍 1 单验证 5 秒自动到货"
+              "新建飞书多维表格，建好 7 个标准字段列（含 record_key 与客户反馈标记列）",
+              "在多维表格右上角「添加文档应用」授权自建应用可编辑，提取 app_token 与 table_id",
+              "运行 pipeline_runner.py --sync-feishu-bitable 验证首条异动自动入表与群卡片提醒"
             ],
             "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
             "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
@@ -1263,8 +633,9 @@
             "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
             "actor": "运营者 × 支付/担保托管平台",
             "actions": [
-              "绑定闲鱼实名支付宝（T+0 到账）与小报童/面包多微信提现账户（T+7）",
-              "设置 ¥19.9 引流单品与 ¥99 全套进阶包两档阶梯价格"
+              "开通闲鱼个人卖家自动发口令 或 知识星球/小报童年度订阅收款页",
+              "配置 ¥9.9（7天试阅引流档）与 ¥299/年（正式多维表格订阅档）双阶商品链接",
+              "确认结算账期（闲鱼 T+0 秒到支付宝 / 星球 T+3~7 提现）"
             ],
             "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
             "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
@@ -1276,7 +647,7 @@
             "actor": "运营者 × 目标买方客户",
             "actions": [
               "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（发布前人工确认型号尺寸参数与品牌 LOGO。），按验收标准完成交付并触发收款入账"
+              "执行唯一人工终审卡点（发布前确认高光片段语义、敏感词与客户品牌露出授权），按验收标准完成交付并触发收款入账"
             ],
             "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
             "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
@@ -1315,105 +686,312 @@
           "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
           "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
         ],
-        "winning_vertical_wedge": "紧固件/轴承/铝型材/连接器等工业零部件外贸厂商（有型号参数但缺 3D 视觉目录）。",
-        "why_this_wedge_wins": "参数化建模适合标准件，预算足，目录直接影响询盘；低巨头盘踞；可批量复制到同产业带。",
-        "success_case_archetype": "参考工业 3D 目录服务：单 SKU 渲染 $5-$20，目录包 $1,000-$3,000；Pinterest 工业图可带询盘。",
-        "failure_anti_pattern": "做非标复杂曲面，建模误差大；只发图不交付目录，客户无法验收。",
-        "target_buyer_persona": "外贸经理/市场负责人，JTBD：低成本获得可上架的 3D 产品图与目录。",
-        "odi_importance_score": 8.4,
-        "odi_satisfaction_score": 3.5,
-        "odi_opportunity_score": 13.3,
-        "sam_user_volume": "约 15 万工业零部件外贸厂商，可付费约 10%。",
-        "som_12m_target": "12 个月 12 家×¥12,000≈¥14.4 万，加月维保约 ¥20 万。",
-        "channel_persona_fit": "LinkedIn/Pinterest 与外贸采购契合，产业带服务商可分销。",
-        "channel_fit_score": 76,
-        "reach_and_conversion_funnel": "曝光 1000 -> 回复 50 -> 试用 15 -> 付费 4。",
-        "willingness_to_pay_analysis": "增收型预算：外包 3D 渲染单 SKU ¥100-300，目录包直接提升询盘转化。",
-        "wtp_value_anchor": "外包 3D 渲染单 SKU ¥100-300，目录包 ¥12,000 价值价格比约 2-3x。",
-        "wtp_score": 82,
-        "cvi_score": 80,
-        "strategic_verdict": "精准小切口试单"
+        "winning_vertical_wedge": "高客单商业顾问 / 律师 / 财税专家 / 付费知识博主「60 分钟直播或播客长音频 → 20 条金句观点竖屏切片 + 双语动态高亮字幕 + 全平台代发」月度托管",
+        "why_this_wedge_wins": "律师、商业咨询师、高客单训练营讲师有极强的专业表达能力（随便录一场直播或播客就有大量干货），且他们靠短视频引流 1 个高客单咨询客户就能赚 ¥5,000-¥50,000；但他们时间极贵，绝不可能自己坐电脑前剪切片加花字。",
+        "success_case_archetype": "【成功案例】海外 OpusClip 引爆的 Productized Agency 模式（如 Vidpros / 独立播客切片工作室）：专注服务商业播客主与律师/B2B 创始人，收 $399-$799/月（国内 ¥1,500-¥2,980/月），每月处理 4 期长录屏产出 24 条精修竖屏金句切片，客户续约周期普遍超 8 个月。",
+        "failure_anti_pattern": "【失败反例】去给娱乐游戏主播或想靠播放量赚钱的素人做廉价切片——对方自己都没赚到钱，付完首月 ¥299 发现没涨十万粉立刻断约。",
+        "target_buyer_persona": "有明确高客单后端变现产品（法律咨询、财税筹划、企业培训、高价私教课、B2B Founder IP）但缺时间剪辑的专家型创作者（核心 JTBD：每次只花 1 小时录长访谈，其余全网短视频日更切片全自动搞定）。",
+        "odi_importance_score": 8.5,
+        "odi_satisfaction_score": 4.3,
+        "odi_opportunity_score": 12.7,
+        "sam_user_volume": "小宇宙/Apple Podcasts 中文商业职场播客主 + 视频号/知识星球活跃高客单专家讲师约 6.5 万人，海外同类型商业播客与 Coach 超 25 万人",
+        "som_12m_target": "服务 6-12 位高净值专家常驻包月（¥1,580-¥2,980/月）→ 年净营收 ¥11万-¥25万",
+        "channel_persona_fit": "【高度匹配 · 84/100】在小宇宙商业榜、YouTube 访谈频道、知识星球头部星主列表中，谁在更新长音频却断更短视频一目了然！直接拿对方最新一期播客剪出 2 条惊艳金句竖屏样片发邮件/私信，命中率极高。",
+        "channel_fit_score": 84,
+        "reach_and_conversion_funnel": "挑选长内容不断更但短视频断更的专家博主，直接附「用您昨晚最新一期节目剪出的 2 条 45 秒高能竖屏成片」私信/邮件送达率 ~65% → 博主点开惊喜回复率 28% → 包月签约转化率 18%（每 100 位精准博主带成片私信可签下 3 ~ 3.5 位高留存月付客户）",
+        "willingness_to_pay_analysis": "专家型 IP 小时咨询费即达 ¥1,000-¥5,000，用 ¥1,980/月买回自己每月 20 小时的剪辑发布时间并扩大高净值潜客触达面，属于典型高 ROI 个人杠杆支出。",
+        "wtp_value_anchor": "专家自身 20 小时时间机会成本 ¥10,000+ 或专职助理 ¥6,000/月 vs 全自动切片精修托管 ¥1,580-¥2,980/月（价值锚点 5x-8x）",
+        "wtp_score": 84,
+        "cvi_score": 82,
+        "strategic_verdict": "主力抢滩直投"
       }
     },
     {
-      "id": "opp_c7349fb8c743_3",
-      "fingerprint": "opp_b94accb9a8be",
-      "track": "problem_diagnosis",
-      "track_name": "问题诊断分析处理与验收",
-      "title": "Shopify/独立站 GDPR/CCPA 数据流与 Cookie 同意体检 + 可验收修复补丁包",
-      "tagline": "浏览器 Agent 抓取站点 Cookie/像素/表单数据流，对照 GDPR/CCPA 条款生成可审计差距报告与主题/脚本修复 PR，按站收费 + 月维保。",
+      "id": "opp_e801fa8488ae_5",
+      "fingerprint": "opp_e801fa8488ae",
+      "track": "social_content_matrix",
+      "track_name": "小红书等社媒图文发帖变现",
+      "title": "3D打印/桌搭模型数字资产管线：sculta/bob 单文件渲染 + 视觉卡片矩阵自动发货",
+      "tagline": "用1.2MB引擎在Serverless批量生成参数化STL/转台GIF与高审美视觉卡片，铺小红书/Pinterest/X矩阵，Gumroad/itch.io支付后自动发货。",
       "target_platforms": [
-        "Shopify 独立站服务商",
-        "Upwork",
-        "Fiverr",
-        "跨境卖家社群"
+        "小红书",
+        "Pinterest",
+        "X",
+        "Gumroad",
+        "itch.io"
       ],
       "linked_insight_ids": [
-        "ins_6b6b9c72",
-        "ins_7bd4c999"
+        "ins_2bf9ec67",
+        "ins_35ff3d4e"
       ],
-      "linked_tech_summary": "med-e1 式“自建工具+自验证+原文回溯”动作库复用到合规诊断，所有结论回溯法规原文与页面字节；tinyVM 沙箱并行重放不同地区访问与 Cookie 状态。",
-      "roi_score": 82,
-      "expected_monthly_revenue": "¥4,000 - ¥15,000 / 管线",
-      "startup_cost": "¥200 - ¥500/月",
-      "payback_period": "14 - 25 天",
-      "gross_margin": "80% - 90%",
-      "difficulty_score": 6,
-      "difficulty_level": "中等工程化",
-      "automation_rate": 75,
-      "human_checkpoint": "合规结论与修复补丁发布前人工复核 1 次。",
+      "linked_tech_summary": "调用sculta/bob零依赖3D建模、材质与渲染，CI/Serverless秒级出图；Popost热帖结构复刻为视觉卡片模板；自动生成多规格商品页与转台GIF。",
+      "roi_score": 83,
+      "expected_monthly_revenue": "¥3,000 - ¥15,000 / 月",
+      "startup_cost": "¥150 - ¥350/月（渲染云、存储、域名、API）",
+      "payback_period": "15 - 30 天",
+      "gross_margin": "87% - 94%",
+      "difficulty_score": 4,
+      "difficulty_level": "低门槛快启动",
+      "automation_rate": 88,
+      "human_checkpoint": "发布前确认模型可打印性与版权/商标元素",
       "tech_stack_required": [
-        "浏览器 Agent",
-        "Cookie/像素扫描器",
-        "法规 RAG 审计库",
-        "GitHub/Shopify 主题 PR"
+        "sculta/bob",
+        "Remotion/Canva模板",
+        "Gumroad/itch.io API",
+        "小红书/Pinterest排期",
+        "OpenSCAD可选"
       ],
       "workflow_steps": [
         {
           "step": 1,
           "stage": "需求捕获",
-          "action": "客户提交域名、目标市场与已安装像素清单。",
-          "automation_mode": "人工卡点确认"
+          "action": "抓取桌搭/3D打印热词与Pinterest趋势，自动生成可打印模型选题和参数表",
+          "automation_mode": "全自动"
         },
         {
           "step": 2,
           "stage": "生产执行",
-          "action": "浏览器 Agent 以欧盟/加州地区访问抓取 Cookie、像素、表单与隐私政策页面。",
+          "action": "sculta/bob生成参数化STL、转台GIF和多尺寸视觉卡片，自动写Gumroad商品描述",
           "automation_mode": "全自动"
         },
         {
           "step": 3,
           "stage": "质检发布",
-          "action": "对照 GDPR/CCPA 生成差距报告与证据链，人工复核结论后产出 Cookie banner/脚本延迟/隐私条款修复补丁。",
+          "action": "人工检查打印性和版权元素后，自动上架并排期小红书/Pinterest/X矩阵",
           "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "交付结算",
-          "action": "交付修复 PR 与验收截图，按站验收并转月维保。",
-          "automation_mode": "全自动"
         }
       ],
       "mvp_48h_plan": [
-        "公开扫描 3 个 Shopify 独立站，生成 GDPR/CCPA 数据流样本报告。",
-        "在 Shopify 服务商群/Upwork 发“$199 GDPR 数据流体检”试单。",
-        "交付一份带 Cookie/像素清单与修复补丁的样本。",
-        "谈 1 家服务商做白标转介绍，验证按站收费。"
+        "第1步：用sculta/bob生成5个桌搭模型（键盘托、耳机架、线材夹等）",
+        "第2步：渲染转台GIF和3张高审美视觉卡片",
+        "第3步：Gumroad上架¥39模型包并配置自动发货",
+        "第4步：小红书/Pinterest各发10贴，记录下载与收藏数据"
       ],
-      "acceptance_and_settlement": "验收标准：报告列明每个 Cookie/像素来源、法律依据缺口、修复文件与验证截图；按站验收 T+7 收款，月维保预付。",
+      "acceptance_and_settlement": "数字商品支付后自动发货，平台自动结算：Gumroad周结/月结，itch.io按平台周期；以下载完成和退款率验收。",
       "risk_warnings": [
-        "报告必须声明非法律意见，复杂案件引导客户咨询律师。",
-        "Shopify 主题与脚本修改需客户授权，避免破坏结账流程。",
-        "扫描误报需人工复核，特别是第一方 Cookie 与必要功能 Cookie。"
+        "模型被搬运和盗卖，需加水印、许可说明和平台投诉",
+        "打印失败会带来退款，需标注打印参数和试打验证",
+        "避免商标/影视IP元素，防止版权投诉"
       ],
       "reference_links": [
         {
-          "title": "Shopify 客户隐私开发文档",
-          "url": "https://shopify.dev/docs/apps/build/customer-privacy"
+          "title": "sculta开源3D建模引擎",
+          "url": "https://github.com/wrong-nebula/sculta"
         },
         {
-          "title": "Upwork 自由职业平台",
-          "url": "https://www.upwork.com"
+          "title": "Gumroad数字商品平台",
+          "url": "https://gumroad.com/"
+        }
+      ],
+      "bookmarked": false,
+      "user_status": "new",
+      "user_note": "",
+      "is_high_roi_alert": true,
+      "matched_fingerprint": "opp_e801fa8488ae",
+      "sandbox_params_hint": {
+        "monthly_products": 40,
+        "price_per_pack_yuan": 39,
+        "conversion_rate": 0.02,
+        "monthly_visits": 8000,
+        "target_url": "https://gumroad.com"
+      },
+      "user_journey": {
+        "account_and_registration": "注册Gumroad/itch.io卖家、小红书/Pinterest/X账号；个人账号即可，API开通Gumroad商品上传。",
+        "kyc_and_certification": "Gumroad需实名/税务信息，非美国个人填W-8BEN；小红书需实名；个人可先上架无需营业执照。",
+        "workspace_and_asset_provisioning": "建资产仓库目录：模型名、STL/3MF、参数图、转台GIF、卡片、关键词；Gumroad配置自动文件交付。",
+        "payment_and_settlement": "Gumroad支持银行卡/PayPal，周结或月结；itch.io按平台结算；跨境收款费率约3%-8%。",
+        "delivery_and_acceptance_journey": "用户从图文卡片进入商品页→支付→自动下载STL和说明→邮件/站内下载完成。",
+        "feedback_collection_mechanism": "采集下载量、退款原因、打印失败反馈和收藏/评论关键词；每周淘汰低转化模型。",
+        "iteration_and_expansion_loop": "把高收藏模型做成系列包和俱乐部订阅；扩展B端桌搭店定制、Patreon月更和实物打印授权。",
+        "stages": [
+          {
+            "phase_no": 1,
+            "phase_code": "P1_ACCOUNT_SETUP",
+            "phase_title": "账号注册与基础空间开通",
+            "actor": "超级个体运营者 × 目标平台",
+            "actions": [
+              "注册 itch.io Seller 账号（海外免版号即时上架）与 TapTap/微信小游戏个人号",
+              "在 itch.io 后台在线签署非美居民 W-8BEN 税务表避免 30% 预扣税"
+            ],
+            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
+            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
+          },
+          {
+            "phase_no": 2,
+            "phase_code": "P2_KYC_CERTIFICATION",
+            "phase_title": "资质认证核验与零门槛冷启动绕行",
+            "actor": "运营者 × 平台审核中心",
+            "actions": [
+              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
+              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
+            ],
+            "blocker_and_fallback": "国内微信小游戏缺软著或禁开内购 → 先走 itch.io WebGL 直接变现 + 国内仅走纯免费广告变现(IAA)，跑出爆款再补软著",
+            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
+          },
+          {
+            "phase_no": 3,
+            "phase_code": "P3_WORKSPACE_PROVISION",
+            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
+            "actor": "运营者 × 投产工坊脚本",
+            "actions": [
+              "配置 WebGL 一键打包脚本与关卡完局率/流失点轻量埋点",
+              "创建游戏商店封面、GIF 实机爽点动图与试玩落地页"
+            ],
+            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
+            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
+          },
+          {
+            "phase_no": 4,
+            "phase_code": "P4_PAYMENT_SETTLEMENT",
+            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
+            "actor": "运营者 × 支付/担保托管平台",
+            "actions": [
+              "itch.io 绑定 PayPal 开启 Direct-to-You 即时收款",
+              "国内端达标后在流量主后台绑定个人一类储蓄卡接收月结广告分成"
+            ],
+            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
+            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
+          },
+          {
+            "phase_no": 5,
+            "phase_code": "P5_ACQUISITION_DELIVERY",
+            "phase_title": "买单线索破冰、真机交付与客户验收",
+            "actor": "运营者 × 目标买方客户",
+            "actions": [
+              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
+              "执行唯一人工终审卡点（发布前确认模型可打印性与版权/商标元素），按验收标准完成交付并触发收款入账"
+            ],
+            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
+            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
+          },
+          {
+            "phase_no": 6,
+            "phase_code": "P6_FEEDBACK_COLLECTION",
+            "phase_title": "售中售后客户 Feedback 采集与风险预警",
+            "actor": "买方客户 × 运营者",
+            "actions": [
+              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
+              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
+            ],
+            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
+            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
+          },
+          {
+            "phase_no": 7,
+            "phase_code": "P7_OPTIMIZATION_EXPANSION",
+            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
+            "actor": "运营者 × Agent 2 进化飞轮",
+            "actions": [
+              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
+              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
+            ],
+            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
+            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
+          }
+        ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "Mac mini / 机械键盘 / 洞洞板（IKEA Skadis）与相机兔笼玩家「可输入尺寸自动适配的参数化桌搭收纳/支架 STL 数字模型包（Cults3D / Printables / Gumroad + 小红书/MakerWorld 引流）」",
+        "why_this_wedge_wins": "普通公版摆件 STL 在 Thingiverse/MakerWorld 免费泛滥无人买单；但桌搭极客与居家创客最痛的是「公版支架跟我的扩展坞/显示器厚度差 2 毫米卡不进去」！提供经过真实卡尺公差验证、支持精确适配新款硬件（如新款 Mac mini 竖立风道底座、IKEA 洞洞板模块化卡扣系统）的成套参数化 STL/STEP 数字资产（$3.99-$12.99），边际发货成本为零。",
+        "success_case_archetype": "【成功案例】海外独立创客在 Cults3D / Gumroad 专注出售「Modular Desk & IKEA Skadis Gridfinity Parametric System」数字模型包（$7.99/套），每次苹果或外设大厂发布新硬件 48h 内首发精密支架 STL 并在 Reddit r/3Dprinting 与小红书桌搭区晒渲染+实打图，单系列累计售出 2,000+ 份。",
+        "failure_anti_pattern": "【失败反例】未经真机切片与公差实测就把 AI 生成的悬空破面网格（Non-manifold mesh）挂上去卖——买家打印失败拉丝塌陷立刻退款并在社区挂人差评。",
+        "target_buyer_persona": "全球拥有拓竹（Bambu Lab）/Prusa 桌面 3D 打印机的数码桌搭玩家、摄影器材党与家庭工作室极客（核心 JTBD：花几美金买一套严丝合缝、免支撑一次打印成功的精密功能结构件文件）。",
+        "odi_importance_score": 7.6,
+        "odi_satisfaction_score": 4.8,
+        "odi_opportunity_score": 10.4,
+        "sam_user_volume": "全球桌面级高速 3D 打印机（拓竹/创想三维/Prusa）活跃消费级保有量超 600 万台，其中有付费购买精品功能结构 STL 习惯的玩家 SAM 约 85 万人",
+        "som_12m_target": "围绕新款数码硬件与洞洞板生态沉淀 40 套精品参数化功能件，年累计自动发货 800-1,800 份（均价 $6.5）→ 年被动净利 ¥3.5万-¥8万（属优质副线被动资产，但需自备打印机验证公差）",
+        "channel_persona_fit": "【良好匹配 · 80/100】小红书 `#3D打印桌搭`、Pinterest、Reddit `r/functionalprint` 与 Cults3D/Gumroad 天然打通从「晒高颜值桌搭图」到「求模型文件链接自动买断」的闭环。",
+        "channel_fit_score": 80,
+        "reach_and_conversion_funnel": "新款数码配件首发桌搭图文/短视频自然曝光（均篇 3,000-15,000 曝光）→ 评论区/简介商城点击率 3.5% → $4.99-$9.99 数字模型包下单转化率 3.2%（每 10,000 次精准 3D 打印玩家曝光约自动成交 10 ~ 12 份，客单较低靠长尾累积）",
+        "willingness_to_pay_analysis": "一卷耗材都要 ¥60-¥120，玩家若自己画图量尺寸试打失败 2 次不仅浪费半天时间还废掉 ¥30 耗材；花 ¥29/$5 买一套已验证零失败公差的现成 STEP/STL 性价比合理，但受免费社区开源模型分流，客单价天花板有限。",
+        "wtp_value_anchor": "自己画图试打耗时 4 小时 + 废料成本 ¥40 vs 精密验证即打即成模型包 ¥19.9-$7.99（价值锚点 3.5x-5x，精准小切口试单）",
+        "wtp_score": 73,
+        "cvi_score": 72,
+        "strategic_verdict": "精准小切口试单"
+      }
+    },
+    {
+      "id": "opp_d82569218eec_3",
+      "fingerprint": "opp_d82569218eec",
+      "track": "problem_diagnosis",
+      "track_name": "问题诊断分析处理与验收",
+      "title": "出海App/第三方SDK崩溃根因与供应链后门审计包（字节级可回溯）",
+      "tagline": "客户只交崩溃日志、APK或SDK包，zword数秒反编译并回溯到二进制偏移与代码级根因，输出修复补丁和SDK后门合规报告，按次+年检收费。",
+      "target_platforms": [
+        "Upwork",
+        "Fiverr",
+        "独立开发者社群",
+        "出海App/SDK集成商"
+      ],
+      "linked_insight_ids": [
+        "ins_aebadbd8",
+        "ins_2bf9ec67"
+      ],
+      "linked_tech_summary": "调用zword字节级可验证反编译，建立崩溃日志→二进制偏移→代码根因链路；在无依赖沙箱中审计SDK权限、外联与后门特征。",
+      "roi_score": 82,
+      "expected_monthly_revenue": "¥5,000 - ¥20,000 / 月",
+      "startup_cost": "¥300 - ¥800/月（反编译沙箱、符号化工具、存储）",
+      "payback_period": "18 - 30 天",
+      "gross_margin": "78% - 88%",
+      "difficulty_score": 6,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 70,
+      "human_checkpoint": "交付前人工复核偏移证据链与合规措辞，不做无证据指 控",
+      "tech_stack_required": [
+        "zword",
+        "Android NDK/JDK符号化工具",
+        "崩溃日志平台",
+        "LLM报告生成",
+        "隔离沙箱"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "表单收集崩溃日志、安装包、SDK清单和复现步骤，自动生成审计任务与保密协议",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "zword反编译定位二进制偏移，关联调用栈和第三方SDK外联清单，生成根因与补丁建议",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "人工复核证据链、法律措辞和修复建议，输出可回溯报告与补丁包",
+          "automation_mode": "人工卡点确认"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步：找1个有灰度崩溃的出海App，免费诊断一条崩溃日志",
+        "第2步：用zword跑通偏移回溯和调用链，生成样例报告",
+        "第3步：在Fiverr/独立开发者群挂¥3,500/次崩溃根因审计",
+        "第4步：把SDK后门审计做成¥12,000/年的合规年检加购"
+      ],
+      "acceptance_and_settlement": "报告需包含可复现的二进制偏移、调用栈、证据截图与修复建议；客户确认复现后平台托管或T+7放款，年检按年预付。",
+      "risk_warnings": [
+        "逆向工程需客户书面授权并限定合法合规用途",
+        "客户包体含密钥与用户数据，必须隔离沙箱和签NDA",
+        "AI根因可能误判，报告必须给出可回溯偏移并由人工复核"
+      ],
+      "reference_links": [
+        {
+          "title": "zword字节级反编译开源项目",
+          "url": "https://github.com/sai2fast/zword"
+        },
+        {
+          "title": "Fiverr安全审计服务市场",
+          "url": "https://www.fiverr.com/"
         }
       ],
       "bookmarked": false,
@@ -1422,19 +1000,19 @@
       "is_high_roi_alert": true,
       "matched_fingerprint": "",
       "sandbox_params_hint": {
-        "per_site_price_yuan": 1800,
-        "sites_per_month": 5,
-        "monthly_retainer_yuan": 399,
-        "target_url": "https://shopify.dev/docs/apps/build/customer-privacy"
+        "per_audit_yuan": 3500,
+        "audits_per_month": 3,
+        "annual_retainer_yuan": 12000,
+        "target_url": "https://github.com/sai2fast/zword"
       },
       "user_journey": {
-        "account_and_registration": "注册 Upwork/Fiverr、Shopify Partner 免费账号、飞书与 GitHub。",
-        "kyc_and_certification": "Upwork 需实名与 W-8BEN，个人可接单；Shopify Partner 免费；无需律师执照，但报告需声明非法律意见。",
-        "workspace_and_asset_provisioning": "飞书多维表格建站点/市场/Cookie/像素/差距/修复状态字段；GitHub 存修复补丁与验收截图。",
-        "payment_and_settlement": "Upwork Escrow/PayPal/对公，按站验收后 T+7；月维保预付 30 天。",
-        "delivery_and_acceptance_journey": "客户给域名与目标市场 -> 先试扫 1 页 -> 确认后全站扫描 -> 交付报告与补丁 -> 客户按清单逐项验证。",
-        "feedback_collection_mechanism": "飞书表单收集误报、新增市场与像素来源，Agent 自动更新法规库与扫描规则。",
-        "iteration_and_expansion_loop": "沉淀欧盟/加州/英国市场合规模板，推月维保与新增站点，扩到隐私政策条款年度更新。",
+        "account_and_registration": "注册GitHub、Fiverr/Upwork、云沙箱账号；个人版可接单，企业版用于客户私有包隔离。",
+        "kyc_and_certification": "平台实名和收款认证，非美国个人填W-8BEN；涉及安全审计建议与客户签NDA，无需安全资质牌照。",
+        "workspace_and_asset_provisioning": "建加密对象存储+飞书交付表，字段含包哈希、SDK、偏移、证据、风险级、修复状态；沙箱禁止外联。",
+        "payment_and_settlement": "Fiverr/Upwork托管，验收后T+5至T+10；私域用对公/支付宝，预付50%，年检年付。",
+        "delivery_and_acceptance_journey": "客户签NDA并交包→沙箱分析→24小时出初报→客户确认崩溃复现→正式报告与补丁。",
+        "feedback_collection_mechanism": "记录根因命中率、补丁合并率、客户新增SDK申请；报告附反馈表收集误报与误判。",
+        "iteration_and_expansion_loop": "沉淀常见SDK外联与崩溃特征库；从单次审计扩展到发版前SDK准入扫描和年度供应链合规订阅。",
         "stages": [
           {
             "phase_no": 1,
@@ -1491,7 +1069,7 @@
             "actor": "运营者 × 目标买方客户",
             "actions": [
               "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（合规结论与修复补丁发布前人工复核 1 次。），按验收标准完成交付并触发收款入账"
+              "执行唯一人工终审卡点（交付前人工复核偏移证据链与合规措辞，不做无证据指 控），按验收标准完成交付并触发收款入账"
             ],
             "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
             "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
@@ -1530,105 +1108,101 @@
           "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
           "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
         ],
-        "winning_vertical_wedge": "月自然流量下滑或投 Google Ads 落地页慢的 Shopify / WooCommerce 跨境独立站「技术 SEO（Schema JSON-LD）+ AI 搜索引用（/llms.txt & GEO）+ 安全头与首屏提速一次性代码补丁包」",
-        "why_this_wedge_wins": "出海独立站站长普遍买了昂贵的 Ahrefs/SEMrush 却看不懂满屏技术报错，也不知道怎么让自己的品牌出现在 ChatGPT/Perplexity 导购推荐里（GEO 新红利）；不卖空洞诊断 PDF，而是「先发填好客户真实域名的前 2 个补丁证据 → 付 ¥499/$99 直接帮改好上线并通过 Lighthouse/Rich Results 复测验收」。",
-        "success_case_archetype": "【成功案例】独立工程师在 Fiverr Pro / Upwork 与出海独立站社群专卖「Shopify Technical SEO + Schema Rich Snippets + AI Search (llms.txt) Fix in 24h」（定价 $95-$195/站），靠自动化探测脚本 15 分钟出全套专属补丁、人工 20 分钟核对上线，月均稳定交付 25+ 站。",
-        "failure_anti_pattern": "【失败反例】群发毫无针对性的垃圾邮件「Your website has SEO errors, hire us for $500/month」——欧美站长每天收到 20 封此类垃圾信直接拉黑；没有附带填好对方真实域名的实测代码证据必死。",
-        "target_buyer_persona": "年营收 $100k-$5M、无专职前端运维工程师的 Shopify / WordPress 外贸 B2B 工厂站与 DTC 独立站老板（核心 JTBD：花百元美金一次性修好影响 Google 排名、广告质量得分与 AI 搜索收录的技术硬伤）。",
-        "odi_importance_score": 8.7,
-        "odi_satisfaction_score": 4.1,
-        "odi_opportunity_score": 13.3,
-        "sam_user_volume": "全球活跃且有商业营收的 Shopify / WooCommerce 独立站超 280 万个，其中中国出海 DTC 与外贸 B2B 独立站 SAM 约 16 万个",
-        "som_12m_target": "12 个月通过 Fiverr/Upwork + 定向实测补丁开发信触达 2,400 站 → 成交 90-160 站（均价 ¥699 + 15% 转月度维保）→ 年净营收 ¥9万-¥18万",
-        "channel_persona_fit": "【高度匹配 · 84/100】Fiverr/Upwork 搜索 Technical SEO Fix 的买家自带 100% 明确采购预算，国内跨境独立站社群站长对「Google 富卡片星级与 AI 搜索收录（GEO）」高度敏感。",
-        "channel_fit_score": 84,
-        "reach_and_conversion_funnel": "Fiverr/Upwork 悬赏竞标或附「贵站真实缺失的 JSON-LD 富卡片补丁预览」直达邮件打开率 ~42% → 站长回复询问率 16% → $99/¥499 一次性修复包成交率 28%（每 100 次带真实域名补丁触达成交约 1.8 ~ 2.2 单）",
-        "willingness_to_pay_analysis": "绑定独立站广告 CPC 成本与自然询盘转化：移动端提速与星级富卡片可提升 Google 搜索点击率 10%-25%，$99 一次性买断且「跑分复测达标才放款」零信任风险。",
-        "wtp_value_anchor": "海外 SEO Agency 月费 $1,000+ vs 24h 可验证达标的一次性代码修复包 ¥499-$149（价值锚点 8x-12x）",
-        "wtp_score": 85,
-        "cvi_score": 83,
+        "winning_vertical_wedge": "无专职安全/崩溃分析团队的出海中小App与SDK集成商",
+        "why_this_wedge_wins": "出海App必须处理Google Play/App Store合规和第三方SDK风险，但没有安全团队；zword把数人日逆向压到分钟级，报告可回溯，付费来自止损与过审。",
+        "success_case_archetype": "移动安全公司按次做SDK隐私合规扫描收费¥5,000-¥20,000；zword开源展示的“二进制偏移可回溯根因”适合做成轻量审计包。",
+        "failure_anti_pattern": "泛做企业渗透测试，资质和信任门槛过高；或只给AI结论不可复现，客户不敢用于修复决策。",
+        "target_buyer_persona": "出海App CTO/技术负责人、SDK集成商产品负责人；JTBD是快速定位灰度崩溃和证明第三方SDK无后门/过度权限。",
+        "odi_importance_score": 8.6,
+        "odi_satisfaction_score": 3.2,
+        "odi_opportunity_score": 14.0,
+        "sam_user_volume": "国内有出海App/小游戏且集成第三方SDK的中小团队约8,000-12,000家",
+        "som_12m_target": "12个月成交25-35单审计+8-12家年检，年净营收约¥20万-¥30万",
+        "channel_persona_fit": "独立开发者社群、Fiverr安全审计关键词与“无安全编制但需合规”画像契合",
+        "channel_fit_score": 79,
+        "reach_and_conversion_funnel": "每100次精准触达约10次咨询→2-3次样例分析→1单；每百次触达约1单",
+        "willingness_to_pay_analysis": "付费归属合规止损/替人：避免下架和线上崩溃，替代逆向安全顾问按小时¥800+；预算来自安全/合规支出。",
+        "wtp_value_anchor": "安全顾问2-3人日约¥8,000-¥15,000，方案¥3,500/次，价值价格比约2-4x；年检¥12,000",
+        "wtp_score": 81,
+        "cvi_score": 82,
         "strategic_verdict": "主力抢滩直投"
       }
     },
     {
-      "id": "opp_aea284e97b54_7",
-      "fingerprint": "opp_4f85260adc45",
-      "track": "qa_revenue_share",
-      "track_name": "问答平台答题与分红激励",
-      "title": "高客单本地服务（家装/月子中心/宠物医院）问答长尾占位 + 表单线索按条分佣",
-      "tagline": "长程 Agent 抓取本地服务价格/资质/口碑，生成知乎/百度知道/小红书搜索问答与对比页，挂表单导流合作商家，按有效线索分佣。",
+      "id": "opp_5296dc948fb2_7",
+      "fingerprint": "opp_5296dc948fb2",
+      "track": "auto_dev_delivery",
+      "track_name": "自动承接开发任务并交付",
+      "title": "GitHub $150-$3000 开源悬赏单自动分诊、复现与CI验收交付流水线",
+      "tagline": "每日爬取bounty-board/bounty-plaza等悬赏，Agent自动复现issue、定位代码、提交CI通过PR；按悬赏金70%分成或固定¥1,500/单结算。",
       "target_platforms": [
-        "知乎",
-        "百度知道",
-        "小红书搜索",
-        "微信搜一搜/本地独立站"
+        "GitHub Bounty/Bounty Board",
+        "Upwork",
+        "Fiverr",
+        "开源维护者社群"
       ],
       "linked_insight_ids": [
-        "ins_f547be82",
-        "ins_6b6b9c72"
+        "ins_50eb89b3",
+        "ins_aebadbd8"
       ],
-      "linked_tech_summary": "爆款问答结构复刻生成高点击问答与对比卡片；可审计链路回溯本地商家价格/资质来源，减少错误。",
-      "roi_score": 80,
-      "expected_monthly_revenue": "¥3,000 - ¥18,000 / 管线（线索分佣）",
-      "startup_cost": "¥100 - ¥300/月",
-      "payback_period": "20 - 35 天",
-      "gross_margin": "85% - 95%",
+      "linked_tech_summary": "调用Claude Code多Agent并行复现与修复，GitHub Actions自动判分；zword处理无源码/二进制依赖根因；失败用例自动回流工单。",
+      "roi_score": 81,
+      "expected_monthly_revenue": "¥3,000 - ¥15,000 / 月",
+      "startup_cost": "¥200 - ¥600/月（CI、沙箱、API、看板）",
+      "payback_period": "14 - 28 天",
+      "gross_margin": "80% - 90%",
       "difficulty_score": 6,
       "difficulty_level": "中等工程化",
-      "automation_rate": 80,
-      "human_checkpoint": "发布前人工核对本地价格与商家资质，规避医疗广告违规。",
+      "automation_rate": 72,
+      "human_checkpoint": "提交PR前确认补丁范围、许可证合规与不接恶意单",
       "tech_stack_required": [
-        "浏览器 Agent",
-        "问答生成",
-        "线索表单",
-        "本地商家 CRM"
+        "GitHub API",
+        "Claude Code",
+        "Docker沙箱",
+        "GitHub Actions",
+        "zword",
+        "赏金看板"
       ],
       "workflow_steps": [
         {
           "step": 1,
-          "stage": "选题捕获",
-          "action": "选城市+高客单服务，抓取公开价格、资质、评价与高频问题。",
+          "stage": "需求捕获",
+          "action": "定时抓取悬赏单，筛选可复现、许可证清晰、付款记录良好的项目",
           "automation_mode": "全自动"
         },
         {
           "step": 2,
           "stage": "生产执行",
-          "action": "生成问答/对比页与视觉卡片，套本地服务模板。",
+          "action": "Docker容器复现issue，多Agent定位与修复，CI自动跑单测",
           "automation_mode": "全自动"
         },
         {
           "step": 3,
           "stage": "质检发布",
-          "action": "人工核对价格与医疗/广告合规后发布知乎/百度知道/小红书，挂表单。",
+          "action": "人工审diff和许可证后提交PR，跟进维护者合并与赏金结算",
           "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "结算复盘",
-          "action": "线索转交商家，确认有效后月结分佣，回写高转化问题。",
-          "automation_mode": "全自动"
         }
       ],
       "mvp_48h_plan": [
-        "选 1 城市宠物医院或月子中心，生成 20 条问答。",
-        "联系 3 家商家签有效线索分成协议。",
-        "发布知乎/小红书问答并挂表单。",
-        "30 天测线索量，按商家反馈优化问题。"
+        "第1步：监控10个活跃悬赏仓库，筛选一个$150可复现单",
+        "第2步：容器复现并提交首个修复PR，记录复现日志",
+        "第3步：在赏金平台/维护者处确认付款流程",
+        "第4步：沉淀复现脚本和CI模板，复制到第2单"
       ],
-      "acceptance_and_settlement": "验收标准：有效线索=电话可通+需求明确+城市匹配；商家确认后月结 T+15；内容需标注广告/来源。",
+      "acceptance_and_settlement": "PR合并或赏金平台确认修复后结算；平台托管打款T+7，维护者直付T+7至T+30；按70%分成或固定报价。",
       "risk_warnings": [
-        "医疗广告与疗效承诺合规风险高，需商家提供资质与审核文案。",
-        "知乎/百度知道/小红书对营销内容风控，需控制发布频率与广告标识。",
-        "线索质量纠纷，需先定义有效线索标准并按月对账。"
+        "赏金可能不付款或已被他人认领，需先查付款记录和issue状态",
+        "许可证与CLA限制，禁止提交来源不明代码",
+        "AI补丁可能过大或破坏兼容，需人工审diff和小步PR"
       ],
       "reference_links": [
         {
-          "title": "知乎",
-          "url": "https://www.zhihu.com"
+          "title": "Bounty Board悬赏线索",
+          "url": "https://github.com/digitopia376-sketch/bounty-board/issues/65"
         },
         {
-          "title": "小红书",
-          "url": "https://www.xiaohongshu.com"
+          "title": "GitHub Bounty示例",
+          "url": "https://github.com/capofficial/client/issues/14"
         }
       ],
       "bookmarked": false,
@@ -1637,19 +1211,231 @@
       "is_high_roi_alert": false,
       "matched_fingerprint": "",
       "sandbox_params_hint": {
-        "leads_per_month": 80,
-        "lead_price_yuan": 60,
-        "questions_per_city": 40,
-        "target_url": "https://www.zhihu.com"
+        "avg_bounty_usd": 300,
+        "won_per_month": 4,
+        "split_rate": 0.7,
+        "target_url": "https://github.com/digitopia376-sketch/bounty-board/issues/65"
       },
       "user_journey": {
-        "account_and_registration": "注册知乎/百度知道/小红书、表单工具与飞书；本地独立站可选。",
-        "kyc_and_certification": "个人可发内容；医疗类需与有资质商家合作并由商家提供合规文案，冷启动先做家装/宠物非医疗项目。",
-        "workspace_and_asset_provisioning": "飞书表建城市/问题/商家/线索/结算状态；表单工具建同城需求收集页。",
-        "payment_and_settlement": "商家月结 T+15，按有效线索分佣；个人可先用微信/支付宝/对公收款。",
-        "delivery_and_acceptance_journey": "内容上线 -> 用户填表单 -> Agent 清洗城市与需求 -> 转商家 -> 商家确认有效 -> 月结对账。",
-        "feedback_collection_mechanism": "商家反馈线索质量与成交率，Agent 自动停低质问题、扩高意向城市。",
-        "iteration_and_expansion_loop": "从 1 城扩到 10 城，增家装/宠物/月子中心类目，推商家月度内容包。",
+        "account_and_registration": "注册GitHub、赏金平台、Docker/CI账号；个人账号即可，仓库fork需遵守许可证。",
+        "kyc_and_certification": "GitHub实名可选，赏金平台按规则认证；个人可先做公开仓库低额单，无需企业执照。",
+        "workspace_and_asset_provisioning": "建悬赏看板：仓库、issue、金额、复现状态、CI结果、PR链接、付款状态；Docker镜像标准化。",
+        "payment_and_settlement": "赏金平台托管或维护者打款，T+7至T+30；私域用Stripe/支付宝，首单预付30%。",
+        "delivery_and_acceptance_journey": "发现悬赏→评论认领→提交复现说明→PR附单测→维护者合并→平台放款。",
+        "feedback_collection_mechanism": "记录合并率、返工原因、付款延迟和项目复购；按仓库建立维护者关系。",
+        "iteration_and_expansion_loop": "聚焦2-3类高频bug（构建/依赖/测试/二进制），扩展为维护者月度维护包和CI加固订阅。",
+        "stages": [
+          {
+            "phase_no": 1,
+            "phase_code": "P1_ACCOUNT_SETUP",
+            "phase_title": "账号注册与基础空间开通",
+            "actor": "超级个体运营者 × 目标平台",
+            "actions": [
+              "使用 GitHub 主号 OAuth 授权登录 Algora.io / Polar.sh 猎人控制台",
+              "按需开通 Fiverr Gig 或闲鱼自动化脚本/测试技术服务商品页"
+            ],
+            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
+            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
+          },
+          {
+            "phase_no": 2,
+            "phase_code": "P2_KYC_CERTIFICATION",
+            "phase_title": "资质认证核验与零门槛冷启动绕行",
+            "actor": "运营者 × 平台审核中心",
+            "actions": [
+              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
+              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
+            ],
+            "blocker_and_fallback": "若无护照或境外卡 → Stripe Express 支持中国大陆身份证 + 国内银联一类储蓄卡直连人民币入账（切勿使用信用卡或二类限额卡）",
+            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
+          },
+          {
+            "phase_no": 3,
+            "phase_code": "P3_WORKSPACE_PROVISION",
+            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
+            "actor": "运营者 × 投产工坊脚本",
+            "actions": [
+              "准备隔离容器环境与工坊 bounty_kit 单测骨架生成器",
+              "配置 git commit 签名与最小 Diff 静态检查钩子"
+            ],
+            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
+            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
+          },
+          {
+            "phase_no": 4,
+            "phase_code": "P4_PAYMENT_SETTLEMENT",
+            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
+            "actor": "运营者 × 支付/担保托管平台",
+            "actions": [
+              "完成 Stripe Express 实名绑定国内一类储蓄卡并在线提交 W-8BEN 免税表",
+              "核对目标悬赏单带有官方托管机器人（algora-pbc / polar）资金锁定评论后再动手"
+            ],
+            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
+            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
+          },
+          {
+            "phase_no": 5,
+            "phase_code": "P5_ACQUISITION_DELIVERY",
+            "phase_title": "买单线索破冰、真机交付与客户验收",
+            "actor": "运营者 × 目标买方客户",
+            "actions": [
+              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
+              "执行唯一人工终审卡点（提交PR前确认补丁范围、许可证合规与不接恶意单），按验收标准完成交付并触发收款入账"
+            ],
+            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
+            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
+          },
+          {
+            "phase_no": 6,
+            "phase_code": "P6_FEEDBACK_COLLECTION",
+            "phase_title": "售中售后客户 Feedback 采集与风险预警",
+            "actor": "买方客户 × 运营者",
+            "actions": [
+              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
+              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
+            ],
+            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
+            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
+          },
+          {
+            "phase_no": 7,
+            "phase_code": "P7_OPTIMIZATION_EXPANSION",
+            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
+            "actor": "运营者 × Agent 2 进化飞轮",
+            "actions": [
+              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
+              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
+            ],
+            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
+            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
+          }
+        ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "有明确CI与复现步骤的中小开源项目小bug/工具脚本悬赏",
+        "why_this_wedge_wins": "赏金金额¥150-$3000决策链短、验收客观（PR合并即结算）；多Agent并行提高试单量，避开需要人脉的大型安全单。",
+        "success_case_archetype": "海外bounty hunter团队用自动化测试+AI修bug承接GitHub Bounty；bounty-board上$150导出交易历史、$3000底层bug均为典型可复现单。",
+        "failure_anti_pattern": "抢无复现步骤/无付款记录的高额悬赏，导致做无用功；或补丁范围过大被维护者拒收。",
+        "target_buyer_persona": "开源维护者、赏金发布者、小型开源工具团队；JTBD是低成本快速修复明确issue并带测试。",
+        "odi_importance_score": 8.0,
+        "odi_satisfaction_score": 3.5,
+        "odi_opportunity_score": 12.5,
+        "sam_user_volume": "每月活跃GitHub悬赏约2,000-3,000单，可筛选可复现约600-1,000单",
+        "som_12m_target": "12个月成交35-50单，客单¥1,000-¥3,000（分成后），年净营收约¥6万-¥12万",
+        "channel_persona_fit": "GitHub Bounty看板与开源维护者社群与“明确issue+CI验收”画像契合",
+        "channel_fit_score": 83,
+        "reach_and_conversion_funnel": "每100个可复现悬赏约20个可认领→约5个进入PR→约2个合并，即每百个约2单",
+        "willingness_to_pay_analysis": "付费归属替人/修复：维护者用赏金替代招聘；预算来自项目维护费/赏金池。",
+        "wtp_value_anchor": "海外同类bug修复外包¥1,500-¥5,000，赏金$150-$3000（约¥1,000-¥21,000），按分成后仍有利润",
+        "wtp_score": 80,
+        "cvi_score": 79,
+        "strategic_verdict": "精准小切口试单"
+      }
+    },
+    {
+      "id": "opp_c2370646a46d_4",
+      "fingerprint": "opp_c2370646a46d",
+      "track": "qa_revenue_share",
+      "track_name": "问答平台答题与分红激励",
+      "title": "工业品/SaaS采购长尾问答页矩阵：AI搜索引用源占位+联盟线索分佣",
+      "tagline": "围绕“A品牌替代”“XX设备选型”“XX软件价格”等高商业意图问题，用结构化问答页+被引用监测卡位AI搜索与Bing/Google长尾，页面挂联盟链接/表单线索，按佣金或线索费结算。",
+      "target_platforms": [
+        "独立站（WordPress/Substack）",
+        "知乎",
+        "小红书",
+        "Google Search Console/Bing Webmaster",
+        "AI搜索引用监测脚本"
+      ],
+      "linked_insight_ids": [
+        "ins_6cad0a02",
+        "ins_0ef81ff2"
+      ],
+      "linked_tech_summary": "用GEO引用监测识别高商业问题中被AI引用源的缺口，结构化改写FAQ/对比/参数表；DESA低成本多专家生成多行业问答；会话级归因埋点剔除utm假阳性。",
+      "roi_score": 80,
+      "expected_monthly_revenue": "¥2,500 - ¥15,000 / 月（联盟佣金/线索）",
+      "startup_cost": "¥100 - ¥400/月（域名、CMS、API、监测）",
+      "payback_period": "30 - 60 天（内容积累）",
+      "gross_margin": "85% - 95%",
+      "difficulty_score": 5,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 80,
+      "human_checkpoint": "发布前事实核验、联盟/广告合规披露和价格时效确认",
+      "tech_stack_required": [
+        "独立站/CMS",
+        "联盟平台（云厂商/软件/Amazon Associates）",
+        "引用监测脚本",
+        "Plausible/GA4",
+        "LLM结构化生成"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "抓取高商业意图问题、AI回答引用源和竞品缺口，生成选题队列",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "生成结构化FAQ、参数对比表、替代方案页，并嵌入联盟链接与线索表单",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "人工核验参数和价格、补合规披露后发布，提交sitemap并监测AI引用",
+          "automation_mode": "人工卡点确认"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步：选3个有联盟佣金的高客单品类（云监控/工业耗材/SaaS）",
+        "第2步：生成10个高商业问答页并部署独立站",
+        "第3步：提交Google/Bing站点地图，挂联盟链接和线索表单",
+        "第4步：每天监测AI回答是否引用页面，2周后按点击和线索优化"
+      ],
+      "acceptance_and_settlement": "以被AI答案引用次数、自然点击、联盟点击/有效线索为验收指标；联盟平台T+30至T+60结算，私域线索按周/月结。",
+      "risk_warnings": [
+        "AI搜索引用和自然排名不稳定，需多语言多站分散",
+        "联盟链接需合规披露，禁止虚假参数和价格",
+        "避免批量低质站群，需人工事实核验和定期更新"
+      ],
+      "reference_links": [
+        {
+          "title": "Google Search Console",
+          "url": "https://search.google.com/search-console"
+        },
+        {
+          "title": "Amazon Associates联盟计划",
+          "url": "https://affiliate-program.amazon.com/"
+        }
+      ],
+      "bookmarked": false,
+      "user_status": "new",
+      "user_note": "",
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {
+        "site_count": 1,
+        "monthly_articles": 60,
+        "affiliate_commission_rate": 0.08,
+        "target_conversion_rate": 0.015,
+        "target_url": "https://www.google.com/search?q=best+cloud+monitoring+alternative"
+      },
+      "user_journey": {
+        "account_and_registration": "注册域名和独立站CMS、Google Search Console、Bing Webmaster、联盟平台；个人可运营，无需企业。",
+        "kyc_and_certification": "联盟平台需实名/税务信息，Amazon Associates需填W-8BEN；个人冷启动先用自有网站+单联盟，不挂自动广告。",
+        "workspace_and_asset_provisioning": "建WordPress/静态站栏目：问题、对比表、替代方案、FAQ schema、联盟披露；用飞书表管理选题和引用监测。",
+        "payment_and_settlement": "联盟佣金由平台月结T+30至T+60，PayPal/银行卡；自有线索用Stripe/支付宝收款，按线索月结。",
+        "delivery_and_acceptance_journey": "用户从AI搜索/自然搜索进入问答页→点击联盟或留资→平台记录点击/线索→按月对账。",
+        "feedback_collection_mechanism": "监测AI引用源、自然点击、联盟点击率、留资率；按问题簇周报淘汰无转化页。",
+        "iteration_and_expansion_loop": "把被引用页面扩成问答簇和参数数据库；复制到英/西语站点，增加线索转售和品牌赞助。",
         "stages": [
           {
             "phase_no": 1,
@@ -1706,7 +1492,7 @@
             "actor": "运营者 × 目标买方客户",
             "actions": [
               "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（发布前人工核对本地价格与商家资质，规避医疗广告违规。），按验收标准完成交付并触发收款入账"
+              "执行唯一人工终审卡点（发布前事实核验、联盟/广告合规披露和价格时效确认），按验收标准完成交付并触发收款入账"
             ],
             "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
             "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
@@ -1745,36 +1531,381 @@
           "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
           "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
         ],
-        "winning_vertical_wedge": "二线城市高客单本地服务商家（月子中心/家装/宠物医院）。",
-        "why_this_wedge_wins": "线索价值高 ¥100-500，商家愿按效果付费；长尾问答竞争低；医疗合规需商家资质但可绕行；巨头不做本地问答代运营。",
-        "success_case_archetype": "参考本地 SEO 问答代运营：单条有效线索 ¥50-200，月子中心线索 ¥200+。",
-        "failure_anti_pattern": "做低客单餐饮，线索价值低；医疗夸大宣传被封号。",
-        "target_buyer_persona": "本地商家老板/市场，JTBD：每月稳定拿到同城高意向咨询。",
-        "odi_importance_score": 8.3,
-        "odi_satisfaction_score": 3.9,
-        "odi_opportunity_score": 12.7,
-        "sam_user_volume": "每城市约 500-2,000 家目标商家，可复制 20 城。",
-        "som_12m_target": "12 个月 10 城×3 商家×20 线索/月×¥60≈¥43 万。",
-        "channel_persona_fit": "知乎/小红书搜索与本地决策人契合，商家可转介绍。",
-        "channel_fit_score": 75,
-        "reach_and_conversion_funnel": "曝光 1000 -> 回复 50 -> 试用 15 -> 付费 4。",
-        "willingness_to_pay_analysis": "增收型预算：本地投放线索 ¥100-300，按条分佣降低商家风险。",
-        "wtp_value_anchor": "本地投放线索 ¥100-300，建议分佣 ¥60，价值价格比约 2-5x。",
+        "winning_vertical_wedge": "B2B工业耗材/云软件替代选型的采购前研究问答",
+        "why_this_wedge_wins": "采购前研究问题商业意图强、单条线索价值高，AI搜索仍在重构引用源，早期占位成本低；内容可结构化复用，联盟/线索变现直接。",
+        "success_case_archetype": "海外B2B测评站如G2/替代方案站：以“替代方案/价格/选型”页面获取采购线索，按联盟或CPL收费；国内云软件选型号用对比文引导留资。",
+        "failure_anti_pattern": "追泛流量写宽泛科普，不挂线索和联盟披露，导致有阅读无收入；或批量低质站群被搜索引擎降权。",
+        "target_buyer_persona": "采购经理、IT管理员、工厂设备负责人；JTBD是在采购前快速比较替代方案、价格与参数并获取报价。",
+        "odi_importance_score": 8.4,
+        "odi_satisfaction_score": 3.0,
+        "odi_opportunity_score": 13.8,
+        "sam_user_volume": "工业耗材/云软件/企业服务高商业问题簇约5万组，可建站覆盖约1万组",
+        "som_12m_target": "12个月单站500-800篇带来¥8k/月，复制到3-5站，年净营收约¥15万-¥40万",
+        "channel_persona_fit": "SEO/联盟/知乎B2B选型内容与Reforge“高商业意图、长决策链”画像契合",
+        "channel_fit_score": 77,
+        "reach_and_conversion_funnel": "每1000次自然曝光约35次点击→约1.5%留资/联盟点击→每百次访问约0.3-0.5条线索",
+        "willingness_to_pay_analysis": "付费归属增收/线索：B2B单条线索价值¥100-¥800，联盟佣金按成交分；预算来自市场获客费用。",
+        "wtp_value_anchor": "单条B2B线索替代SEM约¥300-¥1,000，内容页成本每篇¥20-¥50，价值价格比高；按佣金/线索结算无需客户预付费。",
         "wtp_score": 78,
-        "cvi_score": 77,
+        "cvi_score": 80,
+        "strategic_verdict": "精准小切口试单"
+      }
+    },
+    {
+      "id": "opp_85478f41249a_6",
+      "fingerprint": "opp_85478f41249a",
+      "track": "micro_saas_arbitrage",
+      "track_name": "微工具与信息差自动化服务",
+      "title": "AI API 价格/配额/弃用变更雷达 + 调用成本优化周报订阅",
+      "tagline": "长程Agent每日巡检主流模型与云API价格、限额、弃用公告，映射客户技术栈并计算节省额，飞书推送；按团队年费订阅。",
+      "target_platforms": [
+        "独立站订阅页（Stripe/Paddle）",
+        "飞书多维表格/机器人",
+        "独立开发者社群",
+        "AI SaaS团队"
+      ],
+      "linked_insight_ids": [
+        "ins_0ef81ff2",
+        "ins_e532c07c"
+      ],
+      "linked_tech_summary": "调用Omega长时自治Agent巡检多厂商定价/文档变更；DESA多专家低成本做影响映射与节省测算；MCP统一接入数据源和飞书推送。",
+      "roi_score": 79,
+      "expected_monthly_revenue": "¥2,000 - ¥12,000 / 月",
+      "startup_cost": "¥120 - ¥300/月（抓取、存储、Stripe/Paddle、LLM）",
+      "payback_period": "20 - 40 天",
+      "gross_margin": "85% - 92%",
+      "difficulty_score": 5,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 85,
+      "human_checkpoint": "发送前确认价格截图与节省测算口径，避免误导",
+      "tech_stack_required": [
+        "Omega长时Agent",
+        "浏览器抓取/官方API",
+        "飞书多维表格",
+        "Stripe/Paddle",
+        "LLM摘要与成本模型"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "每日巡检OpenAI/Anthropic/Google/DeepSeek/阿里云百炼等价格、配额、弃用公告",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "抽取变更点，按客户技术栈映射受影响接口并计算月度节省额",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "人工核对截图与测算口径后，通过飞书/邮件发送周报",
+          "automation_mode": "人工卡点确认"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步：抓取5家主流模型/云API价格页，建飞书变更表",
+        "第2步：生成首份周报样例，含变更源链接与影响项",
+        "第3步：在独立开发者群/知识星球卖¥399/年早鸟订阅",
+        "第4步：收集10个团队技术栈做影响映射，迭代成本测算"
+      ],
+      "acceptance_and_settlement": "每周一交付PDF/飞书周报，含变更源链接、影响项和节省测算；年费/月费订阅，Stripe/Paddle自动扣款，T+2至T+7到账。",
+      "risk_warnings": [
+        "价格页可能反爬或变更结构，需多源校验和人工抽检",
+        "节省测算需标注假设，避免被质疑误导",
+        "信息滞后会引发退订，需设置每日巡检和告警"
+      ],
+      "reference_links": [
+        {
+          "title": "OpenAI API定价页",
+          "url": "https://platform.openai.com/docs/pricing"
+        },
+        {
+          "title": "Stripe订阅收款",
+          "url": "https://stripe.com/"
+        }
+      ],
+      "bookmarked": false,
+      "user_status": "new",
+      "user_note": "",
+      "is_high_roi_alert": false,
+      "matched_fingerprint": "",
+      "sandbox_params_hint": {
+        "annual_price_yuan": 399,
+        "paid_subscribers": 15,
+        "churn_rate": 0.05,
+        "target_url": "https://platform.openai.com/docs/pricing"
+      },
+      "user_journey": {
+        "account_and_registration": "注册独立站、Stripe/Paddle、飞书企业空间；个人可开通，API通过云厂商控制台。",
+        "kyc_and_certification": "Stripe/Paddle需实名和税务信息；个人可先用个人收款+手动开票，后续补个体户。",
+        "workspace_and_asset_provisioning": "建飞书多维表格：厂商、页面、变更类型、生效日、影响接口、节省额、截图；配置机器人推送。",
+        "payment_and_settlement": "Stripe/Paddle订阅扣款，T+2至T+7到账；年费¥399，可手动微信收款开收据。",
+        "delivery_and_acceptance_journey": "用户订阅并填写技术栈→每周收到变更周报→点击源链接核验→续费或升级团队版。",
+        "feedback_collection_mechanism": "采集打开率、点击源链接、技术栈补充和节省反馈；每月淘汰低价值源。",
+        "iteration_and_expansion_loop": "增加云GPU、存储、SaaS工具价格源；从周报升级为成本优化顾问和团队席位版。",
+        "stages": [
+          {
+            "phase_no": 1,
+            "phase_code": "P1_ACCOUNT_SETUP",
+            "phase_title": "账号注册与基础空间开通",
+            "actor": "超级个体运营者 × 目标平台",
+            "actions": [
+              "注册飞书并免费创建团队组织空间（解锁 OpenAPI 权限）",
+              "在 open.feishu.cn 创建自建应用拿到 App ID / App Secret 及群机器人 Webhook",
+              "按需在 notion.so/my-integrations 创建 Notion Token"
+            ],
+            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
+            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
+          },
+          {
+            "phase_no": 2,
+            "phase_code": "P2_KYC_CERTIFICATION",
+            "phase_title": "资质认证核验与零门槛冷启动绕行",
+            "actor": "运营者 × 平台审核中心",
+            "actions": [
+              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
+              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
+            ],
+            "blocker_and_fallback": "若想上架飞书应用商店缺企业执照 → 直接采用「外部公开只读多维表格视图 + 付费专属群 Webhook」个人免执照模式即刻开售",
+            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
+          },
+          {
+            "phase_no": 3,
+            "phase_code": "P3_WORKSPACE_PROVISION",
+            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
+            "actor": "运营者 × 投产工坊脚本",
+            "actions": [
+              "新建飞书多维表格，建好 7 个标准字段列（含 record_key 与客户反馈标记列）",
+              "在多维表格右上角「添加文档应用」授权自建应用可编辑，提取 app_token 与 table_id",
+              "运行 pipeline_runner.py --sync-feishu-bitable 验证首条异动自动入表与群卡片提醒"
+            ],
+            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
+            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
+          },
+          {
+            "phase_no": 4,
+            "phase_code": "P4_PAYMENT_SETTLEMENT",
+            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
+            "actor": "运营者 × 支付/担保托管平台",
+            "actions": [
+              "开通闲鱼个人卖家自动发口令 或 知识星球/小报童年度订阅收款页",
+              "配置 ¥9.9（7天试阅引流档）与 ¥299/年（正式多维表格订阅档）双阶商品链接",
+              "确认结算账期（闲鱼 T+0 秒到支付宝 / 星球 T+3~7 提现）"
+            ],
+            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
+            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
+          },
+          {
+            "phase_no": 5,
+            "phase_code": "P5_ACQUISITION_DELIVERY",
+            "phase_title": "买单线索破冰、真机交付与客户验收",
+            "actor": "运营者 × 目标买方客户",
+            "actions": [
+              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
+              "执行唯一人工终审卡点（发送前确认价格截图与节省测算口径，避免误导），按验收标准完成交付并触发收款入账"
+            ],
+            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
+            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
+          },
+          {
+            "phase_no": 6,
+            "phase_code": "P6_FEEDBACK_COLLECTION",
+            "phase_title": "售中售后客户 Feedback 采集与风险预警",
+            "actor": "买方客户 × 运营者",
+            "actions": [
+              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
+              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
+            ],
+            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
+            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
+          },
+          {
+            "phase_no": 7,
+            "phase_code": "P7_OPTIMIZATION_EXPANSION",
+            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
+            "actor": "运营者 × Agent 2 进化飞轮",
+            "actions": [
+              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
+              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
+            ],
+            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
+            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
+          }
+        ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "月AI支出¥5k-¥50k的小型AI SaaS/独立开发者团队的模型API成本雷达",
+        "why_this_wedge_wins": "AI团队API价格和配额变动频繁，直接关系毛利；小团队没有专人比价，年费低决策快，信息差可自动巡检。",
+        "success_case_archetype": "海外云成本周报/FinOps简报订阅：聚合价格变更和节省建议，按团队月费/年费收费；国内开发者知识星球价格雷达。",
+        "failure_anti_pattern": "只做新闻搬运不映射客户技术栈，导致订阅后无感；或价格页反爬导致信息滞后。",
+        "target_buyer_persona": "AI SaaS CTO/独立开发者/技术合伙人；JTBD是及时发现API涨价、限流和弃用，降低调用成本。",
+        "odi_importance_score": 8.2,
+        "odi_satisfaction_score": 3.6,
+        "odi_opportunity_score": 12.8,
+        "sam_user_volume": "国内月AI支出¥5k以上的小型AI团队约3万-5万家",
+        "som_12m_target": "12个月单渠道100-150家年费订阅，年净营收约¥4万-¥6万；加团队版约¥10万+",
+        "channel_persona_fit": "独立开发者社群、AI SaaS群、知识星球与“成本敏感、信息滞后”画像契合",
+        "channel_fit_score": 80,
+        "reach_and_conversion_funnel": "每1000次社群触达约80次点击→约8次试用→约3-5家付费；每百次触达约0.3-0.5单",
+        "willingness_to_pay_analysis": "付费归属降本/替人：一次价格变更可节省数千元，替代人工比价；预算来自云成本。",
+        "wtp_value_anchor": "人工FinOps咨询月费¥2,000+，年费¥399，价值价格比约6-15x",
+        "wtp_score": 78,
+        "cvi_score": 78,
         "strategic_verdict": "精准小切口试单"
       }
     }
   ],
   "raw_signals": [
     {
-      "id": "hf_2ad10d0ac7",
+      "id": "hf_21978f3af2",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "Sandswap: Compute-Disk Decoupled tinyVM Pooling for Millisecond AI Agent Sandboxes",
-      "url": "https://huggingface.co/papers/2612.29884",
-      "summary": "AI agents do millisecond-scale work between second-scale LLM waits. A bare-metal Claude Code trace makes the mismatch concrete: 54.31 s of LLM calls, 0.30 s of exclusive tool execution, and 1.1-1.3 ms for a Python source-file read or write. Stateful sandbox systems resume a full microVM before such work; published refe",
-      "metrics": "Upvotes: 3",
+      "title": "DESA: Delivered-Energy Spectral Allocation for Merging Reinforced Experts",
+      "url": "https://huggingface.co/papers/2612.39741",
+      "summary": "Model merging provides a practical way to combine multiple experts into a single model without retraining or increasing inference cost. However, existing merging methods are largely developed for supervised fine-tuning and do not account for the distinctive structure of reinforcement learning with verifiable rewards (R",
+      "metrics": "Upvotes: 1",
+      "published_at": "2026-12-23",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "hf_049b85d443",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "Omni-Agent: Harnessing Agents for Any Modality",
+      "url": "https://huggingface.co/papers/2612.35524",
+      "summary": "The data that people and instruments produce extend far beyond text, images, audio and video: medical volumes, physiological and seismic signals, radar, 3D scans, and their combinations. Native omni-modal models ingest only 15 of the 126 modalities in the atlas we compile, and coding agents open almost any file yet oft",
+      "metrics": "Upvotes: 1",
+      "published_at": "2026-12-21",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "problem_diagnosis",
+        "video_generation"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "hf_39272a8c8a",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "Asynchronous RL Done Right: Balance the Nodes Before Bounding Staleness",
+      "url": "https://huggingface.co/papers/2612.39594",
+      "summary": "Disaggregated asynchronous RL (Async RL) assigns training and rollout to dedicated GPU nodes to reduce GPU idle time in LLM post-training. How stale data affects stability remains unclear. Prior work focuses on upper bounds such as maximum weight staleness (W_{max}), but staleness depends on how the train:rollout node ",
+      "metrics": "Upvotes: 1",
+      "published_at": "2026-12-23",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "hf_a6022b32f0",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "Polyphase Looped Language Models",
+      "url": "https://huggingface.co/papers/2612.39608",
+      "summary": "A language model can be viewed as a latent-variable model that infers a latent state from the context and decodes the next token from it. Looped language models use looping as an inductive bias for this inference. They apply one block of layers to the latent state repeatedly, so that the state converges before the next",
+      "metrics": "Upvotes: 11",
+      "published_at": "2026-12-23",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "hf_3b95e8b04e",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "Neural Cellular Automata for Combinatorial Optimization",
+      "url": "https://huggingface.co/papers/2612.37874",
+      "summary": "Popular heuristics for solving combinatorial optimization problems on graphs, such as greedy descent, simulated annealing, and Langevin-based samplers, often rely on local search and sampling methods. These methods use hand-designed rules to explore the space of feasible solutions. In contrast, neural solvers learn a d",
+      "metrics": "Upvotes: 2",
+      "published_at": "2026-12-22",
+      "tags": [
+        "paper",
+        "foundation-model"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "social_content_matrix",
+        "qa_revenue_share"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "hf_41c9732105",
+      "source_type": "huggingface",
+      "source_label": "HuggingFace Daily Papers",
+      "title": "OmniSpeak: Holistic Speaker Grounding of Who, Where, and When in the Wild",
+      "url": "https://huggingface.co/papers/2612.35372",
+      "summary": "Active speaker detection (ASD) determines speaking activity from pre-extracted face tracks, while active speaker localization (ASL) additionally locates speakers through a cascaded detection, tracking, and classification pipeline. We present OmniSpeak, a unified framework that jointly localizes visible speakers and pre",
+      "metrics": "Upvotes: 1",
       "published_at": "2026-12-21",
       "tags": [
         "paper",
@@ -1794,14 +1925,14 @@
       "win_action_hint": ""
     },
     {
-      "id": "hf_d04c84351c",
+      "id": "hf_f46a3df0af",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "LiveGeneBench: Evaluating Autonomous AI Agents on Prospective Human Genetic Discovery and Mechanistic Translation",
-      "url": "https://huggingface.co/papers/2612.34691",
-      "summary": "Translating human genetic associations into causal disease genes, functional variants, and mechanistic explanations lies at the heart of genomic medicine and drug target discovery. While LLM-powered autonomous AI agents are rapidly transforming coding and research workflows, we still lack a rigorous test of whether the",
-      "metrics": "Upvotes: 6",
-      "published_at": "2026-12-21",
+      "title": "What does utm_source=chatgpt.com on a visit prove? Measurements on one site, December 2026",
+      "url": "https://huggingface.co/papers/2612.28568",
+      "summary": "Public sources read the address tag utm_source=chatgpt.com on a visit as a sign that ChatGPT used the page as a source, or as proof that the link came from a ChatGPT answer. We tested whether ChatGPT added the tag to the links it displayed in conditions fixed in advance, using clicks we made ourselves on one small, new",
+      "metrics": "Upvotes: 2",
+      "published_at": "2026-12-17",
       "tags": [
         "paper",
         "foundation-model"
@@ -1821,118 +1952,14 @@
       "win_action_hint": ""
     },
     {
-      "id": "hf_19ab91ccf8",
+      "id": "hf_8f893a17f1",
       "source_type": "huggingface",
       "source_label": "HuggingFace Daily Papers",
-      "title": "Imagining: Text-Only Training for Streaming Omni-Modal Interaction",
-      "url": "https://huggingface.co/papers/2612.38500",
-      "summary": "A streaming omni interaction model (SOIM) processes audio, video, audio-visual, or text input chunk by chunk. After each chunk, the SOIM decides whether to reply in text or remain silent. Learning to stay silent for long intervals and respond proactively requires diverse, precisely annotated streaming data. For example",
-      "metrics": "Upvotes: 1",
+      "title": "Did Your LLM Really Forget? Measuring Factual Recall During LLM Post-Training",
+      "url": "https://huggingface.co/papers/2612.38888",
+      "summary": "Post-training shapes LLM behavior, e.g., by aligning models with user preferences and scaling test-time compute through long reasoning trajectories. While post-training rarely teaches models new facts about the world, it might induce forgetting of factual knowledge acquired during pretraining. Previous studies of this ",
+      "metrics": "Upvotes: 18",
       "published_at": "2026-12-23",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "video_generation"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "hf_ce494e861d",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Understanding Active Perception in MLLM-Based Robot Policies",
-      "url": "https://huggingface.co/papers/2612.20083",
-      "summary": "General-purpose multimodal large language models (MLLMs) have emerged as promising robot policies, yet their ability to perform reliable robotic manipulation remains limited. Despite evolving visual information needs during manipulation, existing MLLM-based robot policies predominantly rely on predefined viewpoints. In",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-12-12",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "micro_saas_arbitrage"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "hf_85b6004489",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Aligning Agent Policies with Preferences: Human-Centered Interpretable Reinforcement Learning",
-      "url": "https://huggingface.co/papers/2612.32469",
-      "summary": "An unaddressed challenge in interpretable reinforcement learning (RL) is to enable AI agents to integrate preference feedback into the policy generation process. Existing methods collect feedback only after training is complete, neglecting opportunities to inform the learning process. To address this gap, we propose a ",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-12-19",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "micro_saas_arbitrage"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "hf_5939c3f694",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Efficient Ensemble Attack for Semantic Segmentation",
-      "url": "https://huggingface.co/papers/2607.27465",
-      "summary": "Semantic segmentation models are vulnerable to transferable adversarial perturbations, yet evaluating transfer attacks on dense prediction models can be computationally expensive. Existing ensemble attacks often rely on multiple surrogate models, increasing the computation cost, even harder for segmentation. This paper",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-12-21",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "micro_saas_arbitrage"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "hf_ad717b8d9e",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "med-e1: Towards Building Action Infrastructure for Medical Agents by Recursive Self-Improvement",
-      "url": "https://huggingface.co/papers/2612.35112",
-      "summary": "Tackling a clinical task often requires a medical agent to consult reference sources and to judge whether their recommendations apply to the patient at hand. The sources, the tools that reach them and the clinical skills that guide their use form the agent's action infrastructure. However, building and maintaining such",
-      "metrics": "Upvotes: 10",
-      "published_at": "2026-12-21",
       "tags": [
         "paper",
         "foundation-model"
@@ -1951,144 +1978,14 @@
       "win_action_hint": ""
     },
     {
-      "id": "hf_7502b03ce1",
-      "source_type": "huggingface",
-      "source_label": "HuggingFace Daily Papers",
-      "title": "Break the Brake, Not the Wheel: Untargeted Jailbreak via Entropy Maximization",
-      "url": "https://huggingface.co/papers/2605.10764",
-      "summary": "Recent studies show that gradient-based universal image jailbreaks on vision-language models (VLMs) exhibit little or no cross-model transferability, casting doubt on the feasibility of transferable multimodal jailbreaks. We revisit this conclusion under an untargeted response-form threat model: the harmful textual ins",
-      "metrics": "Upvotes: 1",
-      "published_at": "2026-12-21",
-      "tags": [
-        "paper",
-        "foundation-model"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "micro_saas_arbitrage"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "arxiv_1589419245",
+      "id": "arxiv_338a44a35f",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
-      "title": "Seeing through the instrument: Online reconstruction of occluded 3D surgical scenes via tracking-guided multimodal inpainting",
-      "url": "http://arxiv.org/abs/2612.38309v1",
-      "summary": "Surgical instruments frequently obstruct the endoscopic field of view, impairing visualization and increasing procedural risk. Joint image and depth inpainting can support the reconstruction of occluded scenes, but existing methods often require substantial computation, large datasets, or per-scene ",
+      "title": "Should You Train Your Surgical VFM? An Empirical Study of Freezing, Finetuning, and In-Domain Pretraining",
+      "url": "http://arxiv.org/abs/2612.40294v1",
+      "summary": "Practitioners applying vision foundation models (VFMs) to surgical tasks face a growing set of design choices they rarely have the compute to validate: which pretraining recipe to use, whether to freeze the backbone or finetune end-to-end, and whether to train from scratch or adapt an off-the-shelf ",
       "metrics": "Preprint Research",
-      "published_at": "2026-12-23",
-      "tags": [
-        "arxiv",
-        "research"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "micro_saas_arbitrage"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "arxiv_91c05af9d0",
-      "source_type": "arxiv",
-      "source_label": "ArXiv AI/CL/CV",
-      "title": "MemReVeil: Agentic Predictive Multimodal Memory with Recursive Self-Improvement for Out-of-Sight Video Generation",
-      "url": "http://arxiv.org/abs/2612.38307v1",
-      "summary": "Video world models must preserve scene identity and physical state evolution even when a scene is temporarily unobserved. Current video generators often freeze or reset hidden processes, while memories of past observations do not explicitly specify how those processes should advance. We present \\tex",
-      "metrics": "Preprint Research",
-      "published_at": "2026-12-23",
-      "tags": [
-        "arxiv",
-        "research"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "video_generation"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "arxiv_21b3d622bf",
-      "source_type": "arxiv",
-      "source_label": "ArXiv AI/CL/CV",
-      "title": "WorldRUA: Zero-Shot Robot-Use Agents with a Built-in World Model",
-      "url": "http://arxiv.org/abs/2612.38306v1",
-      "summary": "Robot-use agents let an off-the-shelf language-model agent operate a robot through software, with no robot data and no training. A coding agent, however, owes much of its competence to its environment: a repository keeps what it has learned, and tests check a change before it ships. A robot's world ",
-      "metrics": "Preprint Research",
-      "published_at": "2026-12-23",
-      "tags": [
-        "arxiv",
-        "research"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "auto_dev_delivery"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "arxiv_a486b3bb5c",
-      "source_type": "arxiv",
-      "source_label": "ArXiv AI/CL/CV",
-      "title": "4DCVS: Feed-Forward 4D Reconstruction of High-Speed Scenes via Complementary Vision Sensors",
-      "url": "http://arxiv.org/abs/2612.38305v1",
-      "summary": "High-speed 4D reconstruction demands high temporal resolution, yet standard cameras suffer from exposure motion blur and large inter-frame displacements, requiring both deblurring and temporal interpolation. While high-speed cameras alleviate these issues, their bandwidth and power consumption limit",
-      "metrics": "Preprint Research",
-      "published_at": "2026-12-23",
-      "tags": [
-        "arxiv",
-        "research"
-      ],
-      "signal_intent": "tech_supply",
-      "estimated_payout": "",
-      "monetization_tracks": [
-        "auto_dev_delivery"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 50,
-      "competition_level": "medium",
-      "win_action_hint": ""
-    },
-    {
-      "id": "arxiv_29dd196ea1",
-      "source_type": "arxiv",
-      "source_label": "ArXiv AI/CL/CV",
-      "title": "HP-PLL: Hyperspherical Prototype-Based Partial-Label Learning with Geometry-Induced Concentration Supervision",
-      "url": "http://arxiv.org/abs/2612.38300v1",
-      "summary": "In partial label learning (PLL), each instance is associated with a candidate label set containing the unknown ground-truth label. A key challenge is ambiguity-aware control of posterior sharpness, since instances with different ambiguity levels should not be assigned posteriors with the same degree",
-      "metrics": "Preprint Research",
-      "published_at": "2026-12-23",
+      "published_at": "2026-12-24",
       "tags": [
         "arxiv",
         "research"
@@ -2107,14 +2004,118 @@
       "win_action_hint": ""
     },
     {
-      "id": "arxiv_7e58bded14",
+      "id": "arxiv_12ce73f6df",
       "source_type": "arxiv",
       "source_label": "ArXiv AI/CL/CV",
-      "title": "Beyond Uniform Fisher Non-Degeneracy: Exploratory Compatible Regression for Policy Optimization",
-      "url": "http://arxiv.org/abs/2612.38297v1",
-      "summary": "Global convergence analyses of policy gradient methods often rely on uniform Fisher non-degeneracy and strong function approximation assumptions. We show that a widely used combination of these assumptions, when imposed at every parameter, restricts the objective landscape and forces the objective t",
+      "title": "SpecDrive: Selective Distillation from Perception Specialists for End-to-End Driving",
+      "url": "http://arxiv.org/abs/2612.40291v1",
+      "summary": "Standalone perception models encode object geometry and road structure, yet their representations are not optimized for trajectory planning. Transferring this knowledge to an end-to-end driving system requires identifying planning-relevant information and teaching the planner how to use it. We propo",
       "metrics": "Preprint Research",
-      "published_at": "2026-12-23",
+      "published_at": "2026-12-24",
+      "tags": [
+        "arxiv",
+        "research"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "arxiv_6f4b9d19a2",
+      "source_type": "arxiv",
+      "source_label": "ArXiv AI/CL/CV",
+      "title": "Dual-Interaction Wave Dynamics: Phase-Coherent Interference and Dissipative Integration in Computational Wave Systems",
+      "url": "http://arxiv.org/abs/2612.40287v1",
+      "summary": "Simulating driven-dissipative wave systems and modeling asynchronous continuous-time sequences share a core computational challenge. Both tasks must preserve phase-coherent relational interactions across distributed modes. At the same time, they must integrate external forcing across irregular tempo",
+      "metrics": "Preprint Research",
+      "published_at": "2026-12-24",
+      "tags": [
+        "arxiv",
+        "research"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "arxiv_a9e9d8bc69",
+      "source_type": "arxiv",
+      "source_label": "ArXiv AI/CL/CV",
+      "title": "Polarity-Aware Interactive Routing for VLA-Based Autonomous Driving",
+      "url": "http://arxiv.org/abs/2612.40282v1",
+      "summary": "Vision-Language-Action (VLA) models provide a unified framework for autonomous driving, yet existing approaches often rely on implicit attention to fuse latent world states with ego-motion information, without explicitly modeling their planning-relevant interactions. We propose Polarity-Aware Intera",
+      "metrics": "Preprint Research",
+      "published_at": "2026-12-24",
+      "tags": [
+        "arxiv",
+        "research"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "arxiv_eaf8ea8996",
+      "source_type": "arxiv",
+      "source_label": "ArXiv AI/CL/CV",
+      "title": "Improving Attacks on Agents with Adversarial Decision Support",
+      "url": "http://arxiv.org/abs/2612.40277v1",
+      "summary": "LLM-powered agents interact autonomously with the world by using software tools to understand and complete long-running tasks. To evaluate such agents and understand how they can be led to fail (for example, execute unsafe code or leak private information), a red team attacker must coordinate advers",
+      "metrics": "Preprint Research",
+      "published_at": "2026-12-24",
+      "tags": [
+        "arxiv",
+        "research"
+      ],
+      "signal_intent": "tech_supply",
+      "estimated_payout": "",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 50,
+      "competition_level": "medium",
+      "win_action_hint": ""
+    },
+    {
+      "id": "arxiv_4ccab3f496",
+      "source_type": "arxiv",
+      "source_label": "ArXiv AI/CL/CV",
+      "title": "TraceCraft: Synthesizing and Verifying Agent Trajectories in Executable Environments",
+      "url": "http://arxiv.org/abs/2612.40269v1",
+      "summary": "Training reliable tool-using agents requires interaction data that reflects realistic user behavior, executable actions, and verifiable outcomes. Synthesizing such data is challenging because task feasibility depends on environment state and domain policies, while successful completion alone does no",
+      "metrics": "Preprint Research",
+      "published_at": "2026-12-24",
       "tags": [
         "arxiv",
         "research"
@@ -2139,7 +2140,7 @@
       "title": "wrong-nebula/sculta: A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headles",
       "url": "https://github.com/wrong-nebula/sculta",
       "summary": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
-      "metrics": "★ 36925 · Rust",
+      "metrics": "★ 37620 · Rust",
       "published_at": "2026-12-02",
       "tags": [
         "open-source",
@@ -2165,7 +2166,7 @@
       "title": "PopostAI/popost: Remake viral videos and image posts with AI agents. Turn links from 10+ platforms, includi",
       "url": "https://github.com/PopostAI/popost",
       "summary": "Remake viral videos and image posts with AI agents. Turn links from 10+ platforms, including TikTok, Instagram, and YouTube, into editable projects. 200+ templates and support for 20+ agents including Codex and Claude Code. Free to run locally.",
-      "metrics": "★ 10051 · TypeScript",
+      "metrics": "★ 10634 · TypeScript",
       "published_at": "2026-11-19",
       "tags": [
         "open-source",
@@ -2192,7 +2193,7 @@
       "title": "nexu-io/opengame: The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding a",
       "url": "https://github.com/nexu-io/opengame",
       "summary": "The Super Game Agent — ship your first $100K game with AI. Unity & Unreal for 20+ coding agents (Claude Code, Codex, DeepSeek) with 100+ viral games to remix. Publish 3D & mini-games to TapTap, WeChat, Douyin, Telegram & itch.io, and playable ads to 9 networks (AppLovin, Meta, TikTok & more).",
-      "metrics": "★ 7549 · TypeScript",
+      "metrics": "★ 7655 · TypeScript",
       "published_at": "2026-11-25",
       "tags": [
         "open-source",
@@ -2212,14 +2213,14 @@
       "win_action_hint": ""
     },
     {
-      "id": "gh_4eebbb4ad2",
+      "id": "gh_ae05a11d19",
       "source_type": "github_repo",
       "source_label": "GitHub 热门开源",
-      "title": "simplexai-labs/linger: Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big T",
-      "url": "https://github.com/simplexai-labs/linger",
-      "summary": "Linger is An Open-Source Personal Agent That Runs Fully on Your PC.  We aim to break Big Tech’s grip on AI by bringing powerful local AI to everyday computers through efficient model–harness co-design, so everyone can run their own.",
-      "metrics": "★ 6990 · TypeScript",
-      "published_at": "2026-11-10",
+      "title": "sai2fast/zword: The reverse engineering engine built for AI agents. Decompile whole binaries in seconds; e",
+      "url": "https://github.com/sai2fast/zword",
+      "summary": "The reverse engineering engine built for AI agents. Decompile whole binaries in seconds; every answer is backed by the original bytes.",
+      "metrics": "★ 6414 · Rust",
+      "published_at": "2026-12-07",
       "tags": [
         "open-source",
         "toolchain"
@@ -2227,7 +2228,7 @@
       "signal_intent": "tech_supply",
       "estimated_payout": "",
       "monetization_tracks": [
-        "social_content_matrix"
+        "qa_revenue_share"
       ],
       "crm_status": "new",
       "linked_fingerprint": "",
@@ -2238,67 +2239,13 @@
       "win_action_hint": ""
     },
     {
-      "id": "bounty_f468150e79",
-      "source_type": "github_bounty",
-      "source_label": "GitHub 实时开源悬赏单",
-      "title": "[BOUNTY $50] NoFxAiOS/nofx#1753 — [BOUNTY] Proposal: Russian FAQ guide (docs/guides/faq.ru.md) - $50",
-      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/107",
-      "summary": "Bounty: $50 Language: Go Score: 118.8 Link: https://github.com/NoFxAiOS/nofx/issues/1753  --- Comment `/claim` on this issue to claim it. Broker fee: 10%.",
-      "metrics": "$50 · 💬 0",
-      "published_at": "2026-12-24",
-      "tags": [
-        "bounty",
-        "monetization",
-        "auto-dev"
-      ],
-      "signal_intent": "payable_lead",
-      "estimated_payout": "$50",
-      "monetization_tracks": [
-        "auto_dev_delivery"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 91,
-      "competition_level": "low",
-      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
-    },
-    {
-      "id": "lead_hn_da553e8f0a",
-      "source_type": "hn_demand",
-      "source_label": "HN 真实痛点买单求助",
-      "title": "Ask HN: Alternatives to cost-surging DreamHost",
-      "url": "https://news.ycombinator.com/item?id=50897756",
-      "summary": "I am on DreamHost&#x27;s &quot;My Happy Hosting 2 Year Plan&quot;. For my Jan. 2027 renewal, it is $359.76, an eye-popping 25% increase over last time. I mainly use this plan for hosting about about 10 websites. 2 are static HTML, the other",
-      "metrics": "痛点线索 · ▲ 5 · 💬 8",
-      "published_at": "2026-12-14",
-      "tags": [
-        "demand-lead",
-        "pain-point"
-      ],
-      "signal_intent": "payable_lead",
-      "estimated_payout": "$359.76",
-      "monetization_tracks": [
-        "auto_dev_delivery",
-        "problem_diagnosis"
-      ],
-      "crm_status": "new",
-      "linked_fingerprint": "",
-      "deal_amount_yuan": 0.0,
-      "follow_up_note": "",
-      "readiness_score": 90,
-      "competition_level": "medium",
-      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
-    },
-    {
       "id": "bounty_50807f6ce3",
       "source_type": "github_bounty",
       "source_label": "GitHub 实时开源悬赏单",
       "title": "[BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4437 — [Bounty] [BOUNTY $3000] zhangjiayang6835-cyber/bounty-plaza#4428 — [Bounty] 🪙 [W",
       "url": "https://github.com/digitopia376-sketch/bounty-board/issues/23",
       "summary": "**Prime :** $3000 **Langage :** Python **Score :** 5937.5 **Lien :** https://github.com/zhangjiayang6835-cyber/bounty-plaza/issues/4437  --- Réclamer : commente `/claim` sur cette issue. Commission courtier : 10 %.",
-      "metrics": "$3,000 · 💬 8",
+      "metrics": "$3,000 · 💬 9",
       "published_at": "2026-12-16",
       "tags": [
         "bounty",
@@ -2319,21 +2266,48 @@
       "win_action_hint": "中等竞争：投递前先核对最新评论是否已有打开的 PR，附带前置验证样稿抢占信任"
     },
     {
-      "id": "bounty_953a897cc3",
+      "id": "lead_hn_da553e8f0a",
+      "source_type": "hn_demand",
+      "source_label": "HN 真实痛点买单求助",
+      "title": "Ask HN: Alternatives to cost-surging DreamHost",
+      "url": "https://news.ycombinator.com/item?id=50897756",
+      "summary": "I am on DreamHost&#x27;s &quot;My Happy Hosting 2 Year Plan&quot;. For my Jan. 2027 renewal, it is $359.76, an eye-popping 25% increase over last time. I mainly use this plan for hosting about about 10 websites. 2 are static HTML, the other",
+      "metrics": "痛点线索 · ▲ 6 · 💬 8",
+      "published_at": "2026-12-14",
+      "tags": [
+        "demand-lead",
+        "pain-point"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "$359.76",
+      "monetization_tracks": [
+        "auto_dev_delivery",
+        "problem_diagnosis"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 90,
+      "competition_level": "medium",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "bounty_db0e199a0d",
       "source_type": "github_bounty",
       "source_label": "GitHub 实时开源悬赏单",
-      "title": "[BOUNTY $50] alfrexo95/bounty-bot#142 — 🪙 [Web3] [BOUNTY $50] Hobie1Kenobi/agentic-crypto-swarm-pro",
-      "url": "https://github.com/Directcode2/floky-board/issues/116",
-      "summary": "Bounty: $50 Language: Python Score: 108.9 Link: https://github.com/alfrexo95/bounty-bot/issues/142  --- Comment `/claim` on this issue to claim it. Broker fee: 10%.",
-      "metrics": "$50 · 💬 1",
-      "published_at": "2026-12-24",
+      "title": "[BOUNTY $150] bad-antics/lateralus-lang#2073 — [bounty] rosetta-20",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/65",
+      "summary": "Bounty: $150 Language: Python Score: 324.4 Link: https://github.com/bad-antics/lateralus-lang/issues/2073  --- Comment `/claim` on this issue to claim it. Broker fee: 10%.",
+      "metrics": "$150 · 💬 6",
+      "published_at": "2026-12-16",
       "tags": [
         "bounty",
         "monetization",
         "auto-dev"
       ],
       "signal_intent": "payable_lead",
-      "estimated_payout": "$50",
+      "estimated_payout": "$150",
       "monetization_tracks": [
         "auto_dev_delivery"
       ],
@@ -2341,9 +2315,9 @@
       "linked_fingerprint": "",
       "deal_amount_yuan": 0.0,
       "follow_up_note": "",
-      "readiness_score": 88,
-      "competition_level": "low",
-      "win_action_hint": "无人认领·低竞争：先用工坊真机交付台生成最小单测与修复草案，再发 /attempt 锁定"
+      "readiness_score": 90,
+      "competition_level": "medium",
+      "win_action_hint": "中等竞争：投递前先核对最新评论是否已有打开的 PR，附带前置验证样稿抢占信任"
     },
     {
       "id": "lead_hn_2f504a0dee",
@@ -2379,7 +2353,7 @@
       "url": "https://pgy.xiaohongshu.com/",
       "summary": "职场/外贸/AI提效多维表格模板在闲鱼与小红书店铺具备高搜索转化（¥19.9-¥99自动秒发），同时可承接 AI 工具品牌种草套图定制。",
       "metrics": "高转化选品 · 💬 1",
-      "published_at": "2026-12-24",
+      "published_at": "2026-12-25",
       "tags": [
         "demand-lead",
         "social-matrix"
@@ -2398,21 +2372,47 @@
       "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
     },
     {
-      "id": "bounty_8dc7d5b21f",
+      "id": "lead_hn_13da5b8fe8",
+      "source_type": "hn_demand",
+      "source_label": "HN 真实痛点买单求助",
+      "title": "Ask HN: What should the true cost for AI stealing everyone's content be?",
+      "url": "https://news.ycombinator.com/item?id=51040177",
+      "summary": "I always see comments that they stole the content, and they should pay for it.  But in this, it is implicit that they should somehow  get  to pay for it once and own it. We are in the subscription universe now.   \nBuying things is old, subs",
+      "metrics": "痛点线索 · ▲ 2 · 💬 9",
+      "published_at": "2026-12-24",
+      "tags": [
+        "demand-lead",
+        "pain-point"
+      ],
+      "signal_intent": "payable_lead",
+      "estimated_payout": "$1",
+      "monetization_tracks": [
+        "micro_saas_arbitrage"
+      ],
+      "crm_status": "new",
+      "linked_fingerprint": "",
+      "deal_amount_yuan": 0.0,
+      "follow_up_note": "",
+      "readiness_score": 78,
+      "competition_level": "medium",
+      "win_action_hint": "真实买方痛点：一键填入真机交付台产出专属体检补丁或监控样刊，附实测证据零阻力破冰"
+    },
+    {
+      "id": "bounty_bafa6d6fc4",
       "source_type": "github_bounty",
       "source_label": "GitHub 实时开源悬赏单",
-      "title": "Rust Type System and Serialization $450",
-      "url": "https://github.com/Spectral-Finance/lux/issues/101",
-      "summary": "## Overview  Implement advanced type system mapping and serialization between Elixir and Rust, enabling seamless data exchange and complex type definitions.  ## Core Features - Advanced type mapping - Custom type definitions - Struct and en",
-      "metrics": "$450 · 💬 19",
-      "published_at": "2025-02-25",
+      "title": "Export trading history",
+      "url": "https://github.com/capofficial/client/issues/14",
+      "summary": "Have a button to download a CSV report containing your trading history. Ideally, the user would be able to select the timeframe before downloading. This should probably use a web worker to avoid it blocking the client in cases where the amo",
+      "metrics": "$150 · 💬 30",
+      "published_at": "2022-12-07",
       "tags": [
         "bounty",
         "monetization",
         "auto-dev"
       ],
       "signal_intent": "payable_lead",
-      "estimated_payout": "$450",
+      "estimated_payout": "$150",
       "monetization_tracks": [
         "auto_dev_delivery"
       ],
@@ -2425,21 +2425,21 @@
       "win_action_hint": "中等竞争：投递前先核对最新评论是否已有打开的 PR，附带前置验证样稿抢占信任"
     },
     {
-      "id": "bounty_c487febda4",
+      "id": "bounty_3f0b83a177",
       "source_type": "github_bounty",
       "source_label": "GitHub 实时开源悬赏单",
-      "title": "Rust Component Definition Support $500",
-      "url": "https://github.com/Spectral-Finance/lux/issues/103",
-      "summary": "## Overview  Implement support for defining Lux components (Prisms and Beams) in Rust, enabling high-performance native components with full framework integration.  ## Core Features - Rust component definition - Trait system integration - A",
-      "metrics": "$500 · 💬 30",
-      "published_at": "2025-02-25",
+      "title": "[BOUNTY $3000] alfrexo95/bounty-bot#132 — 🪙 [Web3] [Bounty $3000] Fix ttnn.linear fused-bias reads fo",
+      "url": "https://github.com/digitopia376-sketch/bounty-board/issues/5",
+      "summary": "**Prime :** $3000 **Langage :** Python **Score :** 750.0 **Lien :** https://github.com/alfrexo95/bounty-bot/issues/132  --- Réclamer : commente `/claim` sur cette issue. Commission courtier : 10 %.",
+      "metrics": "$3,000 · 💬 14",
+      "published_at": "2026-12-16",
       "tags": [
         "bounty",
         "monetization",
         "auto-dev"
       ],
       "signal_intent": "payable_lead",
-      "estimated_payout": "$500",
+      "estimated_payout": "$3,000",
       "monetization_tracks": [
         "auto_dev_delivery"
       ],
