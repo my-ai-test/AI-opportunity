@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261226_103940_01cc",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-26)",
+    "period_type": "daily",
+    "generated_at": "2026-12-26 10:39 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 6,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号显示，AI竞争正从单点模型能力转向“可验证的Agent工程栈”：流式视频推理走向并行降本，世界动作模型与交互式世界模型抬升多模态上限；MCP、自改进harness与并行真机测试把Agent从演示推进到可验收、可运维；上层爆款内容重制与游戏生成已出现高星工具链，形成轻资产自动化变现雏形。整体判断：未来1-3个月最大红利在Agent测试验收、跨平台内容重制与轻量MCP工具链，底层则提前布局世界模型与具身控制。"
+  },
+  {
     "id": "rep_20261225_104752_13d5",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-25)",
     "period_type": "daily",
