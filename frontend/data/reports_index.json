@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261227_105235_5906",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-27)",
+    "period_type": "daily",
+    "generated_at": "2026-12-27 10:52 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 5,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号重心下移：模型增量不再是唯一变量，L1 并行化调度与 L3 Harness 自进化（RSIBench 181 热度、omega 开源框架）成为成本与能力的主杠杆。世界模型从视频扩散转向代码化世界状态（World2Code、WAM 多数任务胜 VLA），工具层涌现 MCP 原生微型专用引擎（1.2MB 3D 建模、秒级反编译、可靠浏览器沙箱），验收环节被 20×20 真机 Agent 农场替代。应用侧 Popost、opengame 已打通爆款拆解—模板混编—分发变现。研判：1-3 个月红利集中于 Harness 工程与内容复刻，算力套利与专用引擎构成中期护城河。"
+  },
+  {
     "id": "rep_20261226_103940_01cc",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-26)",
     "period_type": "daily",

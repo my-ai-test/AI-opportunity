@@ -2,17 +2,17 @@
   "funnel_counts": {
     "L0_CANDIDATE": 8,
     "L1_SANDBOX": 0,
-    "L2_FEASIBLE": 51,
+    "L2_FEASIBLE": 55,
     "L3_HIGH_VALUE": 3,
     "FALSIFIED": 0
   },
   "tier_counts": {
     "S": 13,
-    "A": 41,
+    "A": 45,
     "B": 5,
     "C": 3
   },
-  "total_count": 62,
+  "total_count": 66,
   "presets": {
     "social_content_matrix": {
       "probe_name": "小红书 3:4 杂志图卡渲染 + 违禁引流词风控 + 单帖转化毛利探针",
@@ -1316,6 +1316,338 @@
       }
     },
     {
+      "fingerprint": "opp_d7edfb068d4e",
+      "track": "social_content_matrix",
+      "track_name": "小红书等社媒图文发帖变现",
+      "title": "跨境DTC品牌爆款图文链接复刻 + 多语言模板月费托管",
+      "tagline": "用popost把TikTok/小红书/Instagram 10+平台爆款图文链接还原为可编辑项目，替换品牌素材与卖点，批量产出多语言图文卡片，按品牌月费托管，效率差来自结构复刻与模板化分发。",
+      "target_platforms": [
+        "小红书",
+        "TikTok",
+        "Instagram",
+        "Pinterest",
+        "品牌独立站",
+        "独立站"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "S",
+      "theoretical_roi_score": 88,
+      "empirical_feasibility_score": 88,
+      "composite_value_score": 88,
+      "expected_monthly_revenue": "¥5,000 - ¥20,000 / 单管线",
+      "startup_cost": "¥300 - ¥800/月（popost、图像渲染、排期与存储）",
+      "payback_period": "10 - 18 天",
+      "gross_margin": "82% - 90%",
+      "difficulty_score": 4,
+      "difficulty_level": "低门槛快启动",
+      "automation_rate": 86,
+      "human_checkpoint": "发布前抽检品牌调性、禁词、版权与多语言翻译，确认非像素搬运。",
+      "tech_stack_required": [
+        "popost",
+        "图像模板渲染",
+        "多语言翻译",
+        "飞书内容日历",
+        "Buffer/Typefully",
+        "Popost/爆款拆解复刻",
+        "扩散模型LoRA",
+        "多语种文案Agent"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "品牌提交爆款参考链接、品牌素材库、禁词与目标市场。",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "popost拆解结构并替换品牌素材，生成3语种图文卡片、标题与标签。",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "自动检查尺寸、禁词与重复度；人工抽检品牌调性与版权后排期发布。",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "交付结算",
+          "action": "飞书内容日历交付，按周发布，月费结算并回收互动数据。",
+          "automation_mode": "AI主导+人工抽检"
+        }
+      ],
+      "mvp_48h_plan": [
+        "第1步：选3个爆款图文链接+1个假品牌素材库，跑popost拆解。",
+        "第2步：生成3语种×6张图文卡片样本，含标题、标签与封面。",
+        "第3步：在跨境品牌群/小红书发布“爆款结构复刻45帖/月”案例页。",
+        "第4步：用免费3张样卡做钩子，首单¥4,800/月试跑。"
+      ],
+      "acceptance_and_settlement": "验收标准：每品牌月≥45张图文卡片（3语种×15帖），含文案、封面、尺寸与标签；按周交付，月付。微信/支付宝/PayPal T+1-7，平台订单按平台结算。",
+      "risk_warnings": [
+        "必须结构复刻+原创素材替换，不能像素搬运，避免版权与平台重复内容限流。",
+        "多语言翻译需抽检，避免品牌词和禁词错误。",
+        "平台商业号与广告合规要求不同，发布前需按平台规则检查。"
+      ],
+      "reference_links": [
+        {
+          "title": "popost",
+          "url": "https://github.com/PopostAI/popost"
+        },
+        {
+          "title": "unslop-anything 去AI感技能",
+          "url": "https://github.com/erkamyaman/unslop-anything"
+        },
+        {
+          "title": "Pinterest",
+          "url": "https://www.pinterest.com/"
+        },
+        {
+          "title": "小红书",
+          "url": "https://www.xiaohongshu.com/"
+        }
+      ],
+      "first_seen_at": "2026-12-21 09:34:47 (UTC+8)",
+      "last_updated_at": "2026-12-27 10:52:35 (UTC+8)",
+      "report_occurrences": 3,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261221_093447_85881",
+        "fingerprint": "opp_d7edfb068d4e",
+        "track": "social_content_matrix",
+        "probe_name": "小红书 3:4 杂志图卡渲染 + 违禁引流词风控 + 单帖转化毛利探针",
+        "executed_at": "2026-12-21 09:34:47 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "niche_topic": "外贸与跨境高频 AI 自动化提效指令卡",
+          "product_price_yuan": 19.9,
+          "avg_views_per_post": 1200,
+          "conversion_rate_pct": 0.45,
+          "api_render_cost_yuan": 0.12,
+          "draft_copy_override": ""
+        },
+        "passed": true,
+        "feasibility_score": 88,
+        "assertions": [
+          {
+            "code": "LAYOUT_TITLE",
+            "name": "首图标题黄金字数校验",
+            "passed": true,
+            "expected": "6 ~ 22 字且无截断",
+            "actual": "18 字",
+            "detail": "控制首图视觉焦点不超过两行"
+          },
+          {
+            "code": "ANTI_BAN_GUARD",
+            "name": "平台违禁导流与夸大词风控扫描",
+            "passed": true,
+            "expected": "0 命中硬广导流/暴富敏感词",
+            "actual": "0 命中",
+            "detail": "严禁正文出现微信号导流或稳赚承诺"
+          },
+          {
+            "code": "UNIT_MARGIN",
+            "name": "单帖边际净毛利正收益校验",
+            "passed": true,
+            "expected": "单帖净利 > ¥1.0 且净毛利率 >= 60%",
+            "actual": "净利 ¥101.97 (94.9%)",
+            "detail": "仅需 1 次阅读即可覆盖 API 算力成本"
+          }
+        ],
+        "ledger": {
+          "unit_name": "单篇 8 图干货笔记自然流量周期",
+          "gross_revenue_yuan": 107.46,
+          "api_compute_cost_yuan": 0.12,
+          "platform_fee_yuan": 5.37,
+          "net_profit_yuan": 101.97,
+          "net_margin_pct": 94.9,
+          "break_even_hint": "单帖阅读量达 1 次即回本",
+          "execution_latency_ms": 1
+        },
+        "sample_artifact_title": "3:4 小红书高审美首图样稿渲染预览",
+        "sample_artifact_type": "html_card",
+        "sample_artifact_content": "<div style=\"max-width:340px;background:#FAF8F3;border:1px solid #DCD7CA;border-radius:12px;padding:18px;font-family:'PingFang SC',sans-serif;color:#161615;\">\n  <div style=\"font-size:11px;font-weight:700;letter-spacing:0.08em;color:#156646;margin-bottom:6px;\">SOP PLAYBOOK · 实测干货卡 01/06</div>\n  <div style=\"font-size:18px;font-weight:800;line-height:1.35;margin-bottom:10px;\">实测省3小时！外贸与跨境高频 A清单</div>\n  <div style=\"background:#FFFFFF;border:1px solid #E5E1D7;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:10px;\">\n    <div><strong>01 痛点拆解：</strong>告别低效重复手工排版与数据整理</div>\n    <div><strong>02 核心配置：</strong>结构化 JSON 提炼 + 固定 CSS 视觉模板</div>\n    <div><strong>03 交付标准：</strong>10秒批量出图 · 零错别字 · 风格统一</div>\n  </div>\n  <div style=\"font-size:12px;color:#4E4B44;line-height:1.55;\">整理了一套可直接复用的【外贸与跨境高频 AI 自动化提效指令卡】实战SOP，含触发场景、结构化Prompt模板与避坑核对表。不需要写代码，按卡片步骤配置即可跑通，配套完整可编辑模板已整理在店铺橱窗。</div>\n</div>",
+        "debug_logs": [
+          "[STEP 1] 生成 3:4 杂志级首图标题：『实测省3小时！外贸与跨境高频 A清单』（长度 18 字）",
+          "[STEP 2] 扫描社媒导流与夸大宣传违禁词库（共 7 类高危正则）...",
+          "[STEP 3] 单帖经济测算：预估曝光 1200 -> 预期成交 5.40 单 -> 毛收 ¥107.46 / 净利 ¥101.97 (净毛利率 94.9%)",
+          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "建议将虚拟资料包客单价定在 ¥14.9~¥29.9 并统一通过平台合规商品卡自动发货，严禁正文硬留私域联系方式。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-21 09:34:47 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 88/100，单笔净利 ¥101.97 / 毛利率 94.9%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261221_093447_85881",
+          "timestamp": "2026-12-21 09:34:47 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": "",
+      "canonical_key": "social_content_matrix:dtc|品牌|图文|复刻|多语|托管|接复|文链|月费|板月|模板|款图|爆款|牌爆|言模|语言|费托|跨境|链接",
+      "merged_titles": [
+        "跨境DTC品牌爆款图文链接复刻+多语言模板月费托管（Popost后训练增强版）",
+        "跨境DTC品牌爆款图文链接复刻 + 多语言模板月费托管（跨期升级）"
+      ],
+      "sandbox_params_hint": {
+        "brand_monthly_retainer_yuan": 4800,
+        "posts_per_month": 45,
+        "languages": 3,
+        "brand_monthly_fee_yuan": 2500,
+        "brands_per_pipeline": 3,
+        "posts_per_brand_month": 60,
+        "monthly_fee_yuan": 3800,
+        "brands": 5,
+        "local_languages": 3
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live",
+      "user_journey": {
+        "account_and_registration": "注册小红书/TikTok/Instagram/Pinterest账号，品牌提供官方账号授权。",
+        "kyc_and_certification": "个人可以代运营身份签约，无需营业执照；品牌账号授权书与素材版权确认是核心。",
+        "workspace_and_asset_provisioning": "飞书多维表格建品牌-链接-模板-语种-发布状态表，配置素材云盘与模板库。",
+        "payment_and_settlement": "微信/支付宝或Stripe月付预付，T+0到账；超额条数按条计费。",
+        "delivery_and_acceptance_journey": "试复刻→确认模板与语种→月费托管→每周批量分发→数据周报验收。",
+        "feedback_collection_mechanism": "回收互动率、收藏、点击与评论，标记高转化模板与卖点。",
+        "iteration_and_expansion_loop": "扩语种与平台，增加短视频切片，向品牌转年费与新品上市套餐。",
+        "stages": [
+          {
+            "phase_no": 1,
+            "phase_code": "P1_ACCOUNT_SETUP",
+            "phase_title": "账号注册与基础空间开通",
+            "actor": "超级个体运营者 × 目标平台",
+            "actions": [
+              "注册小红书升级个人专业号，并用实名支付宝开通闲鱼卖家自动发货页",
+              "开通面包多 / 小报童 / Gumroad & itch.io 数字作品自动发卡后台"
+            ],
+            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
+            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
+          },
+          {
+            "phase_no": 2,
+            "phase_code": "P2_KYC_CERTIFICATION",
+            "phase_title": "资质认证核验与零门槛冷启动绕行",
+            "actor": "运营者 × 平台审核中心",
+            "actions": [
+              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
+              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
+            ],
+            "blocker_and_fallback": "小红书未满千粉开不了蒲公英或千帆虚拟类目受限 → 先走闲鱼0押金自动发货 + 面包多/小报童收款，粉丝破千后再开蒲公英接品牌商单",
+            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
+          },
+          {
+            "phase_no": 3,
+            "phase_code": "P3_WORKSPACE_PROVISION",
+            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
+            "actor": "运营者 × 投产工坊脚本",
+            "actions": [
+              "用工坊生成首批 3 组 6 页 3:4 高清视觉套卡与可复制飞书/Notion 交付母版",
+              "配置拍下自动回复提取链接与防外传水印说明，实测拍 1 单验证 5 秒自动到货"
+            ],
+            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
+            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
+          },
+          {
+            "phase_no": 4,
+            "phase_code": "P4_PAYMENT_SETTLEMENT",
+            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
+            "actor": "运营者 × 支付/担保托管平台",
+            "actions": [
+              "绑定闲鱼实名支付宝（T+0 到账）与小报童/面包多微信提现账户（T+7）",
+              "设置 ¥19.9 引流单品与 ¥99 全套进阶包两档阶梯价格"
+            ],
+            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
+            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
+          },
+          {
+            "phase_no": 5,
+            "phase_code": "P5_ACQUISITION_DELIVERY",
+            "phase_title": "买单线索破冰、真机交付与客户验收",
+            "actor": "运营者 × 目标买方客户",
+            "actions": [
+              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
+              "执行唯一人工终审卡点（品牌调性、敏感词与平台合规发布前人工确认），按验收标准完成交付并触发收款入账"
+            ],
+            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
+            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
+          },
+          {
+            "phase_no": 6,
+            "phase_code": "P6_FEEDBACK_COLLECTION",
+            "phase_title": "售中售后客户 Feedback 采集与风险预警",
+            "actor": "买方客户 × 运营者",
+            "actions": [
+              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
+              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
+            ],
+            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
+            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
+          },
+          {
+            "phase_no": 7,
+            "phase_code": "P7_OPTIMIZATION_EXPANSION",
+            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
+            "actor": "运营者 × Agent 2 进化飞轮",
+            "actions": [
+              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
+              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
+            ],
+            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
+            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
+          }
+        ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "出海DTC家居/美妆小品牌，有投放预算、缺图文产能、需要多语言多平台铺量。",
+        "why_this_wedge_wins": "爆款结构可复用，品牌有稳定月费预算；popost把拆解与再创作压到分钟级，巨头不接小品牌代运营，垂域可复制。",
+        "success_case_archetype": "某DTC家居品牌用爆款复刻模板月产45帖，覆盖小红书/TikTok/Instagram三语种，替代2名设计外包，节省约50%内容成本。",
+        "failure_anti_pattern": "直接搬运像素内容导致侵权与限流；或泛接所有行业导致品牌调性不统一、复购低。",
+        "target_buyer_persona": "品牌运营负责人/创始人，JTBD是每周多平台图文铺量并保持品牌调性一致。",
+        "odi_importance_score": 8.7,
+        "odi_satisfaction_score": 3.9,
+        "odi_opportunity_score": 13.5,
+        "sam_user_volume": "跨境DTC小品牌约8万家，可触达约1.5万家。",
+        "som_12m_target": "单渠道12个月签约6家月度托管，年净营收约¥34.5万。",
+        "channel_persona_fit": "跨境品牌社群与小红书视觉案例契合，样卡对比易转化。",
+        "channel_fit_score": 84,
+        "reach_and_conversion_funnel": "每1,000次曝光→100次触达→12次回复→2次付费，约每百次触达成单1.5-2单。",
+        "willingness_to_pay_analysis": "属于替人设计与增收型内容预算，设计外包约¥200/张，45张约¥9,000。",
+        "wtp_value_anchor": "设计外包45张约¥9,000，建议月费¥4,800，价值价格比约1.9倍。",
+        "wtp_score": 82,
+        "cvi_score": 83,
+        "strategic_verdict": "主力抢滩直投"
+      }
+    },
+    {
       "fingerprint": "opp_e08f40f27a50",
       "track": "problem_diagnosis",
       "track_name": "问题诊断分析处理与验收",
@@ -2003,329 +2335,6 @@
         "wtp_score": 73,
         "cvi_score": 72,
         "strategic_verdict": "精准小切口试单"
-      }
-    },
-    {
-      "fingerprint": "opp_d7edfb068d4e",
-      "track": "social_content_matrix",
-      "track_name": "小红书等社媒图文发帖变现",
-      "title": "跨境DTC品牌爆款图文链接复刻 + 多语言模板月费托管",
-      "tagline": "用popost把TikTok/小红书/Instagram 10+平台爆款图文链接还原为可编辑项目，替换品牌素材与卖点，批量产出多语言图文卡片，按品牌月费托管，效率差来自结构复刻与模板化分发。",
-      "target_platforms": [
-        "小红书",
-        "TikTok",
-        "Instagram",
-        "Pinterest",
-        "品牌独立站"
-      ],
-      "stage": "L2_FEASIBLE",
-      "stage_label": "L2 可实现机会库",
-      "value_tier": "S",
-      "theoretical_roi_score": 85,
-      "empirical_feasibility_score": 88,
-      "composite_value_score": 86,
-      "expected_monthly_revenue": "¥5,000 - ¥20,000 / 单管线",
-      "startup_cost": "¥300 - ¥800/月（popost、图像渲染、排期与存储）",
-      "payback_period": "10 - 18 天",
-      "gross_margin": "82% - 90%",
-      "difficulty_score": 4,
-      "difficulty_level": "低门槛快启动",
-      "automation_rate": 86,
-      "human_checkpoint": "发布前抽检品牌调性、禁词、版权与多语言翻译，确认非像素搬运。",
-      "tech_stack_required": [
-        "popost",
-        "图像模板渲染",
-        "多语言翻译",
-        "飞书内容日历",
-        "Buffer/Typefully",
-        "Popost/爆款拆解复刻",
-        "扩散模型LoRA",
-        "多语种文案Agent"
-      ],
-      "workflow_steps": [
-        {
-          "step": 1,
-          "stage": "需求捕获",
-          "action": "品牌提交爆款参考链接、品牌素材库、禁词与目标市场。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 2,
-          "stage": "生产执行",
-          "action": "popost拆解结构并替换品牌素材，生成3语种图文卡片、标题与标签。",
-          "automation_mode": "全自动"
-        },
-        {
-          "step": 3,
-          "stage": "质检发布",
-          "action": "自动检查尺寸、禁词与重复度；人工抽检品牌调性与版权后排期发布。",
-          "automation_mode": "人工卡点确认"
-        },
-        {
-          "step": 4,
-          "stage": "交付结算",
-          "action": "飞书内容日历交付，按周发布，月费结算并回收互动数据。",
-          "automation_mode": "AI主导+人工抽检"
-        }
-      ],
-      "mvp_48h_plan": [
-        "第1步：选3个爆款图文链接+1个假品牌素材库，跑popost拆解。",
-        "第2步：生成3语种×6张图文卡片样本，含标题、标签与封面。",
-        "第3步：在跨境品牌群/小红书发布“爆款结构复刻45帖/月”案例页。",
-        "第4步：用免费3张样卡做钩子，首单¥4,800/月试跑。"
-      ],
-      "acceptance_and_settlement": "验收标准：每品牌月≥45张图文卡片（3语种×15帖），含文案、封面、尺寸与标签；按周交付，月付。微信/支付宝/PayPal T+1-7，平台订单按平台结算。",
-      "risk_warnings": [
-        "必须结构复刻+原创素材替换，不能像素搬运，避免版权与平台重复内容限流。",
-        "多语言翻译需抽检，避免品牌词和禁词错误。",
-        "平台商业号与广告合规要求不同，发布前需按平台规则检查。"
-      ],
-      "reference_links": [
-        {
-          "title": "popost",
-          "url": "https://github.com/PopostAI/popost"
-        },
-        {
-          "title": "unslop-anything 去AI感技能",
-          "url": "https://github.com/erkamyaman/unslop-anything"
-        },
-        {
-          "title": "Pinterest",
-          "url": "https://www.pinterest.com/"
-        }
-      ],
-      "first_seen_at": "2026-12-21 09:34:47 (UTC+8)",
-      "last_updated_at": "2026-12-22 11:32:33 (UTC+8)",
-      "report_occurrences": 2,
-      "experiment_count": 1,
-      "pass_count": 1,
-      "fail_count": 0,
-      "latest_experiment": {
-        "experiment_id": "exp_20261221_093447_85881",
-        "fingerprint": "opp_d7edfb068d4e",
-        "track": "social_content_matrix",
-        "probe_name": "小红书 3:4 杂志图卡渲染 + 违禁引流词风控 + 单帖转化毛利探针",
-        "executed_at": "2026-12-21 09:34:47 (UTC+8)",
-        "execution_mode": "auto_smoke",
-        "params": {
-          "niche_topic": "外贸与跨境高频 AI 自动化提效指令卡",
-          "product_price_yuan": 19.9,
-          "avg_views_per_post": 1200,
-          "conversion_rate_pct": 0.45,
-          "api_render_cost_yuan": 0.12,
-          "draft_copy_override": ""
-        },
-        "passed": true,
-        "feasibility_score": 88,
-        "assertions": [
-          {
-            "code": "LAYOUT_TITLE",
-            "name": "首图标题黄金字数校验",
-            "passed": true,
-            "expected": "6 ~ 22 字且无截断",
-            "actual": "18 字",
-            "detail": "控制首图视觉焦点不超过两行"
-          },
-          {
-            "code": "ANTI_BAN_GUARD",
-            "name": "平台违禁导流与夸大词风控扫描",
-            "passed": true,
-            "expected": "0 命中硬广导流/暴富敏感词",
-            "actual": "0 命中",
-            "detail": "严禁正文出现微信号导流或稳赚承诺"
-          },
-          {
-            "code": "UNIT_MARGIN",
-            "name": "单帖边际净毛利正收益校验",
-            "passed": true,
-            "expected": "单帖净利 > ¥1.0 且净毛利率 >= 60%",
-            "actual": "净利 ¥101.97 (94.9%)",
-            "detail": "仅需 1 次阅读即可覆盖 API 算力成本"
-          }
-        ],
-        "ledger": {
-          "unit_name": "单篇 8 图干货笔记自然流量周期",
-          "gross_revenue_yuan": 107.46,
-          "api_compute_cost_yuan": 0.12,
-          "platform_fee_yuan": 5.37,
-          "net_profit_yuan": 101.97,
-          "net_margin_pct": 94.9,
-          "break_even_hint": "单帖阅读量达 1 次即回本",
-          "execution_latency_ms": 1
-        },
-        "sample_artifact_title": "3:4 小红书高审美首图样稿渲染预览",
-        "sample_artifact_type": "html_card",
-        "sample_artifact_content": "<div style=\"max-width:340px;background:#FAF8F3;border:1px solid #DCD7CA;border-radius:12px;padding:18px;font-family:'PingFang SC',sans-serif;color:#161615;\">\n  <div style=\"font-size:11px;font-weight:700;letter-spacing:0.08em;color:#156646;margin-bottom:6px;\">SOP PLAYBOOK · 实测干货卡 01/06</div>\n  <div style=\"font-size:18px;font-weight:800;line-height:1.35;margin-bottom:10px;\">实测省3小时！外贸与跨境高频 A清单</div>\n  <div style=\"background:#FFFFFF;border:1px solid #E5E1D7;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:10px;\">\n    <div><strong>01 痛点拆解：</strong>告别低效重复手工排版与数据整理</div>\n    <div><strong>02 核心配置：</strong>结构化 JSON 提炼 + 固定 CSS 视觉模板</div>\n    <div><strong>03 交付标准：</strong>10秒批量出图 · 零错别字 · 风格统一</div>\n  </div>\n  <div style=\"font-size:12px;color:#4E4B44;line-height:1.55;\">整理了一套可直接复用的【外贸与跨境高频 AI 自动化提效指令卡】实战SOP，含触发场景、结构化Prompt模板与避坑核对表。不需要写代码，按卡片步骤配置即可跑通，配套完整可编辑模板已整理在店铺橱窗。</div>\n</div>",
-        "debug_logs": [
-          "[STEP 1] 生成 3:4 杂志级首图标题：『实测省3小时！外贸与跨境高频 A清单』（长度 18 字）",
-          "[STEP 2] 扫描社媒导流与夸大宣传违禁词库（共 7 类高危正则）...",
-          "[STEP 3] 单帖经济测算：预估曝光 1200 -> 预期成交 5.40 单 -> 毛收 ¥107.46 / 净利 ¥101.97 (净毛利率 94.9%)",
-          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
-        ],
-        "failure_root_cause": "",
-        "next_tuning_hint": "建议将虚拟资料包客单价定在 ¥14.9~¥29.9 并统一通过平台合规商品卡自动发货，严禁正文硬留私域联系方式。"
-      },
-      "falsified_reason": "",
-      "sdd_spec_draft": "",
-      "transition_history": [
-        {
-          "from_stage": "L0_CANDIDATE",
-          "to_stage": "L0_CANDIDATE",
-          "trigger": "system_init",
-          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
-          "experiment_id": "",
-          "timestamp": "2026-12-21 09:34:47 (UTC+8)"
-        },
-        {
-          "from_stage": "L0_CANDIDATE",
-          "to_stage": "L2_FEASIBLE",
-          "trigger": "auto_gate1",
-          "reason": "通过沙箱探针实测硬门禁（可行性 88/100，单笔净利 ¥101.97 / 毛利率 94.9%），自动晋升 L2 可实现机会库",
-          "experiment_id": "exp_20261221_093447_85881",
-          "timestamp": "2026-12-21 09:34:47 (UTC+8)"
-        }
-      ],
-      "bookmarked": false,
-      "user_note": "",
-      "canonical_key": "social_content_matrix:dtc|品牌|图文|复刻|多语|托管|接复|文链|月费|板月|模板|款图|爆款|牌爆|言模|语言|费托|跨境|链接",
-      "merged_titles": [
-        "跨境DTC品牌爆款图文链接复刻+多语言模板月费托管（Popost后训练增强版）"
-      ],
-      "sandbox_params_hint": {
-        "brand_monthly_retainer_yuan": 4800,
-        "posts_per_month": 45,
-        "languages": 3,
-        "brand_monthly_fee_yuan": 2500,
-        "brands_per_pipeline": 3,
-        "posts_per_brand_month": 60
-      },
-      "realized_revenue_yuan": 0.0,
-      "realized_cost_yuan": 0.0,
-      "realized_net_profit_yuan": 0.0,
-      "realized_order_count": 0,
-      "realized_attempt_count": 0,
-      "realized_health_status": "untested_live",
-      "user_journey": {
-        "account_and_registration": "注册小红书/TikTok/Instagram/Pinterest品牌号或客户授权代运营；飞书交付空间；独立站/Stripe账户用于海外收款。",
-        "kyc_and_certification": "国内平台需实名；TikTok/Instagram企业号需营业执照或客户授权；个人冷启动可先做国内小红书品牌，海外用客户账号发布不碰收款；Stripe可用个人/公司注册，需W-8BEN。",
-        "workspace_and_asset_provisioning": "飞书多维表格字段：品牌、平台、参考链接、复刻工程、文案语种、审核状态、发布日期、互动数据；自动写入并生成内容日历。",
-        "payment_and_settlement": "国内品牌微信/支付宝月结，建议月初50%+月末50%；海外Stripe Invoice约T+7~T+14；平台商单按平台结算。",
-        "delivery_and_acceptance_journey": "先免费复刻1条爆款做样例，客户确认结构/调性后签月度托管，飞书日历每周确认，按约定数量交付并发布；验收单列明数量、尺寸、语种。",
-        "feedback_collection_mechanism": "每周回收互动、收藏、点击数据与客户修改意见；统计哪些爆款结构复刻后表现好。",
-        "iteration_and_expansion_loop": "把高表现模板固化为品牌专属模板；增加多语种和短视频封面；推季度托管与新品上市专项包。",
-        "stages": [
-          {
-            "phase_no": 1,
-            "phase_code": "P1_ACCOUNT_SETUP",
-            "phase_title": "账号注册与基础空间开通",
-            "actor": "超级个体运营者 × 目标平台",
-            "actions": [
-              "注册小红书升级个人专业号，并用实名支付宝开通闲鱼卖家自动发货页",
-              "开通面包多 / 小报童 / Gumroad & itch.io 数字作品自动发卡后台"
-            ],
-            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
-            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
-          },
-          {
-            "phase_no": 2,
-            "phase_code": "P2_KYC_CERTIFICATION",
-            "phase_title": "资质认证核验与零门槛冷启动绕行",
-            "actor": "运营者 × 平台审核中心",
-            "actions": [
-              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
-              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
-            ],
-            "blocker_and_fallback": "小红书未满千粉开不了蒲公英或千帆虚拟类目受限 → 先走闲鱼0押金自动发货 + 面包多/小报童收款，粉丝破千后再开蒲公英接品牌商单",
-            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
-          },
-          {
-            "phase_no": 3,
-            "phase_code": "P3_WORKSPACE_PROVISION",
-            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
-            "actor": "运营者 × 投产工坊脚本",
-            "actions": [
-              "用工坊生成首批 3 组 6 页 3:4 高清视觉套卡与可复制飞书/Notion 交付母版",
-              "配置拍下自动回复提取链接与防外传水印说明，实测拍 1 单验证 5 秒自动到货"
-            ],
-            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
-            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
-          },
-          {
-            "phase_no": 4,
-            "phase_code": "P4_PAYMENT_SETTLEMENT",
-            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
-            "actor": "运营者 × 支付/担保托管平台",
-            "actions": [
-              "绑定闲鱼实名支付宝（T+0 到账）与小报童/面包多微信提现账户（T+7）",
-              "设置 ¥19.9 引流单品与 ¥99 全套进阶包两档阶梯价格"
-            ],
-            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
-            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
-          },
-          {
-            "phase_no": 5,
-            "phase_code": "P5_ACQUISITION_DELIVERY",
-            "phase_title": "买单线索破冰、真机交付与客户验收",
-            "actor": "运营者 × 目标买方客户",
-            "actions": [
-              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（发布前人工抽查品牌Logo、价格、功效词与平台合规，确认无侵权素材），按验收标准完成交付并触发收款入账"
-            ],
-            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
-            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
-          },
-          {
-            "phase_no": 6,
-            "phase_code": "P6_FEEDBACK_COLLECTION",
-            "phase_title": "售中售后客户 Feedback 采集与风险预警",
-            "actor": "买方客户 × 运营者",
-            "actions": [
-              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
-              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
-            ],
-            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
-            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
-          },
-          {
-            "phase_no": 7,
-            "phase_code": "P7_OPTIMIZATION_EXPANSION",
-            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
-            "actor": "运营者 × Agent 2 进化飞轮",
-            "actions": [
-              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
-              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
-            ],
-            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
-            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
-          }
-        ]
-      },
-      "commercial_valuation": {
-        "methodology_stack": [
-          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
-          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
-          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
-          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
-          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
-        ],
-        "winning_vertical_wedge": "出海DTC家居/美妆小品牌，有投放预算、缺图文产能、需要多语言多平台铺量。",
-        "why_this_wedge_wins": "爆款结构可复用，品牌有稳定月费预算；popost把拆解与再创作压到分钟级，巨头不接小品牌代运营，垂域可复制。",
-        "success_case_archetype": "某DTC家居品牌用爆款复刻模板月产45帖，覆盖小红书/TikTok/Instagram三语种，替代2名设计外包，节省约50%内容成本。",
-        "failure_anti_pattern": "直接搬运像素内容导致侵权与限流；或泛接所有行业导致品牌调性不统一、复购低。",
-        "target_buyer_persona": "品牌运营负责人/创始人，JTBD是每周多平台图文铺量并保持品牌调性一致。",
-        "odi_importance_score": 8.7,
-        "odi_satisfaction_score": 3.9,
-        "odi_opportunity_score": 13.5,
-        "sam_user_volume": "跨境DTC小品牌约8万家，可触达约1.5万家。",
-        "som_12m_target": "单渠道12个月签约6家月度托管，年净营收约¥34.5万。",
-        "channel_persona_fit": "跨境品牌社群与小红书视觉案例契合，样卡对比易转化。",
-        "channel_fit_score": 84,
-        "reach_and_conversion_funnel": "每1,000次曝光→100次触达→12次回复→2次付费，约每百次触达成单1.5-2单。",
-        "willingness_to_pay_analysis": "属于替人设计与增收型内容预算，设计外包约¥200/张，45张约¥9,000。",
-        "wtp_value_anchor": "设计外包45张约¥9,000，建议月费¥4,800，价值价格比约1.9倍。",
-        "wtp_score": 82,
-        "cvi_score": 83,
-        "strategic_verdict": "主力抢滩直投"
       }
     },
     {
@@ -3372,8 +3381,8 @@
         }
       ],
       "first_seen_at": "2026-12-15 19:36:10 (UTC+8)",
-      "last_updated_at": "2026-12-26 10:39:40 (UTC+8)",
-      "report_occurrences": 12,
+      "last_updated_at": "2026-12-27 10:52:35 (UTC+8)",
+      "report_occurrences": 13,
       "experiment_count": 1,
       "pass_count": 1,
       "fail_count": 0,
@@ -3483,9 +3492,9 @@
         "device_cloud_cost_per_device_hour_yuan": 6,
         "outreach_to_order_rate": 0.08,
         "avg_billable_hours_per_package": 3.5,
-        "per_run_price_yuan": 1500,
+        "per_run_price_yuan": 1600,
         "monthly_retainer_yuan": 6800,
-        "runs_per_month": 8,
+        "runs_per_month": 10,
         "device_matrix_size": 8,
         "devices": 20,
         "ci_cost_yuan": 80,
@@ -3502,12 +3511,13 @@
         "single_run_price_yuan": 1200,
         "parallel_agents": 20,
         "target_bounty_usdt": 280,
-        "devices_per_run": 20,
+        "devices_per_run": 12,
         "retainer_yuan": 3999,
         "per_order_yuan": 2800,
         "pass_rate": 0.82,
         "per_release_price_yuan": 3800,
-        "apps_per_pipeline": 5
+        "apps_per_pipeline": 5,
+        "cloud_device_hour_yuan": 6
       },
       "realized_revenue_yuan": 0.0,
       "realized_cost_yuan": 0.0,
@@ -3516,13 +3526,13 @@
       "realized_attempt_count": 0,
       "realized_health_status": "untested_live",
       "user_journey": {
-        "account_and_registration": "Upwork/Fiverr接单账号、GitHub Bounty账号、独立站；开通云真机设备农场与Claude Code/Agent API；飞书或Linear交付空间。",
-        "kyc_and_certification": "Upwork/Fiverr需实名和税务表；个人可先接轻量包；企业客户需NDA与测试授权；无公司可个人接单后用Payoneer收款。",
-        "workspace_and_asset_provisioning": "飞书多维表格字段：应用、版本、设备、用例、缺陷ID、证据链接、严重级、修复状态、复测结果；Linear/Jira自动写单权限。",
-        "payment_and_settlement": "Upwork里程碑托管，报告验收后放款；直接客户50%预付+尾款T+3；Payoneer/PayPal提现，平台费按Upwork/Fiverr规则。",
-        "delivery_and_acceptance_journey": "先免费跑1条主路径做钩子；付费后提交安装包与测试账号，48h内给报告；以证据链和复测通过为验收，防扯皮靠事先约定路径清单。",
-        "feedback_collection_mechanism": "客户标记误报/漏报，收集新增路径与设备需求；跟踪缺陷命中率、误报率、复测关闭率。",
-        "iteration_and_expansion_loop": "把高频路径模板化，扩展支付/登录/推送/无障碍专项；从按版本升级为发版包月，再卖拒审合规诊断。",
+        "account_and_registration": "注册Upwork/Fiverr个人号与GitHub账号，开通云真机设备农场账号。",
+        "kyc_and_certification": "Fiverr/Upwork需实名与W-8BEN税务表；无营业执照个人可先接海外小单，国内走个人服务合同。",
+        "workspace_and_asset_provisioning": "建立飞书/Notion测试矩阵与报告模板，配置云真机、测试账号和GitHub私有仓库。",
+        "payment_and_settlement": "Upwork/Fiverr平台托管T+7/14，国内微信/支付宝T+3；验收节点为报告确认或补丁合并。",
+        "delivery_and_acceptance_journey": "客户交包→确认关键路径→并行真机跑测→交付证据链报告→可选补丁→客户验收放款。",
+        "feedback_collection_mechanism": "回收缺陷误报率、复现率与客户追评，按行业沉淀用户路径库。",
+        "iteration_and_expansion_loop": "从按次体检扩展到月度回归维保包，并向小游戏/电商App细分路径库扩品。",
         "stages": [
           {
             "phase_no": 1,
@@ -3579,7 +3589,7 @@
             "actor": "运营者 × 目标买方客户",
             "actions": [
               "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（测试前确认关键用户路径和测试账号权限，提交前人工复核缺陷真实性并脱敏敏感数据。），按验收标准完成交付并触发收款入账"
+              "执行唯一人工终审卡点（测试范围与最终缺陷分级人工确认，修复补丁合并前代码审查），按验收标准完成交付并触发收款入账"
             ],
             "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
             "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
@@ -7763,6 +7773,933 @@
         "wtp_score": 84,
         "cvi_score": 83,
         "strategic_verdict": "主力抢滩直投"
+      }
+    },
+    {
+      "fingerprint": "opp_b1403e636c79",
+      "track": "micro_saas_arbitrage",
+      "track_name": "微工具与信息差自动化服务",
+      "title": "建筑消防/暖通规范条文检索与审图问题定位订阅（小型设计院/审图公司）",
+      "tagline": "私有语料垂直检索代理每日同步规范更新，按条文出处回答设计问题并生成审图问题清单，按席位年费订阅。",
+      "target_platforms": [
+        "独立站订阅页（Stripe/Paddle）",
+        "微信小程序",
+        "飞书多维表格/机器人",
+        "设计院社群"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "A",
+      "theoretical_roi_score": 84,
+      "empirical_feasibility_score": 85,
+      "composite_value_score": 84,
+      "expected_monthly_revenue": "¥3,500 - ¥16,000 / 月",
+      "startup_cost": "¥400 - ¥900/月（文档解析、向量库、LLM、小程序云）",
+      "payback_period": "15 - 25 天",
+      "gross_margin": "80% - 90%",
+      "difficulty_score": 6,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 80,
+      "human_checkpoint": "新增规范解读与关键条文引用人工复核，避免错误设计建议",
+      "tech_stack_required": [
+        "文档解析/OCR",
+        "向量检索",
+        "引用溯源",
+        "微信小程序/飞书机器人",
+        "订阅支付"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "采集住建部/消防/暖通规范更新与用户高频问题",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "解析入库并检索生成带规范编号/条文号的问答与审图清单",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "人工复核新增条文与高风险问题，推送到小程序/飞书",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算续费",
+          "action": "按席位年费结算，跟踪问答使用与续费提醒",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "选消防/暖通2本核心规范做知识库与引用解析",
+        "搭检索问答Demo，保证每条答案附规范编号与条文号",
+        "找2家小型设计院免费试用7天换反馈",
+        "用问答准确率与查规范省时数据转399元/席位年费"
+      ],
+      "acceptance_and_settlement": "答案必须附规范编号/条文号/页码；每周更新摘要；年费按席位订阅，Stripe/微信支付T+0/7，试用期结束确认续费。",
+      "risk_warnings": [
+        "规范文本版权与准确性需授权或使用公开版本，答案必须附出处",
+        "错误设计建议责任风险，需人工复核并加使用免责声明"
+      ],
+      "reference_links": [
+        {
+          "title": "住建部标准规范",
+          "url": "https://www.mohurd.gov.cn/"
+        },
+        {
+          "title": "飞书多维表格",
+          "url": "https://www.feishu.cn/product/base"
+        }
+      ],
+      "first_seen_at": "2026-12-27 10:52:35 (UTC+8)",
+      "last_updated_at": "2026-12-27 10:52:35 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261227_105235_85bf5",
+        "fingerprint": "opp_b1403e636c79",
+        "track": "micro_saas_arbitrage",
+        "probe_name": "公开情报源实时抓取结构化抽取 + 订阅 ARR 盈亏平衡探针",
+        "executed_at": "2026-12-27 10:52:35 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "source_feed_url": "https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=3",
+          "annual_price_yuan": 399,
+          "paid_subscribers": 15,
+          "monthly_infra_yuan": 95.0
+        },
+        "passed": true,
+        "feasibility_score": 85,
+        "assertions": [
+          {
+            "code": "FEED_REACHABLE",
+            "name": "公开情报源稳定抓取与解析",
+            "passed": true,
+            "expected": "HTTP 200 且可抽取结构化增量字段",
+            "actual": "成功抽取 3 条记录",
+            "detail": ""
+          },
+          {
+            "code": "LOW_BREAKEVEN",
+            "name": "微型订阅冷启动回本门槛校验",
+            "passed": true,
+            "expected": "盈亏平衡订阅人数 <= 15 人",
+            "actual": "3 人即可全年回本",
+            "detail": ""
+          },
+          {
+            "code": "MRR_NET_MARGIN",
+            "name": "当前订阅规模月度净毛利校验",
+            "passed": true,
+            "expected": "月净利 > ¥50 且月度净毛利率 >= 55%",
+            "actual": "月收 ¥498.75 / 月净利 ¥393.78 (79.0%)",
+            "detail": ""
+          }
+        ],
+        "ledger": {
+          "unit_name": "月度订阅经常性收入 MRR（按 15 位年费会员折算）",
+          "gross_revenue_yuan": 498.75,
+          "api_compute_cost_yuan": 95.0,
+          "platform_fee_yuan": 9.97,
+          "net_profit_yuan": 393.78,
+          "net_margin_pct": 79.0,
+          "break_even_hint": "仅需 3 位年费客户即跨过全年盈亏平衡线",
+          "execution_latency_ms": 180
+        },
+        "sample_artifact_title": "飞书多维表格行业情报推送样刊与 ARR 账本",
+        "sample_artifact_type": "markdown_report",
+        "sample_artifact_content": "# 飞书多维表格 / 企微订阅自动推送样刊\n- **增量情报 1**：Ask HN: How Would AI Smell? · `匹配度 91/100`\n- **增量情报 2**：Nvidia GPUs and foundation models are obsolete · `匹配度 91/100`\n- **增量情报 3**：Keep your AI agent working until it's done · `匹配度 91/100`\n\n> **SaaS 账本**：仅需 **3 位** ¥399.0/年 订阅用户即可覆盖整年云主机与推理 API 成本，超出部分毛利率 >92%。",
+        "debug_logs": [
+          "[STEP 1] 测试公开商机数据源定时采集可达性：https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=3",
+          "[STEP 2] 数据源在线抽取成功，提取 3 条实时增量记录",
+          "[DONE] 探针总耗时 180ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "先在小红书/知乎发布 7 天免费行业情报精选样刊吸纳精准 B 端种子群友，满 10 人意向即开年费群。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-27 10:52:35 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 85/100，单笔净利 ¥393.78 / 毛利率 79.0%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261227_105235_85bf5",
+          "timestamp": "2026-12-27 10:52:35 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": "",
+      "canonical_key": "micro_saas_arbitrage:位订|图问|定位|审图|建筑|文检|暖通|条文|检索|消防|筑消|范条|规范|订阅|通规|问题|题定",
+      "merged_titles": [],
+      "sandbox_params_hint": {
+        "annual_price_yuan": 399,
+        "paid_subscribers": 15,
+        "seats_per_company": 3,
+        "monthly_churn_rate": 0.03
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live",
+      "user_journey": {
+        "account_and_registration": "注册独立站/微信小程序与飞书机器人，开通订阅支付。",
+        "kyc_and_certification": "微信支付商户需个体户/企业；个人冷启动可先用知识星球/小报童收款，再升级小程序。",
+        "workspace_and_asset_provisioning": "飞书多维表格维护规范版本、条文索引、问答日志与用户反馈，配置小程序问答入口。",
+        "payment_and_settlement": "Stripe/微信年费按席位，T+0/7到账；年费续费节点为到期前7天提醒。",
+        "delivery_and_acceptance_journey": "7天免费试用→问答带条文出处→每周更新摘要→确认续费年费→按席位开通。",
+        "feedback_collection_mechanism": "回收问答点赞、纠错、条文缺失申请与使用频次，人工复核高风险问题。",
+        "iteration_and_expansion_loop": "扩展给排水/电气等专业，增加审图清单模板，向设计院卖团队版席位包。",
+        "stages": [
+          {
+            "phase_no": 1,
+            "phase_code": "P1_ACCOUNT_SETUP",
+            "phase_title": "账号注册与基础空间开通",
+            "actor": "超级个体运营者 × 目标平台",
+            "actions": [
+              "注册飞书并免费创建团队组织空间（解锁 OpenAPI 权限）",
+              "在 open.feishu.cn 创建自建应用拿到 App ID / App Secret 及群机器人 Webhook",
+              "按需在 notion.so/my-integrations 创建 Notion Token"
+            ],
+            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
+            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
+          },
+          {
+            "phase_no": 2,
+            "phase_code": "P2_KYC_CERTIFICATION",
+            "phase_title": "资质认证核验与零门槛冷启动绕行",
+            "actor": "运营者 × 平台审核中心",
+            "actions": [
+              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
+              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
+            ],
+            "blocker_and_fallback": "若想上架飞书应用商店缺企业执照 → 直接采用「外部公开只读多维表格视图 + 付费专属群 Webhook」个人免执照模式即刻开售",
+            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
+          },
+          {
+            "phase_no": 3,
+            "phase_code": "P3_WORKSPACE_PROVISION",
+            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
+            "actor": "运营者 × 投产工坊脚本",
+            "actions": [
+              "新建飞书多维表格，建好 7 个标准字段列（含 record_key 与客户反馈标记列）",
+              "在多维表格右上角「添加文档应用」授权自建应用可编辑，提取 app_token 与 table_id",
+              "运行 pipeline_runner.py --sync-feishu-bitable 验证首条异动自动入表与群卡片提醒"
+            ],
+            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
+            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
+          },
+          {
+            "phase_no": 4,
+            "phase_code": "P4_PAYMENT_SETTLEMENT",
+            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
+            "actor": "运营者 × 支付/担保托管平台",
+            "actions": [
+              "开通闲鱼个人卖家自动发口令 或 知识星球/小报童年度订阅收款页",
+              "配置 ¥9.9（7天试阅引流档）与 ¥299/年（正式多维表格订阅档）双阶商品链接",
+              "确认结算账期（闲鱼 T+0 秒到支付宝 / 星球 T+3~7 提现）"
+            ],
+            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
+            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
+          },
+          {
+            "phase_no": 5,
+            "phase_code": "P5_ACQUISITION_DELIVERY",
+            "phase_title": "买单线索破冰、真机交付与客户验收",
+            "actor": "运营者 × 目标买方客户",
+            "actions": [
+              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
+              "执行唯一人工终审卡点（新增规范解读与关键条文引用人工复核，避免错误设计建议），按验收标准完成交付并触发收款入账"
+            ],
+            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
+            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
+          },
+          {
+            "phase_no": 6,
+            "phase_code": "P6_FEEDBACK_COLLECTION",
+            "phase_title": "售中售后客户 Feedback 采集与风险预警",
+            "actor": "买方客户 × 运营者",
+            "actions": [
+              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
+              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
+            ],
+            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
+            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
+          },
+          {
+            "phase_no": 7,
+            "phase_code": "P7_OPTIMIZATION_EXPANSION",
+            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
+            "actor": "运营者 × Agent 2 进化飞轮",
+            "actions": [
+              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
+              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
+            ],
+            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
+            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
+          }
+        ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "小型建筑设计院/审图公司的消防与暖通规范条文检索，强条文引用",
+        "why_this_wedge_wins": "规范更新频繁，错漏审图返工成本高；通用大模型不敢给条文出处，细分知识库可建立信任。",
+        "success_case_archetype": "垂直规范知识库订阅，核心是按条文出处回答并每周推送更新摘要。",
+        "failure_anti_pattern": "泛做建筑百科，无条文出处且错误建议多，设计师不敢用于审图。",
+        "target_buyer_persona": "设计院项目负责人/审图工程师，JTBD：快速确认某条文是否满足并定位问题。",
+        "odi_importance_score": 8.9,
+        "odi_satisfaction_score": 3.5,
+        "odi_opportunity_score": 14.3,
+        "sam_user_volume": "全国小型设计院/审图机构约4万家",
+        "som_12m_target": "12个月单渠道80家×3席位，年营收约¥9.6万",
+        "channel_persona_fit": "设计院社群与飞书渠道契合，需专业背书与试用",
+        "channel_fit_score": 73,
+        "reach_and_conversion_funnel": "每1000次触达→60点击→8试用→2付费，每百次触达成单约0.2单",
+        "willingness_to_pay_analysis": "预算归属设计工具与质量保障，替代人工翻规范1小时/次，损失规避强",
+        "wtp_value_anchor": "替代人工查规范约1小时/次 vs 399元/席位年费，价值价格比约5x",
+        "wtp_score": 80,
+        "cvi_score": 80,
+        "strategic_verdict": "精准小切口试单"
+      }
+    },
+    {
+      "fingerprint": "opp_2770e5933d32",
+      "track": "auto_dev_delivery",
+      "track_name": "自动承接开发任务并交付",
+      "title": "MCP/Agent 框架连接器按单集成 + 月度维护包",
+      "tagline": "为中小SaaS/开源项目把现有API封装成MCP服务器并接入主流Agent框架，交付连接器、集成测试与文档，按单收费加月维护。",
+      "target_platforms": [
+        "GitHub Bounty",
+        "Upwork",
+        "MCP生态社区",
+        "独立SaaS创始人社群"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "A",
+      "theoretical_roi_score": 83,
+      "empirical_feasibility_score": 86,
+      "composite_value_score": 84,
+      "expected_monthly_revenue": "¥5,000 - ¥20,000 / 月",
+      "startup_cost": "¥200 - ¥500/月（MCP SDK、测试环境、云函数）",
+      "payback_period": "8 - 15 天",
+      "gross_margin": "85% - 92%",
+      "difficulty_score": 5,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 82,
+      "human_checkpoint": "接口鉴权与生产环境配置人工确认，交付前安全审查",
+      "tech_stack_required": [
+        "MCP SDK",
+        "OpenAPI解析",
+        "自动化集成测试",
+        "GitHub Actions",
+        "文档生成"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "监控GitHub Bounty/MCP社区需求，筛选有API文档的中小SaaS",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "解析OpenAPI生成MCP服务器、工具描述与集成测试",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "人工做鉴权与安全审查，交付仓库与文档",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算维护",
+          "action": "按单验收结算，接入月维护与API变更巡检",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "在GitHub bounty/MCP社区找1个公开需求，如sic-escrow-mcp集成",
+        "用OpenAPI生成最小MCP服务器与工具描述",
+        "写集成测试与README，跑通MCP Inspector和1个Agent框架",
+        "提交PR或报价，用首个案例转3800元/单模板"
+      ],
+      "acceptance_and_settlement": "MCP服务器通过官方MCP Inspector与至少1个Agent框架集成测试；交付源码、测试、部署文档；验收后平台托管或微信T+3/7。",
+      "risk_warnings": [
+        "API变更导致维护成本，需在合同中限定维护范围",
+        "鉴权与密钥安全风险，交付前必须人工安全审查"
+      ],
+      "reference_links": [
+        {
+          "title": "sic-escrow-mcp悬赏单",
+          "url": "https://github.com/siccfo/sic-escrow/issues/111"
+        },
+        {
+          "title": "Model Context Protocol",
+          "url": "https://modelcontextprotocol.io/"
+        }
+      ],
+      "first_seen_at": "2026-12-27 10:52:35 (UTC+8)",
+      "last_updated_at": "2026-12-27 10:52:35 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261227_105235_709d9",
+        "fingerprint": "opp_2770e5933d32",
+        "track": "auto_dev_delivery",
+        "probe_name": "GitHub 开源悬赏单可测性探测 + 沙箱修复轮数成本期望探针",
+        "executed_at": "2026-12-27 10:52:35 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "bounty_issue_url": "https://github.com/siccfo/sic-escrow/issues/111",
+          "bounty_payout_usd": 150.0,
+          "estimated_agent_rounds": 6,
+          "cost_per_round_yuan": 1.85,
+          "expected_merge_win_rate_pct": 35.0
+        },
+        "passed": true,
+        "feasibility_score": 86,
+        "assertions": [
+          {
+            "code": "REPO_REACHABLE",
+            "name": "目标悬赏仓库可访问性探测",
+            "passed": true,
+            "expected": "公开可克隆 GitHub 仓库 (HTTP 200)",
+            "actual": "siccfo/sic-escrow (语言: Solidity · ★1 · Open Issues: 46)",
+            "detail": ""
+          },
+          {
+            "code": "ROUND_COMPLEXITY",
+            "name": "单任务自修复收敛轮数边界",
+            "passed": true,
+            "expected": "<= 18 轮测试迭代（小步快跑可收敛任务）",
+            "actual": "6 轮",
+            "detail": "超过 18 轮通常意味着需求边界模糊或缺少本地单测支撑"
+          },
+          {
+            "code": "EXPECTED_EV_POSITIVE",
+            "name": "单次接单概率期望净毛利校验",
+            "passed": true,
+            "expected": "期望净收益 > ¥20 且期望毛利率 >= 50%",
+            "actual": "期望净收益 ¥348.0 (92.1%)",
+            "detail": ""
+          }
+        ],
+        "ledger": {
+          "unit_name": "单次悬赏 PR 提交（含合入胜率折算期望）",
+          "gross_revenue_yuan": 378.0,
+          "api_compute_cost_yuan": 11.1,
+          "platform_fee_yuan": 18.9,
+          "net_profit_yuan": 348.0,
+          "net_margin_pct": 92.1,
+          "break_even_hint": "设置 6 轮推理硬熔断（单次试错最大损耗仅 ¥11.1）",
+          "execution_latency_ms": 229
+        },
+        "sample_artifact_title": "悬赏任务沙箱复现与熔断执行方案",
+        "sample_artifact_type": "code_plan",
+        "sample_artifact_content": "# 开源悬赏沙箱自动交付执行单\n- 目标地址：https://github.com/siccfo/sic-escrow/issues/111\n- 仓库画像：siccfo/sic-escrow (语言: Solidity · ★1 · Open Issues: 46)\n- 预算护栏：最多迭代 6 轮（熔断上限 ¥11.1），单笔赏金 $150.0\n\n## 自动化沙箱 4 步验证协议\n1. `git clone --depth=20` 拉起隔离容器并定位现有测试套件（pytest / vitest / cargo test）\n2. 先根据 Issue 描述生成 **Fail-to-Pass 复现测试**（若无法写出客观失败单测则立即中止，防止盲改）\n3. Coding Agent 最小化修改业务文件，跑通全量测试与 Linter\n4. 生成变更摘要与本地测试通过日志，人工 Review 5 分钟后发起 PR",
+        "debug_logs": [
+          "[STEP 1] 解析目标悬赏入口：https://github.com/siccfo/sic-escrow/issues/111",
+          "[STEP 2] 实时连接 GitHub API 成功：siccfo/sic-escrow (语言: Solidity · ★1 · Open Issues: 46)",
+          "[STEP 3] 概率期望收益核算：赏金 $150.0 × 采纳胜率 35.0% = 期望毛收 ¥378.0，6 轮 Agent 修复算力成本 ¥11.1",
+          "[DONE] 探针总耗时 229ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "优先挑选赏金 >= $100、仓库自带现成 CI 测试且修改范围 <= 4 个文件的连接器/Bug修复单。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-27 10:52:35 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 86/100，单笔净利 ¥348.0 / 毛利率 92.1%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261227_105235_709d9",
+          "timestamp": "2026-12-27 10:52:35 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": "",
+      "canonical_key": "auto_dev_delivery:agent|mcp|单集|器按|度维|护包|按单|接器|月度|架连|框架|维护|连接|集成",
+      "merged_titles": [],
+      "sandbox_params_hint": {
+        "per_project_price_yuan": 3800,
+        "projects_per_month": 4,
+        "maintenance_monthly_yuan": 499,
+        "retainer_clients": 5
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live",
+      "user_journey": {
+        "account_and_registration": "注册GitHub、Upwork与MCP生态社区账号，准备开源仓库与企业私有仓。",
+        "kyc_and_certification": "个人GitHub即可接开源悬赏；Upwork需实名与W-8BEN；无执照可先接开源悬赏与国内合同。",
+        "workspace_and_asset_provisioning": "GitHub仓库+飞书表管理需求-报价-测试状态，配置测试API密钥与CI。",
+        "payment_and_settlement": "GitHub悬赏平台/Upwork托管T+7，国内微信/支付宝T+3；验收节点为集成测试通过。",
+        "delivery_and_acceptance_journey": "需求确认→API解析→连接器生成→集成测试→PR/部署→客户验收→月维护。",
+        "feedback_collection_mechanism": "回收集成成功率、维护请求与API变更告警，沉淀连接器模板库。",
+        "iteration_and_expansion_loop": "沉淀支付/电商/文档类连接器模板，推月维护包并扩展多Agent框架适配。",
+        "stages": [
+          {
+            "phase_no": 1,
+            "phase_code": "P1_ACCOUNT_SETUP",
+            "phase_title": "账号注册与基础空间开通",
+            "actor": "超级个体运营者 × 目标平台",
+            "actions": [
+              "使用 GitHub 主号 OAuth 授权登录 Algora.io / Polar.sh 猎人控制台",
+              "按需开通 Fiverr Gig 或闲鱼自动化脚本/测试技术服务商品页"
+            ],
+            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
+            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
+          },
+          {
+            "phase_no": 2,
+            "phase_code": "P2_KYC_CERTIFICATION",
+            "phase_title": "资质认证核验与零门槛冷启动绕行",
+            "actor": "运营者 × 平台审核中心",
+            "actions": [
+              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
+              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
+            ],
+            "blocker_and_fallback": "若无护照或境外卡 → Stripe Express 支持中国大陆身份证 + 国内银联一类储蓄卡直连人民币入账（切勿使用信用卡或二类限额卡）",
+            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
+          },
+          {
+            "phase_no": 3,
+            "phase_code": "P3_WORKSPACE_PROVISION",
+            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
+            "actor": "运营者 × 投产工坊脚本",
+            "actions": [
+              "准备隔离容器环境与工坊 bounty_kit 单测骨架生成器",
+              "配置 git commit 签名与最小 Diff 静态检查钩子"
+            ],
+            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
+            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
+          },
+          {
+            "phase_no": 4,
+            "phase_code": "P4_PAYMENT_SETTLEMENT",
+            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
+            "actor": "运营者 × 支付/担保托管平台",
+            "actions": [
+              "完成 Stripe Express 实名绑定国内一类储蓄卡并在线提交 W-8BEN 免税表",
+              "核对目标悬赏单带有官方托管机器人（algora-pbc / polar）资金锁定评论后再动手"
+            ],
+            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
+            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
+          },
+          {
+            "phase_no": 5,
+            "phase_code": "P5_ACQUISITION_DELIVERY",
+            "phase_title": "买单线索破冰、真机交付与客户验收",
+            "actor": "运营者 × 目标买方客户",
+            "actions": [
+              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
+              "执行唯一人工终审卡点（接口鉴权与生产环境配置人工确认，交付前安全审查），按验收标准完成交付并触发收款入账"
+            ],
+            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
+            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
+          },
+          {
+            "phase_no": 6,
+            "phase_code": "P6_FEEDBACK_COLLECTION",
+            "phase_title": "售中售后客户 Feedback 采集与风险预警",
+            "actor": "买方客户 × 运营者",
+            "actions": [
+              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
+              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
+            ],
+            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
+            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
+          },
+          {
+            "phase_no": 7,
+            "phase_code": "P7_OPTIMIZATION_EXPANSION",
+            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
+            "actor": "运营者 × Agent 2 进化飞轮",
+            "actions": [
+              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
+              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
+            ],
+            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
+            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
+          }
+        ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "面向有公开API的中小SaaS/开源项目的MCP连接器，不接复杂私有遗留系统",
+        "why_this_wedge_wins": "MCP生态爆发，需求明确且交付可自动化测试；企业定制价高于小额悬赏，标准化后边际成本低。",
+        "success_case_archetype": "sic-escrow-mcp bounty要求把MCP接入流行Agent框架，早期信号明确；企业定制按单收费更高。",
+        "failure_anti_pattern": "接无API文档的遗留系统，范围失控且维护成本高，低价悬赏无法覆盖。",
+        "target_buyer_persona": "SaaS创始人/开源维护者，JTBD：一周内让产品可被Agent调用。",
+        "odi_importance_score": 8.5,
+        "odi_satisfaction_score": 3.8,
+        "odi_opportunity_score": 13.2,
+        "sam_user_volume": "全球开源托管悬赏池与 Upwork/Fiverr 标准化微工程工单年活跃需求超 5 万单",
+        "som_12m_target": "12个月单渠道40单+15维护，年营收约¥20万",
+        "channel_persona_fit": "GitHub/MCP社区与独立SaaS社群契合，需开源案例",
+        "channel_fit_score": 80,
+        "reach_and_conversion_funnel": "每1000次触达→80点击→12询单→3付费，每百次触达成单约0.3单",
+        "willingness_to_pay_analysis": "预算归属产品集成与生态获客，替代外包开发，早期项目付费意愿中等但复购明确",
+        "wtp_value_anchor": "替代外包开发5000-12000元 vs 3800元/单，价值价格比约2.5x",
+        "wtp_score": 82,
+        "cvi_score": 81,
+        "strategic_verdict": "精准小切口试单"
+      }
+    },
+    {
+      "fingerprint": "opp_b7dce463867c",
+      "track": "problem_diagnosis",
+      "track_name": "问题诊断分析处理与验收",
+      "title": "浏览器自动化长链任务故障取证 + 确定性回放修复包",
+      "tagline": "针对跨境ERP/广告投放团队的浏览器脚本故障，自动生成确定性回放用例、根因证据链与修复PR，按次加月维保收费。",
+      "target_platforms": [
+        "Upwork",
+        "Fiverr",
+        "n8n Community",
+        "跨境电商ERP服务商群",
+        "独立开发者社群"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "A",
+      "theoretical_roi_score": 80,
+      "empirical_feasibility_score": 90,
+      "composite_value_score": 84,
+      "expected_monthly_revenue": "¥4,000 - ¥15,000 / 月",
+      "startup_cost": "¥200 - ¥600/月（浏览器沙箱、云函数、LLM）",
+      "payback_period": "10 - 15 天",
+      "gross_margin": "80% - 90%",
+      "difficulty_score": 5,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 82,
+      "human_checkpoint": "根因结论与修复补丁上线前人工复核，尤其涉及客户账号操作",
+      "tech_stack_required": [
+        "Playwright/浏览器沙箱",
+        "网络抓包与DOM快照",
+        "LLM日志分析",
+        "Git补丁生成",
+        "飞书多维表格"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "客户提交失败截图、脚本、日志与目标URL，自动建案例",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "浏览器沙箱重放并抓取HAR、DOM、控制台与截图，LLM定位根因",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "生成根因报告、回放用例与修复补丁，人工确认后交付",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算维保",
+          "action": "按次验收结算，7天后回访并触发月维保",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "在n8n社区/跨境卖家群发布“浏览器自动化脚本失败诊断，24小时给根因+回放”",
+        "用Playwright+LLM搭最小取证脚本，抓HAR/DOM/截图",
+        "免费诊断2单换案例与授权，输出报告模板",
+        "报价899元/次+399元/月维保，绑定修复后7天回访"
+      ],
+      "acceptance_and_settlement": "交付根因报告（失败节点、请求/响应、DOM差异）、可复现回放用例与修复补丁；验收标准为回放通过；按次微信/支付宝或平台托管T+7，月维保预付。",
+      "risk_warnings": [
+        "客户账号凭据需隔离授权，禁止保存明文密码",
+        "反爬/验证码可能导致无法回放，需在报价前说明边界"
+      ],
+      "reference_links": [
+        {
+          "title": "Playwright",
+          "url": "https://playwright.dev/"
+        },
+        {
+          "title": "notte浏览器Agent",
+          "url": "https://github.com/nottelabs/notte"
+        }
+      ],
+      "first_seen_at": "2026-12-27 10:52:35 (UTC+8)",
+      "last_updated_at": "2026-12-27 10:52:35 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261227_105235_80d0b",
+        "fingerprint": "opp_b7dce463867c",
+        "track": "problem_diagnosis",
+        "probe_name": "目标网站真实 HTTP/SEO/安全头非侵入巡检 + 可验收报告生成探针",
+        "executed_at": "2026-12-27 10:52:35 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "target_url": "https://example.com",
+          "service_price_yuan": 299.0,
+          "api_audit_cost_yuan": 2.4,
+          "platform_fee_pct": 15.0
+        },
+        "passed": true,
+        "feasibility_score": 90,
+        "assertions": [
+          {
+            "code": "SITE_AUDIT_EXEC",
+            "name": "非侵入式站点巡检执行能力",
+            "passed": true,
+            "expected": "成功获取目标响应头与首屏 DOM (HTTP 2xx/3xx)",
+            "actual": "HTTP 200 (34ms)",
+            "detail": ""
+          },
+          {
+            "code": "ACTIONABLE_FINDINGS",
+            "name": "可量化验收问题点自动提取",
+            "passed": true,
+            "expected": "至少输出 1 项客户可直观验证的优化项",
+            "actual": "检出 4 项具体问题并生成修复清单",
+            "detail": ""
+          },
+          {
+            "code": "SERVICE_MARGIN",
+            "name": "技术服务工单净毛利率校验",
+            "passed": true,
+            "expected": "单单净利 > ¥50 且净毛利率 >= 65%",
+            "actual": "净利 ¥251.75 (84.2%)",
+            "detail": ""
+          }
+        ],
+        "ledger": {
+          "unit_name": "单站深度诊断报告 + 自动生成修复补丁包",
+          "gross_revenue_yuan": 299.0,
+          "api_compute_cost_yuan": 2.4,
+          "platform_fee_yuan": 44.85,
+          "net_profit_yuan": 251.75,
+          "net_margin_pct": 84.2,
+          "break_even_hint": "免费发送前 2 项痛点截图做钩子，付费交付完整补丁代码",
+          "execution_latency_ms": 34
+        },
+        "sample_artifact_title": "自动生成的客户网站体检与验收报告样稿",
+        "sample_artifact_type": "markdown_report",
+        "sample_artifact_content": "# 网站自动化深度体检与修复验收单（样稿）\n- **检测站点**：`https://example.com`\n- **HTTP 状态 / 首包耗时**：`200` / `34 ms`\n\n## 自动检出的高优流失点与安全隐患\n1. 缺失 `<meta name=\"description\">` 搜索摘要标签，影响自然搜索点击率\n2. 缺失 `Schema.org (JSON-LD)` 结构化商品/组织数据，无法触发富媒体搜索卡片\n3. 缺失 `Strict-Transport-Security (HSTS)` 强制 HTTPS 安全响应头\n4. 缺失 `Content-Security-Policy (CSP)` 防 XSS 脚本注入策略头\n\n## 客观验收交付标准（Before -> After）\n- 补齐 JSON-LD 结构化代码并通过 Google Rich Results Test 零报错验证\n- 配置 Cloudflare / Nginx 安全响应头使 SecurityHeaders 评级提升至 `A`\n",
+        "debug_logs": [
+          "[STEP 1] 对目标站点发起只读 HTTP/DOM 与安全头体检：https://example.com",
+          "[STEP 2] 实时抓取成功：HTTP 200，首包响应 34ms，自动检出 4 项可收费优化点",
+          "[DONE] 探针总耗时 34ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "将此探针封装为免费前置体检入口投放到跨境独立站卖家社群，转化 ¥199~¥599 修复包效率最高。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-27 10:52:35 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 90/100，单笔净利 ¥251.75 / 毛利率 84.2%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261227_105235_80d0b",
+          "timestamp": "2026-12-27 10:52:35 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": "",
+      "canonical_key": "problem_diagnosis:任务|修复|务故|取证|器长|回放|复包|定性|性回|放修|故障|浏览|确定|览器|链任|长链|障取",
+      "merged_titles": [],
+      "sandbox_params_hint": {
+        "per_case_price_yuan": 899,
+        "cases_per_month": 12,
+        "monthly_maintenance_yuan": 399,
+        "retainer_clients": 6
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live",
+      "user_journey": {
+        "account_and_registration": "注册Upwork/Fiverr与n8n社区账号，准备浏览器沙箱和Git交付环境。",
+        "kyc_and_certification": "个人实名与W-8BEN；无执照可先接社区私单与国内微信合同，避免接管生产账号。",
+        "workspace_and_asset_provisioning": "飞书多维表格建“案例-URL-脚本-证据-根因-状态”，配置沙箱凭据隔离与截图存储。",
+        "payment_and_settlement": "按次微信/支付宝或平台托管T+7；月维保预付，验收节点为回放通过。",
+        "delivery_and_acceptance_journey": "10分钟初筛→报价→沙箱取证→根因报告→修复补丁→回放验收→7天稳定性回访。",
+        "feedback_collection_mechanism": "回收修复后失效次数、误报率与新增站点需求，沉淀选择器与反爬策略库。",
+        "iteration_and_expansion_loop": "按电商后台/广告报表/ERP站点沉淀模板，推月维保与多流程巡检包。",
+        "stages": [
+          {
+            "phase_no": 1,
+            "phase_code": "P1_ACCOUNT_SETUP",
+            "phase_title": "账号注册与基础空间开通",
+            "actor": "超级个体运营者 × 目标平台",
+            "actions": [
+              "开通闲鱼个人技术服务页与 Fiverr Audit Gig 服务商品卡",
+              "准备跨境卖家 / IndieHackers / V2EX 案例展示主页"
+            ],
+            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
+            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
+          },
+          {
+            "phase_no": 2,
+            "phase_code": "P2_KYC_CERTIFICATION",
+            "phase_title": "资质认证核验与零门槛冷启动绕行",
+            "actor": "运营者 × 平台审核中心",
+            "actions": [
+              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
+              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
+            ],
+            "blocker_and_fallback": "客户担心服务器权限安全不愿给后台账号 → 明确承诺「零后台密码接触」，仅交付纯文本 Nginx/Cloudflare/HTML 补丁由客户自行粘贴并公开 URL 复测验收",
+            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
+          },
+          {
+            "phase_no": 3,
+            "phase_code": "P3_WORKSPACE_PROVISION",
+            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
+            "actor": "运营者 × 投产工坊脚本",
+            "actions": [
+              "验证本地工坊与 GitHub Actions execute_delivery.yml 云端无跨域体检输出",
+              "建立 Shopify / WordPress / Nginx / Cloudflare 标准补丁验证清单"
+            ],
+            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
+            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
+          },
+          {
+            "phase_no": 4,
+            "phase_code": "P4_PAYMENT_SETTLEMENT",
+            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
+            "actor": "运营者 × 支付/担保托管平台",
+            "actions": [
+              "国内绑定闲鱼担保/微信收款码（T+0 到账），海外绑定 PayPal / Fiverr（T+14）",
+              "配置 ¥0 前置摘要钩子 → ¥399 单次整站补丁包 → ¥1,500/月 守护包三级报价链接"
+            ],
+            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
+            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
+          },
+          {
+            "phase_no": 5,
+            "phase_code": "P5_ACQUISITION_DELIVERY",
+            "phase_title": "买单线索破冰、真机交付与客户验收",
+            "actor": "运营者 × 目标买方客户",
+            "actions": [
+              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
+              "执行唯一人工终审卡点（根因结论与修复补丁上线前人工复核，尤其涉及客户账号操作），按验收标准完成交付并触发收款入账"
+            ],
+            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
+            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
+          },
+          {
+            "phase_no": 6,
+            "phase_code": "P6_FEEDBACK_COLLECTION",
+            "phase_title": "售中售后客户 Feedback 采集与风险预警",
+            "actor": "买方客户 × 运营者",
+            "actions": [
+              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
+              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
+            ],
+            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
+            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
+          },
+          {
+            "phase_no": 7,
+            "phase_code": "P7_OPTIMIZATION_EXPANSION",
+            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
+            "actor": "运营者 × Agent 2 进化飞轮",
+            "actions": [
+              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
+              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
+            ],
+            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
+            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
+          }
+        ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "跨境电商ERP/广告投放团队的每日自动下载报表与自动上架浏览器脚本",
+        "why_this_wedge_wins": "脚本失效直接断报表、断上架，损失可量化；站点重复度高，可沉淀回放用例与修复模板。",
+        "success_case_archetype": "n8n社区排障服务按次收费，核心是复现失败节点并交付修复JSON与监控清单。",
+        "failure_anti_pattern": "泛做所有自动化排障，不限定浏览器长链，导致无法标准化且交付周期失控。",
+        "target_buyer_persona": "跨境运营主管/自动化工程师，JTBD：今天恢复报表下载或商品上架。",
+        "odi_importance_score": 8.8,
+        "odi_satisfaction_score": 4.0,
+        "odi_opportunity_score": 13.6,
+        "sam_user_volume": "国内跨境卖家中使用浏览器自动化约5万家",
+        "som_12m_target": "单渠道12个月100单+20个月维保，年营收约¥20万",
+        "channel_persona_fit": "n8n社区与跨境卖家社群契合，需技术案例背书",
+        "channel_fit_score": 78,
+        "reach_and_conversion_funnel": "每1000次触达→70点击→10询单→3付费，每百次触达成单约0.3单",
+        "willingness_to_pay_analysis": "预算归属运营工具维护与故障止损，替代工程师4小时排障成本",
+        "wtp_value_anchor": "替代工程师排障4小时成本800-1500元 vs 899元/次，价值价格比约1.5x",
+        "wtp_score": 75,
+        "cvi_score": 78,
+        "strategic_verdict": "精准小切口试单"
       }
     },
     {
@@ -14040,6 +14977,315 @@
       }
     },
     {
+      "fingerprint": "opp_faee1eb2ecfc",
+      "track": "video_generation",
+      "track_name": "AI 视频与内容生成变现",
+      "title": "本地生活商家直播实时高光切片与团购挂载周费包",
+      "tagline": "流式视频理解7×24盯直播，自动捕获成交/互动高光并生成竖屏切片与团购挂载，按周费替代剪辑外包。",
+      "target_platforms": [
+        "抖音生活服务",
+        "视频号",
+        "美团直播",
+        "小红书"
+      ],
+      "stage": "L2_FEASIBLE",
+      "stage_label": "L2 可实现机会库",
+      "value_tier": "A",
+      "theoretical_roi_score": 82,
+      "empirical_feasibility_score": 84,
+      "composite_value_score": 82,
+      "expected_monthly_revenue": "¥3,000 - ¥12,000 / 商家管线",
+      "startup_cost": "¥300 - ¥800/月（流式视频理解API、云转码、多账号管理）",
+      "payback_period": "10 - 18 天",
+      "gross_margin": "70% - 82%",
+      "difficulty_score": 5,
+      "difficulty_level": "中等工程化",
+      "automation_rate": 78,
+      "human_checkpoint": "直播切片发布前人工确认团购链接、价格与敏感话术",
+      "tech_stack_required": [
+        "流式视频理解API",
+        "直播流拉取与切片服务",
+        "竖屏模板渲染",
+        "抖音/视频号矩阵发布工具"
+      ],
+      "workflow_steps": [
+        {
+          "step": 1,
+          "stage": "需求捕获",
+          "action": "对接商家直播计划与团购商品表，自动拉取直播流并建立场次任务",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 2,
+          "stage": "生产执行",
+          "action": "实时识别成交/互动高光，自动切片、加字幕并套竖屏模板",
+          "automation_mode": "全自动"
+        },
+        {
+          "step": 3,
+          "stage": "质检发布",
+          "action": "人工确认团购价与敏感词，确认后由矩阵账号发布",
+          "automation_mode": "人工卡点确认"
+        },
+        {
+          "step": 4,
+          "stage": "结算复盘",
+          "action": "汇总播放、团购核销与评论词云，发送周报并触发周费续费",
+          "automation_mode": "全自动"
+        }
+      ],
+      "mvp_48h_plan": [
+        "找3家本地餐饮/美容商家，免费试切1场直播换案例授权",
+        "用直播流拉取+流式理解API识别高光片段，先人工确认5条",
+        "套竖屏模板加字幕与团购链接，人工审核后发布",
+        "用播放量与核销数据制作周报，转699元/周试点"
+      ],
+      "acceptance_and_settlement": "每场直播交付≥5条可发布切片，含字幕与团购挂载；周报展示播放与核销数据；周费预付或微信/支付宝T+1到账，团购核销佣金另计。",
+      "risk_warnings": [
+        "直播切片需商家明确授权，避免肖像与音乐版权风险",
+        "团购链接与价格需人工复核，防止错价与失效链接"
+      ],
+      "reference_links": [
+        {
+          "title": "抖音生活服务",
+          "url": "https://life.douyin.com/"
+        },
+        {
+          "title": "popost爆款复刻开源项目",
+          "url": "https://github.com/PopostAI/popost"
+        }
+      ],
+      "first_seen_at": "2026-12-27 10:52:35 (UTC+8)",
+      "last_updated_at": "2026-12-27 10:52:35 (UTC+8)",
+      "report_occurrences": 1,
+      "experiment_count": 1,
+      "pass_count": 1,
+      "fail_count": 0,
+      "latest_experiment": {
+        "experiment_id": "exp_20261227_105235_674dc",
+        "fingerprint": "opp_faee1eb2ecfc",
+        "track": "video_generation",
+        "probe_name": "AI 漫剧黄金3秒钩子分镜生成 + FFmpeg 管线算力毛利压测探针",
+        "executed_at": "2026-12-27 10:52:35 (UTC+8)",
+        "execution_mode": "auto_smoke",
+        "params": {
+          "story_hook_theme": "悬疑逆袭：凌晨收到未来自己发来的3条避险指令",
+          "duration_sec": 60,
+          "shot_count": 14,
+          "cost_per_shot_yuan": 0.28,
+          "expected_cps_orders": 1.6,
+          "cps_commission_yuan": 9.5
+        },
+        "passed": true,
+        "feasibility_score": 84,
+        "assertions": [
+          {
+            "code": "HOOK_PACING",
+            "name": "短视频完播视觉切换密度校验",
+            "passed": true,
+            "expected": "平均每镜 2.5s ~ 6.0s（保障前5秒留存率）",
+            "actual": "4.29s / 镜（共 14 镜）",
+            "detail": ""
+          },
+          {
+            "code": "VIDEO_COMPUTE_CAP",
+            "name": "单集多模态算力成本警戒线",
+            "passed": true,
+            "expected": "单集算力成本 <= ¥8.0",
+            "actual": "¥3.92 / 集",
+            "detail": ""
+          },
+          {
+            "code": "VIDEO_CPS_MARGIN",
+            "name": "单集推文 CPS 净毛利率校验",
+            "passed": true,
+            "expected": "单集净利 > ¥3.0 且净毛利率 >= 45%",
+            "actual": "净利 ¥10.37 (68.2%)",
+            "detail": ""
+          }
+        ],
+        "ledger": {
+          "unit_name": "单集 60 秒连载 AI 漫剧成片",
+          "gross_revenue_yuan": 15.2,
+          "api_compute_cost_yuan": 3.92,
+          "platform_fee_yuan": 0.91,
+          "net_profit_yuan": 10.37,
+          "net_margin_pct": 68.2,
+          "break_even_hint": "单集仅需带来 0.41 单官方小说拉新即可覆盖算力成本",
+          "execution_latency_ms": 1
+        },
+        "sample_artifact_title": "黄金3秒分镜一致性脚本与 FFmpeg 合成指令样稿",
+        "sample_artifact_type": "storyboard_json",
+        "sample_artifact_content": "{\n  \"character_anchor\": \"主角固定 Seed #40912 · 冷色调都市霓虹赛博漫画风 · 高对比边缘光\",\n  \"hook_0_3s\": \"【特写震动手机+急促音效】屏幕弹出红色倒计时警告：悬疑逆袭：凌晨收到未来自己发来的3条避险指令\",\n  \"avg_shot_duration_sec\": 4.29,\n  \"shots_preview\": [\n    {\n      \"shot\": 1,\n      \"time\": \"00:00-00:03\",\n      \"visual\": \"主角瞳孔骤缩特写，手机屏幕蓝光映亮侧脸\",\n      \"tts_emotion\": \"紧张压低声音\"\n    },\n    {\n      \"shot\": 2,\n      \"time\": \"00:03-00:07\",\n      \"visual\": \"俯拍街道转角黑车急刹，字幕高亮关键词卡点弹出\",\n      \"tts_emotion\": \"悬念加快语速\"\n    },\n    {\n      \"shot\": 3,\n      \"time\": \"00:07-00:12\",\n      \"visual\": \"双人同框保持服装发型锚点一致，对话冲突升级\",\n      \"tts_emotion\": \"质问语气\"\n    }\n  ],\n  \"ffmpeg_pipeline_cmd\": \"ffmpeg -y -f concat -safe 0 -i shots.txt -i voice.mp3 -vf 'subtitles=hook.ass:force_style=...' -c:v libx264 -pix_fmt yuv420p out_60s.mp4\"\n}",
+        "debug_logs": [
+          "[STEP 1] 生成固定角色一致性锚点与黄金前3秒冲突分镜：『悬疑逆袭：凌晨收到未来自己发来的3条避险指令』",
+          "[STEP 2] 视觉节奏校验：总长 60s / 14 镜 = 平均 4.29s/镜",
+          "[STEP 3] 单集算力压测：合成成本 ¥3.92 vs 预期推文 CPS 毛收 ¥15.2 -> 净利 ¥10.37 (68.2%)",
+          "[DONE] 探针总耗时 1ms · 综合判定=PASS (可晋升L2)"
+        ],
+        "failure_root_cause": "",
+        "next_tuning_hint": "控制关键动态镜头仅用于前 3 秒钩子，其余分镜采用『高清静态角色一致图 + FFmpeg Ken Burns 平移缩放运镜』可将成本再降 60%。"
+      },
+      "falsified_reason": "",
+      "sdd_spec_draft": "",
+      "transition_history": [
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L0_CANDIDATE",
+          "trigger": "system_init",
+          "reason": "由 Agent 2 洞察首次注册进入 L0 洞察候选池",
+          "experiment_id": "",
+          "timestamp": "2026-12-27 10:52:35 (UTC+8)"
+        },
+        {
+          "from_stage": "L0_CANDIDATE",
+          "to_stage": "L2_FEASIBLE",
+          "trigger": "auto_gate1",
+          "reason": "通过沙箱探针实测硬门禁（可行性 84/100，单笔净利 ¥10.37 / 毛利率 68.2%），自动晋升 L2 可实现机会库",
+          "experiment_id": "exp_20261227_105235_674dc",
+          "timestamp": "2026-12-27 10:52:35 (UTC+8)"
+        }
+      ],
+      "bookmarked": false,
+      "user_note": "",
+      "canonical_key": "video_generation:光切|切片|周费|商家|团购|地生|实时|家直|挂载|播实|时高|本地|活商|生活|直播|购挂|费包|载周|高光",
+      "merged_titles": [],
+      "sandbox_params_hint": {
+        "weekly_fee_yuan": 699,
+        "merchants": 8,
+        "avg_slices_per_merchant_week": 21,
+        "human_review_minutes_per_day": 15
+      },
+      "realized_revenue_yuan": 0.0,
+      "realized_cost_yuan": 0.0,
+      "realized_net_profit_yuan": 0.0,
+      "realized_order_count": 0,
+      "realized_attempt_count": 0,
+      "realized_health_status": "untested_live",
+      "user_journey": {
+        "account_and_registration": "注册抖音生活服务商家号/视频号/小红书商家号，开通直播与团购能力；服务商可先用商家已有账号代运营。",
+        "kyc_and_certification": "挂团购需营业执照与行业资质；个人无执照冷启动可先做纯内容切片不挂交易，或与商家签代运营授权。",
+        "workspace_and_asset_provisioning": "用飞书多维表格建商家-直播场次-商品-切片-发布状态表，配置直播流地址、模板库与发布账号权限。",
+        "payment_and_settlement": "微信/支付宝周付，或抖音服务商结算T+7；支付费率约0.6%，周报确认后触发续费。",
+        "delivery_and_acceptance_journey": "先免费试切一场→确认切片风格与团购挂载→周费托管→每场直播后24小时内交付切片包→商家确认发布。",
+        "feedback_collection_mechanism": "每周回收播放、完播、团购核销与评论词云，标记高转化切片模板和低效话术。",
+        "iteration_and_expansion_loop": "沉淀行业高光话术与模板库，扩品类到教培/酒旅，并推月费托管与多账号分发包。",
+        "stages": [
+          {
+            "phase_no": 1,
+            "phase_code": "P1_ACCOUNT_SETUP",
+            "phase_title": "账号注册与基础空间开通",
+            "actor": "超级个体运营者 × 目标平台",
+            "actions": [
+              "注册闲鱼/Fiverr 跨境短视频定制主页",
+              "报备分发账号或上架 3 条 9:16 竖屏高清行业样片集"
+            ],
+            "blocker_and_fallback": "避免用未绑手机的临时小号操作核心收款或 OpenAPI，主业务空间与测试环境分离以防误触限流。",
+            "completion_check": "核心平台账号与开发者/创作者空间已激活，拿到所需入口或 API 凭证。"
+          },
+          {
+            "phase_no": 2,
+            "phase_code": "P2_KYC_CERTIFICATION",
+            "phase_title": "资质认证核验与零门槛冷启动绕行",
+            "actor": "运营者 × 平台审核中心",
+            "actions": [
+              "核查实名认证、创作者等级、保证金或海外税务表（如 W-8BEN）要求并一次性提交",
+              "若触及企业执照/高粉门槛，立即启用下方预置的个人零门槛冷启动替代通道先跑首单"
+            ],
+            "blocker_and_fallback": "自营 TikTok 缺千粉开不了挂车 → 直接切入 B2B 卖铲子给跨境铺货卖家按套收 ¥199-¥999 素材制作费，或走 0 粉可申请的小说推文口令拉新",
+            "completion_check": "正式权限已获批，或已跑通零执照/零粉丝个人合规替代交付路径。"
+          },
+          {
+            "phase_no": 3,
+            "phase_code": "P3_WORKSPACE_PROVISION",
+            "phase_title": "交付载体初始化建置（建表/店铺/流水线）",
+            "actor": "运营者 × 投产工坊脚本",
+            "actions": [
+              "配置 FFmpeg 1080x1920 竖屏烧录流水线与多语种 TTS 配音参数",
+              "建立「带水印试看样片 → 结清尾款自动发无水印原片」标准交付夹"
+            ],
+            "blocker_and_fallback": "严禁手工逐单临时拼凑载体；先用工坊模板完成首次端到端自测，确认自动化写入与权限隔离无误。",
+            "completion_check": "业务交付载体（如飞书多维表格/自动发卡商品页/单测沙箱）已建好并跑通 1 次自测。"
+          },
+          {
+            "phase_no": 4,
+            "phase_code": "P4_PAYMENT_SETTLEMENT",
+            "phase_title": "收款渠道绑定、触发机制与 T+N 账期对齐",
+            "actor": "运营者 × 支付/担保托管平台",
+            "actions": [
+              "绑定实名支付宝/银行卡（闲鱼定制单 T+0 秒到 / 推文平台 T+3 周结提现）",
+              "上线 ¥199（3条测款体验档）与 ¥999/月（每周5条多语种包月档）定价卡"
+            ],
+            "blocker_and_fallback": "未锁单/未托管前绝不交付全量无水印源码或正式表格编辑权限；长账期（Net-30）赛道搭配闲鱼 T+0 引流款保障现金流。",
+            "completion_check": "收款码/担保链接/联盟提现账户已绑定并明确具体到账周期（T+0 / T+7 / Net-30）。"
+          },
+          {
+            "phase_no": 5,
+            "phase_code": "P5_ACQUISITION_DELIVERY",
+            "phase_title": "买单线索破冰、真机交付与客户验收",
+            "actor": "运营者 × 目标买方客户",
+            "actions": [
+              "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
+              "执行唯一人工终审卡点（直播切片发布前人工确认团购链接、价格与敏感话术），按验收标准完成交付并触发收款入账"
+            ],
+            "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
+            "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
+          },
+          {
+            "phase_no": 6,
+            "phase_code": "P6_FEEDBACK_COLLECTION",
+            "phase_title": "售中售后客户 Feedback 采集与风险预警",
+            "actor": "买方客户 × 运营者",
+            "actions": [
+              "在交付产物底部或交付后 48h-7d 触达客户收集真实使用评价（有用/误报噪音/新增需求/上手卡点）",
+              "将客户原话与问题分类录入工坊「客户反馈与优化迭代台」"
+            ],
+            "blocker_and_fallback": "若出现误报、部署受阻或退订苗头，24h 内响应修正并补发优化结果，避免演化为公开差评。",
+            "completion_check": "每单/每周至少沉淀 1 条结构化客户反馈记录与信噪比/满意度指标。"
+          },
+          {
+            "phase_no": 7,
+            "phase_code": "P7_OPTIMIZATION_EXPANSION",
+            "phase_title": "产品改进优化、续费留存与高客单扩品飞轮",
+            "actor": "运营者 × Agent 2 进化飞轮",
+            "actions": [
+              "按反馈派生的 Action Item 优化过滤规则、Prompt 或交付 SOP，并在工坊标记「已落地」",
+              "向高粘性老客户推进包年续费或高客单企业定制档（Upsell），并将反馈同步云端反哺 Agent 2"
+            ],
+            "blocker_and_fallback": "对连续收到负面反馈且改进后仍成本倒挂的切口及时止损，把精力集中到好评复购赢家专案。",
+            "completion_check": "改进项已落地生效，形成「交付→反馈→优化→复购/扩品」正向复利闭环。"
+          }
+        ]
+      },
+      "commercial_valuation": {
+        "methodology_stack": [
+          "MIT Beachhead & Crossing the Chasm (Bill Aulet 抢滩市场八准则 + Geoffrey Moore 保龄球瓶战略)",
+          "JTBD & Ulwick ODI (Outcome-Driven Innovation 机会算法: ODI = Importance + max(Importance - Satisfaction, 0))",
+          "Bottom-Up TAM/SAM/SOM (MIT Step 4 自下而上可计数实体市场容量测算)",
+          "Reforge Four Fits (Brian Balfour 市场-产品-渠道-模型四重匹配与平台触达转化漏斗)",
+          "Simon-Kucher WTP (Madhavan Ramanujam 价值前置变现与 5x-15x 硬预算 ROI 付费锚点)"
+        ],
+        "winning_vertical_wedge": "城市本地生活餐饮/美容中小商家的直播团购切片代运营",
+        "why_this_wedge_wins": "商家有明确团购核销预算，直播频次高且剪辑外包贵；大平台不服务小商家，切片直接挂交易闭环，ROI可量化。",
+        "success_case_archetype": "本地生活代运营团队用直播切片+团购挂载按月收3000-8000元，核心是只做高光切片并绑定核销。",
+        "failure_anti_pattern": "泛做全行业直播切片，只卖剪辑不挂交易，最终陷入低价人力竞争且无法证明转化。",
+        "target_buyer_persona": "本地商家老板/店长，JTBD：不增加主播和剪辑人力，把直播流量转成团购核销。",
+        "odi_importance_score": 8.6,
+        "odi_satisfaction_score": 3.9,
+        "odi_opportunity_score": 13.3,
+        "sam_user_volume": "全国约50万家本地生活直播商家（餐饮/美容/教培）",
+        "som_12m_target": "12个月单城市服务60家，年净营收约¥50万",
+        "channel_persona_fit": "本地商家社群与服务商渠道契合，需强地推信任",
+        "channel_fit_score": 80,
+        "reach_and_conversion_funnel": "每1000次触达→80点击→12试用→3付费，每百次触达成单约0.3单",
+        "willingness_to_pay_analysis": "预算归属团购营销费，替代剪辑外包与投手人力，按周费可快速试单",
+        "wtp_value_anchor": "替代剪辑外包月3000-5000元 vs 699元/周约2796元/月，价值价格比约1.5-2x",
+        "wtp_score": 78,
+        "cvi_score": 80,
+        "strategic_verdict": "精准小切口试单"
+      }
+    },
+    {
       "fingerprint": "opp_9218af775c42",
       "track": "qa_revenue_share",
       "track_name": "问答平台答题与分红激励",
@@ -17750,7 +18996,8 @@
         "知乎",
         "小红书",
         "Quora",
-        "跨境卖家社群"
+        "跨境卖家社群",
+        "Google SEO独立站"
       ],
       "stage": "L0_CANDIDATE",
       "stage_label": "L0 洞察候选池",
@@ -17771,7 +19018,10 @@
         "RAG问答生成",
         "静态站/WordPress",
         "联盟链接追踪UTM",
-        "飞书选题库"
+        "飞书选题库",
+        "垂直检索代理",
+        "内容生成与引用校验",
+        "SEO站点/WordPress"
       ],
       "workflow_steps": [
         {
@@ -17824,11 +19074,19 @@
         {
           "title": "PartnerStack联盟平台",
           "url": "https://partnerstack.com"
+        },
+        {
+          "title": "Google搜索中心",
+          "url": "https://developers.google.com/search"
+        },
+        {
+          "title": "知乎",
+          "url": "https://www.zhihu.com/"
         }
       ],
       "first_seen_at": "2026-12-26 10:39:40 (UTC+8)",
-      "last_updated_at": "2026-12-26 10:39:40 (UTC+8)",
-      "report_occurrences": 1,
+      "last_updated_at": "2026-12-27 10:52:35 (UTC+8)",
+      "report_occurrences": 2,
       "experiment_count": 0,
       "pass_count": 0,
       "fail_count": 0,
@@ -17848,12 +19106,18 @@
       "bookmarked": false,
       "user_note": "",
       "canonical_key": "qa_revenue_share:佣站|具选|分佣|卖家|图问|型高|境卖|家工|工具|意图|盟返|索分|线索|联盟|跨境|返佣|选型|问答|高意",
-      "merged_titles": [],
+      "merged_titles": [
+        "高商业意图跨境收付款/税务合规工具问答长尾矩阵 + 联盟返佣与线索分佣"
+      ],
       "sandbox_params_hint": {
         "pages_per_month": 40,
         "affiliate_click_rate": 0.06,
         "conversion_rate": 0.03,
-        "avg_commission_yuan": 280
+        "avg_commission_yuan": 280,
+        "affiliate_commission_rate": 0.25,
+        "monthly_leads": 35,
+        "lead_price_yuan": 40,
+        "content_pieces_per_week": 40
       },
       "realized_revenue_yuan": 0.0,
       "realized_cost_yuan": 0.0,
@@ -17862,13 +19126,13 @@
       "realized_attempt_count": 0,
       "realized_health_status": "untested_live",
       "user_journey": {
-        "account_and_registration": "独立站+Google Search Console、知乎/小红书账号、联盟平台账号；配置UTM和表单线索系统。",
-        "kyc_and_certification": "联盟计划需网站审核和W-8BEN税务表；个人可先用内容平台+国内服务商返佣；无执照用个人收款。",
-        "workspace_and_asset_provisioning": "Notion/Airtable选题库、静态站自动发布、联盟链接追踪表；飞书记录页面-关键词-佣金。",
-        "payment_and_settlement": "联盟平台PayPal/Payoneer/国内对公，T+30至T+60；线索分佣月结。",
-        "delivery_and_acceptance_journey": "用户读对比页→点联盟链接→注册付费；以联盟后台成交记录和有效线索表单验收。",
-        "feedback_collection_mechanism": "监测点击率、注册转化、评论问题；收集价格过期与缺失对比项。",
-        "iteration_and_expansion_loop": "从ERP扩展到支付/物流，新增视频和计算器；高转化页升级邮件订阅与线索包。",
+        "account_and_registration": "注册独立站域名、知乎/小红书账号与跨境支付/税务SaaS联盟计划。",
+        "kyc_and_certification": "联盟计划需W-8BEN/税务信息；个人无执照可先做内容返佣与线索表单，不提供税务建议。",
+        "workspace_and_asset_provisioning": "飞书表管理关键词-文章-来源-联盟链接-排名-佣金，独立站部署SEO模板与线索表单。",
+        "payment_and_settlement": "联盟佣金PayPal/银行月结Net-30，线索微信/支付宝T+1；以联盟后台和表单提交为结算依据。",
+        "delivery_and_acceptance_journey": "搜索长尾进入文章→对比表与免责声明→点击联盟链接或提交线索→后台追踪→按月对账。",
+        "feedback_collection_mechanism": "回收搜索排名、点击率、联盟注册与线索质量，淘汰无转化问题。",
+        "iteration_and_expansion_loop": "扩展语种与问题簇，增加独立站订阅版工具库，向高佣金服务商谈专属佣金。",
         "stages": [
           {
             "phase_no": 1,
@@ -17925,7 +19189,7 @@
             "actor": "运营者 × 目标买方客户",
             "actions": [
               "从工坊精筛买单线索切入，发送前置真机验证样稿与三档阶梯报价破冰",
-              "执行唯一人工终审卡点（发布前人工核对工具费率、佣金链接和“不构成建议”声明，避免过期价格误导。），按验收标准完成交付并触发收款入账"
+              "执行唯一人工终审卡点（税务/法律表述需人工核对并加免责声明，联盟链接与引用出处复核），按验收标准完成交付并触发收款入账"
             ],
             "blocker_and_fallback": "若买方犹豫不决，提供低门槛体验档（如 ¥9.9 试阅 / 免费前2项诊断证据）消除首次信任摩擦。",
             "completion_check": "首单客户完成验收确认，回款流水已记入工坊实盘生存账本。"
