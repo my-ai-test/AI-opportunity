@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261230_110109_98ab",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-30)",
+    "period_type": "daily",
+    "generated_at": "2026-12-30 11:01 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 4,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号显示 AI 技术栈正从「模型内卷」转向「Agent 工程化落地」：底层端侧 Test-Time Scaling 与权重空间自编辑让小模型在个人设备上也能承担推理任务，中层混合记忆与长时程信用分配攻克了 Agent 长周期任务的可靠性瓶颈，工具链层浏览器/手机自动化与自改进验证框架密集开源，上层实时可控视频生成与病毒内容复刻管线已现可复制变现形态。整体呈现「推理成本下探、Agent 可靠性跃升、内容生产自动化闭环」三条主线共振，未来 3-6 个月是应用层套利的黄金窗口。"
+  },
+  {
     "id": "rep_20261229_122635_cd5f",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-29)",
     "period_type": "daily",
