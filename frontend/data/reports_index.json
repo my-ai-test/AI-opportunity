@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20261231_110431_1550",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-31)",
+    "period_type": "daily",
+    "generated_at": "2026-12-31 11:04 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 2,
+    "insight_count": 7,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号呈现三条主线：一是实时数字人与精准图像编辑把多模态生成推向低成本可控生产；二是MCP、SQL动作空间与轻量3D引擎加速Agent工具链标准化，3D/网页自动化成为新接口；三是Popost与标准化悬赏单验证了“链接输入—Agent重制—多平台分发”和“工单扫描—自动交付—结算”的变现闭环。整体判断：内容重制与微外包工单是当前S/A级机会最集中的落地场景。"
+  },
+  {
     "id": "rep_20261230_110109_98ab",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2026-12-30)",
     "period_type": "daily",
