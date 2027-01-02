@@ -1,5 +1,16 @@
 [
   {
+    "id": "rep_20270102_105629_d923",
+    "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2027-01-02)",
+    "period_type": "daily",
+    "generated_at": "2027-01-02 10:56 (UTC+8)",
+    "engine_mode": "LLM 深度研判 (deepseek-reasoner)",
+    "high_roi_count": 4,
+    "insight_count": 8,
+    "opportunity_count": 7,
+    "executive_summary": "本期信号表明，竞争重心正从「模型能力」转向「Agent 可用基础设施」：3D 建模、二进制反编译、性能归因、浏览器操控等专用引擎集中涌现并原生支持 MCP，工具层被 Agent 确定性接管成为主线；模型侧，长视频与世界生成的记忆缓存、3DGS 语义压缩把存储与算力开销压入可商用区间，LLM 知识更新的遗忘机制研究则直指长效 Agent 的记忆可靠性短板。最上层，爆款内容 remix 流水线已形成完整变现闭环，S 级机会正聚集于内容电商与 Agent-native 交互环境。"
+  },
+  {
     "id": "rep_20270101_111345_1b1f",
     "title": "AI 新技术与自动变现机会雷达 · 每日洞察简报 (2027-01-01)",
     "period_type": "daily",
